@@ -1,9 +1,7 @@
 {
- "version": "1.6.0.0",
+ "version": "1.6.1.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Orden de laboratorio automática: al guardar una ficha clínica con RX final y tipo de lente, se genera la orden en PDF (formato de tu óptica) para enviar al taller",
-  "La ficha tiene datos nuevos para el taller: altura, marca de progresivo, montaje, marca del aro y laboratorio",
-  "Recibo en formato después de cada venta"
+  "Nuevo ícono de la aplicación: bolsa con check, igual que la tarjeta de presentación"
  ]
 }
