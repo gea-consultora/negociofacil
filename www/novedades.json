@@ -1,7 +1,8 @@
 {
- "version": "2.5.0.0",
+ "version": "2.5.1.0",
  "fecha": "2026-12-10",
  "cambios": [
+  "Menú Más: Sucursales y Multiusuario ahora son dos opciones con íconos nuevos",
   "Nueva sección Mi cuenta: tiempo restante de la suscripción, ingresar código, datos para transferir y soporte por WhatsApp"
  ]
 }
