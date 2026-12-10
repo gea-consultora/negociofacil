@@ -1,10 +1,8 @@
 {
- "version": "2.0.0.0",
+ "version": "2.1.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Plan Premium: varias sucursales con inventario, ventas y caja por sucursal",
-  "Plan Premium: usuarios del equipo (administrador o vendedor) con su propio correo y contraseña, asignados a una sucursal",
-  "Nuevo panel administrativo de negocios, usuarios y suscripciones (solo para el administrador de la plataforma)",
-  "Recibos con serie por usuario para no repetir números entre sucursales"
+  "Historial clínico: nuevo apartado 'Aro de formato propio' (aro del paciente o receta externa) con descripción del aro y aviso de que no se cubre garantía, con firma del paciente",
+  "La orden de laboratorio indica cuando el aro es propio del paciente"
  ]
 }
