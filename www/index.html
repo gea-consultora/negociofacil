@@ -109,7 +109,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.1.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.2.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1165,6 +1165,7 @@ const R=L.filter(x=>!q||x.c.name.toLowerCase().includes(q)).sort((a,b)=>(b.f.d.f
 return`<div class="top"><div class="sp"><h1>🗂️ Historial clínico</h1><div class="sub">Fichas de examen visual de sus pacientes</div></div></div>
 <div class="pad"><input id="hq" data-i="hq" placeholder="Buscar paciente…" value="${esc(UI.hq||'')}"></div>
 <div class="pad"><button class="btn sec" data-a="fhblank">📄 Formato en blanco para imprimir (PDF)</button></div>
+<div class="pad"><button class="btn sec" data-a="appdf" data-v="">🕶️ Formato Aro propio en blanco (PDF)</button></div>
 ${R.length?`<div class="card pad0">${R.map(({c,f})=>{const m=hcMiss(f.d);return`<button class="li" data-a="fhopen" data-v="${c.id}" data-i="${f.id}"><div class="ic">📋</div><div class="sp"><b>${esc(c.name)}</b><div class="sub">${esc(f.d.fecha||'')}${f.d.mot?' · '+esc(f.d.mot):''}</div></div><span class="tag ${m.length?'a':''}">${m.length?'Incompleta':'Completa'}</span></button>`}).join('')}</div>`:empty('🗂️','Aún no hay fichas. Cree la primera con el botón de abajo.','')}
 <button class="fab" data-a="fhnew">+ Nueva ficha</button>`;
 }
@@ -1241,6 +1242,58 @@ p.line(X,y,X+W,y,C.c1,1);
 p.text([b.name,b.wa||b.tel&&('Tel. '+b.tel),b.addr].filter(Boolean).join('  ·  '),X+W/2,y+14,{size:8,color:GR,align:'center'});
 if(b.redes)p.text(b.redes,X+W/2,y+26,{size:8,color:GR,align:'center'});
 return entregarPdf(p.build(),'Orden laboratorio '+String(f.ol).padStart(6,'0')+' '+(d.nombre||c.name));
+}
+
+/* ---- Formato Aro Propio (recepción de aro/lente del paciente) ---- */
+async function pdfAroPropio(cid,fid){
+const c=cid?S.contacts.find(c=>c.id===cid):null,f=c&&fid?(c.fichas||[]).find(x=>x.id===fid):null,d=f?f.d:{},b=S.biz;
+if(f&&!f.ap){b.ap=(b.ap||0)+1;f.ap=b.ap;save('biz');save('contacts')}
+else if(!f){b.ap=(b.ap||0)+1;save('biz')}
+const nro=f?f.ap:b.ap;
+const C=brandColors(),logo=await jpegFromDataUrl(b.logo),GR='#6b6b6b',INK='#111111',RED='#b03a2e';
+const p=new Pdf({c1:C.c1,c2:C.c2,logo});
+const X=p.M,W=p.W-2*p.M;let y=30;
+if(logo){const s=56,sc=Math.min(s/logo.w,s/logo.h);p.image(logo,X,y,logo.w*sc,logo.h*sc)}
+p.text(pfit(b.name||'',170,12,1),X+(logo?66:0),y+22,{size:12,bold:1,color:C.c1});
+if(b.lema)p.text(pfit(b.lema,170,8,0),X+(logo?66:0),y+36,{size:8,color:GR});
+p.text('FORMATO',X+W-205,y+16,{size:13,bold:1,color:C.c1,align:'right'});p.text('ARO PROPIO',X+W-205,y+32,{size:13,bold:1,color:C.c1,align:'right'});
+p.text('Nº '+String(nro).padStart(6,'0'),X+W,y+16,{size:16,bold:1,color:RED,align:'right'});
+// fecha DIA MES AÑO
+{const dt=new Date(),bx=X+W-190,by=y+26,w=63;['DÍA','MES','AÑO'].forEach((t,i)=>{p.rect(bx+i*w,by,w,12,C.c2);p.text(t,bx+i*w+w/2,by+9,{size:7,bold:1,color:C.c1,align:'center'});p.box(bx+i*w,by,w,12+22,C.c1,.8);p.text(String([dt.getDate(),dt.getMonth()+1,dt.getFullYear()][i]),bx+i*w+w/2,by+29,{size:11,bold:1,align:'center'})})}
+y+=82;
+const F=(x,yy,w,lab,val)=>{const L=lab+':',lw=pdfW(L,9,0)+4;p.text(L,x,yy,{size:9,color:C.c1});p.text(pfit(String(val||''),w-lw-4,9.5,1),x+lw,yy-1,{size:9.5,bold:1,color:INK});p.line(x+lw-2,yy+2.5,x+w,yy+2.5,'#8a96a3',.6)};
+const CK=(x,yy,lab,on)=>{p.text(lab,x,yy,{size:9,color:C.c1});const w=pdfW(lab,9,0)+5;p.box(x+w,yy-9,11,11,C.c1,.8);if(on){p.line(x+w+2,yy-7,x+w+9,yy,INK,1.1);p.line(x+w+9,yy-7,x+w+2,yy,INK,1.1)}return w+18};
+const hw=W/2;
+F(X,y,hw-10,'Factura No.','');F(X+hw,y,hw,'Orden de trabajo No.','');y+=22;
+F(X,y,hw-10,'Recibo No.','');F(X+hw,y,hw,'Tienda',b.branch||'');y+=22;
+F(X,y,W*0.68,'Paciente',d.nombre||(c&&c.name)||'');F(X+W*0.7,y,W*0.3,'Tel.',d.tel||(c&&c.phone)||'');y+=22;
+F(X,y,W*0.5,'Mail',(c&&c.email)||'');{let x=X+W*0.55;x+=CK(x,y,'Traspaso',false);CK(x,y,'Muestra',false)}y+=22;
+{let x=X;x+=CK(x,y,'Reparación',false)+8;x+=CK(x,y,'Enderezado',false)+8;F(x,y,X+W-x,'Otros','')}y+=22;
+p.text('Condiciones del ARO y del LENTE al momento de la recepción',X+W/2,y+4,{size:10.5,bold:1,color:C.c1,align:'center'});y+=12;
+const y0=y,bh=432;p.rrect(X,y0,W,bh,8,{stroke:C.c1,w:1});
+p.text('Observaciones del Aro:',X+8,y0+16,{size:9.5,color:C.c1});
+const ob=p.wrap(String(d.aro_desc||''),W-20,9.5,1);
+for(let i=0;i<3;i++){p.text(ob[i]||'',X+10,y0+34+i*22-4,{size:9.5,bold:1});p.line(X,y0+34+i*22,X+W,y0+34+i*22,'#9aa5b1',.6)}
+const dy=y0+3*22+34-22+6;p.line(X,dy-6,X+W,dy-6,C.c1,.9);
+// dibujo del armazón (vista superior, frente y lateral) para marcar daños
+const mid=X+W/2+8,G='#5a6b86';
+p.text('Nota: marca sobre el dibujo (y por escrito) las condiciones del aro y del lente al momento de recibirlo.',X+8,dy+8,{size:7,color:GR});
+{const ty=dy+30;p.line(mid-150,ty+30,mid+60,ty+14,G,1.3);p.line(mid-150,ty+30,mid-180,ty+62,G,1.3);p.rrect(mid+60,ty-2,9,34,3,{stroke:G,w:1.2});p.line(mid+64,ty+4,mid+64,ty+26,G,.8)}
+{const fy=dy+104;[[-108,-8],[8,108]].forEach(a=>p.rrect(mid+a[0],fy,100,52,18,{stroke:G,w:1.6}));p.path('m '+(mid-10)+' '+(fy+10)+' c '+(mid-5)+' '+(fy+2)+' '+(mid+5)+' '+(fy+2)+' '+(mid+10)+' '+(fy+10),{stroke:G,w:1.6});p.line(mid-108,fy+8,mid-122,fy+4,G,1.3);p.line(mid+108,fy+8,mid+122,fy+4,G,1.3);p.circle(mid-12,fy+30,3,{stroke:G,w:1});p.circle(mid+12,fy+30,3,{stroke:G,w:1})}
+{const ty=dy+190;p.line(mid-150,ty+14,mid+60,ty+30,G,1.3);p.line(mid-150,ty+14,mid-180,ty-18,G,1.3);p.rrect(mid+60,ty-2,9,34,3,{stroke:G,w:1.2});p.line(mid+64,ty+4,mid+64,ty+26,G,.8)}
+const ly=dy+246;p.line(X,ly,X+W,ly,C.c1,.9);
+p.text('Observaciones del lente:',X+8,ly+18,{size:9.5,color:C.c1});
+for(let i=0;i<3;i++)p.line(X,ly+40+i*22,X+W,ly+40+i*22,'#9aa5b1',.6);
+y=y0+bh+14;
+const tw=W/2-8;
+p.text('RIESGOS:',X,y+8,{size:6.8,bold:1});p.wrap('Producto recibido para reparación, enderezado, colocación de tornillos, etc.; tanto lentes como aros corren riesgo de daños al momento de la reparación, por lo que el cliente acepta este riesgo.',tw-34,6.8,0).forEach((l,i)=>p.text(l,X+34,y+8+i*8.5,{size:6.8}));
+const yy=y;p.y=yy;
+p.text('RECETAS PROPIAS:',X+W/2+4,yy+8,{size:6.8,bold:1});
+const rl=p.wrap('No nos hacemos responsables por recetas ajenas a esta empresa; únicamente se cubre garantía si el examen fue realizado por uno de nuestros profesionales. '+(b.name||'La óptica')+' NO cubre garantía por aros o monturas traídos por el paciente.',tw-70,6.8,0);
+rl.forEach((l,i)=>p.text(l,X+W/2+70,yy+8+i*8.5,{size:6.8}));
+y=yy+Math.max(40,rl.length*8.5+6)+24;
+[['Firma Paciente','Acepto términos y condiciones'],['Firma Optómetra','Encargado'],['Firma Asesor responsable','']].forEach((t,i)=>{const w=(W-40)/3,x=X+i*(w+20);p.line(x,y,x+w,y,'#555555',.7);p.text(t[0],x+w/2,y+10,{size:7.5,bold:1,align:'center'});if(t[1])p.text(t[1],x+w/2,y+19,{size:6.5,align:'center',color:GR})});
+return entregarPdf(p.build(),'Formato aro propio '+String(nro).padStart(6,'0')+' '+(d.nombre||(c&&c.name)||''));
 }
 /* ---- PDF de la ficha ---- */
 function pfit(s,w,size,bold){s=pdfClean(s);if(pdfW(s,size,bold)<=w)return s;while(s.length>1&&pdfW(s+'...',size,bold)>w)s=s.slice(0,-1);return s+'...'}
@@ -1436,7 +1489,7 @@ ${c.ant?`<div class="card" style="margin:8px 0"><div class="sub">Antecedentes</d
 ${b>0.004?`<div class="card" style="margin:8px 0;text-align:center"><div class="sub">Saldo pendiente</div><div class="big neg">${money(b)}</div></div>`:''}
 ${e?`<div class="card" style="margin:8px 0"><div class="sub">Última receta · ${esc(e.date)}</div><div>OD: ${esc(rxEye(e.od))}</div><div>OI: ${esc(rxEye(e.oi))}</div>${e.nxd?`<div class="sub">Próximo control: ${esc(e.nxd)}</div>`:''}</div>`:''}
 <button class="btn" data-a="exnew" data-v="${id}">Nuevo examen de la vista</button><div style="height:8px"></div>
-<button class="btn sec" data-a="hcpdf" data-v="${id}">📄 Historia clínica (PDF)</button><div style="height:8px"></div>
+<button class="btn sec" data-a="hcpdf" data-v="${id}">📄 Historia clínica (PDF)</button><div style="height:8px"></div><button class="btn sec" data-a="appdf" data-v="${id}">🕶️ Formato aro propio (PDF)</button><div style="height:8px"></div>
 <div class="row"><button class="btn sec sp" data-a="cinew" data-v="${id}">Agendar cita</button><button class="btn sec sp" data-a="optvender" data-v="${id}">Vender</button></div><div style="height:8px"></div>
 <button class="btn ghost" data-a="patedit" data-v="${id}">Editar datos del paciente</button>
 <div class="top" style="padding:12px 0 4px"><h1 style="font-size:15px">Historial de exámenes</h1></div>
@@ -1702,6 +1755,7 @@ save('contacts');UI.otab='cita';closeSheet();go('opt');toast('Cita guardada');
 cistat(el){const c=S.contacts.find(c=>c.id===el.dataset.v),ci=c.citas.find(x=>x.id===el.dataset.i);ci.st=el.dataset.s;save('contacts');render()},
 exedit(el){exForm(el.dataset.v,el.dataset.i)},
 expdf(el){toast('Generando PDF…');pdfReceta(el.dataset.v,el.dataset.i).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
+appdf(el){toast('Generando formato…');const c=S.contacts.find(c=>c.id===el.dataset.v),fl=c&&(c.fichas||[]).slice().sort((a,b)=>b.t-a.t)[0];pdfAroPropio(c?c.id:null,el.dataset.i||(fl&&fl.id)||null).catch(e=>{console.error(e);toast('No se pudo generar')})},
 hcpdf(el){toast('Generando PDF…');pdfHistoria(el.dataset.v).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 blancopdf(){pdfFicha(null,null).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 rcform(el){reciboForm(el.dataset.v)},

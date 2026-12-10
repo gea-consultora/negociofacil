@@ -1,8 +1,8 @@
 {
- "version": "2.1.0.0",
+ "version": "2.2.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Historial clínico: nuevo apartado 'Aro de formato propio' (aro del paciente o receta externa) con descripción del aro y aviso de que no se cubre garantía, con firma del paciente",
-  "La orden de laboratorio indica cuando el aro es propio del paciente"
+  "Nuevo 'Formato Aro propio' en PDF con numeración, datos del paciente, observaciones del aro y del lente, dibujo para marcar daños, aviso de riesgos y recetas propias, y firmas",
+  "Se genera desde la ficha del paciente o en blanco desde Historial clínico"
  ]
 }
