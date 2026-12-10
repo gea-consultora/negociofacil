@@ -59,6 +59,9 @@ nav button span{font-size:20px}
 nav button span .ii svg{width:23px;height:23px}
 .empty .e{color:var(--mut)}.empty .e .ii svg{width:44px;height:44px;stroke-width:1.5}
 .big .ii svg,.top h1 .ii svg{width:1.1em;height:1.1em}
+table.rxt{border-collapse:collapse;width:100%;min-width:400px}.rxt th{font-size:11px;color:var(--mut);font-weight:700;padding:2px}.rxt td{padding:2px}.rxt input{padding:7px 3px;font-size:13px;text-align:center;width:100%}
+.pgt{font-weight:800;color:var(--pri);padding:4px 16px 0;text-transform:uppercase;font-size:12px;letter-spacing:1px}
+.ckl{display:flex;align-items:center;gap:6px;font-size:14px;margin:4px 12px 4px 0}.ckl input{width:auto}
 body[data-tema=distribuidora] .ii svg{stroke-width:2.25}
 body[data-tema=optica] .ii svg{stroke-width:1.5}
 body[data-tema=optica] .ic{border-radius:10px;background:transparent;border:1px solid var(--line)}
@@ -105,7 +108,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='1.2.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='1.3.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -264,23 +267,24 @@ const e=L.find(l=>l.pid===p.id);
 if(e)e.qty++;else L.push({pid:p.id,name:p.name,price,cost:p.cost||0,qty:1,track:p.track!==false});
 saveCart();
 }
-function reprice(){for(const l of lines()){const p=S.products.find(p=>p.id===l.pid);if(p)l.price=tierPrice(p,UI.cart.cust)}saveCart()}
+function reprice(){for(const l of lines()){const p=S.products.find(p=>p.id===l.pid);if(p&&!l.fixed)l.price=tierPrice(p,UI.cart.cust)}saveCart()}
 const subtotal=()=>lines().reduce((s,l)=>s+l.qty*l.price,0);
 const cartCount=()=>lines().reduce((s,l)=>s+l.qty,0);
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2400)}
 function sheet(h){$('#sheet').innerHTML='<div class="hd"></div>'+h;$('#ov').classList.add('on')}
 function closeSheet(){$('#ov').classList.remove('on');$('#sheet').innerHTML=''}
-function go(v){UI.view=v;render();window.scrollTo(0,0)}
+function go(v){UI.hcLive=false;UI.view=v;render();window.scrollTo(0,0)}
 function empty(e,t,btn){return`<div class="empty"><div class="e">${e}</div><p>${t}</p>${btn||''}</div>`}
 function copy(txt){
 try{navigator.clipboard.writeText(txt).then(()=>toast('Copiado'),()=>toast('No se pudo copiar'))}catch(e){toast('No se pudo copiar')}
 }
 function render(){
+if(UI.view==='hcform'&&UI.hcLive&&S.biz&&!UI.auth)return;
 applyBrand();document.body.dataset.tema=(S.biz&&S.biz.type)||'';
 if(!UI.loaded){$('#app').innerHTML='<div class="empty"><div class="e">⏳</div><p>Cargando tu negocio…</p></div>';$('#nav').innerHTML='';return}
 if(UI.auth){$('#nav').innerHTML='';$('#app').innerHTML=vAuth();return}
 if(!S.biz){$('#nav').innerHTML='';$('#app').innerHTML=vOnboard();return}
-const V={home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,mov:vMov,caja:vCaja,rep:vRep,mesas:vMesas,pedidos:vPedidos,ajustes:vAjustes};
+const V={home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,mesas:vMesas,pedidos:vPedidos,ajustes:vAjustes};
 $('#app').innerHTML=(V[UI.view]||vHome)();
 const items=[['home','🏠','Inicio'],['pos','🛒','Vender'],['inv','📦','Productos'],['cuentas','👥','Cuentas'],['mas','☰','Más']];
 $('#nav').innerHTML=items.map(i=>`<button class="${UI.view===i[0]?'on':''}" data-a="go" data-v="${i[0]}"><span>${i[1]}</span>${i[2]}</button>`).join('');
@@ -327,7 +331,7 @@ const low=S.products.filter(p=>p.track!==false&&p.stock<=p.min).length;
 const pedP=S.orders.filter(o=>o.status==='pendiente'||o.status==='listo').length;
 const mv=txRange(addDays(t,-30),t).slice(0,5);
 const acts=[['pos','🛒','Vender'],['gasto','💸','Gasto']];
-if(has('optica'))acts.unshift(['opt','👓','Pacientes']);
+if(has('optica')){acts.unshift(['opt','👓','Pacientes']);acts.unshift(['hc','🗂️','Historial']);}
 if(has('mesas'))acts.push(['mesas','🪑','Mesas']);
 if(has('pedidos'))acts.push(['pedidos','📋','Pedidos']);
 acts.push(['cuentas','🤝','Cobrar']);
@@ -383,7 +387,7 @@ function cartSheet(){
 const L=lines(),tb=curTable();
 const custSel=`<label>Cliente (opcional${has('fiado')?', necesario para fiado':''})</label><select data-i="cust"><option value="">Consumidor final</option>${S.contacts.filter(c=>c.kind==='cliente').map(c=>`<option value="${c.id}" ${UI.cart.cust===c.id?'selected':''}>${esc(c.name)}${c.tier==='mayorista'?' (mayorista)':''}</option>`).join('')}</select>`;
 sheet(`<h2>${tb?esc(tb.name)+' · ':''}Carrito</h2>
-${L.length?L.map((l,i)=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="sp"><b>${esc(l.name)}</b><div class="sub">${money(l.price)} c/u</div></div><div class="qty"><button data-a="dec" data-v="${i}">−</button><b>${l.qty}</b><button data-a="inc" data-v="${i}">+</button></div><b style="min-width:70px;text-align:right">${money(l.qty*l.price)}</b></div>`).join(''):empty('🛒','Carrito vacío')}
+${L.length?L.map((l,i)=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="sp"><b>${esc(l.name)}</b><button class="btn sm ghost" style="padding:2px 8px;margin-top:2px" data-a="lprice" data-v="${i}">${money(l.price)} c/u ✎</button></div><div class="qty"><button data-a="dec" data-v="${i}">−</button><b>${l.qty}</b><button data-a="inc" data-v="${i}">+</button></div><b style="min-width:70px;text-align:right">${money(l.qty*l.price)}</b></div>`).join(''):empty('🛒','Carrito vacío')}
 ${custSel}
 <div class="row" style="margin:14px 0 10px"><b class="sp" style="font-size:18px">Subtotal</b><b style="font-size:20px">${money(subtotal())}</b></div>
 ${L.length?`<button class="btn" data-a="ck">Cobrar</button><div style="height:8px"></div>
@@ -594,7 +598,7 @@ sheet(`<h2>${m.ic} ${esc(m.t)}</h2><div class="sub">${new Date(x.t).toLocaleStri
 <div class="card" style="margin:10px 0">${det||''}${x.disc>0?`<div class="row"><span class="sp">Descuento</span><span>−${money(x.disc)}</span></div>`:''}${x.tip>0?`<div class="row"><span class="sp">Propina</span><span>${money(x.tip)}</span></div>`:''}${x.note?`<div class="sub">${esc(x.note)}</div>`:''}
 <div class="row" style="margin-top:6px"><b class="sp">Total</b><b>${money(x.total)}</b></div></div>
 ${x.type==='sale'?`<button class="btn sec" data-a="rcpt" data-v="${x.id}">Ver / enviar recibo</button><div style="height:8px"></div>`:''}
-<button class="btn red" data-a="void" data-v="${x.id}">Anular movimiento</button>`);
+${x.type!=='sale'?`<button class="btn sec" data-a="mvedit" data-v="${x.id}">Editar monto y nota</button><div style="height:8px"></div>`:''}<button class="btn red" data-a="void" data-v="${x.id}">Anular movimiento</button>`);
 }
 function voidTx(id){
 for(const d in S.tx){
@@ -664,7 +668,7 @@ sheet(`<h2>Guardar como pedido</h2>
 }
 function vMas(){
 const it=[['mov','🧾','Movimientos','Ventas, gastos, compras y abonos'],['caja','💵','Caja','Abrir y cerrar turno'],['rep','📊','Reportes','Ventas, utilidad y más vendidos']];
-if(has('optica'))it.unshift(['opt','👓','Clínica óptica','Pacientes, exámenes, recetas y citas']);
+if(has('optica')){it.unshift(['opt','👓','Clínica óptica','Pacientes, citas y controles']);it.unshift(['hc','🗂️','Historial clínico','Ficha de examen visual (2 caras) y PDF']);}
 if(has('mesas'))it.push(['mesas','🪑','Mesas y comandas','Órdenes por mesa']);
 if(has('pedidos'))it.push(['pedidos','📋','Pedidos','Domicilios, preventas y encargos']);
 if(has('compras'))it.push(['compra','🚛','Registrar compra','Abastece tu inventario']);
@@ -735,9 +739,10 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 x:'<path d="M6 6l12 12M18 6L6 18"/>',
 right:'<path d="M5 12h14M13 6l6 6-6 6"/>',
 edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+folder:'<path d="M3 6h6l2 2h10v11H3z"/>',
 factory:'<rect x="5" y="3" width="14" height="18"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/>'
 };
-const EMO={'🏠':'home','🛒':'cart','📦':'box','👥':'users','🤝':'users','👤':'user','☰':'menu','🏪':'store','🍽':'utensils','🍴':'utensils','🚚':'truck','🚛':'truck','💈':'brief','👁':'eye','👓':'glasses','💵':'cash','💸':'down','🧾':'receipt','📊':'chart','🪑':'table','📋':'clip','⚙':'sliders','🔑':'key','📅':'cal','✅':'ok','⚠':'warn','📄':'file','⬆':'up','✨':'star','☁':'cloud','🔍':'search','🖼':'image','⏳':'clock','✕':'x','→':'right','📝':'edit','🏭':'factory','👋':''};
+const EMO={'🏠':'home','🛒':'cart','📦':'box','👥':'users','🤝':'users','👤':'user','☰':'menu','🏪':'store','🍽':'utensils','🍴':'utensils','🚚':'truck','🚛':'truck','💈':'brief','👁':'eye','👓':'glasses','💵':'cash','💸':'down','🧾':'receipt','📊':'chart','🪑':'table','📋':'clip','⚙':'sliders','🔑':'key','📅':'cal','✅':'ok','⚠':'warn','📄':'file','⬆':'up','✨':'star','☁':'cloud','🔍':'search','🖼':'image','⏳':'clock','✕':'x','→':'right','📝':'edit','🏭':'factory','🗂':'folder','👋':''};
 const ER=new RegExp('('+Object.keys(EMO).join('|')+')️?','g'),ET=new RegExp('('+Object.keys(EMO).join('|')+')');
 function svgIcon(n){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+(P[n]||'')+'</svg>'}
 function iconizeText(n){
@@ -809,19 +814,19 @@ if(!L.length)return ok(null);
 const far=(a,b)=>{const A=hexRgb(a),B2=hexRgb(b);return Math.hypot(A[0]-B2[0],A[1]-B2[1],A[2]-B2[2])>.35};
 ok({p:L[0],s:L.slice(1).find(x=>far(x,L[0]))||null})};im.onerror=()=>ok(null);im.src=u})}
 function bizLine(){const b=S.biz;return[b.addr,b.tel&&('Tel. '+b.tel),b.nit&&('NIT '+b.nit)].filter(Boolean).join('  ·  ')}
-async function nuevoPdf(titulo,sub){
+async function nuevoPdf(titulo,sub,compacto){
 const C=brandColors(),logo=await jpegFromDataUrl(S.biz.logo);
 const p=new Pdf({c1:C.c1,c2:C.c2,acc:C.acc,logo,header:(p,n)=>{
  if(n===1){
-  p.rect(0,0,p.W,86,C.c1);if(C.acc)p.rect(0,86,p.W,4,C.acc);
+  const BH=compacto?66:86;p.rect(0,0,p.W,BH,C.c1);if(C.acc)p.rect(0,BH,p.W,3,C.acc);
   let x=p.M;
-  if(logo){const s=56,sc=Math.min(s/logo.w,s/logo.h),w=logo.w*sc,h=logo.h*sc;p.rect(x-3,15,s+6,s+6,'#ffffff');p.image(logo,x+(s-w)/2,18+(s-h)/2,w,h);x+=s+16}
-  p.text(S.biz.name,x,38,{size:17,bold:1,color:'#ffffff'});
-  const bl=bizLine();if(bl)p.text(bl,x,54,{size:8,color:'#ffffff'});
-  if(S.biz.branch)p.text('Sucursal '+S.biz.branch,x,66,{size:8,color:'#ffffff'});
+  if(logo){const s=compacto?44:56,sc=Math.min(s/logo.w,s/logo.h),w=logo.w*sc,h=logo.h*sc,t0=compacto?10:15;p.rect(x-3,t0,s+6,s+6,'#ffffff');p.image(logo,x+(s-w)/2,t0+3+(s-h)/2,w,h);x+=s+16}
+  const o=compacto?-6:0;p.text(S.biz.name,x,38+o,{size:17,bold:1,color:'#ffffff'});
+  const bl=bizLine();if(bl)p.text(bl,x,52+o,{size:8,color:'#ffffff'});
+  if(S.biz.branch)p.text('Sucursal '+S.biz.branch,x,63+o,{size:8,color:'#ffffff'});
   p.text(titulo,p.W-p.M,38,{size:13,bold:1,color:'#ffffff',align:'right'});
   if(sub)p.text(sub,p.W-p.M,54,{size:9,color:'#ffffff',align:'right'});
-  p.y=106;
+  p.y=compacto?80:106;
  }else{p.rect(0,0,p.W,26,C.c1);p.text(S.biz.name+' · '+titulo,p.M,17,{size:9,bold:1,color:'#ffffff'});p.y=46}
 }});
 return p;
@@ -918,6 +923,115 @@ pieDoc(p,S.biz.name);
 return entregarPdf(p.build(),(x.type==='payment'?'Abono ':'Recibo ')+x.n);
 }
 
+/* ===== Historial clínico (formato de 2 caras, llenable y exportable a PDF) ===== */
+const RXC=[['esf','ESF'],['cyl','CYL'],['eje','EJE'],['av','A.V.'],['add','ADD'],['av2','A.V.']];
+const HC=[
+{k:'f',title:'Datos del paciente',rows:[[['fecha','Fecha','date'],['sucursal','Sucursal']],[['nombre','Nombre']],[['tel','Teléfono'],['cel','Celular']],[['edad','Edad'],['nac','Fecha de nacimiento','date']],[['ocu','Ocupación']],[['esfv','Esfuerzo visual']],[['ult','Último control ocular']],[['mot','Motivo de la consulta']]]},
+{k:'yn',items:[['m40','Mayor de 40 años','c'],['hta','Hipertenso','s'],['dia','Diabético','s']]},
+{k:'f',rows:[[['ant','ANT (antecedentes)']]]},
+{k:'av',title:'Agudeza visual',id:'av'},
+{k:'rx',title:'RX en uso',id:'ru'},
+{k:'f',rows:[[['tlu','Tipo de lente']]]},
+{k:'f',bar:'OFTALMOSCOPÍA',rows:[[['oft_od','OD'],['oft_oi','OI']],[['oft_exc_od','Exc.'],['oft_exc_oi','Exc.']],[['oft_bor_od','Bordes'],['oft_bor_oi','Bordes']],[['oft_pap_od','Papila'],['oft_pap_oi','Papila']],[['oft_rav_od','RA/V'],['oft_rav_oi','RA/V']],[['oft_mac_od','Mácula'],['oft_mac_oi','Mácula']],[['oft_obs','Observaciones']]]},
+{k:'f',bar:'BIOMICROSCOPÍA',rows:[[['bio_od','OD'],['bio_oi','OI']],[['cv6','Convertest 6 MP'],['cv40','40 CM']],[['ppc_or','PPC OR'],['ppc_luz','LUZ']],[['vcolor','Visión de color'],['estereo','Estereopsis']]]},
+{pg:2},
+{k:'rx',title:'Retinoscopía',id:'rt',extra:['rt_tipo','Tipo']},
+{k:'rx',title:'Subjetivo y afinación',id:'su'},
+{k:'rx',title:'RX final',id:'rf'},
+{k:'f',rows:[[['dp','DP'],['dnp_od','DNP OD'],['dnp_oi','DNP OI']],[['af','AF'],['aro','Código de aro']],[['dtrab','Distancia de trabajo']]]},
+{k:'chk',bar:'TIPO DE LENTE',groups:[['',[['tl_vs','VS'],['tl_vsd','VS Digital'],['tl_prog','Progresivo'],['tl_bif','Bifocal']]]]},
+{k:'chk',bar:'MATERIAL',groups:[['',[['mat_pol','Policarbonato'],['mat_tl','Thin & Lite'],['mat_cr','CR39'],['mat_vi','Vidrio']]]]},
+{k:'chk',bar:'TRATAMIENTO / PELÍCULA',groups:[['Antirreflejo',[['ar_clear','Clear'],['ar_plus','Clear Plus']]],['Spektra',[['sp_luz','Luz azul']]],['Fotocromático',[['fo_br','BR'],['fo_gray','Gray'],['fo_green','Green']]],['Polarizado',[['po_br','BR'],['po_gray','Gray'],['po_green','Green']]]]},
+{k:'f',rows:[[['tinte','Tinte (color)']]]},
+{k:'chk',bar:'PRÓXIMO CONTROL OCULAR',groups:[['',[['pc6','6 meses'],['pc12','1 año']]]]},
+{k:'f',rows:[[['remi','Remisión oftalmológica'],['dx','DX']],[['obs','Observaciones']],[['optometra','Nombre del optómetra']]]}
+];
+const HC_REQ=[['fecha','Fecha'],['nombre','Nombre'],['mot','Motivo de la consulta'],['rf_od_esf','RX final OD (ESF)'],['rf_oi_esf','RX final OI (ESF)'],['optometra','Nombre del optómetra']];
+const hcMiss=d=>HC_REQ.filter(r=>!String(d[r[0]]||'').trim()).map(r=>r[1]);
+function hcFormHtml(d){
+const v=k=>esc(d[k]==null?'':d[k]);
+const inp=(f)=>`<div class="sp"><label>${f[1]}</label><input data-h="${f[0]}" ${f[2]==='date'?'type="date"':''} value="${v(f[0])}"></div>`;
+const rxT=(id,extra)=>`<div style="overflow-x:auto"><table class="rxt"><tr><th></th>${RXC.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${['od','oi'].map(o=>`<tr><td><b>${o.toUpperCase()}</b></td>${RXC.map(c=>`<td><input data-h="${id}_${o}_${c[0]}" value="${v(id+'_'+o+'_'+c[0])}"></td>`).join('')}</tr>`).join('')}</table></div>`+(extra?`<label>${extra[1]}</label><input data-h="${extra[0]}" value="${v(extra[0])}">`:'');
+const ck=(id,l)=>`<label class="ckl"><input type="checkbox" data-h="${id}" ${d[id]?'checked':''}> ${l}</label>`;
+let out='<div class="pgt">Cara 1</div>';
+for(const b of HC){
+ if(b.pg){out+=`<div class="pgt" style="margin-top:18px">Cara 2</div>`;continue}
+ let h='';
+ if(b.k==='f')h=(b.bar||b.title?`<b>${b.bar||b.title}</b>`:'')+b.rows.map(r=>`<div class="row">${r.map(inp).join('')}</div>`).join('');
+ else if(b.k==='yn')h=`<div class="row" style="flex-wrap:wrap">${b.items.map(i=>i[2]==='c'?ck(i[0],i[1]):`<div class="sp" style="min-width:140px"><label>${i[1]}</label><select data-h="${i[0]}"><option value="">—</option><option ${d[i[0]]==='Sí'?'selected':''}>Sí</option><option ${d[i[0]]==='No'?'selected':''}>No</option></select></div>`).join('')}</div>`;
+ else if(b.k==='av')h=`<b>${b.title}</b><div style="overflow-x:auto"><table class="rxt"><tr><th></th><th>O.D.</th><th>O.I.</th><th>A.O.</th></tr>${[['vl','VL SC'],['vp','VP SC']].map(r=>`<tr><td><b>${r[1]}</b></td>${['od','oi','ao'].map(o=>`<td><input data-h="av_${r[0]}_${o}" value="${v('av_'+r[0]+'_'+o)}"></td>`).join('')}</tr>`).join('')}</table></div>`;
+ else if(b.k==='rx')h=`<b>${b.title}</b>`+rxT(b.id,b.extra);
+ else if(b.k==='chk')h=`<b>${b.bar}</b>`+b.groups.map(g=>`${g[0]?`<div class="sub" style="margin-top:6px">${g[0]}</div>`:''}<div class="row" style="flex-wrap:wrap">${g[1].map(o=>ck(o[0],o[1])).join('')}</div>`).join('');
+ out+=`<div class="card" style="margin:8px 0">${h}</div>`;
+}
+return out;
+}
+function hcCollect(){const d={};document.querySelectorAll('[data-h]').forEach(e=>{d[e.dataset.h]=e.type==='checkbox'?e.checked:e.value.trim()});return d}
+function vHC(){
+const L=[];S.contacts.forEach(c=>(c.fichas||[]).forEach(f=>L.push({c,f})));
+const q=(UI.hq||'').toLowerCase();
+const R=L.filter(x=>!q||x.c.name.toLowerCase().includes(q)).sort((a,b)=>(b.f.d.fecha||'').localeCompare(a.f.d.fecha||'')||b.f.t-a.f.t);
+return`<div class="top"><div class="sp"><h1>🗂️ Historial clínico</h1><div class="sub">Fichas de examen visual de sus pacientes</div></div></div>
+<div class="pad"><input id="hq" data-i="hq" placeholder="Buscar paciente…" value="${esc(UI.hq||'')}"></div>
+<div class="pad"><button class="btn sec" data-a="fhblank">📄 Formato en blanco para imprimir (PDF)</button></div>
+${R.length?`<div class="card pad0">${R.map(({c,f})=>{const m=hcMiss(f.d);return`<button class="li" data-a="fhopen" data-v="${c.id}" data-i="${f.id}"><div class="ic">📋</div><div class="sp"><b>${esc(c.name)}</b><div class="sub">${esc(f.d.fecha||'')}${f.d.mot?' · '+esc(f.d.mot):''}</div></div><span class="tag ${m.length?'a':''}">${m.length?'Incompleta':'Completa'}</span></button>`}).join('')}</div>`:empty('🗂️','Aún no hay fichas. Cree la primera con el botón de abajo.','')}
+<button class="fab" data-a="fhnew">+ Nueva ficha</button>`;
+}
+function vHCForm(){
+const f=UI.hcf,c=f.cid?S.contacts.find(c=>c.id===f.cid):null,d=f.d;
+const pats=optPac().sort((a,b)=>a.name.localeCompare(b.name));
+return`<div class="top"><button class="btn sm ghost" data-a="fhback">‹</button><div class="sp"><h1>Ficha clínica</h1><div class="sub" id="hcpct"></div></div></div>
+<div class="card"><label style="margin-top:0">Paciente</label><select id="hc_pat"><option value="">— Paciente nuevo (llene el nombre abajo) —</option>${pats.map(p=>`<option value="${p.id}" ${c&&c.id===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+${hcFormHtml(d)}
+<div class="pad" style="padding-bottom:110px"><button class="btn" data-a="fhsave" data-pdf="0">Guardar ficha</button><div style="height:8px"></div><button class="btn sec" data-a="fhsave" data-pdf="1">Guardar y generar PDF</button>${f.fid?`<div style="height:8px"></div><button class="btn red" data-a="fhdel">Eliminar ficha</button>`:''}</div>`;
+}
+function hcUpdPct(){const el=$('#hcpct');if(!el)return;const m=hcMiss(hcCollect());el.textContent=m.length?'Faltan: '+m.join(', '):'✅ Ficha completa';}
+/* ---- PDF de la ficha ---- */
+function pfit(s,w,size,bold){s=pdfClean(s);if(pdfW(s,size,bold)<=w)return s;while(s.length>1&&pdfW(s+'...',size,bold)>w)s=s.slice(0,-1);return s+'...'}
+function pbar(p,t){p.need(18);p.rect(p.M,p.y+2,p.W-2*p.M,14,p.c1);p.text(t,p.W/2,p.y+12.5,{size:8,bold:1,color:'#ffffff',align:'center'});p.y+=19}
+function pfila(p,row,d){
+const tw=p.W-2*p.M,sum=row.length;let x=p.M;
+const single=row.length===1,val=String(d[row[0][0]]||'');
+if(single&&pdfW(pdfClean(val),9.5,1)>tw-8){const ls=p.wrap(val,tw-8,9.5,1);p.need(10+ls.length*11);p.text(row[0][1],x,p.y+7,{size:6.5,color:'#666666'});ls.forEach((l,i)=>{p.text(l,x,p.y+15+i*11,{size:9,bold:1});p.line(x,p.y+17+i*11,x+tw-8,p.y+17+i*11,'#bbbbbb',.5)});p.y+=8+ls.length*11;return}
+p.need(19);
+row.forEach(f=>{const w=tw/sum;p.text(f[1],x,p.y+7,{size:6.5,color:'#666666'});p.text(pfit(String(d[f[0]]||''),w-12,9,1),x,p.y+15,{size:9,bold:1});p.line(x,p.y+16.5,x+w-8,p.y+16.5,'#bbbbbb',.5);x+=w});
+p.y+=19;
+}
+function ptabla(p,heads,rows){
+const W=p.W-2*p.M,f=56,rest=(W-f)/(heads.length-1),rh=15;p.need(rh*(rows.length+1)+4);
+p.rect(p.M,p.y,W,rh,p.c2);
+heads.forEach((h,i)=>{if(i)p.text(h,p.M+f+rest*(i-1)+rest/2,p.y+10.5,{size:7.5,bold:1,color:p.c1,align:'center'})});
+const y0=p.y;p.y+=rh;
+rows.forEach(r=>{r.forEach((c,i)=>{if(!i)p.text(c,p.M+6,p.y+10.5,{size:8.5,bold:1,color:p.c1});else p.text(pfit(String(c||''),rest-4,9,0),p.M+f+rest*(i-1)+rest/2,p.y+10.5,{size:9,align:'center'})});p.line(p.M,p.y+rh,p.M+W,p.y+rh,'#bbbbbb',.5);p.y+=rh});
+p.line(p.M,y0,p.M,p.y,'#bbbbbb',.5);p.line(p.M+W,y0,p.M+W,p.y,'#bbbbbb',.5);
+for(let i=0;i<heads.length-1;i++){const x=p.M+f+rest*i;p.line(x,y0,x,p.y,'#dddddd',.4)}
+p.gap(2);
+}
+function pchk(p,x,y,lab,on,size){p.box(x,y-7,8,8,'#555555',.7);if(on){p.line(x+1,y-6,x+7,y,'#111111',1);p.line(x+7,y-6,x+1,y,'#111111',1)}p.text(lab,x+12,y,{size:size||8.5})}
+async function pdfFicha(cid,fid){
+const c=cid?S.contacts.find(c=>c.id===cid):null,f=c&&fid?(c.fichas||[]).find(x=>x.id===fid):null,d=f?f.d:{};
+const p=await nuevoPdf('HISTORIAL CLÍNICO',d.fecha||'Formato en blanco',true);
+for(const b of HC){
+ if(b.pg){p.newPage();continue}
+ if(b.k==='f'){if(b.title){p.need(16);p.text(b.title,p.M,p.y+9,{size:9,bold:1,color:p.c1});p.y+=12}if(b.bar)pbar(p,b.bar);b.rows.forEach(r=>pfila(p,r,d))}
+ else if(b.k==='yn'){p.need(20);let x=p.M;const y=p.y+12;
+  b.items.forEach(i=>{if(i[2]==='c'){pchk(p,x,y,i[1],!!d[i[0]],9);x+=150}else{p.text(i[1],x,y,{size:9,bold:1});const w=pdfW(i[1],9,1)+8;pchk(p,x+w,y,'Sí',d[i[0]]==='Sí',9);pchk(p,x+w+34,y,'No',d[i[0]]==='No',9);x+=w+80}});p.y+=19}
+ else if(b.k==='av'){p.need(18);p.text(b.title,p.M,p.y+9,{size:9,bold:1,color:p.c1});p.y+=12;ptabla(p,['','O.D.','O.I.','A.O.'],[['VL  SC',d.av_vl_od,d.av_vl_oi,d.av_vl_ao],['VP  SC',d.av_vp_od,d.av_vp_oi,d.av_vp_ao]])}
+ else if(b.k==='rx'){p.need(18);p.text(b.title,p.M,p.y+9,{size:9,bold:1,color:p.c1});if(b.extra&&d[b.extra[0]])p.text('('+b.extra[1]+': '+d[b.extra[0]]+')',p.M+pdfW(b.title,9,1)+8,p.y+9,{size:8});p.y+=12;
+  ptabla(p,['',...RXC.map(c=>c[1])],['od','oi'].map(o=>[o.toUpperCase(),...RXC.map(c=>d[b.id+'_'+o+'_'+c[0]])]))}
+ else if(b.k==='chk'){pbar(p,b.bar);const tw=p.W-2*p.M,gw=tw/b.groups.length;p.need(30);const y=p.y;
+  b.groups.forEach((g,gi)=>{let x=p.M+gi*gw+4;if(g[0])p.text(g[0],x,y+6,{size:7.5,bold:1,color:p.c1});let yy=y+(g[0]?20:12);const n=g[1].length,ow=(gw-8)/Math.max(n,1);
+   g[1].forEach((o,oi)=>pchk(p,x+oi*ow,yy,o[1],!!d[o[0]],8))});
+  p.y+=30}
+}
+// firmas
+p.need(48);p.gap(26);const w=(p.W-2*p.M-40)/3;
+[['Firma del optómetra'],['Firma del paciente (PX)'],['Sello']].forEach((t,i)=>{const x=p.M+i*(w+20);p.line(x,p.y,x+w,p.y,'#444444',.6);p.text(t[0],x+w/2,p.y+10,{size:7.5,align:'center',color:'#555555'})});
+p.y+=16;p.para('Este es un documento legal. Favor llenar todos los espacios.',{size:7.5,color:'#777777'});
+pieDoc(p,S.biz.name+' · Historial clínico'+(c?' de '+c.name:''));
+return entregarPdf(p.build(),c?'Historial clinico '+c.name+' '+(d.fecha||''):'Historial clinico en blanco');
+}
+
 /* ===== Clínica óptica (pacientes, exámenes, recetas, citas, controles) =====
    Se guarda dentro de 'contacts' (cada paciente es un cliente con exams[] y citas[]), sin cambiar el servidor. */
 const BRANCHES=['Retalhuleu','Santa Lucía Cotzumalguapa'];
@@ -947,7 +1061,7 @@ const q=(UI.oq||'').toLowerCase();
 const L=pac.filter(c=>!q||(c.name+' '+(c.phone||'')).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
 body=`<div class="pad"><input id="oq" data-i="oq" placeholder="Buscar paciente por nombre o teléfono…" value="${esc(UI.oq||'')}"></div>`+
 (L.length?`<div class="card pad0">${L.map(c=>{const e=lastExam(c);return`<button class="li" data-a="opac" data-v="${c.id}"><div class="ic">👤</div><div class="sp"><b>${esc(c.name)}</b><div class="sub">${esc(c.phone||'Sin teléfono')}${e?' · último examen '+esc(e.date):' · sin examen'}</div></div>›</button>`}).join('')}</div>`:empty('👓','Aún no hay pacientes. Registra el primero.',''))+
-`<button class="fab" data-a="pnew">+ Paciente</button>`;
+`<button class="fab" data-a="patnew">+ Paciente</button>`;
 }else if(tab==='cita'){
 body=pend.length?pend.map(({c,ci})=>`<div class="card"><div class="row"><b class="sp">${esc(c.name)}</b><b class="${ci.date===t?'warn':''}">${ci.date===t?'HOY':esc(ci.date)} ${esc(ci.time||'')}</b></div>
 <div class="sub">${esc(ci.mot||'')}${ci.branch?' · '+esc(ci.branch):''}${ci.note?' · '+esc(ci.note):''}</div>
@@ -970,7 +1084,7 @@ sheet(`<h2>${c.id?'Editar':'Nuevo'} paciente</h2>
 <label>Dirección</label><input id="f_addr" value="${esc(c.addr||'')}">
 <label>NIT (para factura)</label><input id="f_nit" value="${esc(c.nit||'')}">
 <label>Antecedentes (diabetes, presión, alergias, cirugías…)</label><textarea id="f_ant" rows="2">${esc(c.ant||'')}</textarea>
-<div style="height:14px"></div><button class="btn" data-a="patsave" data-v="${c.id||''}">Guardar</button>${c.id?`<div style="height:8px"></div><button class="btn red" data-a="pdel" data-v="${c.id}">Eliminar paciente y su historial</button>`:''}`);
+<div style="height:14px"></div><button class="btn" data-a="patsave" data-v="${c.id||''}">Guardar</button>${c.id?`<div style="height:8px"></div><button class="btn red" data-a="patdel" data-v="${c.id}">Eliminar paciente y su historial</button>`:''}`);
 }
 function optSheet(id){
 const c=S.contacts.find(c=>c.id===id);if(!c)return;
@@ -983,7 +1097,7 @@ ${e?`<div class="card" style="margin:8px 0"><div class="sub">Última receta · $
 <button class="btn" data-a="exnew" data-v="${id}">Nuevo examen de la vista</button><div style="height:8px"></div>
 <button class="btn sec" data-a="hcpdf" data-v="${id}">📄 Historia clínica (PDF)</button><div style="height:8px"></div>
 <div class="row"><button class="btn sec sp" data-a="cinew" data-v="${id}">Agendar cita</button><button class="btn sec sp" data-a="optvender" data-v="${id}">Vender</button></div><div style="height:8px"></div>
-<button class="btn ghost" data-a="pedit" data-v="${id}">Editar datos del paciente</button>
+<button class="btn ghost" data-a="patedit" data-v="${id}">Editar datos del paciente</button>
 <div class="top" style="padding:12px 0 4px"><h1 style="font-size:15px">Historial de exámenes</h1></div>
 ${ex.length?`<div class="card pad0" style="margin:0">${ex.map(x=>`<button class="li" data-a="exview" data-v="${id}" data-i="${x.id}"><div class="ic">👁️</div><div class="sp"><b>${esc(x.date)}</b><div class="sub">${esc(x.dx||x.mot||'Examen')}${x.branch?' · '+esc(x.branch):''}</div></div>›</button>`).join('')}</div>`:'<p class="sub">Sin exámenes todavía.</p>'}
 ${ci.length?`<div class="top" style="padding:12px 0 4px"><h1 style="font-size:15px">Citas</h1></div><div class="card pad0" style="margin:0">${ci.map(x=>`<button class="li" data-a="ciedit" data-v="${id}" data-i="${x.id}"><div class="ic">📅</div><div class="sp"><b>${esc(x.date)} ${esc(x.time||'')}</b><div class="sub">${esc(x.mot||'')} · ${esc(x.st)}</div></div>›</button>`).join('')}</div>`:''}`);
@@ -1210,8 +1324,8 @@ pusup(el){PU.sup=el.value}
 Object.assign(A,{
 otab(el){UI.otab=el.dataset.v;render()},
 opac(el){optSheet(el.dataset.v)},
-pnew(){patForm(null)},
-pedit(el){patForm(S.contacts.find(c=>c.id===el.dataset.v))},
+patnew(){patForm(null)},
+patedit(el){patForm(S.contacts.find(c=>c.id===el.dataset.v))},
 patsave(el){
 const name=$('#f_name').value.trim();if(!name)return toast('Escribe el nombre');
 const d={name,phone:$('#f_phone').value.trim(),nac:$('#f_nac').value,ocu:$('#f_ocu').value.trim(),addr:$('#f_addr').value.trim(),nit:$('#f_nit').value.trim(),ant:$('#f_ant').value.trim(),kind:'cliente',tier:'detalle'};
@@ -1244,11 +1358,11 @@ cistat(el){const c=S.contacts.find(c=>c.id===el.dataset.v),ci=c.citas.find(x=>x.
 exedit(el){exForm(el.dataset.v,el.dataset.i)},
 expdf(el){toast('Generando PDF…');pdfReceta(el.dataset.v,el.dataset.i).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 hcpdf(el){toast('Generando PDF…');pdfHistoria(el.dataset.v).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
-blancopdf(){pdfBlanco().catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
+blancopdf(){pdfFicha(null,null).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 recpdf(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;toast('Generando PDF…');pdfRecibo(x).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 ciedit(el){citaForm(el.dataset.v,el.dataset.i)},
 cidel(el){const c=S.contacts.find(c=>c.id===el.dataset.v);if(!confirm('¿Eliminar esta cita?'))return;c.citas=c.citas.filter(x=>x.id!==el.dataset.i);save('contacts');closeSheet();render()},
-pdel(el){const c=S.contacts.find(c=>c.id===el.dataset.v);if(!confirm('¿Eliminar a '+c.name+' y todo su historial clínico? No se puede deshacer.'))return;S.contacts=S.contacts.filter(x=>x.id!==c.id);save('contacts');closeSheet();render()},
+patdel(el){const c=S.contacts.find(c=>c.id===el.dataset.v);if(!confirm('¿Eliminar a '+c.name+' y todo su historial clínico? No se puede deshacer.'))return;S.contacts=S.contacts.filter(x=>x.id!==c.id);save('contacts');closeSheet();render()},
 idsave(){
 const b=S.biz;['addr','tel','nit','col','dr'].forEach(k=>{const e=$('#id_'+k);if(e)b[k]=e.value.trim()});
 b.name=($('#id_name').value.trim())||b.name;
@@ -1260,6 +1374,57 @@ async brandlogo(){const c=await colorsFromLogo(S.biz.logo);if(!c)return toast('E
 optvender(el){closeSheet();UI.cart.cust=el.dataset.v;reprice();go('pos')}
 });
 Object.assign(I,{bc1(el){S.biz.brand=Object.assign({},S.biz.brand,{p:el.value});if(!(S.biz.brand.s))S.biz.brand.s=mixc(el.value,'#ffffff',.88);save('biz');applyBrand()},bc2(el){S.biz.brand=Object.assign({p:brandColors().c1},S.biz.brand,{s:el.value});save('biz');applyBrand()},oq(el){UI.oq=el.value;const p=el.selectionStart;render();const n=$('#oq');if(n){n.focus();n.setSelectionRange(p,p)}}});
+Object.assign(A,{
+fhnew(){const d={fecha:today(),sucursal:S.biz.branch||'',optometra:S.biz.dr||''};UI.hcf={cid:null,fid:null,d};UI.view='hcform';UI.hcLive=false;render();UI.hcLive=true;window.scrollTo(0,0);hcUpdPct()},
+fhopen(el){const c=S.contacts.find(c=>c.id===el.dataset.v),f=c.fichas.find(x=>x.id===el.dataset.i);UI.hcf={cid:c.id,fid:f.id,d:Object.assign({},f.d)};UI.view='hcform';UI.hcLive=false;render();UI.hcLive=true;window.scrollTo(0,0);hcUpdPct()},
+fhback(){go('hc')},
+fhblank(){pdfFicha(null,null).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
+fhdel(){const f=UI.hcf,c=S.contacts.find(c=>c.id===f.cid);if(!confirm('¿Eliminar esta ficha clínica? No se puede deshacer.'))return;c.fichas=c.fichas.filter(x=>x.id!==f.fid);save('contacts');go('hc')},
+async fhsave(el){
+const d=hcCollect(),sel=$('#hc_pat').value;
+if(!d.nombre)return toast('Escriba el nombre del paciente');
+let c=sel?S.contacts.find(c=>c.id===sel):(UI.hcf.cid?S.contacts.find(c=>c.id===UI.hcf.cid):null);
+if(d.nac&&!d.edad)d.edad=String(Math.floor((Date.now()-new Date(d.nac+'T12:00:00'))/31557600000));
+const datos={name:d.nombre,phone:d.tel||d.cel||'',nac:d.nac||'',ocu:d.ocu||''};
+if(!c){c={id:uid(),kind:'cliente',tier:'detalle',branch:S.biz.branch||null};S.contacts.push(c)}
+Object.keys(datos).forEach(k=>{if(datos[k]||k==='name')c[k]=datos[k]||c[k]});
+if(d.ant&&!c.ant)c.ant=d.ant;
+if(d.optometra)S.biz.dr=d.optometra;
+const fs=c.fichas||(c.fichas=[]);let f=UI.hcf.fid?fs.find(x=>x.id===UI.hcf.fid):null;
+if(f)f.d=d;else{f={id:uid(),t:Date.now(),d};fs.push(f)}
+UI.hcf={cid:c.id,fid:f.id,d};
+save('contacts');save('biz');
+if(el.dataset.pdf==='1'){
+ const m=hcMiss(d);
+ if(m.length&&!confirm('La ficha está incompleta. Faltan: '+m.join(', ')+'.\n\n¿Generar el PDF de todos modos?')){toast('Ficha guardada');return}
+ toast('Generando PDF…');pdfFicha(c.id,f.id).catch(e=>{console.error(e);toast('No se pudo generar el PDF')});
+}else toast('Ficha guardada');
+},
+lprice(el){const l=lines()[+el.dataset.v];sheet(`<h2>Precio de ${esc(l.name)}</h2><label>Precio por unidad</label><input id="lp_v" inputmode="decimal" value="${esc(l.price)}"><div style="height:14px"></div><button class="btn" data-a="lpricesave" data-v="${el.dataset.v}">Cambiar precio</button>`)},
+lpricesave(el){const l=lines()[+el.dataset.v],v=num($('#lp_v').value);if(v<0)return toast('Precio no válido');l.price=v;l.fixed=true;saveCart();cartSheet();render()},
+mvedit(el){
+const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;
+sheet(`<h2>Editar movimiento</h2>${x.lines&&x.lines.length?'':`<label>Monto</label><input id="me_t" inputmode="decimal" value="${esc(x.total)}">`}
+<label>Nota</label><input id="me_n" value="${esc(x.note||'')}">
+${x.type==='expense'?`<label>Categoría</label><select id="me_c">${EXP_CATS.map(c=>`<option ${x.cat===c?'selected':''}>${c}</option>`).join('')}</select>`:''}
+<div style="height:14px"></div><button class="btn" data-a="mvsave" data-v="${x.id}">Guardar cambios</button>`);
+},
+mvsave(el){
+const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;
+if($('#me_t')){const t=num($('#me_t').value);if(t<=0)return toast('Escriba el monto');x.total=t;if(x.type==='expense'||x.type==='purchase')x.rev=t}
+x.note=$('#me_n').value.trim();if($('#me_c'))x.cat=$('#me_c').value;
+save('tx_'+ymd(x.t));closeSheet();render();toast('Movimiento actualizado');
+},
+});
+Object.assign(I,{hq(el){UI.hq=el.value;const p=el.selectionStart;render();const n=$('#hq');if(n){n.focus();n.setSelectionRange(p,p)}}});
+document.addEventListener('input',e=>{if(UI.view==='hcform'&&e.target.dataset&&e.target.dataset.h)hcUpdPct()});
+document.addEventListener('change',e=>{
+if(e.target.id!=='hc_pat')return;const c=S.contacts.find(c=>c.id===e.target.value);if(!c)return;
+const set=(k,v)=>{const el=document.querySelector('[data-h="'+k+'"]');if(el&&v&&!el.value)el.value=v};
+set('nombre',c.name);set('tel',c.phone);set('nac',c.nac);set('ocu',c.ocu);set('ant',c.ant);
+if(c.nac)set('edad',String(Math.floor((Date.now()-new Date(c.nac+'T12:00:00'))/31557600000)));
+hcUpdPct();
+});
 document.addEventListener('click',e=>{
 if(e.target.id==='ov'){closeSheet();return}
 const el=e.target.closest('[data-a]');

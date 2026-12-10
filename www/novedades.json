@@ -1,11 +1,9 @@
 {
- "version": "1.2.0.0",
+ "version": "1.3.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Iconos nuevos, más modernos y profesionales, que cambian de estilo según el tipo de negocio",
-  "En la óptica el diseño es más sobrio y corporativo",
-  "Sección de clínica óptica: pacientes, exámenes, recetas, citas y controles",
-  "Historia clínica, recetas y recibos en PDF con su logo y colores",
-  "La app toma el logo y la paleta de su negocio"
+  "Nueva sección Historial clínico: ficha de examen visual de 2 caras para llenar y generar en PDF",
+  "Se corrigió la edición de productos: vuelve a poder tocar un producto para cambiar nombre y precio",
+  "Puede cambiar el precio de un artículo en el carrito, y editar monto y nota de gastos y compras"
  ]
 }

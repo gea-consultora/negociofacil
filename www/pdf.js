@@ -27,6 +27,7 @@ class Pdf{
   newPage(){this.ops=[];this.pages.push(this.ops);this.y=this.M;if(this.opt.header)this.opt.header(this,this.pages.length)}
   col(h,st){const c=hexRgb(h);return c.map(v=>v.toFixed(3)).join(' ')+(st?' RG':' rg')}
   rect(x,y,w,h,fill){this.ops.push('q '+this.col(fill)+' '+x.toFixed(1)+' '+(this.H-y-h).toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re f Q')}
+  box(x,y,w,h,color,wd){this.ops.push('q '+this.col(color||'#555555',1)+' '+(wd||.7)+' w '+x.toFixed(1)+' '+(this.H-y-h).toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re S Q')}
   line(x1,y1,x2,y2,color,wd){this.ops.push('q '+this.col(color||'#cccccc',1)+' '+(wd||.6)+' w '+x1.toFixed(1)+' '+(this.H-y1).toFixed(1)+' m '+x2.toFixed(1)+' '+(this.H-y2).toFixed(1)+' l S Q')}
   text(s,x,y,o){ // y = línea base desde arriba
     o=o||{};const size=o.size||10,bold=!!o.bold;s=pdfClean(s);
