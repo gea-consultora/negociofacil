@@ -1,8 +1,9 @@
 {
- "version": "2.5.1.0",
+ "version": "2.5.2.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Menú Más: Sucursales y Multiusuario ahora son dos opciones con íconos nuevos",
+  "Íconos nuevos del mismo estilo que el resto de la app para Sucursales, Multiusuario, suscripción, panel administrativo, transferencia, soporte y respaldo",
+  "Menú Más: Sucursales y Multiusuario ahora son dos opciones",
   "Nueva sección Mi cuenta: tiempo restante de la suscripción, ingresar código, datos para transferir y soporte por WhatsApp"
  ]
 }
