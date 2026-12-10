@@ -53,6 +53,22 @@ nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px
 nav .in{display:flex;width:100%;max-width:560px}
 nav button{flex:1;background:none;border:0;padding:8px 0 10px;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button span{font-size:20px}
+.ii{display:inline-flex;vertical-align:-.2em;line-height:0}
+.ii svg{width:1.2em;height:1.2em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic{color:var(--pri)}.ic .ii svg{width:20px;height:20px}
+nav button span .ii svg{width:23px;height:23px}
+.empty .e{color:var(--mut)}.empty .e .ii svg{width:44px;height:44px;stroke-width:1.5}
+.big .ii svg,.top h1 .ii svg{width:1.1em;height:1.1em}
+body[data-tema=distribuidora] .ii svg{stroke-width:2.25}
+body[data-tema=optica] .ii svg{stroke-width:1.5}
+body[data-tema=optica] .ic{border-radius:10px;background:transparent;border:1px solid var(--line)}
+body[data-tema=optica] .btn,body[data-tema=optica] .fab{border-radius:8px;font-weight:600;letter-spacing:.3px}
+body[data-tema=optica] .card,body[data-tema=optica] .pc{border-radius:10px;box-shadow:none}
+body[data-tema=optica] .top h1,body[data-tema=optica] #sheet h2{font-weight:600;letter-spacing:.3px}
+body[data-tema=optica] .tb button,body[data-tema=optica] .seg button{border-radius:8px}
+body[data-tema=optica] nav button.on{font-weight:600}
+body[data-tema=optica] #sheet{border-radius:14px 14px 0 0}
+body[data-tema=comedor] .ic,body[data-tema=tienda] .ic{border-radius:14px}
 nav button.on{color:var(--pri);font-weight:700}
 .cartbar{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:15;padding:0 12px 8px}
 .cartbar button{max-width:536px;width:100%;background:var(--pri);color:#fff;border:0;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
@@ -89,7 +105,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='1.1.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='1.2.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -260,7 +276,7 @@ function copy(txt){
 try{navigator.clipboard.writeText(txt).then(()=>toast('Copiado'),()=>toast('No se pudo copiar'))}catch(e){toast('No se pudo copiar')}
 }
 function render(){
-applyBrand();
+applyBrand();document.body.dataset.tema=(S.biz&&S.biz.type)||'';
 if(!UI.loaded){$('#app').innerHTML='<div class="empty"><div class="e">⏳</div><p>Cargando tu negocio…</p></div>';$('#nav').innerHTML='';return}
 if(UI.auth){$('#nav').innerHTML='';$('#app').innerHTML=vAuth();return}
 if(!S.biz){$('#nav').innerHTML='';$('#app').innerHTML=vOnboard();return}
@@ -683,6 +699,60 @@ ${has('optica')?`<div class="row"><div class="sp"><label>Profesional que atiende
 <div class="card"><b>Documentos fiscales</b><p class="sub">Los recibos de esta app son comprobantes internos, <b>no sustituyen la factura electrónica (FEL)</b>. La integración con un certificador FEL está pendiente.</p></div>
 <div class="card"><button class="btn red" data-a="reset">Borrar todos los datos</button></div>`;
 }
+/* ===== Iconos modernos (reemplazan los emojis) ===== */
+const P={
+home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+cart:'<path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>',
+box:'<path d="M12 3l8 4v10l-8 4-8-4V7z"/><path d="M4 7l8 4 8-4"/><path d="M12 11v10"/>',
+users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.5 0 4.5 2 4.5 5"/>',
+user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>',
+menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+store:'<path d="M4 10v10h16V10"/><path d="M3 10l1.5-5h15L21 10"/><path d="M3 10c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/><path d="M10 20v-5h4v5"/>',
+utensils:'<path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 1.5-3 4-3 7h3v11"/>',
+truck:'<path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
+brief:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>',
+eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+glasses:'<circle cx="7" cy="14" r="3.6"/><circle cx="17" cy="14" r="3.6"/><path d="M10.6 14h2.8M3.4 14L5 7M20.6 14L19 7"/>',
+cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>',
+wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1"/>',
+receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+chart:'<path d="M5 20v-8M12 20V5M19 20V9M2 20h20"/>',
+table:'<path d="M3 9l2-4h14l2 4M3 9h18M6 9v10M18 9v10"/>',
+clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
+down:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M8 13l4 4 4-4"/>',
+sliders:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+up:'<circle cx="12" cy="12" r="9"/><path d="M12 16V8M8 12l4-4 4 4"/>',
+star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+cloud:'<path d="M7 18a4 4 0 01-.5-8A6 6 0 0118 9.5 3.8 3.8 0 0117.5 18z"/>',
+search:'<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
+image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M3 17l5-5 4 4 3-3 6 6"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+right:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+factory:'<rect x="5" y="3" width="14" height="18"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/>'
+};
+const EMO={'🏠':'home','🛒':'cart','📦':'box','👥':'users','🤝':'users','👤':'user','☰':'menu','🏪':'store','🍽':'utensils','🍴':'utensils','🚚':'truck','🚛':'truck','💈':'brief','👁':'eye','👓':'glasses','💵':'cash','💸':'down','🧾':'receipt','📊':'chart','🪑':'table','📋':'clip','⚙':'sliders','🔑':'key','📅':'cal','✅':'ok','⚠':'warn','📄':'file','⬆':'up','✨':'star','☁':'cloud','🔍':'search','🖼':'image','⏳':'clock','✕':'x','→':'right','📝':'edit','🏭':'factory','👋':''};
+const ER=new RegExp('('+Object.keys(EMO).join('|')+')️?','g'),ET=new RegExp('('+Object.keys(EMO).join('|')+')');
+function svgIcon(n){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+(P[n]||'')+'</svg>'}
+function iconizeText(n){
+const t=n.nodeValue,frag=document.createDocumentFragment();let last=0;
+t.replace(ER,(m,e,off)=>{frag.append(t.slice(last,off));const nm=EMO[e];if(nm){const sp=document.createElement('span');sp.className='ii';sp.innerHTML=svgIcon(nm);frag.append(sp)}last=off+m.length;return m});
+frag.append(t.slice(last));n.replaceWith(frag);
+}
+function iconize(root){
+if(root.nodeType===3){if(ET.test(root.nodeValue)&&!/^(TEXTAREA|SCRIPT|STYLE|TITLE|OPTION)$/.test(root.parentNode&&root.parentNode.nodeName))iconizeText(root);return}
+if(root.nodeType!==1||/^(TEXTAREA|SCRIPT|STYLE|SVG)$/i.test(root.nodeName))return;
+const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];
+while(w.nextNode()){const n=w.currentNode;if(ET.test(n.nodeValue)&&!/^(TEXTAREA|SCRIPT|STYLE|TITLE|OPTION)$/i.test(n.parentNode.nodeName))L.push(n)}
+L.forEach(iconizeText);
+}
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')iconize(m.target);else m.addedNodes.forEach(iconize)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 /* ===== Actualizaciones de la app ===== */
 const vnum=v=>String(v||'0').split('.').map(n=>parseInt(n,10)||0);
 const vmayor=(a,b)=>{const A=vnum(a),B=vnum(b);for(let i=0;i<Math.max(A.length,B.length);i++){const d=(A[i]||0)-(B[i]||0);if(d)return d>0}return false};
@@ -1201,6 +1271,7 @@ if(e.target.id==='id_logo'&&e.target.files[0]){
 }});
 document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(el&&I[el.dataset.i])I[el.dataset.i](el)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.id==='au_pass'||e.target.id==='au_email'))A.authgo()});
+iconize(document.body);
 initStore();
 buscarUpdate();avisarNovedades();
 </script>

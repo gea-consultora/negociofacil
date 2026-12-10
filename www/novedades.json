@@ -1,11 +1,11 @@
 {
- "version": "1.1.0.0",
+ "version": "1.2.0.0",
  "fecha": "2026-12-10",
  "cambios": [
+  "Iconos nuevos, más modernos y profesionales, que cambian de estilo según el tipo de negocio",
+  "En la óptica el diseño es más sobrio y corporativo",
   "Sección de clínica óptica: pacientes, exámenes, recetas, citas y controles",
   "Historia clínica, recetas y recibos en PDF con su logo y colores",
-  "La app toma el logo y la paleta de su negocio",
-  "Recuperar la cuenta con código si olvida la contraseña",
-  "Avisa cuando hay una versión nueva y la descarga desde Ajustes"
+  "La app toma el logo y la paleta de su negocio"
  ]
 }
