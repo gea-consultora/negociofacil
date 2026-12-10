@@ -1,0 +1,114 @@
+"use strict";
+/* Generador mínimo de PDF (Carta) sin librerías: texto Helvetica, rectángulos, líneas e imágenes JPEG. */
+const PDFW={
+H:[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584],
+B:[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584]
+};
+function pdfClean(s){
+  s=String(s==null?'':s).replace(/[‐-―]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/[ ]/g,' ').replace(/•/g,'-');
+  let o='';for(const ch of s){const c=ch.charCodeAt(0);o+=(c>=32&&c<=126)||(c>=161&&c<=255)||c===10?ch:(c<32?' ':'?')}
+  return o;
+}
+function pdfW(s,size,bold){
+  const T=bold?PDFW.B:PDFW.H;let w=0;
+  for(const ch of s){let c=ch.charCodeAt(0);
+    if(c>126||c<32){const b=ch.normalize('NFD').charCodeAt(0);c=(b>=32&&b<=126)?b:110}
+    w+=T[c-32]||556}
+  return w*size/1000;
+}
+function hexRgb(h){h=String(h||'#000').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16)||0;return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
+class Pdf{
+  constructor(opt){
+    this.W=612;this.H=792;this.M=44;this.pages=[];this.imgs=[];this.opt=opt||{};
+    this.c1=this.opt.c1||'#0f6b4f';this.c2=this.opt.c2||'#e3f3ec';
+    this.logo=this.opt.logo||null; // {bytes,w,h}
+    this.newPage();
+  }
+  newPage(){this.ops=[];this.pages.push(this.ops);this.y=this.M;if(this.opt.header)this.opt.header(this,this.pages.length)}
+  col(h,st){const c=hexRgb(h);return c.map(v=>v.toFixed(3)).join(' ')+(st?' RG':' rg')}
+  rect(x,y,w,h,fill){this.ops.push('q '+this.col(fill)+' '+x.toFixed(1)+' '+(this.H-y-h).toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re f Q')}
+  line(x1,y1,x2,y2,color,wd){this.ops.push('q '+this.col(color||'#cccccc',1)+' '+(wd||.6)+' w '+x1.toFixed(1)+' '+(this.H-y1).toFixed(1)+' m '+x2.toFixed(1)+' '+(this.H-y2).toFixed(1)+' l S Q')}
+  text(s,x,y,o){ // y = línea base desde arriba
+    o=o||{};const size=o.size||10,bold=!!o.bold;s=pdfClean(s);
+    if(o.align==='right')x-=pdfW(s,size,bold);else if(o.align==='center')x-=pdfW(s,size,bold)/2;
+    const esc=s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+    this.ops.push('BT '+this.col(o.color||'#111111')+' /'+(bold?'F2':'F1')+' '+size+' Tf '+x.toFixed(1)+' '+(this.H-y).toFixed(1)+' Td ('+esc+') Tj ET');
+  }
+  wrap(s,w,size,bold){
+    const out=[];
+    for(const para of pdfClean(s).split('\n')){
+      let cur='';
+      for(const word of para.split(' ')){
+        const t=cur?cur+' '+word:word;
+        if(pdfW(t,size,bold)<=w||!cur)cur=t;else{out.push(cur);cur=word}
+      }
+      out.push(cur);
+    }
+    return out;
+  }
+  need(h){if(this.y+h>this.H-this.M-24)this.newPage()}
+  para(s,o){ // párrafo con ajuste de línea desde this.y
+    o=o||{};const size=o.size||10,lh=o.lh||size*1.35,x=o.x==null?this.M:o.x,w=o.w||this.W-this.M-x;
+    for(const ln of this.wrap(s,w,size,o.bold)){this.need(lh);this.y+=lh;this.text(ln,x,this.y-lh*0.25,{size,bold:o.bold,color:o.color});}
+  }
+  gap(n){this.y+=n}
+  image(img,x,y,w,h){ // img={bytes,w,h}
+    let i=this.imgs.indexOf(img);if(i<0){this.imgs.push(img);i=this.imgs.length-1}
+    this.ops.push('q '+w.toFixed(1)+' 0 0 '+h.toFixed(1)+' '+x.toFixed(1)+' '+(this.H-y-h).toFixed(1)+' cm /Im'+i+' Do Q');
+  }
+  build(){
+    const enc=new TextEncoder(),chunks=[],offs=[];let len=0;
+    const raw=s=>{const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)&255;return b};
+    const push=b=>{chunks.push(b);len+=b.length};
+    const obj=(n,body)=>{offs[n]=len;push(raw(n+' 0 obj\n'));if(typeof body==='string')push(raw(body));else body.forEach(p=>push(typeof p==='string'?raw(p):p));push(raw('\nendobj\n'))};
+    const np=this.pages.length,ni=this.imgs.length;
+    // ids: 1 catálogo, 2 páginas, 3 F1, 4 F2, 5..5+ni-1 imágenes, luego (página, contenido) por página
+    const imgBase=5,pgBase=imgBase+ni;
+    push(raw('%PDF-1.4\n'));
+    obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2,'<< /Type /Pages /Count '+np+' /Kids ['+this.pages.map((_,i)=>(pgBase+i*2)+' 0 R').join(' ')+'] >>');
+    obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    this.imgs.forEach((im,i)=>obj(imgBase+i,['<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.bytes.length+' >>\nstream\n',im.bytes,'\nendstream']));
+    const xo=this.imgs.map((_,i)=>'/Im'+i+' '+(imgBase+i)+' 0 R').join(' ');
+    this.pages.forEach((ops,i)=>{
+      const pid=pgBase+i*2,cid=pid+1;
+      obj(pid,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+this.W+' '+this.H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << '+xo+' >> >> /Contents '+cid+' 0 R >>');
+      const st=raw(ops.join('\n'));
+      obj(cid,['<< /Length '+st.length+' >>\nstream\n',st,'\nendstream']);
+    });
+    const total=pgBase+np*2,xr=len;
+    let x='xref\n0 '+total+'\n0000000000 65535 f \n';
+    for(let n=1;n<total;n++)x+=String(offs[n]).padStart(10,'0')+' 00000 n \n';
+    push(raw(x+'trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF'));
+    const out=new Uint8Array(len);let p=0;chunks.forEach(c=>{out.set(c,p);p+=c.length});
+    return out;
+  }
+}
+/* dataURL JPEG -> {bytes,w,h} */
+function jpegFromDataUrl(u){
+  return new Promise((ok,mal)=>{
+    if(!u)return ok(null);
+    const im=new Image();im.onload=()=>{
+      const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+      ok({bytes:a,w:im.naturalWidth,h:im.naturalHeight});
+    };im.onerror=()=>ok(null);im.src=u;
+  });
+}
+/* Guardar / compartir el PDF: en el APK abre el menú de compartir; en navegador lo descarga. */
+async function entregarPdf(bytes,nombre){
+  nombre=nombre.replace(/[^\w\-. ]+/g,'').replace(/\s+/g,'_');if(!/\.pdf$/i.test(nombre))nombre+='.pdf';
+  try{
+    const P=window.Capacitor&&window.Capacitor.Plugins;
+    if(P&&P.Filesystem&&P.Share){
+      let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+      const r=await P.Filesystem.writeFile({path:nombre,data:btoa(bin),directory:'CACHE'});
+      await P.Share.share({title:nombre,url:r.uri,dialogTitle:'Enviar o guardar PDF'});
+      return true;
+    }
+  }catch(e){if(e&&/cancel/i.test(String(e.message||e)))return true}
+  const blob=new Blob([bytes],{type:'application/pdf'}),url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=nombre;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  return true;
+}
