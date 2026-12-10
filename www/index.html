@@ -109,7 +109,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='1.4.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='1.4.2.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -599,7 +599,7 @@ sheet(`<h2>${m.ic} ${esc(m.t)}</h2><div class="sub">${new Date(x.t).toLocaleStri
 <div class="card" style="margin:10px 0">${det||''}${x.disc>0?`<div class="row"><span class="sp">Descuento</span><span>−${money(x.disc)}</span></div>`:''}${x.tip>0?`<div class="row"><span class="sp">Propina</span><span>${money(x.tip)}</span></div>`:''}${x.note?`<div class="sub">${esc(x.note)}</div>`:''}
 <div class="row" style="margin-top:6px"><b class="sp">Total</b><b>${money(x.total)}</b></div></div>
 ${x.type==='sale'?`<button class="btn sec" data-a="rcpt" data-v="${x.id}">Ver / enviar recibo</button><div style="height:8px"></div>`:''}
-${x.type!=='sale'?`<button class="btn sec" data-a="mvedit" data-v="${x.id}">Editar monto y nota</button><div style="height:8px"></div>`:''}<button class="btn red" data-a="void" data-v="${x.id}">Anular movimiento</button>`);
+<button class="btn sec" data-a="mvedit" data-v="${x.id}">Editar</button><div style="height:8px"></div><button class="btn red" data-a="void" data-v="${x.id}">Anular movimiento</button>`);
 }
 function voidTx(id){
 for(const d in S.tx){
@@ -647,7 +647,7 @@ return`*${S.biz.name}* — ${lbl}\nVentas: ${money(s.ventas)} (${s.n})\nGastos: 
 function vMesas(){
 return`<div class="top"><h1>Mesas</h1><button class="btn sm sec" data-a="tnew">+ Mesa</button></div>
 <p class="pad sub" style="margin:0">Toca una mesa para tomar la orden. Se guarda hasta que cobres.</p>
-${S.tables.length?`<div class="grid2" style="grid-template-columns:repeat(2,1fr)">${S.tables.map(t=>{const o=t.order||[],n=o.reduce((s,l)=>s+l.qty,0),v=o.reduce((s,l)=>s+l.qty*l.price,0);return`<button class="card" style="text-align:left;${n?'border-color:var(--pri);background:var(--pri2)':''}" data-a="tbopen" data-v="${t.id}"><b>🪑 ${esc(t.name)}</b><div class="sub">${n?n+' artículos':'Libre'}</div>${n?`<div class="pr pos" style="font-weight:800">${money(v)}</div>`:''}</button>`}).join('')}</div>`:empty('🪑','Crea tus mesas para tomar órdenes.','')}`;
+${S.tables.length?`<div class="grid2" style="grid-template-columns:repeat(2,1fr)">${S.tables.map(t=>{const o=t.order||[],n=o.reduce((s,l)=>s+l.qty,0),v=o.reduce((s,l)=>s+l.qty*l.price,0);return`<button class="card" style="position:relative;text-align:left;${n?'border-color:var(--pri);background:var(--pri2)':''}" data-a="tbopen" data-v="${t.id}"><b>🪑 ${esc(t.name)}</b><span class="pe" style="position:absolute;right:8px;top:8px;padding:6px" data-a="tbren" data-v="${t.id}">✎</span><div class="sub">${n?n+' artículos':'Libre'}</div>${n?`<div class="pr pos" style="font-weight:800">${money(v)}</div>`:''}</button>`}).join('')}</div>`:empty('🪑','Crea tus mesas para tomar órdenes.','')}`;
 }
 function vPedidos(){
 const tabs=[['pendiente','Pendientes'],['listo','Listos'],['entregado','Entregados']];
@@ -657,7 +657,7 @@ return`<div class="top"><h1>Pedidos</h1></div>
 ${L.length?L.map(o=>{const tot=o.lines.reduce((s,l)=>s+l.qty*l.price,0);return`<div class="card"><div class="row"><b class="sp">${esc(o.cust?cname(o.cust):o.name||'Cliente')}</b><b>${money(tot)}</b></div>
 <div class="sub">Entrega: ${esc(o.date||'—')}${o.addr?' · '+esc(o.addr):''}${o.phone?' · '+esc(o.phone):''}</div>
 <div style="margin:6px 0">${o.lines.map(l=>`${l.qty} × ${esc(l.name)}`).join('<br>')}</div>${o.note?`<div class="sub">📝 ${esc(o.note)}</div>`:''}
-<div class="row" style="margin-top:8px">${o.status==='pendiente'?`<button class="btn sm sec" data-a="ostat" data-v="${o.id}" data-s="listo">Listo</button>`:''}${o.status!=='entregado'?`<button class="btn sm" data-a="odeliver" data-v="${o.id}">Entregar y cobrar</button><button class="btn sm red" data-a="ocancel" data-v="${o.id}">✕</button>`:''}</div></div>`}).join(''):empty('📋','No hay pedidos en esta lista. Crea uno desde Vender → Guardar como pedido.')}`;
+<div class="row" style="margin-top:8px">${o.status==='pendiente'?`<button class="btn sm sec" data-a="ostat" data-v="${o.id}" data-s="listo">Listo</button>`:''}<button class="btn sm sec" data-a="oedit" data-v="${o.id}">Editar</button>${o.status!=='entregado'?`<button class="btn sm" data-a="odeliver" data-v="${o.id}">Entregar y cobrar</button><button class="btn sm red" data-a="ocancel" data-v="${o.id}">✕</button>`:''}</div></div>`}).join(''):empty('📋','No hay pedidos en esta lista. Crea uno desde Vender → Guardar como pedido.')}`;
 }
 function orderSheet(){
 sheet(`<h2>Guardar como pedido</h2>
@@ -1486,16 +1486,50 @@ lprice(el){const l=lines()[+el.dataset.v];sheet(`<h2>Precio de ${esc(l.name)}</h
 lpricesave(el){const l=lines()[+el.dataset.v],v=num($('#lp_v').value);if(v<0)return toast('Precio no válido');l.price=v;l.fixed=true;saveCart();cartSheet();render()},
 mvedit(el){
 const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;
-sheet(`<h2>Editar movimiento</h2>${x.lines&&x.lines.length?'':`<label>Monto</label><input id="me_t" inputmode="decimal" value="${esc(x.total)}">`}
+const pu=x.type==='purchase',hasL=x.lines&&x.lines.length;
+sheet(`<h2>Editar ${x.type==='sale'?'venta':'movimiento'}</h2>${hasL?x.lines.map((l,i)=>`<div class="card" style="margin:6px 0"><b>${esc(l.name)}</b><div class="row"><div class="sp"><label>Cantidad</label><input id="me_q${i}" inputmode="decimal" value="${l.qty}"></div><div class="sp"><label>${pu?'Costo':'Precio'}</label><input id="me_p${i}" inputmode="decimal" value="${pu?l.cost:l.price}"></div></div></div>`).join('')+(x.type==='sale'?`<div class="row"><div class="sp"><label>Descuento</label><input id="me_d" inputmode="decimal" value="${x.disc||0}"></div><div class="sp"><label>Propina</label><input id="me_tip" inputmode="decimal" value="${x.tip||0}"></div></div>`:''):`<label>Monto</label><input id="me_t" inputmode="decimal" value="${esc(x.total)}">`}
+${x.method&&x.type!=='purchase'?`<label>Forma de pago</label><select id="me_m">${Object.keys(METH).map(k=>`<option value="${k}" ${x.method===k?'selected':''}>${METH[k]}</option>`).join('')}</select>`:''}
 <label>Nota</label><input id="me_n" value="${esc(x.note||'')}">
 ${x.type==='expense'?`<label>Categoría</label><select id="me_c">${EXP_CATS.map(c=>`<option ${x.cat===c?'selected':''}>${c}</option>`).join('')}</select>`:''}
 <div style="height:14px"></div><button class="btn" data-a="mvsave" data-v="${x.id}">Guardar cambios</button>`);
 },
 mvsave(el){
 const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;
-if($('#me_t')){const t=num($('#me_t').value);if(t<=0)return toast('Escriba el monto');x.total=t;if(x.type==='expense'||x.type==='purchase')x.rev=t}
+const pu=x.type==='purchase';
+if(x.lines&&x.lines.length){
+const nl=x.lines.map((l,i)=>({q:num($('#me_q'+i).value),v:num($('#me_p'+i).value)}));
+if(nl.some(n=>n.q<=0||n.v<0))return toast('Revise cantidades y precios');
+x.lines.forEach((l,i)=>{const n=nl[i],d=n.q-l.qty;const pr=S.products.find(p=>p.id===l.pid);
+if(d&&pr&&pr.track!==false)pr.stock=(pr.stock||0)+(pu?d:-d);
+l.qty=n.q;if(pu)l.cost=n.v;else l.price=n.v});
+const sub=x.lines.reduce((t,l)=>t+l.qty*(pu?l.cost:l.price),0);
+if(pu){x.total=sub;x.rev=sub}
+else{x.subtotal=sub;x.disc=num($('#me_d').value);x.tip=num($('#me_tip').value);x.rev=sub-x.disc;x.total=sub-x.disc+x.tip;x.cost=x.lines.reduce((t,l)=>t+l.qty*(l.cost||0),0)}
+save('products');
+}else if($('#me_t')){const t=num($('#me_t').value);if(t<=0)return toast('Escriba el monto');x.total=t;if(x.type==='expense'||x.type==='purchase')x.rev=t}
+if($('#me_m'))x.method=$('#me_m').value;
 x.note=$('#me_n').value.trim();if($('#me_c'))x.cat=$('#me_c').value;
 save('tx_'+ymd(x.t));closeSheet();render();toast('Movimiento actualizado');
+},
+oedit(el){
+const o=S.orders.find(o=>o.id===el.dataset.v);if(!o)return;
+sheet(`<h2>Editar pedido</h2><label>Nombre</label><input id="oe_name" value="${esc(o.name||'')}">
+<div class="row"><div class="sp"><label>Teléfono</label><input id="oe_phone" value="${esc(o.phone||'')}"></div><div class="sp"><label>Entrega</label><input id="oe_date" type="date" value="${esc(o.date||'')}"></div></div>
+<label>Dirección</label><input id="oe_addr" value="${esc(o.addr||'')}"><label>Nota</label><input id="oe_note" value="${esc(o.note||'')}">
+${o.lines.map((l,i)=>`<div class="card" style="margin:6px 0"><b>${esc(l.name)}</b><div class="row"><div class="sp"><label>Cantidad</label><input id="oe_q${i}" inputmode="decimal" value="${l.qty}"></div><div class="sp"><label>Precio</label><input id="oe_p${i}" inputmode="decimal" value="${l.price}"></div></div></div>`).join('')}
+<div style="height:14px"></div><button class="btn" data-a="oesave" data-v="${o.id}">Guardar cambios</button>`);
+},
+oesave(el){
+const o=S.orders.find(o=>o.id===el.dataset.v);if(!o)return;
+const nl=o.lines.map((l,i)=>({q:num($('#oe_q'+i).value),v:num($('#oe_p'+i).value)}));
+if(nl.some(n=>n.q<=0||n.v<0))return toast('Revise cantidades y precios');
+o.lines.forEach((l,i)=>{l.qty=nl[i].q;l.price=nl[i].v;l.fixed=true});
+o.name=$('#oe_name').value.trim();o.phone=$('#oe_phone').value.trim();o.date=$('#oe_date').value;o.addr=$('#oe_addr').value.trim();o.note=$('#oe_note').value.trim();
+save('orders');closeSheet();render();toast('Pedido actualizado');
+},
+tbren(el){
+const t=S.tables.find(t=>t.id===el.dataset.v);if(!t)return;
+const n=prompt('Nombre de la mesa',t.name);if(n&&n.trim()){t.name=n.trim();save('tables');render()}
 },
 });
 Object.assign(I,{hq(el){UI.hq=el.value;const p=el.selectionStart;render();const n=$('#hq');if(n){n.focus();n.setSelectionRange(p,p)}}});

@@ -1,7 +1,8 @@
 {
- "version": "1.4.1.0",
+ "version": "1.4.2.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "En Vender, cada producto tiene un lápiz para editar nombre, precio y cantidad sin salir de la pantalla"
+  "Todo se puede editar: productos (también desde Vender con el lápiz), ventas, compras, gastos, pedidos y mesas",
+  "Al editar una venta o compra se ajusta el inventario automáticamente"
  ]
 }
