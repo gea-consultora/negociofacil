@@ -109,7 +109,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.4.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.5.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -346,7 +346,7 @@ if(UI.gate){$('#nav').innerHTML='';$('#app').innerHTML=vGate();return}
 if(!S.biz){$('#nav').innerHTML='';$('#app').innerHTML=vOnboard();return}
 const FORB=isStaff()?(ME.role==='admin'?['ajustes','equipo','admin']:['ajustes','equipo','admin','rep','compra']):(ME&&ME.admin?[]:['admin']);
 if(FORB.includes(UI.view))UI.view='home';
-const V={equipo:vEquipo,admin:vAdmin,home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,mesas:vMesas,pedidos:vPedidos,ajustes:vAjustes};
+const V={cuenta:vCuenta,equipo:vEquipo,admin:vAdmin,home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,mesas:vMesas,pedidos:vPedidos,ajustes:vAjustes};
 $('#app').innerHTML=(V[UI.view]||vHome)();
 const items=[['home','🏠','Inicio'],['pos','🛒','Vender'],['inv','📦','Productos'],['cuentas','👥','Cuentas'],['mas','☰','Más']];
 $('#nav').innerHTML=items.map(i=>`<button class="${UI.view===i[0]?'on':''}" data-a="go" data-v="${i[0]}"><span>${i[1]}</span>${i[2]}</button>`).join('');
@@ -738,8 +738,27 @@ sheet(`<h2>Guardar como pedido</h2>
 <label>Dirección / referencia</label><input id="o_addr"><label>Nota</label><input id="o_note">
 <div style="height:14px"></div><button class="btn" data-a="osave">Guardar pedido</button>`);
 }
+
+function vCuenta(){
+const owner=ME&&ME.role==='owner',pl=(ME&&ME.premium)||{on:false};
+let sub='';
+if(owner&&ME.admin)sub=`<div class="card"><b>🛡️ Cuenta administradora</b><div class="sub">Tu suscripción no vence.</div></div>`;
+else if(owner){
+ const d=subDays(),tr=pl.plan==='trial',tot=tr?7:30;
+ const pct=pl.on?Math.max(4,Math.min(100,Math.round(d/tot*100))):0;
+ sub=`<div class="card"><div class="row"><b class="sp">${tr?'🎁 Prueba gratis':'⭐ Mi suscripción'}</b><span class="tag ${pl.on?(d<=2?'r':''):'r'}">${pl.on?(d<=2?'Por vencer':'Activa'):'Vencida'}</span></div>
+ ${pl.on?`<div style="font-size:30px;font-weight:800;margin:6px 0 2px">${d<=0?'Vence hoy':d+' día'+(d===1?'':'s')}</div><div class="sub">Vence el ${fdateL(pl.until)}</div><div style="height:8px;border-radius:6px;background:var(--line);margin:10px 0;overflow:hidden"><div style="height:100%;width:${pct}%;background:${d<=2?'#c0392b':'var(--pri)'}"></div></div>`:`<div class="sub" style="margin:6px 0">Tu suscripción venció${pl.until?' el '+fdateL(pl.until):''}.</div>`}
+ <button class="btn sec" data-a="codesheet">🎟️ Ingresar código de suscripción</button></div>${bankCard().replace('margin:10px 0','')}`;
+}else sub=`<div class="card"><b>Suscripción</b><div class="sub">La administra el dueño del negocio.</div></div>`;
+return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>Mi cuenta</h1></div>
+<div class="card"><div class="sub">Correo</div><b>${esc(EMAIL||(ME&&ME.email)||'')}</b>${S.biz?`<div class="sub" style="margin-top:8px">Negocio</div><b>${esc(S.biz.name||'')}</b>`:''}${isStaff()?`<div class="sub" style="margin-top:8px">Usuario</div><b>${ME.role==='admin'?'Administrador':'Vendedor'}${ME.branch?' · '+esc(ME.branch):''}</b>`:''}</div>
+${sub}
+<div class="card"><b>💬 Soporte</b><p class="sub">¿Dudas, problemas o quieres renovar? Escríbenos por WhatsApp.</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${PLAN_WA}?text=${encodeURIComponent('Hola, necesito soporte con NegocioFácil. Mi correo: '+(EMAIL||'')+(S.biz&&S.biz.name?' · Negocio: '+S.biz.name:''))}">Escribir a soporte por WhatsApp</a><div class="sub" style="margin-top:6px">WhatsApp +502 4279-4894</div></div>
+<div class="pad"><button class="btn ghost" data-a="go" data-v="salir">Cerrar sesión</button></div>
+<div class="sub" style="text-align:center;padding:6px">NegocioFácil · versión ${VERSION_APP}</div>`;
+}
 function vMas(){
-const it=[['mov','🧾','Movimientos','Ventas, gastos, compras y abonos'],['caja','💵','Caja','Abrir y cerrar turno']];if(!(isStaff()&&ME.role!=='admin'))it.push(['rep','📊','Reportes','Ventas, utilidad y más vendidos']);
+const it=[['cuenta','👤','Mi cuenta','Suscripción, tiempo restante y soporte'],['mov','🧾','Movimientos','Ventas, gastos, compras y abonos'],['caja','💵','Caja','Abrir y cerrar turno']];if(!(isStaff()&&ME.role!=='admin'))it.push(['rep','📊','Reportes','Ventas, utilidad y más vendidos']);
 if(has('optica')){it.unshift(['opt','👓','Clínica óptica','Pacientes, citas y controles']);it.unshift(['hc','🗂️','Historial clínico','Ficha de examen visual (2 caras) y PDF']);}
 if(has('mesas'))it.push(['mesas','🪑','Mesas y comandas','Órdenes por mesa']);
 if(has('pedidos'))it.push(['pedidos','📋','Pedidos','Domicilios, preventas y encargos']);

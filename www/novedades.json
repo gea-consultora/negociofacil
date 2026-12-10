@@ -1,8 +1,7 @@
 {
- "version": "2.4.1.0",
+ "version": "2.5.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Suscripción: la pantalla de código y el aviso de vencimiento muestran los datos para la transferencia",
-  "El botón de WhatsApp ya abre el chat de soporte"
+  "Nueva sección Mi cuenta: tiempo restante de la suscripción, ingresar código, datos para transferir y soporte por WhatsApp"
  ]
 }
