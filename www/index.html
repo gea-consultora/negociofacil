@@ -109,7 +109,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.4.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.4.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1870,8 +1870,10 @@ hcUpdPct();
 });
 
 /* ===== Premium: sucursales, equipo y panel administrativo ===== */
-const PLAN_WA='';
-function planWa(){return 'https://wa.me/'+PLAN_WA+'?text='+encodeURIComponent('Hola, quiero activar el plan Premium de NegocioFácil (sucursales y usuarios) para: '+(S.biz?S.biz.name:'')+' ('+EMAIL+')')}
+const PLAN_WA='50242794894';
+const PLAN_BANK={banco:'Banco Nexa',tipo:'Monetaria Quetzales',cuenta:'10-10093314-5',nombre:'Manolo Esaú Armas Marroquin'};
+function bankCard(){const b=PLAN_BANK;return`<div class="card" style="margin:10px 0"><b>💳 Datos para tu transferencia</b><div class="sub" style="margin-top:4px">${esc(b.banco)} · ${esc(b.tipo)}</div><div style="font-size:20px;font-weight:800;letter-spacing:.5px;user-select:all;margin:4px 0">${esc(b.cuenta)}</div><div class="sub">A nombre de ${esc(b.nombre)}</div><div class="row" style="margin-top:8px"><button class="btn sm sec sp" data-a="copytxt" data-t="${esc(b.cuenta)}">Copiar cuenta</button></div><div class="sub" style="margin-top:6px">Después de transferir, envía tu comprobante por WhatsApp y recibirás tu código.</div></div>`}
+function planWa(){return 'https://wa.me/'+PLAN_WA+'?text='+encodeURIComponent('Hola, hice mi transferencia de la suscripción de NegocioFácil. Mi correo: '+EMAIL+(S.biz&&S.biz.name?' · Negocio: '+S.biz.name:'')+'. Adjunto mi comprobante para recibir mi código.')}
 function fdateL(ms){return new Date(ms).toLocaleDateString('es-GT',{day:'numeric',month:'short',year:'numeric'})}
 function brBar(){
 if(!isMulti()||isStaff())return isMulti()&&isStaff()?`<div class="pad sub">📍 Sucursal: <b>${esc(ME.branch)}</b> · ${esc(ME.name||'')}</div>`:'';
@@ -1894,16 +1896,16 @@ if(!ME||ME.role!=='owner'||ME.admin||!(ME.premium&&ME.premium.on))return;
 const d=subDays();if(d>2)return;
 const hoy=new Date().toISOString().slice(0,10);let last='';try{last=localStorage.getItem('nf_rem')||''}catch(e){}
 if(last===hoy)return;try{localStorage.setItem('nf_rem',hoy)}catch(e){}
-setTimeout(()=>sheet(`<h2>⏰ Tu suscripción está por vencer</h2><p class="sub">${d<=0?'Vence hoy':'Vence en '+d+' día'+(d===1?'':'s')} (${fdateL(ME.premium.until)}). Realiza tu transferencia ahora y solicita tu nuevo código de suscripción para seguir usando la app sin interrupciones.</p><a class="btn" target="_blank" rel="noopener" href="${planWa()}">Solicitar mi código por WhatsApp</a><div style="height:8px"></div><button class="btn sec" data-a="codesheet">Ya tengo mi código</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Más tarde</button>`),800);
+setTimeout(()=>sheet(`<h2>⏰ Tu suscripción está por vencer</h2><p class="sub">${d<=0?'Vence hoy':'Vence en '+d+' día'+(d===1?'':'s')} (${fdateL(ME.premium.until)}). Realiza tu transferencia ahora y solicita tu nuevo código de suscripción para seguir usando la app sin interrupciones.</p>${bankCard()}<a class="btn" target="_blank" rel="noopener" href="${planWa()}">Solicitar mi código por WhatsApp</a><div style="height:8px"></div><button class="btn sec" data-a="codesheet">Ya tengo mi código</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Más tarde</button>`),800);
 }
 function codeSheet(){
-sheet(`<h2>🎟️ Código de suscripción</h2><p class="sub">Escribe el código que recibiste después de tu transferencia.</p><input id="gt_code" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px;text-align:center;font-weight:700"><div style="height:12px"></div><button class="btn" data-a="gtredeem">Activar</button>`);
+sheet(`<h2>🎟️ Código de suscripción</h2><p class="sub">Escribe el código que recibiste después de tu transferencia.</p>${bankCard()}<input id="gt_code" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px;text-align:center;font-weight:700"><div style="height:12px"></div><button class="btn" data-a="gtredeem">Activar</button>`);
 }
 function vGate(){
 const exp=ME&&ME.premium&&ME.premium.until>0;
 return`<div class="top"><h1>🔒 Suscripción</h1></div>
 <div class="card"><b>${exp?'Tu suscripción venció el '+fdateL(ME.premium.until):'Activa tu suscripción'}</b><p class="sub">Para usar NegocioFácil ingresa tu código de suscripción. Si aún no lo tienes, haz tu transferencia y solicítalo por WhatsApp.</p>
-<label>Código de suscripción</label><input id="gt_code" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px;text-align:center;font-weight:700">
+${bankCard()}<label>Código de suscripción</label><input id="gt_code" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px;text-align:center;font-weight:700">
 <div style="height:12px"></div><button class="btn" data-a="gtredeem">Activar</button>
 <div style="height:8px"></div><a class="btn sec" target="_blank" rel="noopener" href="${planWa()}">Solicitar mi código por WhatsApp</a>
 <div style="height:8px"></div><button class="btn ghost" data-a="salir2">Cerrar sesión</button></div>`;
