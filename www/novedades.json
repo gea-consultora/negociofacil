@@ -1,7 +1,9 @@
 {
- "version": "1.6.1.0",
+ "version": "1.7.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Nuevo ícono de la aplicación: bolsa con check, igual que la tarjeta de presentación"
+  "Al cobrar: nombre del cliente o paciente y 'Pagó ahora' para cobrar solo una parte; el resto queda pendiente y se cobra después como abono",
+  "Recibo en formato con todos los campos: efectivo y tarjeta, cheque, banco, marca del material, saldo y datos del armazón",
+  "Recibos: se corrigió el encabezado que se encimaba con la dirección y la fecha"
  ]
 }

@@ -109,7 +109,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='1.6.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='1.7.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -226,6 +226,7 @@ const b={};
 for(const x of allTx()){
 if(!x.cust)continue;
 if(x.type==='sale'&&x.method==='credit')b[x.cust]=(b[x.cust]||0)+x.total;
+else if(x.type==='sale'&&x.paid!=null&&x.paid<x.total-0.004)b[x.cust]=(b[x.cust]||0)+(x.total-x.paid);
 else if(x.type==='payment')b[x.cust]=(b[x.cust]||0)-x.total;
 }
 return b;
@@ -242,7 +243,7 @@ const o=S.cash.open;if(!o)return null;
 let v=o.start,ve=0,ab=0,ga=0,co=0;
 for(const x of allTx()){
 if(x.t<o.t||x.method!=='cash')continue;
-if(x.type==='sale'){v+=x.total;ve+=x.total}
+if(x.type==='sale'){const pg=x.paid!=null?x.paid:x.total;v+=pg;ve+=pg}
 else if(x.type==='payment'){v+=x.total;ab+=x.total}
 else if(x.type==='expense'){v-=x.total;ga+=x.total}
 else if(x.type==='purchase'){v-=x.total;co+=x.total}
@@ -406,11 +407,13 @@ const custs=S.contacts.filter(c=>c.kind==='cliente');
 const c=custs.find(c=>c.id===UI.cart.cust);
 sheet(`<h2>Cobrar</h2>
 <div class="card" style="margin:6px 0;text-align:center"><div class="sub">Total a cobrar</div><div class="big" id="ck_total">${money(T.total)}</div></div>
+<label>Nombre del cliente / paciente</label><input data-i="cname" list="ck_names" value="${esc(ck.name!=null?ck.name:(c?c.name:''))}" placeholder="Escriba el nombre" autocomplete="off"><datalist id="ck_names">${custs.map(x=>`<option value="${esc(x.name)}">`).join('')}</datalist>
 <label>Método de pago</label>
 <div class="seg">${['cash','card','transfer'].concat(has('fiado')?['credit']:[]).map(m=>`<button class="${ck.method===m?'on':''}" data-a="ckm" data-v="${m}">${METH[m]}</button>`).join('')}</div>
 ${ck.method==='credit'?`<label>Cliente que queda debiendo</label><select data-i="cust2"><option value="">— elegir —</option>${custs.map(x=>`<option value="${x.id}" ${UI.cart.cust===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
 <button class="btn sm sec" style="margin-top:6px" data-a="cnew2">+ Nuevo cliente</button>
 ${c?`<div class="sub" style="margin-top:6px">Debe ahora: <b>${money(bal[c.id]||0)}</b>${c.limit?` · Límite: ${money(c.limit)}`:''}</div>`:''}`:''}
+${ck.method!=='credit'?`<label>Pagó ahora (si paga solo una parte, el resto queda pendiente)</label><input data-i="paid" inputmode="decimal" placeholder="${money(T.total)}" value="${esc(ck.paid||'')}"><div class="sub" id="ck_saldo" style="margin-top:4px"></div>`:''}
 ${ck.method==='cash'?`<label>Recibido (efectivo)</label><input data-i="recv" inputmode="decimal" placeholder="${money(T.total)}" value="${esc(ck.recv)}"><div class="sub" id="ck_change" style="margin-top:4px"></div>`:''}
 <div class="row"><div class="sp"><label>Descuento</label><input data-i="disc" inputmode="decimal" placeholder="0" value="${esc(ck.disc)}"></div>
 ${has('propina')?`<div class="sp"><label>Propina</label><div class="seg"><button class="${ck.tipMode==='pct'&&ck.tipPct===0?'on':''}" data-a="tip" data-v="0">0</button><button class="${ck.tipMode==='pct'&&ck.tipPct===10?'on':''}" data-a="tip" data-v="10">10%</button><button class="${ck.tipMode==='pct'&&ck.tipPct===15?'on':''}" data-a="tip" data-v="15">15%</button></div></div>`:''}</div>
@@ -420,6 +423,7 @@ ckUpdate();
 }
 function ckUpdate(){
 const T=ckTotals(),el=$('#ck_total');if(el)el.textContent=money(T.total);
+const sd=$('#ck_saldo');if(sd){const pg=UI.ck.paid===''||UI.ck.paid==null?T.total:Math.min(num(UI.ck.paid),T.total);sd.innerHTML=pg<T.total-0.004?`Saldo pendiente: <b class="neg">${money(T.total-pg)}</b> (queda a nombre del cliente)`:''}
 const ch=$('#ck_change');
 if(ch&&UI.ck.method==='cash'){const r=num(UI.ck.recv);ch.innerHTML=r>0?(r>=T.total?`Cambio: <b class="pos">${money(r-T.total)}</b>`:`<span class="neg">Falta ${money(T.total-r)}</span>`):''}
 }
@@ -432,6 +436,12 @@ if(!c)return toast('Elige el cliente que queda debiendo');
 const b=balances()[c.id]||0;
 if(c.limit>0&&b+T.total>c.limit+0.001)return toast('Supera el límite de crédito ('+money(c.limit)+')');
 }
+let paid=null;
+if(ck.method!=='credit'){const pg=ck.paid===''||ck.paid==null?T.total:num(ck.paid);if(pg<0||pg>T.total+0.004)return toast('El pago no puede superar el total');if(pg<T.total-0.004){paid=pg}}
+const nm=(ck.name!=null?ck.name:'').trim();
+if(nm&&!UI.cart.cust){let c0=S.contacts.find(c=>c.kind==='cliente'&&c.name.trim().toLowerCase()===nm.toLowerCase());if(!c0){c0={id:uid(),kind:'cliente',name:nm,tier:'detalle',branch:S.biz.branch||null};S.contacts.push(c0);save('contacts')}UI.cart.cust=c0.id}
+if(paid!==null&&!UI.cart.cust)return toast('Escriba el nombre del cliente para dejar saldo pendiente');
+if(paid!==null){const c1=S.contacts.find(c=>c.id===UI.cart.cust);const b1=balances()[c1.id]||0;if(c1.limit>0&&b1+T.total-paid>c1.limit+0.001)return toast('Supera el límite de crédito ('+money(c1.limit)+')')}
 const tb=curTable();
 const cost=L.reduce((s,l)=>s+l.qty*(l.cost||0),0);
 S.biz.n=(S.biz.n||0)+1;save('biz');
@@ -439,6 +449,7 @@ const x={id:uid(),t:Date.now(),type:'sale',n:S.biz.n,method:ck.method,cust:UI.ca
 lines:L.map(l=>({pid:l.pid,name:l.name,qty:l.qty,price:l.price,cost:l.cost||0,track:l.track})),
 subtotal:T.sub,disc:T.disc,tip:T.tip,rev:T.sub-T.disc,total:T.total,cost,note:ck.note||'',table:tb?tb.name:null,
 recv:ck.method==='cash'?num(ck.recv):0,branch:S.biz.branch||null};
+if(paid!==null)x.paid=paid;
 addTx(x);
 L.forEach(l=>{const p=S.products.find(p=>p.id===l.pid);if(p&&p.track!==false)p.stock=(p.stock||0)-l.qty});
 save('products');
@@ -465,6 +476,7 @@ if(x.tip>0)l.push('Propina: '+money(x.tip));
 }
 l.push('*TOTAL: '+money(x.total)+'*');
 l.push('Pago: '+(METH[x.method]||''));
+if(x.type==='sale'&&x.paid!=null&&x.paid<x.total){l.push('Abono: '+money(x.paid));l.push('Saldo pendiente de esta venta: '+money(x.total-x.paid))}
 if(x.method==='credit')l.push('Saldo pendiente: '+money(balances()[x.cust]||0));
 if(x.type==='payment')l.push('Saldo pendiente: '+money(balances()[x.cust]||0));
 if(S.biz.foot)l.push('',S.biz.foot);else l.push('','¡Gracias por su compra!');
@@ -598,7 +610,7 @@ const det=(x.lines||[]).map(l=>`<div class="row"><span class="sp">${l.qty} × ${
 sheet(`<h2>${m.ic} ${esc(m.t)}</h2><div class="sub">${new Date(x.t).toLocaleString('es-GT',{dateStyle:'medium',timeStyle:'short'})} · ${m.s}</div>
 <div class="card" style="margin:10px 0">${det||''}${x.disc>0?`<div class="row"><span class="sp">Descuento</span><span>−${money(x.disc)}</span></div>`:''}${x.tip>0?`<div class="row"><span class="sp">Propina</span><span>${money(x.tip)}</span></div>`:''}${x.note?`<div class="sub">${esc(x.note)}</div>`:''}
 <div class="row" style="margin-top:6px"><b class="sp">Total</b><b>${money(x.total)}</b></div></div>
-${x.type==='sale'?`<button class="btn sec" data-a="rcform" data-v="${x.id}">Recibo en formato (PDF)</button><div style="height:8px"></div><button class="btn sec" data-a="rcpt" data-v="${x.id}">Ver / enviar recibo</button><div style="height:8px"></div>`:''}
+${x.type==='sale'||x.type==='payment'?`<button class="btn sec" data-a="rcform" data-v="${x.id}">Recibo en formato (PDF)</button><div style="height:8px"></div><button class="btn sec" data-a="rcpt" data-v="${x.id}">Ver / enviar recibo</button><div style="height:8px"></div>`:''}
 <button class="btn sec" data-a="mvedit" data-v="${x.id}">Editar</button><div style="height:8px"></div><button class="btn red" data-a="void" data-v="${x.id}">Anular movimiento</button>`);
 }
 function voidTx(id){
@@ -827,10 +839,10 @@ const p=new Pdf({c1:C.c1,c2:C.c2,acc:C.acc,logo,header:(p,n)=>{
   let x=p.M;
   if(logo){const s=compacto?44:56,sc=Math.min(s/logo.w,s/logo.h),w=logo.w*sc,h=logo.h*sc,t0=compacto?10:15;p.rect(x-3,t0,s+6,s+6,'#ffffff');p.image(logo,x+(s-w)/2,t0+3+(s-h)/2,w,h);x+=s+16}
   const o=compacto?-6:0;p.text(S.biz.name,x,38+o,{size:17,bold:1,color:'#ffffff'});
-  const bl=bizLine();if(bl)p.text(bl,x,52+o,{size:8,color:'#ffffff'});
-  if(S.biz.branch)p.text('Sucursal '+S.biz.branch,x,63+o,{size:8,color:'#ffffff'});
-  p.text(titulo,p.W-p.M,38,{size:13,bold:1,color:'#ffffff',align:'right'});
-  if(sub)p.text(sub,p.W-p.M,54,{size:9,color:'#ffffff',align:'right'});
+  const bw=p.W-p.M-x-(compacto?0:150);const bls=p.wrap(bizLine(),bw,7.5,0).slice(0,compacto?1:2);let ly=50+o;bls.forEach(t=>{p.text(t,x,ly,{size:7.5,color:'#ffffff'});ly+=10});
+  if(S.biz.branch)p.text('Sucursal '+S.biz.branch,x,ly,{size:7.5,color:'#ffffff'});
+  p.text(titulo,p.W-p.M,34,{size:13,bold:1,color:'#ffffff',align:'right'});
+  if(sub)p.text(sub,p.W-p.M,48,{size:8.5,color:'#ffffff',align:'right'});
   p.y=compacto?80:106;
  }else{p.rect(0,0,p.W,26,C.c1);p.text(S.biz.name+' · '+titulo,p.M,17,{size:9,bold:1,color:'#ffffff'});p.y=46}
 }});
@@ -918,16 +930,21 @@ const x=allTx().find(x=>x.id===id);if(!x)return;
 const c=S.contacts.find(c=>c.id===x.cust)||{},r=x.rc||{},opt=has('optica');
 const v=(k,d)=>esc(r[k]!==undefined?r[k]:(d||''));
 const desc=(x.lines||[]).map(l=>l.qty+' '+l.name).join(', ');
+const isP=x.type==='payment',balNow=balances()[x.cust]||0;
+const dTot=isP?x.total+balNow:x.total,dAb=isP?x.total:(x.method==='credit'?0:(x.paid!=null?x.paid:x.total)),dMeth=r.m||x.method;
 sheet(`<h2>Recibo</h2><div class="sub">Completa los datos y genera el PDF con el formato de tu negocio.</div>
 <label>Recibí de</label><input id="rc_de" value="${v('de',c.name||'')}">
 <div class="row"><div class="sp"><label>Teléfono</label><input id="rc_tel" value="${v('tel',c.phone||'')}"></div><div class="sp"><label>Dirección</label><input id="rc_dir" value="${v('dir',c.addr||'')}"></div></div>
-<div class="row"><div class="sp"><label>Monto total</label><input id="rc_tot" inputmode="decimal" value="${v('tot',x.total)}"></div><div class="sp"><label>Abono (pagado ahora)</label><input id="rc_ab" inputmode="decimal" value="${v('ab',x.method==='credit'?0:x.total)}"></div></div>
-<label>Forma de pago</label><select id="rc_m">${['cash','card','transfer','credit'].map(k=>`<option value="${k}" ${(r.m||x.method)===k?'selected':''}>${METH[k]}</option>`).join('')}</select>
-<label>Autorización No. (tarjeta/cheque)</label><input id="rc_au" value="${v('au')}">
+<div class="row"><div class="sp"><label>Monto total</label><input id="rc_tot" inputmode="decimal" value="${v('tot',dTot)}"></div><div class="sp"><label>Abono (pagado ahora)</label><input id="rc_ab" inputmode="decimal" value="${v('ab',dAb)}"></div><div class="sp"><label>Saldo</label><input id="rc_sal" inputmode="decimal" value="${v('sal',Math.max(dTot-dAb,0))}"></div></div>
+<label>Forma de pago</label><select id="rc_m">${['cash','card','transfer','credit'].map(k=>`<option value="${k}" ${dMeth===k?'selected':''}>${METH[k]}</option>`).join('')}</select>
+<div class="row"><div class="sp"><label>Efectivo Q.</label><input id="rc_ef" inputmode="decimal" value="${v('ef',dMeth==='cash'?dAb:'')}"></div><div class="sp"><label>Tarjeta Q.</label><input id="rc_tj" inputmode="decimal" value="${v('tj',dMeth==='card'?dAb:'')}"></div></div>
+<label>Autorización No.</label><input id="rc_au" value="${v('au')}">
+<div class="row"><div class="sp"><label>Valor cheque</label><input id="rc_chq" value="${v('chq')}"></div><div class="sp"><label>Banco</label><input id="rc_bco" value="${v('bco')}"></div></div>
 <label>Descripción</label><input id="rc_desc" value="${v('desc',desc)}">
 ${opt?`<div class="row"><div class="sp"><label>Marca de la armazón</label><input id="rc_ma" value="${v('ma')}"></div><div class="sp"><label>Modelo</label><input id="rc_mo" value="${v('mo')}"></div></div>
 <div class="row"><div class="sp"><label>Color</label><input id="rc_co" value="${v('co')}"></div><div class="sp"><label>Tipo de material</label><input id="rc_mt" value="${v('mt')}"></div></div>
-<label>Datos de la armazón (si es del cliente)</label><input id="rc_dc" value="${v('dc')}">
+<label>Marca del material</label><input id="rc_mm" value="${v('mm')}">
+<div class="row"><div class="sp"><label>Datos de la armazón (si es del cliente)</label><input id="rc_dc" value="${v('dc')}"></div><div class="sp"><label>Marca</label><input id="rc_mc" value="${v('mc')}"></div></div>
 <label>Condiciones en que se recibe</label><input id="rc_cd" value="${v('cd')}">`:''}
 <div class="row"><div class="sp"><label>Nombre para factura</label><input id="rc_nf" value="${v('nf',c.name||'')}"></div><div class="sp"><label>NIT</label><input id="rc_nit" value="${v('nit',c.nit||'')}"></div></div>
 <label>Fecha prometida</label><input id="rc_fp" type="date" value="${v('fp')}">
@@ -935,14 +952,15 @@ ${opt?`<div class="row"><div class="sp"><label>Marca de la armazón</label><inpu
 }
 function rcLeer(x){
 const g=i=>{const e=$('#'+i);return e?e.value.trim():''};
-x.rc={de:g('rc_de'),tel:g('rc_tel'),dir:g('rc_dir'),tot:num(g('rc_tot')),ab:num(g('rc_ab')),m:g('rc_m'),au:g('rc_au'),desc:g('rc_desc'),ma:g('rc_ma'),mo:g('rc_mo'),co:g('rc_co'),mt:g('rc_mt'),dc:g('rc_dc'),cd:g('rc_cd'),nf:g('rc_nf'),nit:g('rc_nit'),fp:g('rc_fp')};
+if(x.type==='payment'&&!x.rnum){S.biz.n=(S.biz.n||0)+1;x.rnum=S.biz.n;save('biz')}
+x.rc={sal:g('rc_sal')===''?null:num(g('rc_sal')),ef:g('rc_ef'),tj:g('rc_tj'),chq:g('rc_chq'),bco:g('rc_bco'),mm:g('rc_mm'),mc:g('rc_mc'),de:g('rc_de'),tel:g('rc_tel'),dir:g('rc_dir'),tot:num(g('rc_tot')),ab:num(g('rc_ab')),m:g('rc_m'),au:g('rc_au'),desc:g('rc_desc'),ma:g('rc_ma'),mo:g('rc_mo'),co:g('rc_co'),mt:g('rc_mt'),dc:g('rc_dc'),cd:g('rc_cd'),nf:g('rc_nf'),nit:g('rc_nit'),fp:g('rc_fp')};
 save('tx_'+ymd(x.t));
 }
 async function pdfReciboFormato(x){
 const r=x.rc||{},b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo),opt=has('optica');
 const p=new Pdf({c1:C.c1,c2:C.c2,logo});
 const W=p.W-2*p.M,X=p.M,GR='#6b6b6b',INK='#111111',RED='#b03a2e';
-const tot=r.tot||x.total,ab=r.ab||0,sal=Math.max(tot-ab,0),d=new Date(x.t);
+const tot=r.tot||x.total,ab=r.ab||0,sal=r.sal!=null?r.sal:Math.max(tot-ab,0),d=new Date(x.t),nro=x.rnum||x.n||0;
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const ciudad=(b.branch||(b.addr||'').split(',').pop()||'').trim();
 const L=(x0,y,w,lab,val,o)=>{o=o||{};const l=lab+(o.nocolon?'':':'),lw=pdfW(l,8,0)+4;p.text(l,x0,y,{size:8,color:GR});p.text(pfit(String(val||''),w-lw-2,o.size||9.5,1),x0+lw,y-.5,{size:o.size||9.5,bold:1,color:INK});p.line(x0+lw-2,y+3,x0+w,y+3,'#9aa5b1',.6)};
@@ -955,18 +973,18 @@ const copia=(y0,etq)=>{
  if(b.addr)p.text(pfit(b.addr,W*0.5,8,1),cx,y+25,{size:8,bold:1,color:'#333333',align:'center'});
  p.text(pfit([b.wa||b.tel,b.mail].filter(Boolean).join(' / '),W*0.5,8,1),cx,y+37,{size:8,bold:1,color:'#333333',align:'center'});
  p.text('RECIBO SERIE A',X+W,y+8,{size:8,bold:1,color:C.c1,align:'right'});
- p.text('Nº '+String(x.n||0).padStart(6,'0'),X+W,y+27,{size:15,bold:1,color:RED,align:'right'});
+ p.text('Nº '+String(nro).padStart(6,'0'),X+W,y+27,{size:15,bold:1,color:RED,align:'right'});
  p.text(etq,X+W,y+39,{size:6.5,color:GR,align:'right'});
  y+=56;
- p.rrect(X+W-150,y-4,150,28,8,{stroke:C.c1,w:1.1});p.text('Q.',X+W-142,y+15,{size:11,bold:1,color:C.c1});p.text(money(tot).replace(/^Q\s?/,''),X+W-8,y+16,{size:14,bold:1,color:INK,align:'right'});
+ p.rrect(X+W-150,y-4,150,28,8,{stroke:C.c1,w:1.1});p.text('Q.',X+W-142,y+15,{size:11,bold:1,color:C.c1});p.text(money(ab||tot).replace(/^Q\s?/,''),X+W-8,y+16,{size:14,bold:1,color:INK,align:'right'});
  L(X,y+12,W-170,(ciudad||'Ciudad')+', '+d.getDate()+' de '+MES[d.getMonth()]+' del '+d.getFullYear(),'',{nocolon:1});
  y+=34;
  L(X,y,W,'Recibí de',r.de);y+=19;
- L(X,y,W,'La cantidad de',numLetras(tot)+(ab&&ab<tot?' (abono Q'+ab.toFixed(2)+')':''),{size:9});y+=19;
+ L(X,y,W,'La cantidad de',numLetras(ab&&ab<tot?ab:tot)+(ab&&ab<tot?' (abono)':''),{size:9});y+=19;
  L(X,y,W*0.62,'Dirección',r.dir);L(X+W*0.66,y,W*0.34,'Teléfono',r.tel);y+=12;
  // cuadro principal
  const bh=opt?132:86;p.rrect(X,y,W,bh,8,{stroke:C.c1,w:1});
- const mx=X+W*0.55;p.line(mx,y,mx,y+bh-(opt?0:0),C.c1,.8);
+ const mx=X+W*0.55;p.line(mx,y,mx,opt?y+16+65:y+bh,C.c1,.8);
  const lcw=(mx-X)/3,H1=16;
  p.text('Anticipos',X+(mx-X)/2,y+11,{size:8.5,bold:1,color:C.c1,align:'center'});
  ['ABONO','SALDO','MONTO'].forEach((t,i)=>p.text(t,X+lcw*i+lcw/2,y+H1+9,{size:7.5,bold:1,color:C.c1,align:'center'}));
@@ -979,7 +997,7 @@ const copia=(y0,etq)=>{
  p.text(mt==='card'?'[X] Tarjeta crédito':'Tarjeta crédito',X+lcw*2+lcw/2,my+11,{size:8,bold:mt==='card',align:'center'});
  p.line(X,my+16,mx,my+16,C.c1,.5);
  p.text('Detalle',X+4,my+28,{size:7.5,color:GR});
- p.text(mt==='cash'?money(ab||tot):'',X+lcw+6,my+28,{size:9,bold:1});p.text(mt==='card'?money(ab||tot):mt==='transfer'?'Transf.':mt==='credit'?'Fiado':'',X+lcw*2+6,my+28,{size:9,bold:1});
+ p.text(r.ef?'Q. '+r.ef:'',X+lcw+6,my+28,{size:9,bold:1});p.text(r.tj?'Q. '+r.tj:(mt==='transfer'?'Transferencia':mt==='credit'?'Fiado':''),X+lcw*2+6,my+28,{size:9,bold:1});
  [1,2].forEach(i=>p.line(X+lcw*i,my+16,X+lcw*i,my+33,C.c1,.5));
  p.line(X,my+33,mx,my+33,C.c1,.5);
  // derecha
@@ -988,12 +1006,13 @@ const copia=(y0,etq)=>{
  p.wrap(r.desc||'',X+W-mx-12,8.5,1).slice(0,2).forEach((t,i)=>p.text(t,mx+5,y+H1+22+i*10,{size:8.5,bold:1}));
  const ry=my;p.line(mx,ry,X+W,ry,C.c1,.5);
  p.text('Autorización No.:',mx+5,ry+11,{size:7.5,color:GR});p.text(pfit(r.au||'',80,9,1),mx+75,ry+11,{size:9,bold:1});
+ p.line(mx,ry+16,X+W,ry+16,C.c1,.5);p.text('Valor cheque:',mx+5,ry+28,{size:7.5,color:GR});p.text(pfit(r.chq||'',60,9,1),mx+62,ry+28,{size:9,bold:1});p.text('Banco:',mx+(X+W-mx)*0.6,ry+28,{size:7.5,color:GR});p.text(pfit(r.bco||'',(X+W-mx)*0.4-40,9,1),mx+(X+W-mx)*0.6+30,ry+28,{size:9,bold:1});
  if(opt){
   const oy=y+H1+31+34;
   p.line(X,oy,X+W,oy,C.c1,.5);
   L(X+5,oy+14,W*0.45,'Marca de la armazón',r.ma);L(X+W*0.5,oy+14,W*0.25,'Modelo',r.mo);L(X+W*0.78,oy+14,W*0.22-6,'Color',r.co);
-  L(X+5,oy+29,W-10,'Tipo de material',r.mt);
-  L(X+5,oy+44,W*0.72,'Datos de la armazón cuando sea del cliente',r.dc);L(X+W*0.78,oy+44,W*0.22-6,'Marca','');
+  L(X+5,oy+29,W*0.5,'Tipo de material',r.mt);L(X+W*0.55,oy+29,W*0.45-6,'Marca del material',r.mm);
+  L(X+5,oy+44,W*0.72,'Datos de la armazón cuando sea del cliente',r.dc);L(X+W*0.78,oy+44,W*0.22-6,'Marca',r.mc);
  }
  y+=bh+10;
  if(opt){L(X,y+2,W,'Condiciones en que se reciben',r.cd);y+=18}
@@ -1007,13 +1026,13 @@ const copia=(y0,etq)=>{
 const e1=copia(26,'ORIGINAL · CLIENTE');
 p.line(X,e1+8,X+W,e1+8,'#999999',.6);
 copia(e1+14,'COPIA · '+(b.name||'NEGOCIO').toUpperCase());
-return entregarPdf(p.build(),'Recibo '+String(x.n||0).padStart(6,'0'));
+return entregarPdf(p.build(),'Recibo '+String(nro).padStart(6,'0'));
 }
 async function pdfRecibo(x){
 const cust=x.cust?cname(x.cust):'';
 const p=await nuevoPdf(x.type==='payment'?'COMPROBANTE DE ABONO':'RECIBO No. '+x.n,new Date(x.t).toLocaleString('es-GT',{dateStyle:'short',timeStyle:'short'}));
-filaCampos(p,[['Cliente',cust||'Consumidor final',2],['Pago',METH[x.method]||'',1],['Documento','No. '+x.n,1]]);
-if(x.table||x.branch)filaCampos(p,[['Mesa',x.table||'—',1],['Sucursal',x.branch||'—',2]]);
+filaCampos(p,[['Cliente / paciente',cust||'Consumidor final',2],['Pago',METH[x.method]||'',1],['Documento','No. '+x.n,1]]);
+if(x.table||x.branch)filaCampos(p,x.table?[['Mesa',x.table,1],['Sucursal',x.branch||'—',2]]:[['Sucursal',x.branch||'—',3]]);
 p.gap(4);
 if((x.lines||[]).length){
  const x0=p.M,W=p.W-2*p.M,rh=19;
@@ -1027,7 +1046,8 @@ const fila=(a,b)=>{p.need(16);p.text(a,R-130,p.y+10,{size:10,align:'right',color
 if(x.type==='sale'){if(x.disc>0){fila('Subtotal',money(x.subtotal));fila('Descuento','-'+money(x.disc))}if(x.tip>0)fila('Propina',money(x.tip))}
 p.need(34);p.gap(4);p.rect(R-230,p.y,230,28,p.c1);p.text('TOTAL',R-220,p.y+19,{size:11,bold:1,color:'#ffffff'});p.text(money(x.total),R-8,p.y+19,{size:14,bold:1,color:'#ffffff',align:'right'});p.y+=36;
 if(x.method==='cash'&&x.recv>x.total)fila('Efectivo recibido',money(x.recv)),fila('Cambio',money(x.recv-x.total));
-if(x.method==='credit'||x.type==='payment')fila('Saldo pendiente',money(balances()[x.cust]||0));
+if(x.type==='sale'&&x.paid!=null&&x.paid<x.total){fila('Abono',money(x.paid));fila('Saldo de esta venta',money(x.total-x.paid))}
+if(x.method==='credit'||x.type==='payment'||(x.paid!=null&&x.paid<x.total))fila('Saldo pendiente del cliente',money(balances()[x.cust]||0));
 p.gap(14);p.para(S.biz.foot||'¡Gracias por su preferencia!',{size:10,color:p.c1,bold:1});
 p.gap(6);p.para('Comprobante interno. No sustituye la factura electrónica (FEL).',{size:8,color:'#777777'});
 pieDoc(p,S.biz.name);
@@ -1449,7 +1469,7 @@ dec(el){const L=lines(),i=+el.dataset.v;if(--L[i].qty<=0)L.splice(i,1);saveCart(
 clear(){UI.cart={lines:[],cust:null,tableId:null,orderId:null};closeSheet();render()},
 free(){sheet(`<h2>Venta libre</h2><label>Descripción</label><input id="f_name" placeholder="Ej. Varios"><label>Monto</label><input id="f_amt" inputmode="decimal"><div style="height:14px"></div><button class="btn" data-a="freeadd">Agregar al carrito</button>`)},
 freeadd(){const a=num($('#f_amt').value);if(a<=0)return toast('Escribe un monto');lines().push({pid:'free'+uid(),name:$('#f_name').value.trim()||'Venta libre',price:a,cost:0,qty:1,track:false});saveCart();closeSheet();render()},
-ck(){UI.ck={method:'cash',disc:'',tip:'',tipMode:'pct',tipPct:0,recv:'',note:''};closeSheet();ckSheet()},
+ck(){UI.ck={method:'cash',disc:'',tip:'',tipMode:'pct',tipPct:0,recv:'',note:'',paid:'',name:null};closeSheet();ckSheet()},
 ckm(el){UI.ck.method=el.dataset.v;ckSheet()},
 tip(el){UI.ck.tipMode='pct';UI.ck.tipPct=+el.dataset.v;ckSheet()},
 ckdone(){ckDone()},
@@ -1540,7 +1560,7 @@ save('orders');UI.cart={lines:[],cust:null,tableId:null,orderId:null};closeSheet
 ptab(el){UI.ptab=el.dataset.v;render()},
 ostat(el){const o=S.orders.find(o=>o.id===el.dataset.v);o.status=el.dataset.s;save('orders');render()},
 ocancel(el){S.orders=S.orders.filter(o=>o.id!==el.dataset.v);save('orders');render();toast('Pedido cancelado')},
-odeliver(el){const o=S.orders.find(o=>o.id===el.dataset.v);UI.cart={lines:o.lines.map(l=>Object.assign({},l)),cust:o.cust,tableId:null,orderId:o.id};UI.ck={method:'cash',disc:'',tip:'',tipMode:'pct',tipPct:0,recv:'',note:''};ckSheet()},
+odeliver(el){const o=S.orders.find(o=>o.id===el.dataset.v);UI.cart={lines:o.lines.map(l=>Object.assign({},l)),cust:o.cust,tableId:null,orderId:o.id};UI.ck={method:'cash',disc:'',tip:'',tipMode:'pct',tipPct:0,recv:'',note:'',paid:'',name:null};ckSheet()},
 ssave(){
 const b=S.biz;b.name=$('#s_name').value.trim()||b.name;b.type=$('#s_type').value;b.cur=$('#s_cur').value.trim()||'Q';b.cc=$('#s_cc').value.replace(/\D/g,'')||'502';b.foot=$('#s_foot').value.trim();if($('#s_branch'))b.branch=$('#s_branch').value;
 if(has('mesas')&&!S.tables.length){S.tables=[1,2,3,4,5,6].map(n=>({id:uid(),name:'Mesa '+n,order:[]}));save('tables')}
@@ -1574,6 +1594,8 @@ cust2(el){UI.cart.cust=el.value||null;reprice();ckSheet()},
 disc(el){UI.ck.disc=el.value;ckUpdate()},
 recv(el){UI.ck.recv=el.value;ckUpdate()},
 note(el){UI.ck.note=el.value},
+paid(el){UI.ck.paid=el.value;ckUpdate()},
+cname(el){UI.ck.name=el.value;const m=S.contacts.find(c=>c.kind==='cliente'&&c.name.trim().toLowerCase()===el.value.trim().toLowerCase());UI.cart.cust=m?m.id:null},
 pusup(el){PU.sup=el.value}
 };
 Object.assign(A,{
