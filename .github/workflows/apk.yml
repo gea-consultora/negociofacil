@@ -13,6 +13,11 @@ jobs:
         with: {distribution: temurin, java-version: 17}
       - run: npm install
       - run: npx cap add android
+      - name: Permisos de cámara y huella
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
+          grep -n 'CAMERA\|BIOMETRIC' $M
       - name: Ícono y color
         run: |
           sed -i 's/#3F51B5/#0f6b4f/;s/#303F9F/#0f6b4f/' android/app/src/main/res/values/colors.xml || true

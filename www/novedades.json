@@ -1,9 +1,9 @@
 {
- "version": "2.5.2.0",
+ "version": "2.6.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Íconos nuevos del mismo estilo que el resto de la app para Sucursales, Multiusuario, suscripción, panel administrativo, transferencia, soporte y respaldo",
-  "Menú Más: Sucursales y Multiusuario ahora son dos opciones",
-  "Nueva sección Mi cuenta: tiempo restante de la suscripción, ingresar código, datos para transferir y soporte por WhatsApp"
+  "Entrar con huella o con rostro (con prueba de vida), activable desde Mi cuenta",
+  "Verificación con huella o rostro antes de cambios importantes: cambiar contraseña, borrar datos, eliminar usuarios o sucursales, panel administrativo, anular ventas y cerrar caja",
+  "Nuevo: cambiar contraseña desde Mi cuenta"
  ]
 }

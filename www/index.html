@@ -99,6 +99,29 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .tb button{flex:1;border:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px}
 .tb button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .pc{position:relative}.pc .pe{position:absolute;right:8px;top:8px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:rgba(127,127,127,.18);color:var(--mut,#999)}.pc>b{padding-right:28px}
+/* reconocimiento facial */
+.rf{position:fixed;inset:0;z-index:400;background:#0b0b0c;color:#fff;display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 18px);opacity:0;transition:opacity .2s;overflow-y:auto}
+.rf.on{opacity:1}
+.rf-cab{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rf-cab b{font-size:17px}
+.rf-cab span{width:40px}
+.rf-x{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:26px;line-height:1;display:grid;place-items:center}
+.rf-cam{position:relative;width:min(84vw,360px,52vh);aspect-ratio:3/4;border-radius:28px;overflow:hidden;background:#000;flex:none}
+.rf-cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.rf-ovalo{position:absolute;left:50%;top:47%;width:68%;height:74%;transform:translate(-50%,-50%);border-radius:50%;border:3px solid rgba(255,255,255,.92);box-shadow:0 0 0 999px rgba(0,0,0,.42);pointer-events:none}
+.rf-carga{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.74);padding:24px;text-align:center;font-size:14px;line-height:1.4}
+.rf-carga[hidden]{display:none}
+.rf-barra{width:80%;height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+.rf-barra i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
+.rf-msg{font-size:19px;font-weight:700;text-align:center;min-height:2.7em;display:flex;align-items:center;justify-content:center;line-height:1.3}
+.rf-pasos{display:flex;gap:8px}
+.rf-pasos i{width:34px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);transition:background .2s}
+.rf-pasos i.on{background:#2FA36B}
+.rf-nota{font-size:12.5px;color:rgba(255,255,255,.66);text-align:center;max-width:340px;line-height:1.45}
+.rf-anillo{display:none}
+.rf-entrar .rf-pasos{display:none}
+.rf-entrar .rf-anillo{display:block;position:absolute;left:50%;top:47%;width:68%;height:74%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;padding:6px;box-sizing:border-box;margin:-3px 0 0 0;background:conic-gradient(#2FA36B calc(var(--p,0) * 1%), transparent 0);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);transition:background .15s}
+.rf-entrar .rf-ovalo{border-color:rgba(255,255,255,.55)}
 </style>
 </head>
 <body>
@@ -109,7 +132,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.5.2.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.6.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -196,11 +219,12 @@ if(k==='cash'&&isStaff())k='cash_'+ME.uk;
 if(k==='products'&&PREM()&&!isStaff()){save(stkDoc())}
 clearTimeout(pend[k]);pend[k]=setTimeout(()=>{pend[k]=0;flush(k)},250);refreshSync()}
 async function api(path,opt){
-opt=opt||{};const h={'content-type':'application/json'};if(TOKEN)h.authorization='Bearer '+TOKEN;
+opt=opt||{};const h={'content-type':'application/json'};if(TOKEN)h.authorization='Bearer '+TOKEN;if(VT&&VT.exp>Date.now())h['x-verif']=VT.t;
 const r=await fetch('https://negociofacil.manolo-esau.workers.dev'+path,{method:opt.method||'GET',headers:h,body:opt.body});
 let j={};try{j=await r.json()}catch(e){}
 if(r.status===401&&TOKEN){logout();throw new Error('Sesión vencida')}
 if(r.status===403&&TOKEN&&/Premium|desactivado/.test(j.error||'')&&path!=='/api/me'){logout();toast(j.error);throw new Error(j.error)}
+if(r.status===403&&j.error==='VERIF'){VT=null;throw new Error('Activa tu huella o rostro en este teléfono (Mi cuenta → Seguridad) para hacer este cambio')}
 if(r.status===402&&j.error==='SUSCRIPCION'&&TOKEN){UI.gate=true;render();throw new Error('Suscripción vencida')}
 if(!r.ok)throw new Error(j.error||'Error del servidor');
 return j;
@@ -252,7 +276,7 @@ const a=document.activeElement;
 if(!quiet||!(a&&a.closest&&a.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render();
 }
 function afterLoad(){
-subRemind();
+subRemind();offerSeg();
 if(!S.biz)return;
 if(PREM()){applyStk();if(isMulti())S.biz.branch=curBr().name;else if(isStaff()&&!S.biz.branch)S.biz.branch=curBr().name}
 }
@@ -369,7 +393,7 @@ if(rst)return`<div class="top"><button class="btn sm ghost" data-a="authmode" da
 <p class="sub" style="margin-top:10px">¿No tiene su código? Escriba a soporte de GEA Consultora y compruebe su identidad con el administrador.</p></div>`;
 return`<div class="top"><h1>🏪 NegocioFácil</h1></div>
 <p class="pad sub">${reg?'Crea tu cuenta gratis y empieza a controlar tu negocio.':'Entra para ver tu negocio desde cualquier celular.'}</p>
-<div class="card"><label style="margin-top:0">Correo electrónico</label><input id="au_email" type="email" autocomplete="email" inputmode="email">
+${reg?'':authDevBtns()}<div class="card"><label style="margin-top:0">Correo electrónico</label><input id="au_email" type="email" autocomplete="email" inputmode="email">
 <label>Contraseña ${reg?'(mínimo 8 caracteres)':''}</label><input id="au_pass" type="password" autocomplete="${reg?'new-password':'current-password'}">
 <div style="height:14px"></div><button class="btn" data-a="authgo">${reg?'Crear cuenta':'Entrar'}</button>
 <div style="height:10px"></div><button class="btn ghost" data-a="authmode">${reg?'Ya tengo cuenta':'Crear una cuenta nueva'}</button>
@@ -753,6 +777,7 @@ else if(owner){
 return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>Mi cuenta</h1></div>
 <div class="card"><div class="sub">Correo</div><b>${esc(EMAIL||(ME&&ME.email)||'')}</b>${S.biz?`<div class="sub" style="margin-top:8px">Negocio</div><b>${esc(S.biz.name||'')}</b>`:''}${isStaff()?`<div class="sub" style="margin-top:8px">Usuario</div><b>${ME.role==='admin'?'Administrador':'Vendedor'}${ME.branch?' · '+esc(ME.branch):''}</b>`:''}</div>
 ${sub}
+${segCard()}
 <div class="card"><b>💬 Soporte</b><p class="sub">¿Dudas, problemas o quieres renovar? Escríbenos por WhatsApp.</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${PLAN_WA}?text=${encodeURIComponent('Hola, necesito soporte con NegocioFácil. Mi correo: '+(EMAIL||'')+(S.biz&&S.biz.name?' · Negocio: '+S.biz.name:''))}">Escribir a soporte por WhatsApp</a><div class="sub" style="margin-top:6px">WhatsApp +502 4279-4894</div></div>
 <div class="pad"><button class="btn ghost" data-a="go" data-v="salir">Cerrar sesión</button></div>
 <div class="sub" style="text-align:center;padding:6px">NegocioFácil · versión ${VERSION_APP}</div>`;
@@ -845,9 +870,11 @@ chat:'<path d="M4 5h16v11H9l-5 4z"/>',
 alarm:'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2 2M5 4L3 6M19 4l2 2"/>',
 gift:'<rect x="3" y="9" width="18" height="4"/><path d="M5 13v8h14v-8M12 9v12M12 9C10 5 6 6 7 9c.5 1.500 3 1 5 0zM12 9c2-4 6-3 5 0-.5 1.500-3 1-5 0z"/>',
 save:'<path d="M5 3h12l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
-lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+finger:'<path d="M7 11a5 5 0 0 1 10 0v2M12 11v4a6 6 0 0 1-1.5 4M9 13v1a8 8 0 0 1-2 5M15 13v2a8 8 0 0 1-1 4M4.5 9A8 8 0 0 1 19.5 9M19 13v1"/>',
+face:'<circle cx="12" cy="12" r="9"/><path d="M9 10v1.5M15 10v1.5M9 15c1.200 1 4.800 1 6 0"/>'
 };
-const EMO={'🏠':'home','🛒':'cart','📦':'box','👥':'users','🤝':'users','👤':'user','☰':'menu','🏪':'store','🍽':'utensils','🍴':'utensils','🚚':'truck','🚛':'truck','💈':'brief','👁':'eye','👓':'glasses','💵':'cash','💸':'down','🧾':'receipt','📊':'chart','🪑':'table','📋':'clip','⚙':'sliders','🔑':'key','📅':'cal','✅':'ok','⚠':'warn','📄':'file','⬆':'up','✨':'star','☁':'cloud','🔍':'search','🖼':'image','⏳':'clock','✕':'x','→':'right','📝':'edit','🏭':'factory','🗂':'folder','👋':'','🏬':'building','🏢':'building','🧑‍🤝‍🧑':'team','🎟':'ticket','🛡':'shield','💳':'card','💬':'chat','⏰':'alarm','🎁':'gift','💾':'save','🔒':'lock','🕶':'glasses','⭐':'star'};
+const EMO={'🏠':'home','🛒':'cart','📦':'box','👥':'users','🤝':'users','👤':'user','☰':'menu','🏪':'store','🍽':'utensils','🍴':'utensils','🚚':'truck','🚛':'truck','💈':'brief','👁':'eye','👓':'glasses','💵':'cash','💸':'down','🧾':'receipt','📊':'chart','🪑':'table','📋':'clip','⚙':'sliders','🔑':'key','📅':'cal','✅':'ok','⚠':'warn','📄':'file','⬆':'up','✨':'star','☁':'cloud','🔍':'search','🖼':'image','⏳':'clock','✕':'x','→':'right','📝':'edit','🏭':'factory','🗂':'folder','👋':'','🏬':'building','🏢':'building','🧑‍🤝‍🧑':'team','🎟':'ticket','🛡':'shield','💳':'card','💬':'chat','⏰':'alarm','🎁':'gift','💾':'save','🔒':'lock','🕶':'glasses','⭐':'star','🔐':'lock','👆':'finger','🙂':'face'};
 const ER=new RegExp('('+Object.keys(EMO).join('|')+')️?','g'),ET=new RegExp('('+Object.keys(EMO).join('|')+')');
 function svgIcon(n){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+(P[n]||'')+'</svg>'}
 function iconizeText(n){
@@ -1605,7 +1632,7 @@ try{const j=await api('/api/recovery/new',{method:'POST',body:JSON.stringify({pa
 recok(){try{localStorage.setItem('nf_rec_'+EMAIL,'1')}catch(e){}closeSheet();render()},
 go(el){if(el.dataset.v==='salir'){if(confirm('¿Cerrar sesión?'))logout();return}
 if(el.dataset.v==='equipo'){go('equipo');loadTeam();return}
-if(el.dataset.v==='admin'){go('admin');loadAdmin();return}
+if(el.dataset.v==='admin'){seguro('Abrir el panel administrativo').then(ok=>{if(ok){go('admin');loadAdmin()}});return}
 if(UI.view==='pos'&&el.dataset.v!=='pos'&&UI.cart.tableId&&el.dataset.v!=='mesas')UI.cart.tableId=null;go(el.dataset.v)},
 close(){closeSheet()},
 obtype(el){OB.type=el.dataset.v;const n=$('#ob_name').value,c=$('#ob_cur').value,cc=$('#ob_cc').value,sm=$('#ob_sample').checked;render();$('#ob_name').value=n;$('#ob_cur').value=c;$('#ob_cc').value=cc;$('#ob_sample').checked=sm},
@@ -2047,6 +2074,112 @@ async admstaff(el){try{await api('/api/admin/staff',{method:'POST',body:JSON.str
 });
 Object.assign(I,{admq(el){UI.admq=el.value;const p=el.selectionStart;render();const n=$('#aq');if(n){n.focus();n.setSelectionRange(p,p)}}});
 setInterval(()=>{if(PREM()&&TOKEN&&!document.hidden&&!Object.values(pend).some(Boolean)&&!Object.values(busy).some(Boolean)&&!$('#ov').classList.contains('on')&&!['hcform'].includes(UI.view))loadAll(true)},60000);
+
+
+/* ===== Seguridad: huella, rostro y verificación de cambios importantes ===== */
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const BIO=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.BiometricAuthNative;
+let DEV={};try{DEV=JSON.parse(localStorage.getItem('nf_dev')||'{}')}catch(e){}
+const saveDev=()=>{try{localStorage.setItem('nf_dev',JSON.stringify(DEV))}catch(e){}};
+let VT=null;
+function cargarRostro(){
+if(window.GEArostro)return Promise.resolve(window.GEArostro);
+return new Promise((ok,mal)=>{const sc=document.createElement('script');sc.src='rostro.js';sc.onload=()=>ok(window.GEArostro);sc.onerror=()=>mal(new Error('No se pudo cargar el reconocimiento facial'));document.head.append(sc)});
+}
+async function bioHuella(motivo){
+const B=BIO();if(!B)throw new Error('Este teléfono no permite usar la huella');
+let c;try{c=await B.checkBiometry()}catch(e){throw new Error('Este teléfono no permite usar la huella')}
+if(!c||!c.isAvailable)throw new Error((c&&c.reason)||'Registra una huella en los ajustes del teléfono');
+try{await B.internalAuthenticate({reason:motivo||'Confirma tu identidad',cancelTitle:'Cancelar',allowDeviceCredential:false,iosFallbackTitle:'',androidTitle:'NegocioFácil',androidSubtitle:motivo||'Confirma tu identidad',androidConfirmationRequired:false})}
+catch(e){throw new Error(e&&(e.code==='userCancel'||e.code==='systemCancel')?'Se canceló la huella':'No se reconoció la huella')}
+}
+async function pedirRasgos(modo,titulo){
+const R=await cargarRostro();
+if(!R.soportado())throw new Error('Este teléfono no permite usar la cámara');
+try{const r=await R.capturar({titulo,modo});return r.rasgos}catch(e){throw new Error(e.message||'No se pudo leer el rostro')}
+}
+// confirma con huella o rostro; devuelve lo que pide el servidor (rasgos si es rostro)
+async function confirmarDisp(tipo,motivo){
+if(tipo==='huella'){await bioHuella(motivo);return null}
+return await pedirRasgos('entrar',motivo||'Confirma tu identidad');
+}
+async function firmarReto(tipo,id,auth){
+const j=await api(auth?'/api/disp/reto-v':'/api/disp/reto',{method:'POST',body:JSON.stringify({id})});
+const R=await cargarRostro();
+return {reto:j.reto,firma:await R.llave.firmar('nf_'+tipo,j.reto)};
+}
+async function entrarConDisp(tipo){
+const d=DEV[tipo];if(!d)return toast('Primero actívalo desde Mi cuenta');
+try{
+const rasgos=await confirmarDisp(tipo,tipo==='huella'?'Entrar a NegocioFácil':'Entrar con tu rostro');
+const f=await firmarReto(tipo,d.id,false);
+const j=await api('/api/disp/entrar',{method:'POST',body:JSON.stringify({id:d.id,reto:f.reto,firma:f.firma,rasgos})});
+TOKEN=j.token;EMAIL=j.email;try{localStorage.setItem('nf_token',TOKEN);localStorage.setItem('nf_email',EMAIL)}catch(e){}
+S=emptyState();UI.loaded=false;UI.auth=false;render();await loadAll();
+}catch(e){toast(e.message);if(/ya no está registrado/.test(e.message)){delete DEV[tipo];saveDev();render()}}
+}
+// verificación para cambios importantes: devuelve true si se puede continuar
+async function seguro(motivo){
+const tipo=DEV.rostro?'rostro':DEV.huella?'huella':'';
+if(!tipo||!NATIVE)return true;
+if(VT&&VT.exp>Date.now()+5000)return true;
+try{
+const rasgos=await confirmarDisp(tipo,motivo||'Confirma este cambio');
+const f=await firmarReto(tipo,DEV[tipo].id,true);
+const j=await api('/api/disp/verificar',{method:'POST',body:JSON.stringify({id:DEV[tipo].id,reto:f.reto,firma:f.firma,rasgos})});
+VT={t:j.vtoken,exp:j.exp};return true;
+}catch(e){toast(e.message);return false}
+}
+async function activarDisp(tipo,pw){
+try{
+if(!pw)return toast('Escribe tu contraseña');
+const rasgos=await confirmarDisp(tipo,tipo==='huella'?'Activa la huella para entrar':'Registra tu rostro');
+let rs=rasgos;
+if(tipo==='rostro'){const R=await cargarRostro();const r=await R.capturar({titulo:'Registrar rostro',modo:'registrar'});rs=r.rasgos}
+const R=await cargarRostro();
+const publica=await R.llave.crear('nf_'+tipo);
+const j=await api('/api/disp/registrar',{method:'POST',body:JSON.stringify({tipo,publica,rasgos:rs,password:pw,reemplaza:DEV[tipo]&&DEV[tipo].id})});
+DEV[tipo]={id:j.id,email:EMAIL};saveDev();closeSheet();render();toast(tipo==='huella'?'Huella activada':'Rostro registrado');
+}catch(e){toast(e.message)}
+}
+async function cambiarPw(){
+const a=$('#pw_a').value,b=$('#pw_b').value;
+if(!a||b.length<8)return toast('Escribe tu contraseña actual y una nueva de 8 caracteres o más');
+if(!(await seguro('Cambiar tu contraseña')))return;
+try{await api('/api/password',{method:'POST',body:JSON.stringify({current:a,nueva:b})});closeSheet();toast('Contraseña cambiada')}catch(e){toast(e.message)}
+}
+function pwSheet(tipo){
+sheet(`<h2>${tipo==='huella'?'Activar huella':tipo==='rostro'?'Registrar rostro':'Cambiar contraseña'}</h2>${tipo?`<p class="sub">Por seguridad, confirma con tu contraseña. Después ${tipo==='huella'?'usarás tu huella':'la cámara reconocerá tu rostro'} para entrar y para confirmar cambios importantes en este teléfono.</p><label>Contraseña</label><input id="pw_a" type="password" autocomplete="current-password"><div style="height:12px"></div><button class="btn" data-a="devgo" data-v="${tipo}">Continuar</button>`:`<label>Contraseña actual</label><input id="pw_a" type="password" autocomplete="current-password"><label>Contraseña nueva (mínimo 8)</label><input id="pw_b" type="password" autocomplete="new-password"><div style="height:12px"></div><button class="btn" data-a="pwgo">Cambiar contraseña</button>`}`);
+}
+function offerSeg(){
+if(!NATIVE||DEV.huella||DEV.rostro||!ME||(ME.premium&&!ME.premium.on&&ME.role==='owner'&&!ME.admin))return;
+let no='';try{no=localStorage.getItem('nf_devno')||''}catch(e){}if(no)return;
+try{localStorage.setItem('nf_devno','1')}catch(e){}
+setTimeout(()=>sheet(`<h2>🔐 Entra más rápido y protege tu cuenta</h2><p class="sub">Activa tu huella o tu rostro para entrar sin escribir tu contraseña y para confirmar cambios importantes. Puedes hacerlo después en Mi cuenta.</p><button class="btn" data-a="devon" data-v="huella">👆 Activar huella</button><div style="height:8px"></div><button class="btn sec" data-a="devon" data-v="rostro">🙂 Registrar mi rostro</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Ahora no</button>`),1500);
+}
+function segCard(){
+const n=(t)=>DEV[t]?`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div class="sp"><b>${t==='huella'?'Huella digital':'Rostro'}</b><div class="sub">Activado en este teléfono</div></div><button class="btn sm ghost" data-a="devoff" data-v="${t}">Quitar</button></div>`:`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div class="sp"><b>${t==='huella'?'Huella digital':'Rostro'}</b><div class="sub">${t==='huella'?'Entra con tu huella':'Entra con la cámara (con prueba de vida)'}</div></div><button class="btn sm sec" data-a="devon" data-v="${t}">Activar</button></div>`;
+return`<div class="card"><b>🔐 Seguridad</b>${NATIVE?n('huella')+n('rostro')+'<div class="sub" style="margin-top:6px">Con huella o rostro activado, esta app te pide verificarte antes de cambios importantes: cambiar contraseña, eliminar datos o usuarios, el panel administrativo, anular ventas y cerrar caja.</div>':'<div class="sub" style="margin-top:6px">La huella y el rostro están disponibles en la app instalada en el teléfono.</div>'}<div style="height:8px"></div><button class="btn sec" data-a="pwsheet">Cambiar contraseña</button></div>`;
+}
+function authDevBtns(){
+if(!NATIVE||(!DEV.huella&&!DEV.rostro))return '';
+return`<div class="card" style="margin-top:0"><div class="sub" style="margin-bottom:6px">Entrar rápido${DEV.huella&&DEV.huella.email?' · '+esc(DEV.huella.email):DEV.rostro&&DEV.rostro.email?' · '+esc(DEV.rostro.email):''}</div><div class="row">${DEV.huella?'<button class="btn sp" data-a="devlogin" data-v="huella">👆 Huella</button>':''}${DEV.rostro?'<button class="btn sp" data-a="devlogin" data-v="rostro">🙂 Rostro</button>':''}</div></div>`;
+}
+Object.assign(A,{
+devon(el){pwSheet(el.dataset.v)},
+devgo(el){activarDisp(el.dataset.v,($('#pw_a')||{}).value)},
+devlogin(el){entrarConDisp(el.dataset.v)},
+async devoff(el){const t=el.dataset.v;sheet(`<h2>Quitar ${t==='huella'?'huella':'rostro'}</h2><p class="sub">Confirma con tu contraseña.</p><input id="pw_a" type="password" autocomplete="current-password"><div style="height:12px"></div><button class="btn red" data-a="devoff2" data-v="${t}">Quitar</button>`)},
+async devoff2(el){const t=el.dataset.v,d=DEV[t];try{if(d)await api('/api/disp/borrar',{method:'POST',body:JSON.stringify({id:d.id,password:($('#pw_a')||{}).value||''})});delete DEV[t];saveDev();try{(await cargarRostro()).llave.borrar('nf_'+t)}catch(e){}closeSheet();render();toast('Quitado')}catch(e){toast(e.message)}},
+pwsheet(){pwSheet('')},
+pwgo(){cambiarPw()}
+});
+// acciones importantes: piden huella o rostro antes de continuar
+['reset','void','cajaclosesave','tmdel','brdel','admplan','admuntil','admfree','admstaff','admgen2','admbackup'].forEach(n=>{
+const f=A[n];if(typeof f!=='function')return;
+const m={reset:'Borrar todos los datos',void:'Anular este movimiento',cajaclosesave:'Cerrar la caja',tmdel:'Eliminar usuario',brdel:'Eliminar sucursal',admplan:'Cambiar la suscripción',admuntil:'Cambiar la suscripción',admfree:'Quitar suscripción',admstaff:'Cambiar usuario',admgen2:'Generar códigos',admbackup:'Respaldar datos'}[n];
+A[n]=async function(el){if(!(await seguro(m)))return;return f.call(this,el)};
+});
 
 document.addEventListener('click',e=>{
 if(e.target.id==='ov'){closeSheet();return}
