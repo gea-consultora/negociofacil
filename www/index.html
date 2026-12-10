@@ -106,6 +106,8 @@ comedor:{n:'Comedor / Restaurante',ic:'🍽️',mods:['mesas','pedidos','inv','f
 sample:[['Desayuno típico','Desayunos',30,14,0,0,0],['Almuerzo del día','Almuerzos',35,16,0,0,0],['Pollo frito con papas','Almuerzos',38,18,0,0,0],['Caldo de res','Almuerzos',40,20,0,0,0],['Tortillas (orden)','Extras',5,1.5,0,0,0],['Refresco natural','Bebidas',8,2,0,0,0],['Café','Bebidas',6,1.5,0,0,0],['Gaseosa 600 ml','Bebidas',8,5.5,24,6,1],['Agua pura 600 ml','Bebidas',5,3,36,8,1]]},
 distribuidora:{n:'Distribuidora / mayoreo',ic:'🚚',mods:['inv','fiado','pedidos','compras','mayoreo'],
 sample:[['Caja gaseosa 24 u','Bebidas',150,125,30,8,1,138],['Fardo azúcar 50 lb','Granos',250,215,20,5,1,235],['Quintal arroz 100 lb','Granos',520,450,15,4,1,490],['Caja aceite 12 L','Abarrotes',230,195,18,4,1,215],['Caja agua pura 24 u','Bebidas',72,58,40,10,1,66]]},
+optica:{n:'Óptica / Clínica visual',ic:'👓',mods:['optica','inv','fiado','pedidos','compras'],
+sample:[['Examen de la vista','Servicios',75,0,0,0,0],['Montura clásica','Monturas',250,110,10,2,1],['Montura ligera','Monturas',350,150,8,2,1],['Lente monofocal','Lentes',200,80,0,0,0],['Lente progresivo','Lentes',700,320,0,0,0],['Filtro luz azul','Lentes',150,55,0,0,0],['Fotocromático','Lentes',350,140,0,0,0],['Estuche','Accesorios',25,10,20,5,1],['Paño de limpieza','Accesorios',10,3,30,8,1],['Líquido limpiador','Accesorios',35,15,12,4,1],['Gotas lubricantes','Medicamentos',65,38,10,3,1]]},
 servicios:{n:'Servicios / otro',ic:'💈',mods:['fiado','pedidos','compras'],
 sample:[['Corte de cabello','Servicios',40,5,0,0,0],['Barba','Servicios',25,3,0,0,0],['Corte + barba','Servicios',60,8,0,0,0],['Tinte','Servicios',120,45,0,0,0]]}
 };
@@ -256,7 +258,7 @@ function render(){
 if(!UI.loaded){$('#app').innerHTML='<div class="empty"><div class="e">⏳</div><p>Cargando tu negocio…</p></div>';$('#nav').innerHTML='';return}
 if(UI.auth){$('#nav').innerHTML='';$('#app').innerHTML=vAuth();return}
 if(!S.biz){$('#nav').innerHTML='';$('#app').innerHTML=vOnboard();return}
-const V={home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,mov:vMov,caja:vCaja,rep:vRep,mesas:vMesas,pedidos:vPedidos,ajustes:vAjustes};
+const V={home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,mov:vMov,caja:vCaja,rep:vRep,mesas:vMesas,pedidos:vPedidos,ajustes:vAjustes};
 $('#app').innerHTML=(V[UI.view]||vHome)();
 const items=[['home','🏠','Inicio'],['pos','🛒','Vender'],['inv','📦','Productos'],['cuentas','👥','Cuentas'],['mas','☰','Más']];
 $('#nav').innerHTML=items.map(i=>`<button class="${UI.view===i[0]?'on':''}" data-a="go" data-v="${i[0]}"><span>${i[1]}</span>${i[2]}</button>`).join('');
@@ -282,13 +284,14 @@ return`<div class="top"><h1>👋 Bienvenido a NegocioFácil</h1></div>
 <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="ob_sample" checked style="width:auto"> Cargar productos de ejemplo</label>
 <div style="height:12px"></div><button class="btn" data-a="obgo">Empezar</button></div>`;
 }
-const MODN={inv:'Inventario',fiado:'Fiado',mesas:'Mesas y comandas',pedidos:'Pedidos',compras:'Compras',propina:'Propina',mayoreo:'Precio mayorista'};
+const MODN={optica:'Clínica óptica',inv:'Inventario',fiado:'Fiado',mesas:'Mesas y comandas',pedidos:'Pedidos',compras:'Compras',propina:'Propina',mayoreo:'Precio mayorista'};
 function vHome(){
 const t=today(),s=sums(t,t),bal=balances(),porCobrar=Object.values(bal).reduce((a,b)=>a+Math.max(b,0),0);
 const low=S.products.filter(p=>p.track!==false&&p.stock<=p.min).length;
 const pedP=S.orders.filter(o=>o.status==='pendiente'||o.status==='listo').length;
 const mv=txRange(addDays(t,-30),t).slice(0,5);
 const acts=[['pos','🛒','Vender'],['gasto','💸','Gasto']];
+if(has('optica'))acts.unshift(['opt','👓','Pacientes']);
 if(has('mesas'))acts.push(['mesas','🪑','Mesas']);
 if(has('pedidos'))acts.push(['pedidos','📋','Pedidos']);
 acts.push(['cuentas','🤝','Cobrar']);
@@ -392,7 +395,7 @@ S.biz.n=(S.biz.n||0)+1;save('biz');
 const x={id:uid(),t:Date.now(),type:'sale',n:S.biz.n,method:ck.method,cust:UI.cart.cust||null,
 lines:L.map(l=>({pid:l.pid,name:l.name,qty:l.qty,price:l.price,cost:l.cost||0,track:l.track})),
 subtotal:T.sub,disc:T.disc,tip:T.tip,rev:T.sub-T.disc,total:T.total,cost,note:ck.note||'',table:tb?tb.name:null,
-recv:ck.method==='cash'?num(ck.recv):0};
+recv:ck.method==='cash'?num(ck.recv):0,branch:S.biz.branch||null};
 addTx(x);
 L.forEach(l=>{const p=S.products.find(p=>p.id===l.pid);if(p&&p.track!==false)p.stock=(p.stock||0)-l.qty});
 save('products');
@@ -623,6 +626,7 @@ sheet(`<h2>Guardar como pedido</h2>
 }
 function vMas(){
 const it=[['mov','🧾','Movimientos','Ventas, gastos, compras y abonos'],['caja','💵','Caja','Abrir y cerrar turno'],['rep','📊','Reportes','Ventas, utilidad y más vendidos']];
+if(has('optica'))it.unshift(['opt','👓','Clínica óptica','Pacientes, exámenes, recetas y citas']);
 if(has('mesas'))it.push(['mesas','🪑','Mesas y comandas','Órdenes por mesa']);
 if(has('pedidos'))it.push(['pedidos','📋','Pedidos','Domicilios, preventas y encargos']);
 if(has('compras'))it.push(['compra','🚛','Registrar compra','Abastece tu inventario']);
@@ -636,6 +640,7 @@ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">�
 <div class="card"><label style="margin-top:0">Nombre del negocio</label><input id="s_name" value="${esc(b.name)}">
 <label>Tipo de negocio</label><select id="s_type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${b.type===k?'selected':''}>${t.n}</option>`).join('')}</select>
 <div class="row"><div class="sp"><label>Moneda</label><input id="s_cur" value="${esc(b.cur)}" maxlength="4"></div><div class="sp"><label>Código país</label><input id="s_cc" value="${esc(b.cc||'502')}"></div></div>
+${has('optica')?`<label>Sucursal de este teléfono</label><select id="s_branch">${BRANCHES.map(x=>`<option ${b.branch===x?'selected':''}>${x}</option>`).join('')}</select>`:''}
 <label>Mensaje al pie de los recibos</label><input id="s_foot" value="${esc(b.foot||'')}" placeholder="¡Gracias por su compra!">
 <div style="height:12px"></div><button class="btn" data-a="ssave">Guardar cambios</button></div>
 <div class="card"><b>Tu cuenta</b><p class="sub">${esc(EMAIL)}</p><button class="btn ghost" data-a="logout">Cerrar sesión</button></div>
@@ -643,6 +648,104 @@ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">�
 <button class="btn sec" data-a="bkcopy">Copiar respaldo</button><div style="height:8px"></div><textarea id="s_bk" rows="3" placeholder="Pega aquí un respaldo para restaurar"></textarea><div style="height:8px"></div><button class="btn ghost" data-a="bkrestore">Restaurar respaldo</button></div>
 <div class="card"><b>Documentos fiscales</b><p class="sub">Los recibos de esta app son comprobantes internos, <b>no sustituyen la factura electrónica (FEL)</b>. La integración con un certificador FEL está pendiente.</p></div>
 <div class="card"><button class="btn red" data-a="reset">Borrar todos los datos</button></div>`;
+}
+/* ===== Clínica óptica (pacientes, exámenes, recetas, citas, controles) =====
+   Se guarda dentro de 'contacts' (cada paciente es un cliente con exams[] y citas[]), sin cambiar el servidor. */
+const BRANCHES=['Retalhuleu','Santa Lucía Cotzumalguapa'];
+const DX=['Miopía','Hipermetropía','Astigmatismo','Presbicia','Ojo seco','Otro'];
+const LENTES=['Monofocal','Bifocal','Progresivo','Fotocromático','Filtro luz azul','Lentes de contacto'];
+const CITA_MOT=['Examen de la vista','Control','Entrega de lentes','Ajuste / reparación','Otro'];
+const sg=v=>{v=String(v==null?'':v).trim();if(v==='')return'';const n=parseFloat(v.replace(',','.'));if(!isFinite(n))return v;return(n>0?'+':'')+n.toFixed(2)};
+function optPac(){return S.contacts.filter(c=>c.kind==='cliente')}
+function lastExam(c){return(c.exams||[]).slice().sort((a,b)=>b.t-a.t)[0]||null}
+function rxEye(o){o=o||{};const p=[];p.push(sg(o.esf)||'Plano');if(o.cil)p.push('Cil '+sg(o.cil)+' × '+(o.eje||'?')+'°');if(o.add)p.push('Add '+sg(o.add));return p.join('  ')}
+function rxText(c,e){
+return`👓 Receta — ${S.biz.name}${e.branch?' ('+e.branch+')':''}
+Paciente: ${c.name}
+Fecha: ${e.date}
+OD (derecho): ${rxEye(e.od)}
+OI (izquierdo): ${rxEye(e.oi)}${e.dp?'\nDP: '+e.dp+' mm':''}${e.dx?'\nDiagnóstico: '+e.dx:''}${e.lente?'\nLente sugerido: '+e.lente:''}${e.obs?'\nNotas: '+e.obs:''}${e.nxd?'\nPróximo control: '+e.nxd:''}${e.dr?'\nAtendió: '+e.dr:''}`;
+}
+function vOpt(){
+const t=today(),tab=UI.otab||'pac',pac=optPac();
+const citas=[];pac.forEach(c=>(c.citas||[]).forEach(ci=>citas.push({c,ci})));
+const pend=citas.filter(x=>x.ci.st==='pendiente').sort((a,b)=>(a.ci.date+(a.ci.time||'')).localeCompare(b.ci.date+(b.ci.time||'')));
+const ctrl=pac.map(c=>({c,e:lastExam(c)})).filter(x=>x.e&&x.e.nxd&&x.e.nxd<=addDays(t,30)).sort((a,b)=>a.e.nxd.localeCompare(b.e.nxd));
+const tabs=[['pac','Pacientes '+(pac.length||'')],['cita','Citas '+(pend.length||'')],['ctrl','Controles '+(ctrl.length||'')]];
+let body='';
+if(tab==='pac'){
+const q=(UI.oq||'').toLowerCase();
+const L=pac.filter(c=>!q||(c.name+' '+(c.phone||'')).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+body=`<div class="pad"><input id="oq" data-i="oq" placeholder="Buscar paciente por nombre o teléfono…" value="${esc(UI.oq||'')}"></div>`+
+(L.length?`<div class="card pad0">${L.map(c=>{const e=lastExam(c);return`<button class="li" data-a="opac" data-v="${c.id}"><div class="ic">👤</div><div class="sp"><b>${esc(c.name)}</b><div class="sub">${esc(c.phone||'Sin teléfono')}${e?' · último examen '+esc(e.date):' · sin examen'}</div></div>›</button>`}).join('')}</div>`:empty('👓','Aún no hay pacientes. Registra el primero.',''))+
+`<button class="fab" data-a="pnew">+ Paciente</button>`;
+}else if(tab==='cita'){
+body=pend.length?pend.map(({c,ci})=>`<div class="card"><div class="row"><b class="sp">${esc(c.name)}</b><b class="${ci.date===t?'warn':''}">${ci.date===t?'HOY':esc(ci.date)} ${esc(ci.time||'')}</b></div>
+<div class="sub">${esc(ci.mot||'')}${ci.branch?' · '+esc(ci.branch):''}${ci.note?' · '+esc(ci.note):''}</div>
+<div class="row" style="margin-top:8px"><a class="btn sm sec" target="_blank" rel="noopener" href="${phoneLink(c.phone,`Hola ${c.name}, le recordamos su cita en ${S.biz.name} el ${ci.date}${ci.time?' a las '+ci.time:''}. ¡Le esperamos!`)}">Recordar</a><button class="btn sm" data-a="cistat" data-v="${c.id}" data-i="${ci.id}" data-s="atendida">Atendida</button><button class="btn sm red" data-a="cistat" data-v="${c.id}" data-i="${ci.id}" data-s="cancelada">Cancelar</button></div></div>`).join(''):empty('📅','No hay citas pendientes.','');
+body+=`<button class="fab" data-a="cinew">+ Cita</button>`;
+}else{
+body=ctrl.length?ctrl.map(({c,e})=>`<div class="card"><div class="row"><b class="sp">${esc(c.name)}</b><b class="${e.nxd<t?'neg':'warn'}">${e.nxd<t?'Vencido':'Próximo'} · ${esc(e.nxd)}</b></div>
+<div class="sub">Último examen ${esc(e.date)}${e.dx?' · '+esc(e.dx):''}</div>
+<div class="row" style="margin-top:8px"><a class="btn sm sec" target="_blank" rel="noopener" href="${phoneLink(c.phone,`Hola ${c.name}, de ${S.biz.name} le recordamos que ya toca su control de la vista. ¿Le agendamos una cita?`)}">WhatsApp</a><button class="btn sm" data-a="cinew" data-v="${c.id}">Agendar</button></div></div>`).join(''):empty('✅','Ningún control por vencer en los próximos 30 días.','');
+}
+return`<div class="top"><div class="sp"><h1>👓 Clínica óptica</h1>${S.biz.branch?`<div class="sub">Sucursal: ${esc(S.biz.branch)}</div>`:''}</div></div>
+<div class="tb">${tabs.map(x=>`<button class="${tab===x[0]?'on':''}" data-a="otab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${body}`;
+}
+function patForm(c){
+c=c||{};
+sheet(`<h2>${c.id?'Editar':'Nuevo'} paciente</h2>
+<label>Nombre completo</label><input id="f_name" value="${esc(c.name||'')}">
+<div class="row"><div class="sp"><label>Teléfono / WhatsApp</label><input id="f_phone" inputmode="tel" value="${esc(c.phone||'')}"></div><div class="sp"><label>Fecha de nacimiento</label><input id="f_nac" type="date" value="${esc(c.nac||'')}"></div></div>
+<label>Ocupación</label><input id="f_ocu" value="${esc(c.ocu||'')}">
+<label>Dirección</label><input id="f_addr" value="${esc(c.addr||'')}">
+<label>NIT (para factura)</label><input id="f_nit" value="${esc(c.nit||'')}">
+<label>Antecedentes (diabetes, presión, alergias, cirugías…)</label><textarea id="f_ant" rows="2">${esc(c.ant||'')}</textarea>
+<div style="height:14px"></div><button class="btn" data-a="patsave" data-v="${c.id||''}">Guardar</button>`);
+}
+function optSheet(id){
+const c=S.contacts.find(c=>c.id===id);if(!c)return;
+const e=lastExam(c),b=balances()[id]||0,ex=(c.exams||[]).slice().sort((a,b)=>b.t-a.t);
+const edad=c.nac?Math.floor((Date.now()-new Date(c.nac+'T12:00:00'))/31557600000):null;
+sheet(`<h2>${esc(c.name)}</h2><div class="sub">${esc(c.phone||'')}${edad!=null?' · '+edad+' años':''}${c.ocu?' · '+esc(c.ocu):''}</div>
+${c.ant?`<div class="card" style="margin:8px 0"><div class="sub">Antecedentes</div>${esc(c.ant)}</div>`:''}
+${b>0.004?`<div class="card" style="margin:8px 0;text-align:center"><div class="sub">Saldo pendiente</div><div class="big neg">${money(b)}</div></div>`:''}
+${e?`<div class="card" style="margin:8px 0"><div class="sub">Última receta · ${esc(e.date)}</div><div>OD: ${esc(rxEye(e.od))}</div><div>OI: ${esc(rxEye(e.oi))}</div>${e.nxd?`<div class="sub">Próximo control: ${esc(e.nxd)}</div>`:''}</div>`:''}
+<button class="btn" data-a="exnew" data-v="${id}">Nuevo examen de la vista</button><div style="height:8px"></div>
+<div class="row"><button class="btn sec sp" data-a="cinew" data-v="${id}">Agendar cita</button><button class="btn sec sp" data-a="optvender" data-v="${id}">Vender</button></div><div style="height:8px"></div>
+<button class="btn ghost" data-a="pedit" data-v="${id}">Editar datos</button>
+<div class="top" style="padding:12px 0 4px"><h1 style="font-size:15px">Historial de exámenes</h1></div>
+${ex.length?`<div class="card pad0" style="margin:0">${ex.map(x=>`<button class="li" data-a="exview" data-v="${id}" data-i="${x.id}"><div class="ic">👁️</div><div class="sp"><b>${esc(x.date)}</b><div class="sub">${esc(x.dx||x.mot||'Examen')}${x.branch?' · '+esc(x.branch):''}</div></div>›</button>`).join('')}</div>`:'<p class="sub">Sin exámenes todavía.</p>'}`);
+}
+function exForm(cid){
+const c=S.contacts.find(c=>c.id===cid),p=lastExam(c)||{};
+const eye=(k,l,o)=>{o=o||{};return`<div class="card" style="margin:8px 0"><b>${l}</b><div class="row">${[['esf','Esfera'],['cil','Cilindro'],['eje','Eje'],['add','Adición']].map(f=>`<div class="sp"><label>${f[1]}</label><input id="x_${k}_${f[0]}" inputmode="decimal" value="${esc(o[f[0]]||'')}"></div>`).join('')}</div>
+<div class="row"><div class="sp"><label>Agudeza visual (sin lentes)</label><input id="x_av_${k}" placeholder="20/20" value=""></div></div></div>`};
+sheet(`<h2>Examen — ${esc(c.name)}</h2><p class="sub">Los valores del último examen ya vienen cargados para comparar; cámbielos según el examen de hoy.</p>
+<label>Motivo de consulta</label><input id="x_mot" placeholder="Ej. visión borrosa de lejos, dolor de cabeza">
+${eye('od','Ojo derecho (OD)',p.od)}${eye('oi','Ojo izquierdo (OI)',p.oi)}
+<div class="row"><div class="sp"><label>DP (mm)</label><input id="x_dp" inputmode="decimal" value="${esc(p.dp||'')}"></div><div class="sp"><label>Diagnóstico</label><select id="x_dx"><option value="">—</option>${DX.map(d=>`<option>${d}</option>`).join('')}</select></div></div>
+<label>Lente sugerido</label><select id="x_lente"><option value="">—</option>${LENTES.map(d=>`<option>${d}</option>`).join('')}</select>
+<label>Observaciones</label><textarea id="x_obs" rows="2"></textarea>
+<div class="row"><div class="sp"><label>Próximo control</label><select id="x_nx"><option value="12">En 12 meses</option><option value="6">En 6 meses</option><option value="3">En 3 meses</option><option value="0">No programar</option></select></div><div class="sp"><label>Atendió</label><input id="x_dr" value="${esc(S.biz.dr||'')}"></div></div>
+<div style="height:14px"></div><button class="btn" data-a="exsave" data-v="${cid}">Guardar examen</button>`);
+}
+function exSheet(cid,eid){
+const c=S.contacts.find(c=>c.id===cid),e=(c.exams||[]).find(x=>x.id===eid);if(!e)return;
+sheet(`<h2>Receta — ${esc(c.name)}</h2>
+<div class="card" style="margin:8px 0;white-space:pre-line">${esc(rxText(c,e))}</div>
+${e.mot?`<div class="sub">Motivo: ${esc(e.mot)}</div>`:''}${e.avod||e.avoi?`<div class="sub">Agudeza visual: OD ${esc(e.avod||'—')} · OI ${esc(e.avoi||'—')}</div>`:''}
+<div class="row" style="margin-top:10px"><button class="btn sec sp" data-a="excopy" data-v="${cid}" data-i="${eid}">Copiar</button><a class="btn sp" target="_blank" rel="noopener" href="${phoneLink(c.phone,rxText(c,e))}">WhatsApp</a></div><div style="height:8px"></div>
+<button class="btn red" data-a="exdel" data-v="${cid}" data-i="${eid}">Eliminar examen</button>`);
+}
+function citaForm(cid){
+const L=optPac();
+sheet(`<h2>Nueva cita</h2>
+<label>Paciente</label><select id="ci_c">${L.map(c=>`<option value="${c.id}" ${c.id===cid?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+<div class="row"><div class="sp"><label>Fecha</label><input id="ci_d" type="date" value="${today()}"></div><div class="sp"><label>Hora</label><input id="ci_h" type="time"></div></div>
+<label>Motivo</label><select id="ci_m">${CITA_MOT.map(m=>`<option>${m}</option>`).join('')}</select>
+<label>Nota</label><input id="ci_n">
+<div style="height:14px"></div><button class="btn" data-a="cisave">Guardar cita</button>`);
 }
 const A={
 authmode(){const e=$('#au_email').value;AU.mode=AU.mode==='login'?'register':'login';render();$('#au_email').value=e},
@@ -665,6 +768,7 @@ obtype(el){OB.type=el.dataset.v;const n=$('#ob_name').value,c=$('#ob_cur').value
 obgo(){
 const name=$('#ob_name').value.trim();if(!name)return toast('Escribe el nombre de tu negocio');
 S.biz={name,type:OB.type,cur:$('#ob_cur').value.trim()||'Q',cc:$('#ob_cc').value.replace(/\D/g,'')||'502',n:0};
+if(OB.type==='optica')S.biz.branch=BRANCHES[0];
 if($('#ob_sample').checked)S.products=TYPES[OB.type].sample.map(r=>({id:uid(),name:r[0],cat:r[1],price:r[2],cost:r[3],stock:r[4]||0,min:r[5]||0,track:r[6]===undefined?r[4]>0:!!r[6],price2:r[7]||0}));
 if(TYPES[OB.type].mods.includes('mesas'))S.tables=[1,2,3,4,5,6].map(n=>({id:uid(),name:'Mesa '+n,order:[]}));
 ['biz','products','tables'].forEach(save);UI.view='home';render();toast('¡Listo! Ya puedes vender');
@@ -770,7 +874,7 @@ ostat(el){const o=S.orders.find(o=>o.id===el.dataset.v);o.status=el.dataset.s;sa
 ocancel(el){S.orders=S.orders.filter(o=>o.id!==el.dataset.v);save('orders');render();toast('Pedido cancelado')},
 odeliver(el){const o=S.orders.find(o=>o.id===el.dataset.v);UI.cart={lines:o.lines.map(l=>Object.assign({},l)),cust:o.cust,tableId:null,orderId:o.id};UI.ck={method:'cash',disc:'',tip:'',tipMode:'pct',tipPct:0,recv:'',note:''};ckSheet()},
 ssave(){
-const b=S.biz;b.name=$('#s_name').value.trim()||b.name;b.type=$('#s_type').value;b.cur=$('#s_cur').value.trim()||'Q';b.cc=$('#s_cc').value.replace(/\D/g,'')||'502';b.foot=$('#s_foot').value.trim();
+const b=S.biz;b.name=$('#s_name').value.trim()||b.name;b.type=$('#s_type').value;b.cur=$('#s_cur').value.trim()||'Q';b.cc=$('#s_cc').value.replace(/\D/g,'')||'502';b.foot=$('#s_foot').value.trim();if($('#s_branch'))b.branch=$('#s_branch').value;
 if(has('mesas')&&!S.tables.length){S.tables=[1,2,3,4,5,6].map(n=>({id:uid(),name:'Mesa '+n,order:[]}));save('tables')}
 save('biz');render();toast('Ajustes guardados');
 },
@@ -804,6 +908,41 @@ recv(el){UI.ck.recv=el.value;ckUpdate()},
 note(el){UI.ck.note=el.value},
 pusup(el){PU.sup=el.value}
 };
+Object.assign(A,{
+otab(el){UI.otab=el.dataset.v;render()},
+opac(el){optSheet(el.dataset.v)},
+pnew(){patForm(null)},
+pedit(el){patForm(S.contacts.find(c=>c.id===el.dataset.v))},
+patsave(el){
+const name=$('#f_name').value.trim();if(!name)return toast('Escribe el nombre');
+const d={name,phone:$('#f_phone').value.trim(),nac:$('#f_nac').value,ocu:$('#f_ocu').value.trim(),addr:$('#f_addr').value.trim(),nit:$('#f_nit').value.trim(),ant:$('#f_ant').value.trim(),kind:'cliente',tier:'detalle'};
+let id=el.dataset.v;
+if(id)Object.assign(S.contacts.find(c=>c.id===id),d);else{id=uid();S.contacts.push(Object.assign({id,branch:S.biz.branch||null},d))}
+save('contacts');render();optSheet(id);toast('Guardado');
+},
+exnew(el){exForm(el.dataset.v)},
+exsave(el){
+const c=S.contacts.find(c=>c.id===el.dataset.v),g=i=>$('#'+i).value.trim();
+const eye=k=>({esf:g('x_'+k+'_esf'),cil:g('x_'+k+'_cil'),eje:g('x_'+k+'_eje'),add:g('x_'+k+'_add')});
+const m=+$('#x_nx').value,t=today();
+const e={id:uid(),t:Date.now(),date:t,branch:S.biz.branch||null,mot:g('x_mot'),od:eye('od'),oi:eye('oi'),avod:g('x_av_od'),avoi:g('x_av_oi'),dp:g('x_dp'),dx:$('#x_dx').value,lente:$('#x_lente').value,obs:g('x_obs'),dr:g('x_dr'),nxd:m?addDays(t,Math.round(m*30.4)):''};
+if(e.dr)S.biz.dr=e.dr;
+(c.exams||(c.exams=[])).push(e);save('contacts');save('biz');render();exSheet(c.id,e.id);toast('Examen guardado');
+},
+exview(el){exSheet(el.dataset.v,el.dataset.i)},
+excopy(el){const c=S.contacts.find(c=>c.id===el.dataset.v);copy(rxText(c,c.exams.find(x=>x.id===el.dataset.i)))},
+exdel(el){const c=S.contacts.find(c=>c.id===el.dataset.v);if(!confirm('¿Eliminar este examen?'))return;c.exams=c.exams.filter(x=>x.id!==el.dataset.i);save('contacts');render();optSheet(c.id)},
+cinew(el){if(!optPac().length)return toast('Primero registra un paciente');citaForm(el.dataset.v)},
+cisave(){
+const c=S.contacts.find(c=>c.id===$('#ci_c').value);if(!c)return;
+if(!$('#ci_d').value)return toast('Elige la fecha');
+(c.citas||(c.citas=[])).push({id:uid(),date:$('#ci_d').value,time:$('#ci_h').value,mot:$('#ci_m').value,note:$('#ci_n').value.trim(),branch:S.biz.branch||null,st:'pendiente'});
+save('contacts');UI.otab='cita';closeSheet();go('opt');toast('Cita guardada');
+},
+cistat(el){const c=S.contacts.find(c=>c.id===el.dataset.v),ci=c.citas.find(x=>x.id===el.dataset.i);ci.st=el.dataset.s;save('contacts');render()},
+optvender(el){closeSheet();UI.cart.cust=el.dataset.v;reprice();go('pos')}
+});
+Object.assign(I,{oq(el){UI.oq=el.value;const p=el.selectionStart;render();const n=$('#oq');if(n){n.focus();n.setSelectionRange(p,p)}}});
 document.addEventListener('click',e=>{
 if(e.target.id==='ov'){closeSheet();return}
 const el=e.target.closest('[data-a]');
