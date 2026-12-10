@@ -1,8 +1,8 @@
 {
- "version": "2.2.0.0",
+ "version": "2.3.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Nuevo 'Formato Aro propio' en PDF con numeración, datos del paciente, observaciones del aro y del lente, dibujo para marcar daños, aviso de riesgos y recetas propias, y firmas",
-  "Se genera desde la ficha del paciente o en blanco desde Historial clínico"
+  "Panel administrativo: botón para respaldar ahora los datos de todos los usuarios",
+  "Respaldo automático nocturno de la base de datos, con 30 días de copias"
  ]
 }
