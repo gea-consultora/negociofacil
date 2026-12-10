@@ -109,7 +109,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.3.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.4.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -201,6 +201,7 @@ const r=await fetch('https://negociofacil.manolo-esau.workers.dev'+path,{method:
 let j={};try{j=await r.json()}catch(e){}
 if(r.status===401&&TOKEN){logout();throw new Error('Sesión vencida')}
 if(r.status===403&&TOKEN&&/Premium|desactivado/.test(j.error||'')&&path!=='/api/me'){logout();toast(j.error);throw new Error(j.error)}
+if(r.status===402&&j.error==='SUSCRIPCION'&&TOKEN){UI.gate=true;render();throw new Error('Suscripción vencida')}
 if(!r.ok)throw new Error(j.error||'Error del servidor');
 return j;
 }
@@ -240,6 +241,8 @@ await loadAll();
 async function loadAll(quiet){
 try{
 try{ME=await api('/api/me')}catch(e){if(/Premium|desactivado/.test(e.message)){ME=null;logout();toast(e.message);return}ME=ME||null}
+if(ME&&ME.role==='owner'&&!ME.admin&&!(ME.premium&&ME.premium.on)){UI.gate=true;UI.loaded=true;UI.auth=false;render();return}
+UI.gate=false;
 const j=await api('/api/docs');
 for(const k in j.docs)applyDoc(k,j.docs[k]);
 afterLoad();
@@ -249,6 +252,7 @@ const a=document.activeElement;
 if(!quiet||!(a&&a.closest&&a.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render();
 }
 function afterLoad(){
+subRemind();
 if(!S.biz)return;
 if(PREM()){applyStk();if(isMulti())S.biz.branch=curBr().name;else if(isStaff()&&!S.biz.branch)S.biz.branch=curBr().name}
 }
@@ -338,6 +342,7 @@ if(UI.view==='hcform'&&UI.hcLive&&S.biz&&!UI.auth)return;
 applyBrand();document.body.dataset.tema=(S.biz&&S.biz.type)||'';
 if(!UI.loaded){$('#app').innerHTML='<div class="empty"><div class="e">⏳</div><p>Cargando tu negocio…</p></div>';$('#nav').innerHTML='';return}
 if(UI.auth){$('#nav').innerHTML='';$('#app').innerHTML=vAuth();return}
+if(UI.gate){$('#nav').innerHTML='';$('#app').innerHTML=vGate();return}
 if(!S.biz){$('#nav').innerHTML='';$('#app').innerHTML=vOnboard();return}
 const FORB=isStaff()?(ME.role==='admin'?['ajustes','equipo','admin']:['ajustes','equipo','admin','rep','compra']):(ME&&ME.admin?[]:['admin']);
 if(FORB.includes(UI.view))UI.view='home';
@@ -395,7 +400,7 @@ acts.push(['cuentas','🤝','Cobrar']);
 acts.push(['caja','🧾','Caja']);
 acts.push(['rep','📊','Reportes']);
 if(has('compras'))acts.push(['compra','🚛','Compra']);
-return`<div class="top">${S.biz.logo?`<img src="${S.biz.logo}" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line)">`:''}<div class="sp"><h1>${esc(S.biz.name)}</h1><div class="sub">${new Date().toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long'})}</div></div><span class="sub" id="syncchip">${syncText()}</span></div>${brBar()}
+return`<div class="top">${S.biz.logo?`<img src="${S.biz.logo}" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line)">`:''}<div class="sp"><h1>${esc(S.biz.name)}</h1><div class="sub">${new Date().toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long'})}</div></div><span class="sub" id="syncchip">${syncText()}</span></div>${brBar()}${subBar()}
 <div class="card"><div class="sub">Ventas de hoy</div><div class="big">${money(s.ventas)}</div>
 <div class="row" style="margin-top:6px"><span class="sub sp">${s.n} venta${s.n===1?'':'s'}</span><span class="sub">Utilidad aprox. <b class="${s.util>=0?'pos':'neg'}">${money(s.util)}</b></span></div></div>
 ${bannerUpdate()}
@@ -1877,15 +1882,39 @@ function fbBar(){
 if(!isMulti()||isStaff())return '';
 return`<div class="chips"><button class="chip ${!UI.fb?'on':''}" data-a="fbset" data-v="">Todas</button>${brList().map(b=>`<button class="chip ${UI.fb===b.name?'on':''}" data-a="fbset" data-v="${esc(b.name)}">${esc(b.name)}</button>`).join('')}</div>`;
 }
+function subDays(){const u=ME&&ME.premium&&ME.premium.until;return u?Math.ceil((u-Date.now())/86400000):0}
+function subBar(){
+if(!ME||ME.role!=='owner'||ME.admin||!(ME.premium&&ME.premium.on))return '';
+const d=subDays(),tr=ME.premium.plan==='trial';
+if(d>2&&!tr)return '';
+return`<div class="pad"><div class="card" style="border-color:${d<=2?'#c0392b':'var(--pri)'};margin:0"><b>${tr?'🎁 Prueba gratis':'⏰ Suscripción'}: ${d<=0?'vence hoy':'quedan '+d+' día'+(d===1?'':'s')}</b><div class="sub">${tr?'Para seguir usando la app, ':'Para renovar, '}haz tu transferencia y solicita tu código.</div><div class="row" style="margin-top:8px"><a class="btn sm sp" target="_blank" rel="noopener" href="${planWa()}">Solicitar código</a><button class="btn sm sec sp" data-a="codesheet">Ingresar código</button></div></div></div>`;
+}
+function subRemind(){
+if(!ME||ME.role!=='owner'||ME.admin||!(ME.premium&&ME.premium.on))return;
+const d=subDays();if(d>2)return;
+const hoy=new Date().toISOString().slice(0,10);let last='';try{last=localStorage.getItem('nf_rem')||''}catch(e){}
+if(last===hoy)return;try{localStorage.setItem('nf_rem',hoy)}catch(e){}
+setTimeout(()=>sheet(`<h2>⏰ Tu suscripción está por vencer</h2><p class="sub">${d<=0?'Vence hoy':'Vence en '+d+' día'+(d===1?'':'s')} (${fdateL(ME.premium.until)}). Realiza tu transferencia ahora y solicita tu nuevo código de suscripción para seguir usando la app sin interrupciones.</p><a class="btn" target="_blank" rel="noopener" href="${planWa()}">Solicitar mi código por WhatsApp</a><div style="height:8px"></div><button class="btn sec" data-a="codesheet">Ya tengo mi código</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Más tarde</button>`),800);
+}
+function codeSheet(){
+sheet(`<h2>🎟️ Código de suscripción</h2><p class="sub">Escribe el código que recibiste después de tu transferencia.</p><input id="gt_code" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px;text-align:center;font-weight:700"><div style="height:12px"></div><button class="btn" data-a="gtredeem">Activar</button>`);
+}
+function vGate(){
+const exp=ME&&ME.premium&&ME.premium.until>0;
+return`<div class="top"><h1>🔒 Suscripción</h1></div>
+<div class="card"><b>${exp?'Tu suscripción venció el '+fdateL(ME.premium.until):'Activa tu suscripción'}</b><p class="sub">Para usar NegocioFácil ingresa tu código de suscripción. Si aún no lo tienes, haz tu transferencia y solicítalo por WhatsApp.</p>
+<label>Código de suscripción</label><input id="gt_code" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:2px;text-align:center;font-weight:700">
+<div style="height:12px"></div><button class="btn" data-a="gtredeem">Activar</button>
+<div style="height:8px"></div><a class="btn sec" target="_blank" rel="noopener" href="${planWa()}">Solicitar mi código por WhatsApp</a>
+<div style="height:8px"></div><button class="btn ghost" data-a="salir2">Cerrar sesión</button></div>`;
+}
 function planCard(){
 const pl=(ME&&ME.premium)||{on:false};
 if(pl.on){
-const dias=Math.ceil((pl.until-Date.now())/86400000);
-return`<div class="card" style="border-color:var(--pri);background:var(--pri2)"><b>⭐ Plan Premium activo</b><div class="sub">Vence el ${fdateL(pl.until)}${dias<=7?` · <span class="neg">quedan ${dias} día${dias===1?'':'s'}</span>`:''}</div>${dias<=7?`<a class="btn sm" style="margin-top:8px" target="_blank" rel="noopener" href="${planWa()}">Renovar por WhatsApp</a>`:''}</div>`;
+const dias=subDays(),tr=pl.plan==='trial';
+return`<div class="card" style="border-color:var(--pri);background:var(--pri2)"><b>${tr?'🎁 Prueba gratis':'⭐ Suscripción activa'}</b><div class="sub">Vence el ${fdateL(pl.until)}${dias<=2?` · <span class="neg">quedan ${dias} día${dias===1?'':'s'}</span>`:''}</div><div class="row" style="margin-top:8px"><button class="btn sm sec sp" data-a="codesheet">Ingresar código nuevo</button><a class="btn sm sp" target="_blank" rel="noopener" href="${planWa()}">Solicitar código</a></div></div>`;
 }
-return`<div class="card"><b>🔒 Plan gratuito</b><p class="sub">Con Premium puedes tener varias sucursales (inventario, ventas y caja por sucursal) y varios usuarios con su propio acceso: administradores y vendedores.</p>
-${pl.until&&pl.plan==='premium'?`<div class="sub neg">Tu Premium venció el ${fdateL(pl.until)}.</div>`:''}
-<a class="btn" style="margin-top:8px" target="_blank" rel="noopener" href="${planWa()}">Activar Premium por WhatsApp</a></div>`;
+return`<div class="card"><b>🔒 Suscripción vencida</b><button class="btn" style="margin-top:8px" data-a="codesheet">Ingresar código</button></div>`;
 }
 function vEquipo(){
 const lock=!PREM();
@@ -1925,6 +1954,7 @@ const st=o=>o.plan==='premium'&&o.until>now?(o.until-now<7*86400000?['Por vencer
 return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><div class="sp"><h1>Panel administrativo</h1><div class="sub">Negocios, usuarios y suscripciones</div></div></div>
 <div class="grid2"><div class="card kpi"><div class="l">Negocios</div><div class="v">${O.length}</div></div><div class="card kpi"><div class="l">Premium activos</div><div class="v">${act.length}</div></div>
 <div class="card kpi"><div class="l">Por vencer (7 días)</div><div class="v">${por.length}</div></div><div class="card kpi"><div class="l">Vencidos</div><div class="v">${ven.length}</div></div></div>
+<div class="pad"><div class="row"><button class="btn sec sp" data-a="admgen">🎟️ Generar códigos</button><button class="btn sec sp" data-a="admcodes">Ver códigos</button></div></div>
 <div class="pad"><button class="btn sec" data-a="admbackup">💾 Respaldar ahora (copia en R2)</button><div class="sub" style="margin-top:4px">Se hace sola cada noche y se guardan 30 días.</div></div>
 <div class="pad"><input id="aq" data-i="admq" placeholder="Buscar por correo…" value="${esc(UI.admq||'')}"></div>
 <div class="card pad0">${L.map(o=>{const t=st(o);return`<button class="li" data-a="admopen" data-v="${o.id}"><div class="ic">🏪</div><div class="sp"><b>${esc(o.email)}</b><div class="sub">Desde ${fdateL(o.created)} · ${o.staff} usuario${o.staff===1?'':'s'} del equipo${o.last?' · activo '+fdateL(o.last):''}${o.plan==='premium'?' · vence '+fdateL(o.until):''}</div></div><span class="tag ${t[1]}">${t[0]}</span></button>`}).join('')||'<p class="pad sub">Sin resultados</p>'}</div>`;
@@ -1948,6 +1978,9 @@ ${o.plan==='premium'?`<div style="height:10px"></div><button class="btn red" dat
 <div style="height:14px"></div><b>Equipo (${team.length})</b>${team.length?team.map(u=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><div class="sp"><b>${esc(u.name||u.email)}</b><div class="sub">${esc(u.email)} · ${u.role==='admin'?'Administrador':'Vendedor'}${u.branch?' · '+esc(u.branch):''}</div></div><button class="btn sm ${u.active===0?'':'ghost'}" data-a="admstaff" data-v="${u.id}" data-o="${id}" data-on="${u.active===0?1:0}">${u.active===0?'Activar':'Desactivar'}</button></div>`).join(''):'<p class="sub">Sin usuarios de equipo.</p>'}`);
 }
 Object.assign(A,{
+codesheet(){codeSheet()},
+salir2(){logout()},
+async gtredeem(){const c=($('#gt_code')||{}).value||'';if(!c.trim())return toast('Escribe tu código');try{const j=await api('/api/redeem',{method:'POST',body:JSON.stringify({code:c})});closeSheet();toast('¡Suscripción activada hasta '+fdateL(j.until)+'!');UI.gate=false;await loadAll()}catch(e){toast(e.message)}},
 brsel(el){try{localStorage.setItem('nf_br',el.dataset.v)}catch(e){}const b=brList().find(b=>b.id===el.dataset.v);if(b)S.biz.branch=b.name;S.products.forEach(p=>{p._b=p._b})  ;applyStk();render()},
 fbset(el){UI.fb=el.dataset.v;render()},
 bradd(){sheet(`<h2>Nueva sucursal</h2><label>Nombre</label><input id="br_name" placeholder="Ej. Santa Lucía Cotzumalguapa"><div class="sub" style="margin-top:6px">Empieza con inventario en cero. Los clientes y pacientes se comparten entre sucursales.</div><div style="height:14px"></div><button class="btn" data-a="brsave">Crear sucursal</button>`)},
@@ -1972,6 +2005,9 @@ closeSheet();toast(id?'Usuario actualizado':'Usuario creado. Entrará con su cor
 },
 async tmdel(el){if(!confirm('¿Eliminar este usuario? Sus ventas anteriores se conservan.'))return;try{await api('/api/team/'+el.dataset.v,{method:'DELETE'});closeSheet();loadTeam()}catch(e){toast(e.message)}},
 admopen(el){admSheet(el.dataset.v)},
+admgen(){sheet(`<h2>🎟️ Generar códigos de suscripción</h2><label>Duración</label><select id="cg_m"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select><label>Cantidad</label><input id="cg_n" type="number" min="1" max="50" value="1"><label>Nota (para quién es)</label><input id="cg_note" placeholder="Ej. Óptica Darieliz"><div style="height:12px"></div><button class="btn" data-a="admgen2">Generar</button>`)},
+async admgen2(){try{const j=await api('/api/admin/codes',{method:'POST',body:JSON.stringify({months:+$('#cg_m').value,count:+$('#cg_n').value,note:$('#cg_note').value})});const t=j.codes.join('\n');sheet(`<h2>Códigos generados (${j.months} mes${j.months>1?'es':''})</h2><div class="card" style="font-size:18px;font-weight:800;letter-spacing:1px;white-space:pre-line;user-select:all;text-align:center">${esc(t)}</div><div style="height:10px"></div><button class="btn" data-a="copytxt" data-t="${esc(t)}">Copiar</button><p class="sub">Cada código se usa una sola vez.</p>`)}catch(e){toast(e.message)}},
+async admcodes(){try{const j=await api('/api/admin/codes');sheet(`<h2>Códigos (últimos 100)</h2>${j.codes.map(c=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><div class="sp"><b style="letter-spacing:1px">${esc(c.code)}</b><div class="sub">${c.months} mes${c.months>1?'es':''}${c.note?' · '+esc(c.note):''}</div></div><span class="tag ${c.used_at?'':'a'}">${c.used_at?'Usado: '+esc(c.used_email||''):'Disponible'}</span></div>`).join('')||'<p class="sub">Aún no hay códigos.</p>'}`)}catch(e){toast(e.message)}},
 async admbackup(){toast('Respaldando…');try{const j=await api('/api/admin/backup',{method:'POST'});toast('Respaldo listo: '+j.filas+' registros')}catch(e){toast(e.message)}},
 async admplan(el){try{await api('/api/admin/plan',{method:'POST',body:JSON.stringify({user_id:el.dataset.v,plan:'premium',months:+el.dataset.m,note:($('#adm_note')||{}).value||''})});toast('Premium actualizado');closeSheet();await loadAdmin();admSheet(el.dataset.v)}catch(e){toast(e.message)}},
 async admuntil(el){const d=$('#adm_until').value;if(!d)return toast('Elige la fecha');try{await api('/api/admin/plan',{method:'POST',body:JSON.stringify({user_id:el.dataset.v,plan:'premium',until:new Date(d+'T23:59:59').getTime(),note:$('#adm_note').value})});toast('Fecha fijada');closeSheet();await loadAdmin();admSheet(el.dataset.v)}catch(e){toast(e.message)}},

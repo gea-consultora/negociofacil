@@ -1,8 +1,9 @@
 {
- "version": "2.3.0.0",
+ "version": "2.4.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Panel administrativo: botón para respaldar ahora los datos de todos los usuarios",
-  "Respaldo automático nocturno de la base de datos, con 30 días de copias"
+  "Suscripción con código: la app pide el código de suscripción y lo vuelve a pedir cuando vence",
+  "Aviso 2 días antes de vencer para hacer la transferencia y recibir el nuevo código",
+  "Panel administrativo: generar y ver códigos de suscripción (1, 3, 6 o 12 meses)"
  ]
 }
