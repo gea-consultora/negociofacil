@@ -108,7 +108,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='1.3.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='1.4.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -693,6 +693,9 @@ ${b.logo?`<div style="height:6px"></div><button class="btn sm ghost" data-a="log
 <div class="row" style="margin-top:8px">${b.logo?`<button class="btn sm sec" data-a="brandlogo">Tomar colores del logo</button>`:''}<button class="btn sm ghost" data-a="brandreset">Colores originales</button></div>
 <label>Nombre en los documentos</label><input id="id_name" value="${esc(b.name)}">
 <label>Dirección</label><input id="id_addr" value="${esc(b.addr||'')}">
+<div class="row"><div class="sp"><label>WhatsApp</label><input id="id_wa" inputmode="tel" value="${esc(b.wa||'')}"></div><div class="sp"><label>Sitio web</label><input id="id_web" value="${esc(b.web||'')}"></div></div>
+<label>Lema (ej. Explora una nueva visión)</label><input id="id_lema" value="${esc(b.lema||'')}">
+<label>Redes sociales (para el pie de los PDF)</label><input id="id_redes" value="${esc(b.redes||'')}" placeholder="@miOptica">
 <div class="row"><div class="sp"><label>Teléfono</label><input id="id_tel" inputmode="tel" value="${esc(b.tel||'')}"></div><div class="sp"><label>NIT</label><input id="id_nit" value="${esc(b.nit||'')}"></div></div>
 ${has('optica')?`<div class="row"><div class="sp"><label>Profesional que atiende</label><input id="id_dr" value="${esc(b.dr||'')}"></div><div class="sp"><label>No. de colegiado</label><input id="id_col" value="${esc(b.col||'')}"></div></div>`:''}
 <div style="height:12px"></div><button class="btn" data-a="idsave">Guardar identidad</button></div>
@@ -1010,25 +1013,103 @@ p.gap(2);
 function pchk(p,x,y,lab,on,size){p.box(x,y-7,8,8,'#555555',.7);if(on){p.line(x+1,y-6,x+7,y,'#111111',1);p.line(x+7,y-6,x+1,y,'#111111',1)}p.text(lab,x+12,y,{size:size||8.5})}
 async function pdfFicha(cid,fid){
 const c=cid?S.contacts.find(c=>c.id===cid):null,f=c&&fid?(c.fichas||[]).find(x=>x.id===fid):null,d=f?f.d:{};
-const p=await nuevoPdf('HISTORIAL CLÍNICO',d.fecha||'Formato en blanco',true);
-for(const b of HC){
- if(b.pg){p.newPage();continue}
- if(b.k==='f'){if(b.title){p.need(16);p.text(b.title,p.M,p.y+9,{size:9,bold:1,color:p.c1});p.y+=12}if(b.bar)pbar(p,b.bar);b.rows.forEach(r=>pfila(p,r,d))}
- else if(b.k==='yn'){p.need(20);let x=p.M;const y=p.y+12;
-  b.items.forEach(i=>{if(i[2]==='c'){pchk(p,x,y,i[1],!!d[i[0]],9);x+=150}else{p.text(i[1],x,y,{size:9,bold:1});const w=pdfW(i[1],9,1)+8;pchk(p,x+w,y,'Sí',d[i[0]]==='Sí',9);pchk(p,x+w+34,y,'No',d[i[0]]==='No',9);x+=w+80}});p.y+=19}
- else if(b.k==='av'){p.need(18);p.text(b.title,p.M,p.y+9,{size:9,bold:1,color:p.c1});p.y+=12;ptabla(p,['','O.D.','O.I.','A.O.'],[['VL  SC',d.av_vl_od,d.av_vl_oi,d.av_vl_ao],['VP  SC',d.av_vp_od,d.av_vp_oi,d.av_vp_ao]])}
- else if(b.k==='rx'){p.need(18);p.text(b.title,p.M,p.y+9,{size:9,bold:1,color:p.c1});if(b.extra&&d[b.extra[0]])p.text('('+b.extra[1]+': '+d[b.extra[0]]+')',p.M+pdfW(b.title,9,1)+8,p.y+9,{size:8});p.y+=12;
-  ptabla(p,['',...RXC.map(c=>c[1])],['od','oi'].map(o=>[o.toUpperCase(),...RXC.map(c=>d[b.id+'_'+o+'_'+c[0]])]))}
- else if(b.k==='chk'){pbar(p,b.bar);const tw=p.W-2*p.M,gw=tw/b.groups.length;p.need(30);const y=p.y;
-  b.groups.forEach((g,gi)=>{let x=p.M+gi*gw+4;if(g[0])p.text(g[0],x,y+6,{size:7.5,bold:1,color:p.c1});let yy=y+(g[0]?20:12);const n=g[1].length,ow=(gw-8)/Math.max(n,1);
-   g[1].forEach((o,oi)=>pchk(p,x+oi*ow,yy,o[1],!!d[o[0]],8))});
-  p.y+=30}
-}
-// firmas
-p.need(48);p.gap(26);const w=(p.W-2*p.M-40)/3;
-[['Firma del optómetra'],['Firma del paciente (PX)'],['Sello']].forEach((t,i)=>{const x=p.M+i*(w+20);p.line(x,p.y,x+w,p.y,'#444444',.6);p.text(t[0],x+w/2,p.y+10,{size:7.5,align:'center',color:'#555555'})});
-p.y+=16;p.para('Este es un documento legal. Favor llenar todos los espacios.',{size:7.5,color:'#777777'});
-pieDoc(p,S.biz.name+' · Historial clínico'+(c?' de '+c.name:''));
+const C=brandColors(),logo=await jpegFromDataUrl(S.biz.logo),b=S.biz,GR='#6b6b6b',INK='#111111';
+const p=new Pdf({c1:C.c1,c2:C.c2,logo,header:(p,n)=>{
+ if(n===1){
+  p.rect(0,0,p.W,72,C.c1);let x=p.M;
+  if(logo){const s=52,sc=Math.min(s/logo.w,s/logo.h),w=logo.w*sc,h=logo.h*sc;p.rrect(x-2,9,s+4,s+4,6,{fill:'#ffffff'});p.image(logo,x+(s-w)/2,11+(s-h)/2,w,h);x+=s+16}
+  p.text(b.name,x,36,{size:19,bold:1,color:'#ffffff'});
+  if(b.lema)p.text(b.lema.toUpperCase(),x,50,{size:7,bold:1,color:'#ffffff'});
+  const inf=[b.tel&&('TEL: '+b.tel),b.wa&&('WhatsApp: '+b.wa),b.web,b.addr].filter(Boolean);
+  inf.slice(0,4).forEach((t,i)=>p.text(t,p.W-p.M,24+i*11,{size:8.5,bold:i<2,color:'#ffffff',align:'right'}));
+  p.y=80;
+ }else{p.rect(0,0,p.W,24,C.c1);p.text(b.name+' · HISTORIAL CLÍNICO',p.M,16,{size:9,bold:1,color:'#ffffff'});p.y=36}
+}});
+const W=p.W-2*p.M,H=20;
+const F=(x,y,w,lab,val)=>{const L=pdfClean(lab).toUpperCase()+':',lw=pdfW(L,7.5,1)+3;p.text(L,x,y+12,{size:7.5,bold:1,color:GR});p.text(pfit(String(val||''),w-lw-4,9.5,1),x+lw,y+11.5,{size:9.5,bold:1,color:INK});p.line(x+lw-2,y+14.5,x+w,y+14.5,'#aaaaaa',.5)};
+const R=arr=>{p.need(H);let x=p.M;const sum=arr.reduce((s,a)=>s+(a[2]||1),0);arr.forEach(a=>{const w=W*(a[2]||1)/sum;F(x,p.y,w-8,a[1],d[a[0]]);x+=w});p.y+=H};
+const RL=(k,lab)=>{ // texto largo hasta 2 líneas
+ const L=pdfClean(lab).toUpperCase()+':',lw=pdfW(L,7.5,1)+3,ls=p.wrap(String(d[k]||''),W-lw-4,9.5,1).slice(0,2);p.need(H+11);
+ p.text(L,p.M,p.y+12,{size:7.5,bold:1,color:GR});[0,1].forEach(i=>{if(i===0||ls[1]!==undefined){p.text(ls[i]||'',p.M+(i?0:lw),p.y+11.5+i*12,{size:9.5,bold:1});p.line(p.M+(i?0:lw-2),p.y+14.5+i*12,p.M+W,p.y+14.5+i*12,'#aaaaaa',.5)}});p.y+=H+(ls[1]!==undefined?12:0)};
+const X=(x,y,w,h)=>{p.line(x,y,x+w,y+h,INK,1.1);p.line(x+w,y,x,y+h,INK,1.1)};
+const sub=t=>{p.need(14);p.text(t,p.M,p.y+9,{size:8.5,bold:1,color:GR});p.y+=13};
+const rxT=(id)=>{const rh=17,hh=15,cw=(W-44)/6;p.need(hh+rh*2+6);const y0=p.y;p.rrect(p.M,y0,W,hh+rh*2,5,{stroke:'#999999',w:.7});
+ RXC.forEach((cc,i)=>p.text(cc[1],p.M+44+cw*i+cw/2,y0+10.5,{size:7.5,bold:1,color:'#999999',align:'center'}));
+ p.line(p.M,y0+hh,p.M+W,y0+hh,'#999999',.5);p.line(p.M,y0+hh+rh,p.M+W,y0+hh+rh,'#999999',.5);
+ for(let i=0;i<=6;i++)p.line(p.M+44+cw*i,y0,p.M+44+cw*i,y0+hh+rh*2,'#bbbbbb',.4);
+ ['od','oi'].forEach((o,r)=>{p.text(o.toUpperCase()+':',p.M+22,y0+hh+rh*r+12,{size:8,bold:1,color:'#999999',align:'center'});RXC.forEach((cc,i)=>p.text(pfit(String(d[id+'_'+o+'_'+cc[0]]||''),cw-4,9.5,1),p.M+44+cw*i+cw/2,y0+hh+rh*r+12,{size:9.5,bold:1,align:'center'}))});
+ p.y=y0+hh+rh*2+8};
+const bar=(x,y,w,t)=>{p.rrect(x,y,w,15,4,{fill:C.c1});p.text(t,x+w/2,y+11,{size:8.5,bold:1,color:'#ffffff',align:'center'})};
+const eye=(cx,cy)=>{p.path('m '+(cx-30)+' '+cy+' c '+(cx-15)+' '+(cy-19)+' '+(cx+15)+' '+(cy-19)+' '+(cx+30)+' '+cy+' c '+(cx+15)+' '+(cy+19)+' '+(cx-15)+' '+(cy+19)+' '+(cx-30)+' '+cy+' z',{stroke:'#888888',w:1.1});p.circle(cx,cy,9,{stroke:'#888888',w:1});p.circle(cx,cy,4,{fill:'#777777'})};
+const chkYN=(x,y,lab,key)=>{p.text(lab,x,y+9,{size:7.5,bold:1,color:GR});const w=pdfW(lab,7.5,1)+6;[['Sí',0],['No',30]].forEach(o=>{p.text(o[0].toUpperCase(),x+w+o[1],y+9,{size:7.5,bold:1,color:GR});p.circle(x+w+o[1]+18,y+6.5,5,{stroke:'#777777',w:.8});if(d[key]===o[0])X(x+w+o[1]+14.5,y+3,7,7)})};
+// ---------- cara 1
+R([['fecha','Fecha'],['sucursal','Sucursal']]);R([['nombre','Nombre']]);R([['tel','Teléfono'],['cel','Celular']]);R([['edad','Edad',1],['nac','Fecha de nacimiento',1.4]]);R([['ocu','Ocupación']]);R([['esfv','Esfuerzo visual']]);R([['ult','Último control ocular']]);R([['mot','Motivo de la consulta']]);
+p.need(H);{const y=p.y+3;p.text('MAYOR DE 40 AÑOS:',p.M,y+9,{size:7.5,bold:1,color:GR});p.box(p.M+86,y+1,9,9,'#777777',.8);if(d.m40)X(p.M+87.5,y+2.5,6,6);chkYN(p.M+170,y,'HIPERTENSO','hta');chkYN(p.M+340,y,'DIABÉTICO','dia');p.y+=H}
+RL('ant','Ant');
+{p.need(58);const y0=p.y+2,cw=(W-60)/3;p.rrect(p.M,y0,W,50,6,{stroke:'#999999',w:.7});p.line(p.M,y0+25,p.M+W,y0+25,'#999999',.5);
+ [['VL','vl'],['VP','vp']].forEach((r,i)=>{const y=y0+i*25;p.text(r[0],p.M+8,y+15,{size:7.5,bold:1,color:'#999999'});p.text('SC',p.M+34,y+15,{size:7.5,bold:1,color:'#999999'});
+  [['O.D.:','od'],['O.I.:','oi'],['A.O.:','ao']].forEach((o,j)=>{const x=p.M+60+cw*j;p.line(x,y,x,y+25,'#bbbbbb',.4);p.text(o[0],x+4,y+10,{size:6.5,bold:1,color:'#999999'});p.text(pfit(String(d['av_'+r[1]+'_'+o[1]]||''),cw-8,9.5,1),x+4,y+21,{size:9.5,bold:1})})});
+ p.y=y0+56}
+sub('RX EN USO:');rxT('ru');
+R([['tlu','Tipo de lente']]);
+{p.need(176);const y0=p.y+2,cw=(W-14)/2,xr=p.M+cw+14;
+ bar(p.M,y0,cw,'OFTALMOSCOPÍA');bar(xr,y0,cw,'BIOMICROSCOPÍA');
+ let y=y0+19;const hw=cw/2;
+ [['OD','oft_od','OI','oft_oi'],['Exc.','oft_exc_od','Exc.','oft_exc_oi'],['Bordes','oft_bor_od','Bordes','oft_bor_oi'],['Papila','oft_pap_od','Papila','oft_pap_oi'],['RA/V','oft_rav_od','RA/V','oft_rav_oi'],['Mácula','oft_mac_od','Mácula','oft_mac_oi']].forEach(r=>{F(p.M,y,hw-6,r[0],d[r[1]]);F(p.M+hw,y,hw-4,r[2],d[r[3]]);y+=H});
+ F(p.M,y,cw,'Observaciones',d.oft_obs);y+=H;
+ // derecha
+ let y2=y0+19;eye(xr+cw*0.25,y2+22);eye(xr+cw*0.75,y2+22);y2+=44;
+ F(xr,y2,hw-6,'OD',d.bio_od);F(xr+hw,y2,hw-4,'OI',d.bio_oi);y2+=H;
+ F(xr,y2,hw-6,'Convertest 6 MP',d.cv6);F(xr+hw,y2,hw-4,'40 CM',d.cv40);y2+=H;
+ F(xr,y2,hw-6,'PPC OR',d.ppc_or);F(xr+hw,y2,hw-4,'LUZ',d.ppc_luz);y2+=H;
+ F(xr,y2,cw,'Visión de color',d.vcolor);y2+=H;F(xr,y2,cw,'Estereopsis',d.estereo);y2+=H;
+ p.line(p.M+cw+7,y0+19,p.M+cw+7,Math.max(y,y2),'#999999',.6);
+ p.y=Math.max(y,y2)+4}
+// ---------- cara 2
+p.newPage();
+{p.text('RETINOSCOPÍA',p.M,p.y+9,{size:8.5,bold:1,color:GR});p.text('(TIPO)'+(d.rt_tipo?': '+d.rt_tipo:''),p.W/2+40,p.y+9,{size:8.5,bold:1,color:GR});p.y+=13;rxT('rt')}
+sub('SUBJETIVO Y AFINACIÓN');rxT('su');sub('RX / FINAL');rxT('rf');
+{p.need(46);const y0=p.y,w1=W*0.25,w2=W*0.3;p.rrect(p.M,y0,W,28,6,{stroke:'#999999',w:.7});
+ p.text('DP:',p.M+8,y0+17,{size:8.5,bold:1,color:GR});p.text(pfit(String(d.dp||''),w1-34,10,1),p.M+30,y0+17,{size:10,bold:1});
+ p.line(p.M+w1,y0,p.M+w1,y0+28,'#bbbbbb',.5);p.text('DNP:',p.M+w1+8,y0+17,{size:8.5,bold:1,color:GR});
+ p.text('OD:',p.M+w1+40,y0+10,{size:6.5,bold:1,color:'#999999'});p.text(pfit(String(d.dnp_od||''),60,9,1),p.M+w1+56,y0+10,{size:9,bold:1});p.text('OI:',p.M+w1+40,y0+23,{size:6.5,bold:1,color:'#999999'});p.text(pfit(String(d.dnp_oi||''),60,9,1),p.M+w1+56,y0+23,{size:9,bold:1});
+ p.line(p.M+w1+w2*0.5+30,y0,p.M+w1+w2*0.5+30,y0+28,'#bbbbbb',.5);
+ const x3=p.M+w1+w2*0.5+38;p.text('AF:',x3,y0+17,{size:8.5,bold:1,color:GR});p.text(pfit(String(d.af||''),70,10,1),x3+22,y0+17,{size:10,bold:1});
+ p.text('CÓDIGO DE ARO:',p.M+W-150,y0+17,{size:7.5,bold:1,color:GR});p.text(pfit(String(d.aro||''),70,10,1),p.M+W-80,y0+17,{size:10,bold:1});
+ p.y=y0+34}
+R([['dtrab','Distancia de trabajo']]);
+// tipo de lente
+{p.need(80);const y0=p.y+2;bar(p.M,y0,W,'TIPO DE LENTE');const cw=W/4;
+ [['tl_vs','VS'],['tl_vsd','VS DIGITAL'],['tl_prog','PROGRESIVO'],['tl_bif','BIFOCAL']].forEach((o,i)=>{const cx=p.M+cw*i+cw/2,top=y0+30;
+  p.text(o[1],cx,y0+27,{size:7.5,bold:1,color:'#888888',align:'center'});
+  p.rrect(cx-24,top,48,34,13,{stroke:'#888888',w:.9});
+  if(i===2){p.path('m '+(cx-20)+' '+(top+22)+' c '+(cx-8)+' '+(top+28)+' '+(cx+8)+' '+(top+28)+' '+(cx+20)+' '+(top+22),{stroke:'#999999',w:.6});p.path('m '+(cx-8)+' '+(top+28)+' c '+(cx-4)+' '+(top+31)+' '+(cx+4)+' '+(top+31)+' '+(cx+8)+' '+(top+28),{stroke:'#999999',w:.6})}
+  if(i===3)p.path('m '+(cx-18)+' '+(top+22)+' c '+(cx-10)+' '+(top+34)+' '+(cx+10)+' '+(top+34)+' '+(cx+18)+' '+(top+22)+' l '+(cx-18)+' '+(top+22),{stroke:'#999999',w:.6});
+  if(d[o[0]])X(cx-12,top+6,24,22);
+  if(i)p.line(p.M+cw*i,y0+17,p.M+cw*i,y0+72,'#cccccc',.5)});
+ p.y=y0+78}
+// material
+{p.need(48);const y0=p.y,cw=W/4;bar(p.M,y0,W,'MATERIAL');
+ [['mat_pol','POLICARBONATO'],['mat_tl','THIN & LITE'],['mat_cr','CR39'],['mat_vi','VIDRIO']].forEach((o,i)=>{const cx=p.M+cw*i+cw/2;p.text(o[1],cx,y0+27,{size:7.5,bold:1,color:'#888888',align:'center'});p.rrect(cx-36,y0+31,72,12,6,{stroke:'#888888',w:.8});if(d[o[0]])X(cx-8,y0+32,16,10)});
+ p.y=y0+52}
+// tratamiento
+{p.need(64);const y0=p.y;bar(p.M,y0,W,'TRATAMIENTO / PELÍCULA');
+ const G=[['ANTIRREFLEJO',[['ar_clear','CLEAR'],['ar_plus','CLEAR PLUS']],2.1],['SPEKTRA',[['sp_luz','LUZ AZUL']],1.3],['FOTOCROMÁTICO',[['fo_br','BR'],['fo_gray','GRAY'],['fo_green','GREEN']],2.6],['POLARIZADO',[['po_br','BR'],['po_gray','GRAY'],['po_green','GREEN']],2.6],['TINTE',null,1.5]],sum=G.reduce((s,g)=>s+g[2],0);let x=p.M;
+ G.forEach(g=>{const w=W*g[2]/sum;p.text(g[0],x+w/2,y0+27,{size:7,bold:1,color:'#888888',align:'center'});
+  if(g[1]){const n=g[1].length,pw=(w-6)/n;g[1].forEach((o,i)=>{const px=x+3+pw*i;p.rrect(px,y0+31,pw-3,12,6,{stroke:'#888888',w:.7});p.text(o[1],px+(pw-3)/2,y0+39.5,{size:5.8,bold:1,color:'#999999',align:'center'});if(d[o[0]])X(px+(pw-3)/2-6,y0+32,12,10)})}
+  else{p.text('COLOR:',x+4,y0+40,{size:6.5,bold:1,color:'#999999'});p.text(pfit(String(d.tinte||''),w-36,8.5,1),x+34,y0+40,{size:8.5,bold:1})}
+  x+=w});
+ p.y=y0+54}
+// próximo control
+{p.need(24);const y=p.y+2;p.text('PRÓXIMO CONTROL OCULAR:',p.M,y+11,{size:8,bold:1,color:GR});
+ [['6 MESES','pc6',190],['1 AÑO','pc12',300]].forEach(o=>{p.text(o[0],p.M+o[2],y+11,{size:8,bold:1,color:GR});p.circle(p.M+o[2]+pdfW(o[0],8,1)+12,y+8.5,6,{stroke:'#777777',w:.8});if(d[o[1]])X(p.M+o[2]+pdfW(o[0],8,1)+8.5,y+5,7,7)});
+ p.y+=H+2}
+R([['remi','Remisión oftalmológica',1.3],['dx','DX',1]]);
+RL('obs','Observaciones');
+p.need(70);p.gap(18);p.line(p.M,p.y,p.M+W,p.y,'#bbbbbb',.5);p.text('ESTE ES UN DOCUMENTO LEGAL · FAVOR LLENAR TODOS LOS ESPACIOS',p.W/2,p.y+11,{size:6.5,bold:1,color:'#999999',align:'center'});p.gap(36);
+{const w=(W-40)/3;[['NOMBRE DEL OPTÓMETRA',d.optometra||''],['FIRMA DEL OPTÓMETRA',''],['FIRMA PACIENTE (PX)','']].forEach((t,i)=>{const x=p.M+i*(w+20);if(t[1])p.text(pfit(t[1],w,9.5,1),x+w/2,p.y-3,{size:9.5,bold:1,align:'center'});p.line(x,p.y,x+w,p.y,'#444444',.6);p.text(t[0],x+w/2,p.y+10,{size:7,bold:1,color:GR,align:'center'})});p.y+=16}
+// pie de marca en cada cara
+p.pages.forEach((ops,i)=>{p.ops=ops;p.rect(0,p.H-26,p.W,26,C.c1);if(b.lema)p.text(b.lema,p.M,p.H-10,{size:9,bold:1,color:'#ffffff'});p.text((b.redes||b.name)+'   ·   Cara '+(i+1)+' de '+p.pages.length,p.W-p.M,p.H-10,{size:8.5,bold:1,color:'#ffffff',align:'right'})});
 return entregarPdf(p.build(),c?'Historial clinico '+c.name+' '+(d.fecha||''):'Historial clinico en blanco');
 }
 
@@ -1364,7 +1445,7 @@ ciedit(el){citaForm(el.dataset.v,el.dataset.i)},
 cidel(el){const c=S.contacts.find(c=>c.id===el.dataset.v);if(!confirm('¿Eliminar esta cita?'))return;c.citas=c.citas.filter(x=>x.id!==el.dataset.i);save('contacts');closeSheet();render()},
 patdel(el){const c=S.contacts.find(c=>c.id===el.dataset.v);if(!confirm('¿Eliminar a '+c.name+' y todo su historial clínico? No se puede deshacer.'))return;S.contacts=S.contacts.filter(x=>x.id!==c.id);save('contacts');closeSheet();render()},
 idsave(){
-const b=S.biz;['addr','tel','nit','col','dr'].forEach(k=>{const e=$('#id_'+k);if(e)b[k]=e.value.trim()});
+const b=S.biz;['addr','tel','nit','col','dr','wa','web','lema','redes'].forEach(k=>{const e=$('#id_'+k);if(e)b[k]=e.value.trim()});
 b.name=($('#id_name').value.trim())||b.name;
 save('biz');render();toast('Datos guardados');
 },

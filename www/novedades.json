@@ -1,9 +1,10 @@
 {
- "version": "1.3.0.0",
+ "version": "1.4.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Nueva sección Historial clínico: ficha de examen visual de 2 caras para llenar y generar en PDF",
-  "Se corrigió la edición de productos: vuelve a poder tocar un producto para cambiar nombre y precio",
-  "Puede cambiar el precio de un artículo en el carrito, y editar monto y nota de gastos y compras"
+  "Historial clínico en PDF al estilo Ópticas Deluxe, con el logo, colores y datos de tu óptica",
+  "Nuevos datos en Ajustes: WhatsApp, sitio web, lema y redes sociales para el encabezado del PDF",
+  "Instalador con firma fija: las próximas actualizaciones se instalan encima sin desinstalar",
+  "Editar productos: al tocar un producto se abre su ficha para cambiar nombre, precio y cantidad"
  ]
 }
