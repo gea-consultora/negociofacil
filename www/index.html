@@ -89,6 +89,9 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
+const VERSION_APP='1.1.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
+const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
@@ -181,6 +184,7 @@ TOKEN=null;EMAIL='';try{localStorage.removeItem('nf_token');localStorage.removeI
 S=emptyState();UI.cart={lines:[],cust:null,tableId:null,orderId:null};UI.auth=true;UI.view='home';closeSheet();render();
 }
 document.addEventListener('visibilitychange',()=>{
+if(!document.hidden)buscarUpdate();
 if(!document.hidden&&TOKEN&&!Object.values(pend).some(Boolean)&&!Object.values(busy).some(Boolean))loadAll(true);
 });
 function allTx(){const o=[];for(const k in S.tx)for(const x of S.tx[k])o.push(x);return o}
@@ -265,15 +269,29 @@ $('#app').innerHTML=(V[UI.view]||vHome)();
 const items=[['home','🏠','Inicio'],['pos','🛒','Vender'],['inv','📦','Productos'],['cuentas','👥','Cuentas'],['mas','☰','Más']];
 $('#nav').innerHTML=items.map(i=>`<button class="${UI.view===i[0]?'on':''}" data-a="go" data-v="${i[0]}"><span>${i[1]}</span>${i[2]}</button>`).join('');
 }
+function recoverySheet(code,title){
+sheet(`<h2>🔑 ${esc(title)}</h2><p class="sub">Si olvida su contraseña, este código es la única forma de volver a entrar a su cuenta. Se muestra <b>una sola vez</b>: tómele captura, cópielo o anótelo en un lugar seguro.</p>
+<div class="card" style="text-align:center;margin:10px 0"><div style="font-size:24px;font-weight:800;letter-spacing:1px;user-select:all">${esc(code)}</div></div>
+<div class="row"><button class="btn sec sp" data-a="copytxt" data-t="${esc(code)}">Copiar</button><a class="btn sec sp" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Código de recuperación de NegocioFácil: '+code)}">Enviarme por WhatsApp</a></div><div style="height:8px"></div>
+<button class="btn" data-a="recok">Ya lo guardé</button>`);
+}
 let AU={mode:'login',busy:false};
 function vAuth(){
-const reg=AU.mode==='register';
+const reg=AU.mode==='register',rst=AU.mode==='reset';
+if(rst)return`<div class="top"><button class="btn sm ghost" data-a="authmode" data-v="login">‹</button><h1>Recuperar cuenta</h1></div>
+<p class="pad sub">Escriba su correo, el código de recuperación que guardó (16 letras y números) y una contraseña nueva.</p>
+<div class="card"><label style="margin-top:0">Correo electrónico</label><input id="au_email" type="email" autocomplete="email" inputmode="email">
+<label>Código de recuperación</label><input id="au_code" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off">
+<label>Contraseña nueva (mínimo 8 caracteres)</label><input id="au_pass" type="password" autocomplete="new-password">
+<div style="height:14px"></div><button class="btn" data-a="resetgo">Cambiar contraseña</button>
+<p class="sub" style="margin-top:10px">¿No tiene su código? Escriba a soporte de GEA Consultora y compruebe su identidad con el administrador.</p></div>`;
 return`<div class="top"><h1>🏪 NegocioFácil</h1></div>
 <p class="pad sub">${reg?'Crea tu cuenta gratis y empieza a controlar tu negocio.':'Entra para ver tu negocio desde cualquier celular.'}</p>
 <div class="card"><label style="margin-top:0">Correo electrónico</label><input id="au_email" type="email" autocomplete="email" inputmode="email">
 <label>Contraseña ${reg?'(mínimo 8 caracteres)':''}</label><input id="au_pass" type="password" autocomplete="${reg?'new-password':'current-password'}">
 <div style="height:14px"></div><button class="btn" data-a="authgo">${reg?'Crear cuenta':'Entrar'}</button>
-<div style="height:10px"></div><button class="btn ghost" data-a="authmode">${reg?'Ya tengo cuenta':'Crear una cuenta nueva'}</button></div>`;
+<div style="height:10px"></div><button class="btn ghost" data-a="authmode">${reg?'Ya tengo cuenta':'Crear una cuenta nueva'}</button>
+${reg?'':'<div style="height:10px"></div><button class="btn sm ghost" data-a="authmode" data-v="reset" style="width:100%;border:0;color:var(--pri)">Olvidé mi contraseña</button>'}</div>`;
 }
 let OB={type:'tienda'};
 function vOnboard(){
@@ -303,6 +321,8 @@ if(has('compras'))acts.push(['compra','🚛','Compra']);
 return`<div class="top">${S.biz.logo?`<img src="${S.biz.logo}" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line)">`:''}<div class="sp"><h1>${esc(S.biz.name)}</h1><div class="sub">${new Date().toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long'})}</div></div><span class="sub" id="syncchip">${syncText()}</span></div>
 <div class="card"><div class="sub">Ventas de hoy</div><div class="big">${money(s.ventas)}</div>
 <div class="row" style="margin-top:6px"><span class="sub sp">${s.n} venta${s.n===1?'':'s'}</span><span class="sub">Utilidad aprox. <b class="${s.util>=0?'pos':'neg'}">${money(s.util)}</b></span></div></div>
+${bannerUpdate()}
+${(()=>{let ok=1;try{ok=localStorage.getItem('nf_rec_'+EMAIL)}catch(e){}return ok?'':`<button class="card" style="width:100%;text-align:left;border-color:var(--amb)" data-a="recnew"><b>🔑 Genere su código de recuperación</b><div class="sub">Sin él no podrá recuperar la cuenta si olvida la contraseña. Toque aquí.</div></button>`})()}
 <div class="grid2"><div class="card kpi"><div class="l">Por cobrar (fiado)</div><div class="v ${porCobrar>0?'warn':''}">${money(porCobrar)}</div></div>
 <div class="card kpi"><div class="l">Gastos de hoy</div><div class="v">${money(s.gastos+s.compras)}</div></div></div>
 ${(low||pedP)?`<div class="card" style="padding:4px">${low?`<button class="li" data-a="go" data-v="inv"><div class="ic">⚠️</div><div class="sp"><b>${low} producto${low>1?'s':''} con stock bajo</b></div>›</button>`:''}${pedP?`<button class="li" data-a="go" data-v="pedidos"><div class="ic">📋</div><div class="sp"><b>${pedP} pedido${pedP>1?'s':''} por entregar</b></div>›</button>`:''}</div>`:''}
@@ -656,11 +676,46 @@ ${b.logo?`<div style="height:6px"></div><button class="btn sm ghost" data-a="log
 <div class="row"><div class="sp"><label>Teléfono</label><input id="id_tel" inputmode="tel" value="${esc(b.tel||'')}"></div><div class="sp"><label>NIT</label><input id="id_nit" value="${esc(b.nit||'')}"></div></div>
 ${has('optica')?`<div class="row"><div class="sp"><label>Profesional que atiende</label><input id="id_dr" value="${esc(b.dr||'')}"></div><div class="sp"><label>No. de colegiado</label><input id="id_col" value="${esc(b.col||'')}"></div></div>`:''}
 <div style="height:12px"></div><button class="btn" data-a="idsave">Guardar identidad</button></div>
-<div class="card"><b>Tu cuenta</b><p class="sub">${esc(EMAIL)}</p><button class="btn ghost" data-a="logout">Cerrar sesión</button></div>
+<div class="card"><b>Actualizaciones</b><p class="sub">Versión instalada: <b>${VERSION_APP}</b>${UPD.nov&&!hayUpdate()?' · es la más reciente':''}</p>${bannerUpdate()}<button class="btn sec" data-a="updcheck">Buscar actualización</button></div>
+<div class="card"><b>Tu cuenta</b><p class="sub">${esc(EMAIL)}</p><button class="btn ghost" data-a="logout">Cerrar sesión</button><div style="height:8px"></div><button class="btn sec" data-a="recnew">🔑 Generar código de recuperación</button><p class="sub" style="margin-top:6px">Sirve para recuperar la cuenta si olvida su contraseña.</p></div>
 <div class="card"><b>Respaldo</b><p class="sub">Copia todos tus datos o restáuralos pegando un respaldo.</p>
 <button class="btn sec" data-a="bkcopy">Copiar respaldo</button><div style="height:8px"></div><textarea id="s_bk" rows="3" placeholder="Pega aquí un respaldo para restaurar"></textarea><div style="height:8px"></div><button class="btn ghost" data-a="bkrestore">Restaurar respaldo</button></div>
 <div class="card"><b>Documentos fiscales</b><p class="sub">Los recibos de esta app son comprobantes internos, <b>no sustituyen la factura electrónica (FEL)</b>. La integración con un certificador FEL está pendiente.</p></div>
 <div class="card"><button class="btn red" data-a="reset">Borrar todos los datos</button></div>`;
+}
+/* ===== Actualizaciones de la app ===== */
+const vnum=v=>String(v||'0').split('.').map(n=>parseInt(n,10)||0);
+const vmayor=(a,b)=>{const A=vnum(a),B=vnum(b);for(let i=0;i<Math.max(A.length,B.length);i++){const d=(A[i]||0)-(B[i]||0);if(d)return d>0}return false};
+let UPD={nov:null,checking:false,last:0};
+async function buscarUpdate(manual){
+if(UPD.checking)return;
+if(!manual&&Date.now()-UPD.last<6*3600*1000)return;
+UPD.checking=true;
+try{
+const r=await fetch(URL_NOVEDADES+'?t='+Date.now(),{cache:'no-store'});
+if(!r.ok)throw new Error('sin respuesta');
+UPD.nov=await r.json();UPD.last=Date.now();
+if(manual)toast(vmayor(UPD.nov.version,VERSION_APP)?'Hay una versión nueva ('+UPD.nov.version+')':'Ya tiene la última versión');
+}catch(e){if(manual)toast('No se pudo buscar: revise su internet')}
+UPD.checking=false;
+if(manual||vmayor(UPD.nov&&UPD.nov.version,VERSION_APP))render();
+}
+const hayUpdate=()=>!!(UPD.nov&&vmayor(UPD.nov.version,VERSION_APP));
+function bannerUpdate(){
+if(!hayUpdate())return'';
+return`<div class="card" style="border-color:var(--pri);background:var(--pri2)"><b>⬆️ Hay una versión nueva (${esc(UPD.nov.version)})</b>
+<div class="sub" style="margin:4px 0 8px">${(UPD.nov.cambios||[]).slice(0,3).map(c=>'• '+esc(c)).join('<br>')}</div>
+<a class="btn" target="_blank" rel="noopener" href="${esc(UPD.nov.apk||URL_APK)}">Descargar e instalar</a>
+<div class="sub" style="margin-top:6px">Se descarga el instalador; al abrirlo, Android le pedirá confirmar la actualización. Sus datos no se borran.</div></div>`;
+}
+function novedadesSheet(n){
+sheet(`<h2>✨ Novedades de la versión ${esc(n.version)}</h2><div class="card" style="margin:8px 0">${(n.cambios||[]).map(c=>'• '+esc(c)).join('<br>')||'Mejoras generales.'}</div><button class="btn" data-a="close">Entendido</button>`);
+}
+async function avisarNovedades(){
+let v=null;try{v=localStorage.getItem('nf_ver')}catch(e){}
+try{localStorage.setItem('nf_ver',VERSION_APP)}catch(e){}
+if(v===VERSION_APP||!v)return; // primera instalación: sin aviso
+try{const r=await fetch('novedades.json');const n=await r.json();if(n.version===VERSION_APP)novedadesSheet(n)}catch(e){}
 }
 /* ===== Identidad visual (logo y colores) y documentos PDF ===== */
 const hx=n=>Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,'0');
@@ -901,7 +956,7 @@ sheet(`<h2>${ci?'Editar cita':'Nueva cita'}</h2>
 ${ci?`<div style="height:8px"></div><button class="btn red" data-a="cidel" data-v="${cid}" data-i="${ciId}">Eliminar cita</button>`:''}`);
 }
 const A={
-authmode(){const e=$('#au_email').value;AU.mode=AU.mode==='login'?'register':'login';render();$('#au_email').value=e},
+authmode(el){const e=$('#au_email').value;AU.mode=(el&&el.dataset.v)||(AU.mode==='login'?'register':'login');render();$('#au_email').value=e},
 async authgo(){
 if(AU.busy)return;
 const email=$('#au_email').value.trim(),pw=$('#au_pass').value;
@@ -911,10 +966,31 @@ try{
 const j=await api('/api/'+(AU.mode==='register'?'register':'login'),{method:'POST',body:JSON.stringify({email,password:pw})});
 TOKEN=j.token;EMAIL=j.email;try{localStorage.setItem('nf_token',TOKEN);localStorage.setItem('nf_email',EMAIL)}catch(e){}
 S=emptyState();UI.loaded=false;render();await loadAll();
+if(j.recovery)recoverySheet(j.recovery,'Guarde su código de recuperación');
 }catch(e){toast(e.message)}
 AU.busy=false;
 },
 logout(){logout()},
+updcheck(){buscarUpdate(true)},
+async resetgo(){
+if(AU.busy)return;
+const email=$('#au_email').value.trim(),code=$('#au_code').value.trim(),pw=$('#au_pass').value;
+if(!email||!code||!pw)return toast('Complete los tres datos');
+AU.busy=true;
+try{
+const j=await api('/api/reset',{method:'POST',body:JSON.stringify({email,code,password:pw})});
+TOKEN=j.token;EMAIL=j.email;try{localStorage.setItem('nf_token',TOKEN);localStorage.setItem('nf_email',EMAIL)}catch(e){}
+AU.mode='login';S=emptyState();UI.loaded=false;render();await loadAll();
+if(j.recovery)recoverySheet(j.recovery,'Contraseña cambiada. Este es su código NUEVO');
+}catch(e){toast(e.message)}
+AU.busy=false;
+},
+recnew(){sheet(`<h2>Nuevo código de recuperación</h2><p class="sub">Por seguridad, escriba su contraseña actual. El código anterior dejará de servir.</p><label>Contraseña actual</label><input id="rc_pw" type="password" autocomplete="current-password"><div style="height:14px"></div><button class="btn" data-a="recnewgo">Generar código</button>`)},
+async recnewgo(){
+const pw=$('#rc_pw').value;if(!pw)return toast('Escriba su contraseña');
+try{const j=await api('/api/recovery/new',{method:'POST',body:JSON.stringify({password:pw})});recoverySheet(j.recovery,'Su nuevo código de recuperación')}catch(e){toast(e.message)}
+},
+recok(){try{localStorage.setItem('nf_rec_'+EMAIL,'1')}catch(e){}closeSheet();render()},
 go(el){if(UI.view==='pos'&&el.dataset.v!=='pos'&&UI.cart.tableId&&el.dataset.v!=='mesas')UI.cart.tableId=null;go(el.dataset.v)},
 close(){closeSheet()},
 obtype(el){OB.type=el.dataset.v;const n=$('#ob_name').value,c=$('#ob_cur').value,cc=$('#ob_cc').value,sm=$('#ob_sample').checked;render();$('#ob_name').value=n;$('#ob_cur').value=c;$('#ob_cc').value=cc;$('#ob_sample').checked=sm},
@@ -1126,6 +1202,7 @@ if(e.target.id==='id_logo'&&e.target.files[0]){
 document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(el&&I[el.dataset.i])I[el.dataset.i](el)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.id==='au_pass'||e.target.id==='au_email'))A.authgo()});
 initStore();
+buscarUpdate();avisarNovedades();
 </script>
 </body>
 </html>

@@ -1,0 +1,11 @@
+{
+ "version": "1.1.0.0",
+ "fecha": "2026-12-10",
+ "cambios": [
+  "Sección de clínica óptica: pacientes, exámenes, recetas, citas y controles",
+  "Historia clínica, recetas y recibos en PDF con su logo y colores",
+  "La app toma el logo y la paleta de su negocio",
+  "Recuperar la cuenta con código si olvida la contraseña",
+  "Avisa cuando hay una versión nueva y la descarga desde Ajustes"
+ ]
+}
