@@ -109,7 +109,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='1.4.2.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='1.5.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -474,7 +474,7 @@ function receiptSheet(x){
 const txt=receiptText(x),c=S.contacts.find(c=>c.id===x.cust);
 const ch=x.recv>x.total&&x.method==='cash'?`<div class="card" style="margin:6px 0;text-align:center">Cambio a entregar<div class="big pos">${money(x.recv-x.total)}</div></div>`:'';
 sheet(`${S.biz.logo?`<div style="text-align:center"><img src="${S.biz.logo}" alt="" style="height:54px;max-width:60%;object-fit:contain;border-radius:8px"></div>`:''}<h2>✅ ${x.type==='payment'?'Abono registrado':'Venta registrada'}</h2>${ch}<pre class="rc">${esc(txt.replace(/\*/g,''))}</pre>
-<button class="btn" data-a="recpdf" data-v="${x.id}">📄 Recibo en PDF</button><div style="height:8px"></div><a class="btn sec" target="_blank" rel="noopener" href="${phoneLink(c&&c.phone,txt)}">Enviar por WhatsApp</a><div style="height:8px"></div>
+<button class="btn" data-a="rcform" data-v="${x.id}">🧾 Generar recibo (formato)</button><div style="height:8px"></div><button class="btn sec" data-a="recpdf" data-v="${x.id}">📄 Comprobante simple en PDF</button><div style="height:8px"></div><a class="btn sec" target="_blank" rel="noopener" href="${phoneLink(c&&c.phone,txt)}">Enviar por WhatsApp</a><div style="height:8px"></div>
 <div class="row"><button class="btn sec" data-a="copytxt" data-t="${esc(txt)}">Copiar</button><button class="btn ghost" data-a="close">Listo</button></div>`);
 }
 function vInv(){
@@ -598,7 +598,7 @@ const det=(x.lines||[]).map(l=>`<div class="row"><span class="sp">${l.qty} × ${
 sheet(`<h2>${m.ic} ${esc(m.t)}</h2><div class="sub">${new Date(x.t).toLocaleString('es-GT',{dateStyle:'medium',timeStyle:'short'})} · ${m.s}</div>
 <div class="card" style="margin:10px 0">${det||''}${x.disc>0?`<div class="row"><span class="sp">Descuento</span><span>−${money(x.disc)}</span></div>`:''}${x.tip>0?`<div class="row"><span class="sp">Propina</span><span>${money(x.tip)}</span></div>`:''}${x.note?`<div class="sub">${esc(x.note)}</div>`:''}
 <div class="row" style="margin-top:6px"><b class="sp">Total</b><b>${money(x.total)}</b></div></div>
-${x.type==='sale'?`<button class="btn sec" data-a="rcpt" data-v="${x.id}">Ver / enviar recibo</button><div style="height:8px"></div>`:''}
+${x.type==='sale'?`<button class="btn sec" data-a="rcform" data-v="${x.id}">Recibo en formato (PDF)</button><div style="height:8px"></div><button class="btn sec" data-a="rcpt" data-v="${x.id}">Ver / enviar recibo</button><div style="height:8px"></div>`:''}
 <button class="btn sec" data-a="mvedit" data-v="${x.id}">Editar</button><div style="height:8px"></div><button class="btn red" data-a="void" data-v="${x.id}">Anular movimiento</button>`);
 }
 function voidTx(id){
@@ -695,6 +695,7 @@ ${b.logo?`<div style="height:6px"></div><button class="btn sm ghost" data-a="log
 <label>Nombre en los documentos</label><input id="id_name" value="${esc(b.name)}">
 <label>Dirección</label><input id="id_addr" value="${esc(b.addr||'')}">
 <div class="row"><div class="sp"><label>WhatsApp</label><input id="id_wa" inputmode="tel" value="${esc(b.wa||'')}"></div><div class="sp"><label>Sitio web</label><input id="id_web" value="${esc(b.web||'')}"></div></div>
+<label>Correo electrónico</label><input id="id_mail" type="email" value="${esc(b.mail||'')}">
 <label>Lema (ej. Explora una nueva visión)</label><input id="id_lema" value="${esc(b.lema||'')}">
 <label>Redes sociales (para el pie de los PDF)</label><input id="id_redes" value="${esc(b.redes||'')}" placeholder="@miOptica">
 <div class="row"><div class="sp"><label>Teléfono</label><input id="id_tel" inputmode="tel" value="${esc(b.tel||'')}"></div><div class="sp"><label>NIT</label><input id="id_nit" value="${esc(b.nit||'')}"></div></div>
@@ -901,6 +902,112 @@ p.rect(x0,p.y,524,18,p.c1);cols.forEach(c=>p.text(c[0],x0+c[1]+6,p.y+12,{size:8.
 p.gap(2);row([['DP (mm)',1],['Diagnóstico',2],['Lente sugerido',2]]);row([['Observaciones',1]]);row([['',1]]);row([['Próximo control',1],['Atendió',2]]);
 firmas(p);pieDoc(p,S.biz.name+' · Registro clínico');
 return entregarPdf(p.build(),'Registro clinico en blanco');
+}
+function numLetras(n){
+n=Math.round(n*100)/100;const ent=Math.floor(n),cen=Math.round((n-ent)*100);
+const U=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+const D=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'],Cc=['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+const menos1000=k=>{if(k===0)return'';if(k===100)return'cien';let r='';const c=Math.floor(k/100),m=k%100;if(c)r=Cc[c];if(m){if(r)r+=' ';if(m<30)r+=U[m];else{r+=D[Math.floor(m/10)];if(m%10)r+=' y '+U[m%10]}}return r};
+let t;if(ent===0)t='cero';else{const mi=Math.floor(ent/1000),re=ent%1000;let r='';
+if(mi){r=mi===1?'mil':menos1000(mi).replace(/uno$/,'un')+' mil'}
+if(re){r+=(r?' ':'')+menos1000(re)}t=r}
+return t.charAt(0).toUpperCase()+t.slice(1)+' quetzales'+(cen?' con '+String(cen).padStart(2,'0')+'/100':' exactos');
+}
+function reciboForm(id){
+const x=allTx().find(x=>x.id===id);if(!x)return;
+const c=S.contacts.find(c=>c.id===x.cust)||{},r=x.rc||{},opt=has('optica');
+const v=(k,d)=>esc(r[k]!==undefined?r[k]:(d||''));
+const desc=(x.lines||[]).map(l=>l.qty+' '+l.name).join(', ');
+sheet(`<h2>Recibo</h2><div class="sub">Completa los datos y genera el PDF con el formato de tu negocio.</div>
+<label>Recibí de</label><input id="rc_de" value="${v('de',c.name||'')}">
+<div class="row"><div class="sp"><label>Teléfono</label><input id="rc_tel" value="${v('tel',c.phone||'')}"></div><div class="sp"><label>Dirección</label><input id="rc_dir" value="${v('dir',c.addr||'')}"></div></div>
+<div class="row"><div class="sp"><label>Monto total</label><input id="rc_tot" inputmode="decimal" value="${v('tot',x.total)}"></div><div class="sp"><label>Abono (pagado ahora)</label><input id="rc_ab" inputmode="decimal" value="${v('ab',x.method==='credit'?0:x.total)}"></div></div>
+<label>Forma de pago</label><select id="rc_m">${['cash','card','transfer','credit'].map(k=>`<option value="${k}" ${(r.m||x.method)===k?'selected':''}>${METH[k]}</option>`).join('')}</select>
+<label>Autorización No. (tarjeta/cheque)</label><input id="rc_au" value="${v('au')}">
+<label>Descripción</label><input id="rc_desc" value="${v('desc',desc)}">
+${opt?`<div class="row"><div class="sp"><label>Marca de la armazón</label><input id="rc_ma" value="${v('ma')}"></div><div class="sp"><label>Modelo</label><input id="rc_mo" value="${v('mo')}"></div></div>
+<div class="row"><div class="sp"><label>Color</label><input id="rc_co" value="${v('co')}"></div><div class="sp"><label>Tipo de material</label><input id="rc_mt" value="${v('mt')}"></div></div>
+<label>Datos de la armazón (si es del cliente)</label><input id="rc_dc" value="${v('dc')}">
+<label>Condiciones en que se recibe</label><input id="rc_cd" value="${v('cd')}">`:''}
+<div class="row"><div class="sp"><label>Nombre para factura</label><input id="rc_nf" value="${v('nf',c.name||'')}"></div><div class="sp"><label>NIT</label><input id="rc_nit" value="${v('nit',c.nit||'')}"></div></div>
+<label>Fecha prometida</label><input id="rc_fp" type="date" value="${v('fp')}">
+<div style="height:14px"></div><button class="btn" data-a="rcgo" data-v="${x.id}">Generar recibo en PDF</button>`);
+}
+function rcLeer(x){
+const g=i=>{const e=$('#'+i);return e?e.value.trim():''};
+x.rc={de:g('rc_de'),tel:g('rc_tel'),dir:g('rc_dir'),tot:num(g('rc_tot')),ab:num(g('rc_ab')),m:g('rc_m'),au:g('rc_au'),desc:g('rc_desc'),ma:g('rc_ma'),mo:g('rc_mo'),co:g('rc_co'),mt:g('rc_mt'),dc:g('rc_dc'),cd:g('rc_cd'),nf:g('rc_nf'),nit:g('rc_nit'),fp:g('rc_fp')};
+save('tx_'+ymd(x.t));
+}
+async function pdfReciboFormato(x){
+const r=x.rc||{},b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo),opt=has('optica');
+const p=new Pdf({c1:C.c1,c2:C.c2,logo});
+const W=p.W-2*p.M,X=p.M,GR='#6b6b6b',INK='#111111',RED='#b03a2e';
+const tot=r.tot||x.total,ab=r.ab||0,sal=Math.max(tot-ab,0),d=new Date(x.t);
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const ciudad=(b.branch||(b.addr||'').split(',').pop()||'').trim();
+const L=(x0,y,w,lab,val,o)=>{o=o||{};const l=lab+(o.nocolon?'':':'),lw=pdfW(l,8,0)+4;p.text(l,x0,y,{size:8,color:GR});p.text(pfit(String(val||''),w-lw-2,o.size||9.5,1),x0+lw,y-.5,{size:o.size||9.5,bold:1,color:INK});p.line(x0+lw-2,y+3,x0+w,y+3,'#9aa5b1',.6)};
+const copia=(y0,etq)=>{
+ let y=y0;
+ // encabezado
+ if(logo){const s=50,sc=Math.min(s/logo.w,s/logo.h);p.image(logo,X,y,logo.w*sc,logo.h*sc)}
+ const cx=X+W*0.5;
+ if(b.lema)p.text(b.lema,cx,y+12,{size:9.5,bold:1,color:C.c1,align:'center'});
+ if(b.addr)p.text(pfit(b.addr,W*0.5,8,1),cx,y+25,{size:8,bold:1,color:'#333333',align:'center'});
+ p.text(pfit([b.wa||b.tel,b.mail].filter(Boolean).join(' / '),W*0.5,8,1),cx,y+37,{size:8,bold:1,color:'#333333',align:'center'});
+ p.text('RECIBO SERIE A',X+W,y+8,{size:8,bold:1,color:C.c1,align:'right'});
+ p.text('Nº '+String(x.n||0).padStart(6,'0'),X+W,y+27,{size:15,bold:1,color:RED,align:'right'});
+ p.text(etq,X+W,y+39,{size:6.5,color:GR,align:'right'});
+ y+=56;
+ p.rrect(X+W-150,y-4,150,28,8,{stroke:C.c1,w:1.1});p.text('Q.',X+W-142,y+15,{size:11,bold:1,color:C.c1});p.text(money(tot).replace(/^Q\s?/,''),X+W-8,y+16,{size:14,bold:1,color:INK,align:'right'});
+ L(X,y+12,W-170,(ciudad||'Ciudad')+', '+d.getDate()+' de '+MES[d.getMonth()]+' del '+d.getFullYear(),'',{nocolon:1});
+ y+=34;
+ L(X,y,W,'Recibí de',r.de);y+=19;
+ L(X,y,W,'La cantidad de',numLetras(tot)+(ab&&ab<tot?' (abono Q'+ab.toFixed(2)+')':''),{size:9});y+=19;
+ L(X,y,W*0.62,'Dirección',r.dir);L(X+W*0.66,y,W*0.34,'Teléfono',r.tel);y+=12;
+ // cuadro principal
+ const bh=opt?132:86;p.rrect(X,y,W,bh,8,{stroke:C.c1,w:1});
+ const mx=X+W*0.55;p.line(mx,y,mx,y+bh-(opt?0:0),C.c1,.8);
+ const lcw=(mx-X)/3,H1=16;
+ p.text('Anticipos',X+(mx-X)/2,y+11,{size:8.5,bold:1,color:C.c1,align:'center'});
+ ['ABONO','SALDO','MONTO'].forEach((t,i)=>p.text(t,X+lcw*i+lcw/2,y+H1+9,{size:7.5,bold:1,color:C.c1,align:'center'}));
+ [ab,sal,tot].forEach((v,i)=>p.text(money(v),X+lcw*i+lcw/2,y+H1+25,{size:9.5,bold:1,align:'center'}));
+ p.line(X,y+H1,mx,y+H1,C.c1,.5);p.line(X,y+H1+13,mx,y+H1+13,C.c1,.5);p.line(X,y+H1+31,mx,y+H1+31,C.c1,.8);
+ [1,2].forEach(i=>p.line(X+lcw*i,y+H1,X+lcw*i,y+H1+31,C.c1,.5));
+ const my=y+H1+31,mt=r.m||x.method;
+ p.text('Forma de pago',X+4,my+11,{size:7.5,color:GR});
+ p.text(mt==='cash'?'[X] Efectivo':'Efectivo',X+lcw+lcw/2,my+11,{size:8,bold:mt==='cash',align:'center'});
+ p.text(mt==='card'?'[X] Tarjeta crédito':'Tarjeta crédito',X+lcw*2+lcw/2,my+11,{size:8,bold:mt==='card',align:'center'});
+ p.line(X,my+16,mx,my+16,C.c1,.5);
+ p.text('Detalle',X+4,my+28,{size:7.5,color:GR});
+ p.text(mt==='cash'?money(ab||tot):'',X+lcw+6,my+28,{size:9,bold:1});p.text(mt==='card'?money(ab||tot):mt==='transfer'?'Transf.':mt==='credit'?'Fiado':'',X+lcw*2+6,my+28,{size:9,bold:1});
+ [1,2].forEach(i=>p.line(X+lcw*i,my+16,X+lcw*i,my+33,C.c1,.5));
+ p.line(X,my+33,mx,my+33,C.c1,.5);
+ // derecha
+ p.text('Otros cobros / pagos',mx+(X+W-mx)/2,y+11,{size:8.5,bold:1,color:C.c1,align:'center'});p.line(mx,y+H1,X+W,y+H1,C.c1,.5);
+ p.text('Descripción:',mx+5,y+H1+11,{size:7.5,bold:1,color:GR});
+ p.wrap(r.desc||'',X+W-mx-12,8.5,1).slice(0,2).forEach((t,i)=>p.text(t,mx+5,y+H1+22+i*10,{size:8.5,bold:1}));
+ const ry=my;p.line(mx,ry,X+W,ry,C.c1,.5);
+ p.text('Autorización No.:',mx+5,ry+11,{size:7.5,color:GR});p.text(pfit(r.au||'',80,9,1),mx+75,ry+11,{size:9,bold:1});
+ if(opt){
+  const oy=y+H1+31+34;
+  p.line(X,oy,X+W,oy,C.c1,.5);
+  L(X+5,oy+14,W*0.45,'Marca de la armazón',r.ma);L(X+W*0.5,oy+14,W*0.25,'Modelo',r.mo);L(X+W*0.78,oy+14,W*0.22-6,'Color',r.co);
+  L(X+5,oy+29,W-10,'Tipo de material',r.mt);
+  L(X+5,oy+44,W*0.72,'Datos de la armazón cuando sea del cliente',r.dc);L(X+W*0.78,oy+44,W*0.22-6,'Marca','');
+ }
+ y+=bh+10;
+ if(opt){L(X,y+2,W,'Condiciones en que se reciben',r.cd);y+=18}
+ L(X,y+2,W*0.7,'Nombre para su factura',r.nf);L(X+W*0.74,y+2,W*0.26,'NIT',r.nit);y+=20;
+ p.line(X,y+14,X+W*0.3,y+14,'#444444',.6);p.text('(f) '+(b.dr||b.name),X,y+24,{size:7,color:GR});
+ L(X+W*0.34,y+10,W*0.28,'Fecha prometida',r.fp?r.fp.split('-').reverse().join('/'):'');
+ L(X+W*0.64,y+10,W*0.36,'Si es anticipo cancelado con factura No.','',{size:8});
+ p.text(b.foot||'No nos hacemos responsables por trabajos después de 90 días hábiles.',X+W/2,y+40,{size:7,bold:1,color:GR,align:'center'});
+ return y+46;
+};
+const e1=copia(26,'ORIGINAL · CLIENTE');
+p.line(X,e1+8,X+W,e1+8,'#999999',.6);
+copia(e1+14,'COPIA · '+(b.name||'NEGOCIO').toUpperCase());
+return entregarPdf(p.build(),'Recibo '+String(x.n||0).padStart(6,'0'));
 }
 async function pdfRecibo(x){
 const cust=x.cust?cname(x.cust):'';
@@ -1441,12 +1548,14 @@ exedit(el){exForm(el.dataset.v,el.dataset.i)},
 expdf(el){toast('Generando PDF…');pdfReceta(el.dataset.v,el.dataset.i).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 hcpdf(el){toast('Generando PDF…');pdfHistoria(el.dataset.v).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 blancopdf(){pdfFicha(null,null).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
+rcform(el){reciboForm(el.dataset.v)},
+rcgo(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;rcLeer(x);toast('Generando recibo…');pdfReciboFormato(x).catch(e=>{console.error(e);toast('No se pudo generar el recibo')})},
 recpdf(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;toast('Generando PDF…');pdfRecibo(x).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 ciedit(el){citaForm(el.dataset.v,el.dataset.i)},
 cidel(el){const c=S.contacts.find(c=>c.id===el.dataset.v);if(!confirm('¿Eliminar esta cita?'))return;c.citas=c.citas.filter(x=>x.id!==el.dataset.i);save('contacts');closeSheet();render()},
 patdel(el){const c=S.contacts.find(c=>c.id===el.dataset.v);if(!confirm('¿Eliminar a '+c.name+' y todo su historial clínico? No se puede deshacer.'))return;S.contacts=S.contacts.filter(x=>x.id!==c.id);save('contacts');closeSheet();render()},
 idsave(){
-const b=S.biz;['addr','tel','nit','col','dr','wa','web','lema','redes'].forEach(k=>{const e=$('#id_'+k);if(e)b[k]=e.value.trim()});
+const b=S.biz;['addr','tel','nit','col','dr','wa','web','lema','redes','mail'].forEach(k=>{const e=$('#id_'+k);if(e)b[k]=e.value.trim()});
 b.name=($('#id_name').value.trim())||b.name;
 save('biz');render();toast('Datos guardados');
 },

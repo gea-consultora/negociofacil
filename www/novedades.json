@@ -1,8 +1,8 @@
 {
- "version": "1.4.2.0",
+ "version": "1.5.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Todo se puede editar: productos (también desde Vender con el lápiz), ventas, compras, gastos, pedidos y mesas",
-  "Al editar una venta o compra se ajusta el inventario automáticamente"
+  "Después de cada venta: botón Generar recibo, con el formato de tu óptica (logo, colores, monto en letras, abono y saldo, forma de pago, armazón) en PDF con original y copia",
+  "Nuevo campo de correo en Ajustes para el encabezado del recibo"
  ]
 }
