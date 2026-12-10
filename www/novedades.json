@@ -1,8 +1,9 @@
 {
- "version": "1.5.0.0",
+ "version": "1.6.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Después de cada venta: botón Generar recibo, con el formato de tu óptica (logo, colores, monto en letras, abono y saldo, forma de pago, armazón) en PDF con original y copia",
-  "Nuevo campo de correo en Ajustes para el encabezado del recibo"
+  "Orden de laboratorio automática: al guardar una ficha clínica con RX final y tipo de lente, se genera la orden en PDF (formato de tu óptica) para enviar al taller",
+  "La ficha tiene datos nuevos para el taller: altura, marca de progresivo, montaje, marca del aro y laboratorio",
+  "Recibo en formato después de cada venta"
  ]
 }

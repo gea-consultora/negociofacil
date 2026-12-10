@@ -109,7 +109,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='1.5.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='1.6.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1050,6 +1050,7 @@ const HC=[
 {k:'rx',title:'Subjetivo y afinación',id:'su'},
 {k:'rx',title:'RX final',id:'rf'},
 {k:'f',rows:[[['dp','DP'],['dnp_od','DNP OD'],['dnp_oi','DNP OI']],[['af','AF'],['aro','Código de aro']],[['dtrab','Distancia de trabajo']]]},
+{k:'f',bar:'ORDEN DE LABORATORIO (datos para el taller)',rows:[[['alt_od','Altura OD'],['alt_oi','Altura OI']],[['prog_marca','Progresivo: marca (AO, 3P…)'],['bif_tipo','Bifocal: Flat-top / Invisible']],[['montaje','Montaje: Completo / Ranurado / 3 piezas'],['aro_marca','Marca del aro']],[['lab','Laboratorio'],['lab_obs','Indicaciones al laboratorio']]]},
 {k:'chk',bar:'TIPO DE LENTE',groups:[['',[['tl_vs','VS'],['tl_vsd','VS Digital'],['tl_prog','Progresivo'],['tl_bif','Bifocal']]]]},
 {k:'chk',bar:'MATERIAL',groups:[['',[['mat_pol','Policarbonato'],['mat_tl','Thin & Lite'],['mat_cr','CR39'],['mat_vi','Vidrio']]]]},
 {k:'chk',bar:'TRATAMIENTO / PELÍCULA',groups:[['Antirreflejo',[['ar_clear','Clear'],['ar_plus','Clear Plus']]],['Spektra',[['sp_luz','Luz azul']]],['Fotocromático',[['fo_br','BR'],['fo_gray','Gray'],['fo_green','Green']]],['Polarizado',[['po_br','BR'],['po_gray','Gray'],['po_green','Green']]]]},
@@ -1094,9 +1095,74 @@ const pats=optPac().sort((a,b)=>a.name.localeCompare(b.name));
 return`<div class="top"><button class="btn sm ghost" data-a="fhback">‹</button><div class="sp"><h1>Ficha clínica</h1><div class="sub" id="hcpct"></div></div></div>
 <div class="card"><label style="margin-top:0">Paciente</label><select id="hc_pat"><option value="">— Paciente nuevo (llene el nombre abajo) —</option>${pats.map(p=>`<option value="${p.id}" ${c&&c.id===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
 ${hcFormHtml(d)}
-<div class="pad" style="padding-bottom:110px"><button class="btn" data-a="fhsave" data-pdf="0">Guardar ficha</button><div style="height:8px"></div><button class="btn sec" data-a="fhsave" data-pdf="1">Guardar y generar PDF</button>${f.fid?`<div style="height:8px"></div><button class="btn red" data-a="fhdel">Eliminar ficha</button>`:''}</div>`;
+<div class="pad" style="padding-bottom:110px"><button class="btn" data-a="fhsave" data-pdf="0">Guardar ficha</button><div style="height:8px"></div><button class="btn sec" data-a="fhsave" data-pdf="1">Guardar y generar PDF</button><div style="height:8px"></div><button class="btn sec" data-a="fhsave" data-pdf="2">Guardar y generar orden de laboratorio</button>${f.fid?`<div style="height:8px"></div><button class="btn red" data-a="fhdel">Eliminar ficha</button>`:''}</div>`;
 }
 function hcUpdPct(){const el=$('#hcpct');if(!el)return;const m=hcMiss(hcCollect());el.textContent=m.length?'Faltan: '+m.join(', '):'✅ Ficha completa';}
+
+/* ---- Orden de laboratorio (se genera a partir de la ficha) ---- */
+const olListo=d=>!!(String(d.rf_od_esf||'').trim()||String(d.rf_oi_esf||'').trim())&&['tl_vs','tl_vsd','tl_prog','tl_bif','mat_pol','mat_tl','mat_cr','mat_vi'].some(k=>d[k]);
+function ordenLabSheet(cid,fid){
+const c=S.contacts.find(c=>c.id===cid),f=c&&(c.fichas||[]).find(x=>x.id===fid);if(!f)return;
+sheet(`<h2>🧪 Orden de laboratorio lista</h2><div class="sub">Se armó con los datos de la ficha de ${esc(c.name)}: RX final, tipo de lente, material y tratamientos.</div>
+<div style="height:10px"></div><button class="btn" data-a="olpdf" data-v="${cid}" data-i="${fid}">Generar PDF para el laboratorio</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Ahora no</button>`);
+}
+function ordenLabHacer(cid,fid){
+const c=S.contacts.find(c=>c.id===cid),f=c&&(c.fichas||[]).find(x=>x.id===fid);if(!f)return;
+if(!olListo(f.d)){toast('Falta la RX final y el tipo de lente o material');return}
+closeSheet();toast('Generando orden…');pdfOrdenLab(cid,fid).catch(e=>{console.error(e);toast('No se pudo generar la orden')});
+}
+async function pdfOrdenLab(cid,fid){
+const c=S.contacts.find(c=>c.id===cid),f=(c.fichas||[]).find(x=>x.id===fid),d=f.d,b=S.biz;
+if(!f.ol){b.ol=(b.ol||0)+1;f.ol=b.ol;save('biz')}
+f.olt=Date.now();save('contacts');
+const C=brandColors(),logo=await jpegFromDataUrl(b.logo);
+const p=new Pdf({c1:C.c1,c2:C.c2,logo});
+const X=p.M,W=p.W-2*p.M,GR='#6b6b6b',INK='#111111',RED='#b03a2e';
+const L=(x0,y,w,lab,val,o)=>{o=o||{};const l=lab+':',lw=pdfW(l,8.5,1)+4;p.text(l,x0,y,{size:8.5,bold:1,color:C.c1});p.text(pfit(String(val||''),w-lw-2,o.size||9.5,1),x0+lw,y-.5,{size:o.size||9.5,bold:1,color:INK});p.line(x0+lw-2,y+3,x0+w,y+3,'#9aa5b1',.6)};
+let y=30;
+if(logo){const s=58,sc=Math.min(s/logo.w,s/logo.h);p.image(logo,X,y,logo.w*sc,logo.h*sc)}
+if(b.lema)p.text(b.lema,X,y+70,{size:8,color:GR});
+p.text('ORDEN DE LABORATORIO',X+W,y+16,{size:17,bold:1,color:C.c1,align:'right'});
+p.text('Nº '+String(f.ol).padStart(6,'0'),X+W,y+38,{size:17,bold:1,color:RED,align:'right'});
+const fe=(d.fecha||new Date().toISOString().slice(0,10)).split('-').reverse().join('/');
+p.text((b.branch||'')+'   Fecha: '+fe,X+W,y+56,{size:9.5,bold:1,color:'#333333',align:'right'});
+y+=88;
+L(X,y,W*0.72,'Paciente',d.nombre||c.name);L(X+W*0.76,y,W*0.24,'Exp.',d.exp||'');y+=22;
+// tabla RX
+const cols=['ESF','CIL','EJE','ADD','DIP','PROGRESIVO','ALTURA'],cw=[0,0,0,0,0,0,0].map((_,i)=>i===5?96:(W-36-96)/6),rh=24,hh=18;
+p.rrect(X,y,W,hh+rh*2,5,{stroke:C.c1,w:1});
+p.line(X,y+hh,X+W,y+hh,C.c1,.7);p.line(X,y+hh+rh,X+W,y+hh+rh,C.c1,.7);
+let cx=X+36;p.line(cx,y,cx,y+hh+rh*2,C.c1,.7);
+const xs=[];cols.forEach((t,i)=>{xs.push(cx);p.text(t,cx+cw[i]/2,y+12.5,{size:8,bold:1,color:C.c1,align:'center'});cx+=cw[i];if(i<6)p.line(cx,y,cx,y+hh+rh*2,C.c1,.7)});
+const dip=d.dnp_od||d.dnp_oi?[d.dnp_od,d.dnp_oi]:[d.dp,''];
+const prog=d.tl_prog?(d.prog_marca||'Sí'):'';
+['od','oi'].forEach((o,r)=>{const yy=y+hh+rh*r;p.text(o.toUpperCase(),X+18,yy+16,{size:10,bold:1,color:C.c1,align:'center'});
+ const vals=[d['rf_'+o+'_esf'],d['rf_'+o+'_cyl'],d['rf_'+o+'_eje'],d['rf_'+o+'_add'],o==='od'?(d.dnp_od||d.dp):(d.dnp_oi||d.dp),prog,d['alt_'+o]];
+ vals.forEach((v,i)=>p.text(pfit(String(v||''),cw[i]-6,10,1),xs[i]+cw[i]/2,yy+16,{size:10,bold:1,align:'center'}))});
+y+=hh+rh*2+20;
+const M=(k,t)=>(d[k]?'[X] ':'[  ] ')+t;
+const Rw=(lab,opts,extra)=>{p.text(lab,X,y+9,{size:9,bold:1,color:C.c1});let x0=X+86;opts.forEach(o=>{p.text(o,x0,y+9,{size:9,bold:/^\[X\]/.test(o)});x0+=pdfW(o,9,1)+26});if(extra)p.text(pfit(extra,X+W-x0,9,1),x0,y+9,{size:9,bold:1});p.line(X+80,y+13,X+W,y+13,'#9aa5b1',.6);y+=24};
+Rw('VIDRIO',[M('mat_pol','POLICARBONATO'),M('mat_cr','CR-39'),M('mat_tl','CR-H-INDEX'),M('mat_vi','VIDRIO')]);
+const ar=d.ar_clear||d.ar_plus?(d.ar_plus?'Clear Plus':'Clear'):'';
+const fo=['br','gray','green'].filter(k=>d['fo_'+k]).map(k=>k.toUpperCase()).join('/');
+const po=['br','gray','green'].filter(k=>d['po_'+k]).map(k=>k.toUpperCase()).join('/');
+Rw('BLANCO',[(ar?'[X] ':'[  ] ')+'AR',(fo?'[X] ':'[  ] ')+'FOTOCROMATICO',M('sp_luz','BLUE')+'' ,(po?'[X] ':'[  ] ')+'POLARIZADO'],[ar,fo,po].filter(Boolean).join(' · '));
+Rw('TEÑIDO',[],d.tinte||'');
+Rw('BIFOCAL',[M('tl_bif','BIFOCAL'),(/flat/i.test(d.bif_tipo||'')?'[X] ':'[  ] ')+'FLAT-TOP',(/invis/i.test(d.bif_tipo||'')?'[X] ':'[  ] ')+'INVISIBLE'],!/flat|invis/i.test(d.bif_tipo||'')?(d.bif_tipo||''):'');
+Rw('PROGRESIVO',[M('tl_prog','PROGRESIVO'),(/ao/i.test(d.prog_marca||'')?'[X] ':'[  ] ')+'AO',(/3p/i.test(d.prog_marca||'')?'[X] ':'[  ] ')+'3P'],!/ao|3p/i.test(d.prog_marca||'')?(d.prog_marca||''):'');
+Rw('LENTE',[M('tl_vs','VS'),M('tl_vsd','VS DIGITAL')]);
+L(X,y+9,W*0.6,'MARCA ARO',d.aro_marca||'');L(X+W*0.64,y+9,W*0.36,'CÓDIGO',d.aro||'');y+=24;
+const mo=d.montaje||'';
+Rw('MEDIDAS',[(/complet/i.test(mo)?'[X] ':'[  ] ')+'COMPLETO',(/ranur/i.test(mo)?'[X] ':'[  ] ')+'RANURADO',(/3\s*p|piezas/i.test(mo)?'[X] ':'[  ] ')+'3P'],!/complet|ranur|3\s*p|piezas/i.test(mo)?mo:'');
+const ob=[d.lab_obs,d.dtrab&&('Dist. trabajo: '+d.dtrab),d.af&&('AF: '+d.af)].filter(Boolean).join(' · ');
+p.text('OBSERVACIONES',X,y+9,{size:9,bold:1,color:C.c1});y+=16;
+const ls=p.wrap(ob,W,9.5,1).slice(0,3);for(let i=0;i<3;i++){p.text(ls[i]||'',X,y+9,{size:9.5,bold:1});p.line(X,y+13,X+W,y+13,'#9aa5b1',.6);y+=20}
+L(X,y+8,W,'LAB',d.lab||'');y+=34;
+p.line(X,y,X+W,y,C.c1,1);
+p.text([b.name,b.wa||b.tel&&('Tel. '+b.tel),b.addr].filter(Boolean).join('  ·  '),X+W/2,y+14,{size:8,color:GR,align:'center'});
+if(b.redes)p.text(b.redes,X+W/2,y+26,{size:8,color:GR,align:'center'});
+return entregarPdf(p.build(),'Orden laboratorio '+String(f.ol).padStart(6,'0')+' '+(d.nombre||c.name));
+}
 /* ---- PDF de la ficha ---- */
 function pfit(s,w,size,bold){s=pdfClean(s);if(pdfW(s,size,bold)<=w)return s;while(s.length>1&&pdfW(s+'...',size,bold)>w)s=s.slice(0,-1);return s+'...'}
 function pbar(p,t){p.need(18);p.rect(p.M,p.y+2,p.W-2*p.M,14,p.c1);p.text(t,p.W/2,p.y+12.5,{size:8,bold:1,color:'#ffffff',align:'center'});p.y+=19}
@@ -1589,8 +1655,11 @@ if(el.dataset.pdf==='1'){
  const m=hcMiss(d);
  if(m.length&&!confirm('La ficha está incompleta. Faltan: '+m.join(', ')+'.\n\n¿Generar el PDF de todos modos?')){toast('Ficha guardada');return}
  toast('Generando PDF…');pdfFicha(c.id,f.id).catch(e=>{console.error(e);toast('No se pudo generar el PDF')});
-}else toast('Ficha guardada');
+}else if(el.dataset.pdf==='2'){ordenLabHacer(c.id,f.id)}
+else{toast('Ficha guardada');if(olListo(d))ordenLabSheet(c.id,f.id)}
+if(el.dataset.pdf==='1'&&olListo(d))setTimeout(()=>ordenLabSheet(c.id,f.id),400);
 },
+olpdf(el){ordenLabHacer(el.dataset.v,el.dataset.i)},
 lprice(el){const l=lines()[+el.dataset.v];sheet(`<h2>Precio de ${esc(l.name)}</h2><label>Precio por unidad</label><input id="lp_v" inputmode="decimal" value="${esc(l.price)}"><div style="height:14px"></div><button class="btn" data-a="lpricesave" data-v="${el.dataset.v}">Cambiar precio</button>`)},
 lpricesave(el){const l=lines()[+el.dataset.v],v=num($('#lp_v').value);if(v<0)return toast('Precio no válido');l.price=v;l.fixed=true;saveCart();cartSheet();render()},
 mvedit(el){
