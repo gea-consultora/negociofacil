@@ -1,10 +1,7 @@
 {
- "version": "1.4.0.0",
+ "version": "1.4.1.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Historial clínico en PDF al estilo Ópticas Deluxe, con el logo, colores y datos de tu óptica",
-  "Nuevos datos en Ajustes: WhatsApp, sitio web, lema y redes sociales para el encabezado del PDF",
-  "Instalador con firma fija: las próximas actualizaciones se instalan encima sin desinstalar",
-  "Editar productos: al tocar un producto se abre su ficha para cambiar nombre, precio y cantidad"
+  "En Vender, cada producto tiene un lápiz para editar nombre, precio y cantidad sin salir de la pantalla"
  ]
 }

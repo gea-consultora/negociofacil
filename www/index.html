@@ -98,6 +98,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .tb{display:flex;gap:6px;padding:4px 16px}
 .tb button{flex:1;border:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px}
 .tb button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.pc{position:relative}.pc .pe{position:absolute;right:8px;top:8px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:rgba(127,127,127,.18);color:var(--mut,#999)}.pc>b{padding-right:28px}
 </style>
 </head>
 <body>
@@ -108,7 +109,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='1.4.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='1.4.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -376,7 +377,7 @@ if(!L.length)return`<div style="grid-column:1/-1">${empty('🔍','Sin resultados
 const inCart={};lines().forEach(l=>inCart[l.pid]=l.qty);
 return L.map(p=>{
 const lowS=p.track!==false&&p.stock<=0;
-return`<button class="pc" data-a="add" data-v="${p.id}">${inCart[p.id]?`<span class="bd">${inCart[p.id]}</span>`:''}<b>${esc(p.name)}</b><div><div class="pr">${money(tierPrice(p,UI.cart.cust))}</div><div class="st">${p.track===false?'Servicio / plato':lowS?'<span class="neg">Sin stock</span>':'Stock: '+p.stock}</div></div></button>`;
+return`<button class="pc" data-a="add" data-v="${p.id}"><span class="pe" data-a="pedit" data-v="${p.id}" aria-label="Editar"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span>${inCart[p.id]?`<span class="bd">${inCart[p.id]}</span>`:''}<b>${esc(p.name)}</b><div><div class="pr">${money(tierPrice(p,UI.cart.cust))}</div><div class="st">${p.track===false?'Servicio':lowS?'<span class="neg">Sin stock</span>':'Stock: '+p.stock}</div></div></button>`;
 }).join('');
 }
 function cartBar(){
