@@ -1,15 +1,12 @@
 {
- "version": "2.15.0.0",
+ "version": "2.16.0.0",
  "fecha": "2026-12-10",
  "cambios": [
+  "Recibo, Orden de laboratorio y Aro propio con el nuevo diseño redondeado",
+  "Botón «Formato en blanco» al elegir paciente en cada formato",
   "Todos los PDF ofrecen ahora Imprimir y Descargar/Compartir al generarse",
   "Impresión directa desde la app de Android",
   "Formatos en blanco, catálogo de ventas, empresas asociadas y logo sin fondo (versión 2.14)",
-  "Ventas del día: detalle de cada venta clasificado por efectivo, POS y en línea, con total y PDF",
-  "Inventario global para cuentas con varias sucursales: existencias de todas las sucursales y solicitud de traslados",
-  "Traslados: solicitar, enviar, recibir y formato de traslado en PDF",
-  "Registro de inventario: lista de artículos y precios con descuentos calculados y formato PDF profesional (en blanco para quien no tiene datos)",
-  "Empresas asociadas: registro de empresas para jornadas; en cada formato indica si el paciente es de empresa afiliada y ve examinados, compras y saldos con reporte PDF",
-  "Catálogo de ventas: más de 580 páginas de monturas y accesorios con buscador por modelo, modo presentación para el paciente, precios y productos propios con foto"
+  "Ventas del día: detalle de cada venta clasificado por efectivo, POS y en línea, con total y PDF"
  ]
 }

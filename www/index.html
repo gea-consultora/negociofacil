@@ -172,7 +172,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.15.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.16.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1206,16 +1206,16 @@ const ciudad=(b.branch||(b.addr||'').split(',').pop()||'').trim();
 const L=(x0,y,w,lab,val,o)=>{o=o||{};const l=lab+(o.nocolon?'':':'),lw=pdfW(l,8,0)+4;p.text(l,x0,y,{size:8,color:GR});p.text(pfit(String(val||''),w-lw-2,o.size||9.5,1),x0+lw,y-.5,{size:o.size||9.5,bold:1,color:INK});p.line(x0+lw-2,y+3,x0+w,y+3,'#9aa5b1',.6)};
 const copia=(y0,etq)=>{
  let y=y0;
- // encabezado
- if(logo){const s=50,sc=Math.min(s/logo.w,s/logo.h);p.image(logo,X,y,logo.w*sc,logo.h*sc)}
- const cx=X+W*0.5;
- if(b.lema)p.text(b.lema,cx,y+12,{size:9.5,bold:1,color:C.c1,align:'center'});
- if(b.addr)p.text(pfit(b.addr,W*0.5,8,1),cx,y+25,{size:8,bold:1,color:'#333333',align:'center'});
- p.text(pfit([b.wa||b.tel,b.mail].filter(Boolean).join(' / '),W*0.5,8,1),cx,y+37,{size:8,bold:1,color:'#333333',align:'center'});
- p.text('RECIBO SERIE '+(x.serie||'A'),X+W,y+8,{size:8,bold:1,color:C.c1,align:'right'});
- p.text(BL?'Nº ________':'Nº '+String(nro).padStart(6,'0'),X+W,y+27,{size:15,bold:1,color:RED,align:'right'});
- p.text(etq,X+W,y+39,{size:6.5,color:GR,align:'right'});
- y+=56;
+ // encabezado estilo Deluxe (banda redondeada)
+ p.rrect(X,y,W,48,9,{fill:C.c1});
+ let hx=X+10;
+ if(logo){const sz=36,sc=Math.min(sz/logo.w,sz/logo.h),lw=logo.w*sc,lh=logo.h*sc;p.rrect(hx-2,y+4,sz+4,sz+4,6,{fill:'#ffffff'});p.image(logo,hx+(sz-lw)/2,y+6+(sz-lh)/2,lw,lh);hx+=sz+14}
+ p.text(pfit(b.name||'',W*0.42,13,1),hx,y+17,{size:13,bold:1,color:'#ffffff'});
+ if(b.lema)p.text(pfit(String(b.lema).toUpperCase(),W*0.42,6.5,1),hx,y+26,{size:6.5,bold:1,color:'#ffffff'});
+ p.text(pfit([b.addr,b.wa||b.tel,b.mail].filter(Boolean).join(' · '),W*0.5,7,0),hx,y+38,{size:7,color:'#ffffff'});
+ p.text('RECIBO SERIE '+(x.serie||'A')+'  ·  '+etq,X+W-10,y+15,{size:7,bold:1,color:'#ffffff',align:'right'});
+ p.text(BL?'Nº ________':'Nº '+String(nro).padStart(6,'0'),X+W-10,y+36,{size:15,bold:1,color:'#ffffff',align:'right'});
+ y+=62;
  p.rrect(X+W-150,y-4,150,28,8,{stroke:C.c1,w:1.1});p.text('Q.',X+W-142,y+15,{size:11,bold:1,color:C.c1});if(!BL)p.text(money(ab||tot).replace(/^Q\s?/,''),X+W-8,y+16,{size:14,bold:1,color:INK,align:'right'});
  L(X,y+12,W-170,BL?(ciudad||'Ciudad')+',        de                       del 20     ':(ciudad||'Ciudad')+', '+d.getDate()+' de '+MES[d.getMonth()]+' del '+d.getFullYear(),'',{nocolon:1});
  y+=34;
@@ -1451,20 +1451,12 @@ on('c_azul',/azul/.test(tn));on('c_morado',/morad|violeta/.test(tn));on('c_verde
 on('arev',d.tr_arev);on('sold',d.tr_sold);on('uv',d.tr_uv);on('facet',d.tr_facet);on('endur',d.tr_endur);on('tinte',tn);
 on('a_metal',d.aro_metal);on('a_carey',d.aro_carey);on('a_aereo',d.aro_aereo||/3\s*p|piezas|a[eé]reo/.test(mo));on('a_semi',d.aro_semi||/ranur|semi/.test(mo));
 // ---------- encabezado ----------
-let y=28;
-if(logo){const s=58,sc=Math.min(s/logo.w,s/logo.h);p.image(logo,X,y,logo.w*sc,logo.h*sc)}
-const nx=X+(logo?68:0);
-T(pfit(b.name||'',210,13,1),nx,y+22,{size:13,bold:1,color:C.c1});
-if(b.lema)T(pfit(b.lema,210,8,0),nx,y+35,{size:8,color:GR});
-T(pfit([b.addr,b.wa||b.tel&&('Tel. '+b.tel)].filter(Boolean).join(' · '),210,7.5,0),nx,y+47,{size:7.5,color:GR});
-T('ORDEN DE LABORATORIO',nx,y+62,{size:9,bold:1,color:C.c1});
-const bx=X+W-222,bw=222;p.rrect(bx,y,bw,66,7,{stroke:LN,w:1.1});
-p.line(bx,y+22,bx+bw,y+22,LN,.8);p.line(bx,y+44,bx+bw,y+44,LN,.8);
-T('LABORATORIO:',bx+8,y+15,{size:7.5,bold:1,color:GR});T(pfit(d.lab||'',bw-84,10,1),bx+76,y+15,{size:10,bold:1});
 const fe=(d.fecha||new Date().toISOString().slice(0,10)).split('-').reverse().join('/');
-T('FECHA:',bx+8,y+37,{size:7.5,bold:1,color:GR});T(fe,bx+48,y+37,{size:10,bold:1});
-T('CLIENTE:',bx+8,y+59,{size:7.5,bold:1,color:GR});T(pfit((b.name||'')+(b.branch?' · '+b.branch:''),bw-62,9,1),bx+56,y+59,{size:9,bold:1});
-y+=76;
+let y=dlxHead(p,b,C,logo,'Orden de laboratorio','Fecha: '+fe);
+p.rrect(X,y,W,22,8,{stroke:LN,w:1});
+T('LABORATORIO:',X+10,y+15,{size:7.5,bold:1,color:GR});T(pfit(d.lab||'',W*0.4,10,1),X+76,y+15,{size:10,bold:1});
+T('CLIENTE:',X+W*0.5,y+15,{size:7.5,bold:1,color:GR});T(pfit((b.name||'')+(b.branch?' · '+b.branch:''),W*0.5-70,9,1),X+W*0.5+48,y+15,{size:9,bold:1});
+y+=30;
 // paciente / orden
 p.rrect(X,y,W,22,8,{stroke:LN,w:1});
 T('PACIENTE:',X+10,y+15,{size:7.5,bold:1,color:GR});T(pfit(d.nombre||c.name||'',W-190,11,1),X+60,y+15,{size:11,bold:1});
@@ -1552,25 +1544,19 @@ else if(!f){b.ap=(b.ap||0)+1;save('biz')}
 const nro=BL?0:(f?f.ap:b.ap);
 const C=brandColors(),logo=await jpegFromDataUrl(b.logo),GR='#6b6b6b',INK='#111111',RED='#b03a2e';
 const p=new Pdf({c1:C.c1,c2:C.c2,logo});
-const X=p.M,W=p.W-2*p.M;let y=30;
-if(logo){const s=56,sc=Math.min(s/logo.w,s/logo.h);p.image(logo,X,y,logo.w*sc,logo.h*sc)}
-p.text(pfit(b.name||'',170,12,1),X+(logo?66:0),y+22,{size:12,bold:1,color:C.c1});
-if(b.lema)p.text(pfit(b.lema,170,8,0),X+(logo?66:0),y+36,{size:8,color:GR});
-p.text('FORMATO',X+W-205,y+16,{size:13,bold:1,color:C.c1,align:'right'});p.text('ARO PROPIO',X+W-205,y+32,{size:13,bold:1,color:C.c1,align:'right'});
-p.text(BL?'Nº ________':'Nº '+String(nro).padStart(6,'0'),X+W,y+16,{size:16,bold:1,color:RED,align:'right'});
-// fecha DIA MES AÑO
-{const dt=new Date(),bx=X+W-190,by=y+26,w=63;['DÍA','MES','AÑO'].forEach((t,i)=>{p.rect(bx+i*w,by,w,12,C.c2);p.text(t,bx+i*w+w/2,by+9,{size:7,bold:1,color:C.c1,align:'center'});p.box(bx+i*w,by,w,12+22,C.c1,.8);p.text(String([dt.getDate(),dt.getMonth()+1,dt.getFullYear()][i]),bx+i*w+w/2,by+29,{size:11,bold:1,align:'center'})})}
-y+=82;
+const X=p.M,W=p.W-2*p.M;
+const dt0=new Date(),fh=BL?'Fecha ____/____/______':'Fecha '+dt0.getDate()+'/'+(dt0.getMonth()+1)+'/'+dt0.getFullYear();
+let y=dlxHead(p,b,C,logo,'Formato aro propio',(BL?'Nº ________':'Nº '+String(nro).padStart(6,'0'))+'   ·   '+fh)+12;
 const F=(x,yy,w,lab,val)=>{const L=lab+':',lw=pdfW(L,9,0)+4;p.text(L,x,yy,{size:9,color:C.c1});p.text(pfit(String(val||''),w-lw-4,9.5,1),x+lw,yy-1,{size:9.5,bold:1,color:INK});p.line(x+lw-2,yy+2.5,x+w,yy+2.5,'#8a96a3',.6)};
 const CK=(x,yy,lab,on)=>{p.text(lab,x,yy,{size:9,color:C.c1});const w=pdfW(lab,9,0)+5;p.box(x+w,yy-9,11,11,C.c1,.8);if(on){p.line(x+w+2,yy-7,x+w+9,yy,INK,1.1);p.line(x+w+9,yy-7,x+w+2,yy,INK,1.1)}return w+18};
 const hw=W/2;
-F(X,y,hw-10,'Factura No.',ov.fac||'');F(X+hw,y,hw,'Orden de trabajo No.',ov.ot||'');y+=22;
-F(X,y,hw-10,'Recibo No.',ov.rec||'');F(X+hw,y,hw,'Tienda',ov.tienda!=null?ov.tienda:(b.branch||''));y+=22;
-F(X,y,W*0.68,'Paciente',d.nombre||(c&&c.name)||'');F(X+W*0.7,y,W*0.3,'Tel.',d.tel||(c&&c.phone)||'');y+=22;
-F(X,y,W*0.5,'Mail',ov.mail!=null?ov.mail:((c&&c.email)||''));{let x=X+W*0.55;x+=CK(x,y,'Traspaso',!!ov.traspaso);CK(x,y,'Muestra',!!ov.muestra)}y+=22;
-{let x=X;x+=CK(x,y,'Reparación',!!ov.reparacion)+8;x+=CK(x,y,'Enderezado',!!ov.enderezado)+8;F(x,y,X+W-x,'Otros',ov.otros||'')}y+=22;
+F(X,y,hw-10,'Factura No.',ov.fac||'');F(X+hw,y,hw,'Orden de trabajo No.',ov.ot||'');y+=20;
+F(X,y,hw-10,'Recibo No.',ov.rec||'');F(X+hw,y,hw,'Tienda',ov.tienda!=null?ov.tienda:(b.branch||''));y+=20;
+F(X,y,W*0.68,'Paciente',d.nombre||(c&&c.name)||'');F(X+W*0.7,y,W*0.3,'Tel.',d.tel||(c&&c.phone)||'');y+=20;
+F(X,y,W*0.5,'Mail',ov.mail!=null?ov.mail:((c&&c.email)||''));{let x=X+W*0.55;x+=CK(x,y,'Traspaso',!!ov.traspaso);CK(x,y,'Muestra',!!ov.muestra)}y+=20;
+{let x=X;x+=CK(x,y,'Reparación',!!ov.reparacion)+8;x+=CK(x,y,'Enderezado',!!ov.enderezado)+8;F(x,y,X+W-x,'Otros',ov.otros||'')}y+=20;
 p.text('Condiciones del ARO y del LENTE al momento de la recepción',X+W/2,y+4,{size:10.5,bold:1,color:C.c1,align:'center'});y+=12;
-const y0=y,bh=432;p.rrect(X,y0,W,bh,8,{stroke:C.c1,w:1});
+const y0=y,bh=412;p.rrect(X,y0,W,bh,8,{stroke:C.c1,w:1});
 p.text('Observaciones del Aro:',X+8,y0+16,{size:9.5,color:C.c1});
 const ob=p.wrap(String(d.aro_desc||''),W-20,9.5,1);
 for(let i=0;i<3;i++){p.text(ob[i]||'',X+10,y0+34+i*22-4,{size:9.5,bold:1});p.line(X,y0+34+i*22,X+W,y0+34+i*22,'#9aa5b1',.6)}
@@ -1581,7 +1567,7 @@ p.text('Nota: marca sobre el dibujo (y por escrito) las condiciones del aro y de
 {const ty=dy+30;p.line(mid-150,ty+30,mid+60,ty+14,G,1.3);p.line(mid-150,ty+30,mid-180,ty+62,G,1.3);p.rrect(mid+60,ty-2,9,34,3,{stroke:G,w:1.2});p.line(mid+64,ty+4,mid+64,ty+26,G,.8)}
 {const fy=dy+104;[[-108,-8],[8,108]].forEach(a=>p.rrect(mid+a[0],fy,100,52,18,{stroke:G,w:1.6}));p.path('m '+(mid-10)+' '+(fy+10)+' c '+(mid-5)+' '+(fy+2)+' '+(mid+5)+' '+(fy+2)+' '+(mid+10)+' '+(fy+10),{stroke:G,w:1.6});p.line(mid-108,fy+8,mid-122,fy+4,G,1.3);p.line(mid+108,fy+8,mid+122,fy+4,G,1.3);p.circle(mid-12,fy+30,3,{stroke:G,w:1});p.circle(mid+12,fy+30,3,{stroke:G,w:1})}
 {const ty=dy+190;p.line(mid-150,ty+14,mid+60,ty+30,G,1.3);p.line(mid-150,ty+14,mid-180,ty-18,G,1.3);p.rrect(mid+60,ty-2,9,34,3,{stroke:G,w:1.2});p.line(mid+64,ty+4,mid+64,ty+26,G,.8)}
-const ly=dy+246;p.line(X,ly,X+W,ly,C.c1,.9);
+const ly=dy+236;p.line(X,ly,X+W,ly,C.c1,.9);
 p.text('Observaciones del lente:',X+8,ly+18,{size:9.5,color:C.c1});
 {const ol=p.wrap(String(ov.lente_obs||''),W-20,9.5,1);for(let i=0;i<3;i++){p.text(ol[i]||'',X+10,ly+36+i*22,{size:9.5,bold:1});p.line(X,ly+40+i*22,X+W,ly+40+i*22,'#9aa5b1',.6)}}
 y=y0+bh+14;
@@ -3015,7 +3001,7 @@ const last=c=>Math.max(0,...(c.fichas||[]).map(f=>f.t||0),...allTx().filter(x=>x
 let L=optPac().filter(c=>kind==='recibo'?allTx().some(x=>x.cust===c.id&&(x.type==='sale'||x.type==='payment')):(c.fichas||[]).length);
 const qq=(q||'').toLowerCase();if(qq)L=L.filter(c=>c.name.toLowerCase().includes(qq));
 L=L.sort((a,b)=>last(b)-last(a)).slice(0,30);
-sheet(`<h2>${T}</h2><p class="sub">Elige el paciente. Se genera con los datos de ${kind==='recibo'?'su última venta':'su última ficha del examen'}.</p><input id="pp_q" placeholder="Buscar paciente…" value="${esc(q||'')}" data-i="ppq" data-k="${kind}"><div style="height:8px"></div>${L.length?L.map(c=>`<button class="li" data-a="ppgo" data-k="${kind}" data-v="${c.id}"><div class="ic">👓</div><div class="sp"><b>${esc(c.name)}</b><div class="sub">${fdate(last(c))}</div></div>›</button>`).join(''):'<div class="empty"><p>No hay pacientes con '+(kind==='recibo'?'ventas':'fichas')+' todavía.</p></div>'}${kind==='aro'?'<div style="height:8px"></div><button class="btn sec" data-a="ppgo" data-k="aro" data-v="">Formato en blanco</button>':''}`);
+sheet(`<h2>${T}</h2><p class="sub">Elige el paciente. Se genera con los datos de ${kind==='recibo'?'su última venta':'su última ficha del examen'}.</p><button class="btn sec" data-a="blankpdf" data-v="${kind}" style="margin-bottom:8px">📄 Formato en blanco (para llenar a mano)</button><input id="pp_q" placeholder="Buscar paciente…" value="${esc(q||'')}" data-i="ppq" data-k="${kind}"><div style="height:8px"></div>${L.length?L.map(c=>`<button class="li" data-a="ppgo" data-k="${kind}" data-v="${c.id}"><div class="ic">👓</div><div class="sp"><b>${esc(c.name)}</b><div class="sub">${fdate(last(c))}</div></div>›</button>`).join(''):'<div class="empty"><p>No hay pacientes con '+(kind==='recibo'?'ventas':'fichas')+' todavía.</p></div>'}${kind==='aro'?'<div style="height:8px"></div><button class="btn sec" data-a="ppgo" data-k="aro" data-v="">Formato en blanco</button>':''}`);
 setTimeout(()=>{const i=$('#pp_q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},50);
 }
 async function pacDocs(kind,cid){
