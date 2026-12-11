@@ -5,6 +5,7 @@
   "Ventas del día: detalle de cada venta clasificado por efectivo, POS y en línea, con total y PDF",
   "Inventario global para cuentas con varias sucursales: existencias de todas las sucursales y solicitud de traslados",
   "Traslados: solicitar, enviar, recibir y formato de traslado en PDF",
-  "Registro de inventario: lista de artículos y precios con descuentos calculados y formato PDF profesional (en blanco para quien no tiene datos)"
+  "Registro de inventario: lista de artículos y precios con descuentos calculados y formato PDF profesional (en blanco para quien no tiene datos)",
+  "Empresas asociadas: registro de empresas para jornadas; en cada formato indica si el paciente es de empresa afiliada y ve examinados, compras y saldos con reporte PDF"
  ]
 }
