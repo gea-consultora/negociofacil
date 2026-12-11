@@ -1,8 +1,9 @@
 {
- "version": "2.7.0.0",
+ "version": "2.7.1.0",
  "fecha": "2026-12-10",
  "cambios": [
   "Versión web de escritorio: menú lateral, pantallas amplias y ventanas centradas",
-  "Disponible en el enlace del navegador, sin instalar nada"
+  "Disponible en el enlace del navegador, sin instalar nada",
+  "Los cambios importantes (contraseña, borrar datos, panel admin, anular ventas, cerrar caja) solo se hacen desde la app del teléfono del titular"
  ]
 }

@@ -167,7 +167,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.7.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.7.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -259,7 +259,7 @@ const r=await fetch('https://negociofacil.manolo-esau.workers.dev'+path,{method:
 let j={};try{j=await r.json()}catch(e){}
 if(r.status===401&&TOKEN){logout();throw new Error('Sesión vencida')}
 if(r.status===403&&TOKEN&&/Premium|desactivado/.test(j.error||'')&&path!=='/api/me'){logout();toast(j.error);throw new Error(j.error)}
-if(r.status===403&&j.error==='VERIF'){VT=null;throw new Error('Activa tu huella o rostro en este teléfono (Mi cuenta → Seguridad) para hacer este cambio')}
+if(r.status===403&&j.error==='VERIF'){VT=null;throw new Error('Este cambio solo se puede hacer desde la app del teléfono del titular, con huella o rostro')}
 if(r.status===402&&j.error==='SUSCRIPCION'&&TOKEN){UI.gate=true;render();throw new Error('Suscripción vencida')}
 if(!r.ok)throw new Error(j.error||'Error del servidor');
 return j;
@@ -2165,9 +2165,10 @@ S=emptyState();UI.loaded=false;UI.auth=false;render();await loadAll();
 }
 // verificación para cambios importantes: devuelve true si se puede continuar
 async function seguro(motivo){
-const tipo=DEV.rostro?'rostro':DEV.huella?'huella':'';
-if(!tipo||!NATIVE)return true;
 if(VT&&VT.exp>Date.now()+5000)return true;
+if(!NATIVE)return true;
+const tipo=DEV.rostro?'rostro':DEV.huella?'huella':'';
+if(!tipo)return true;
 try{
 const rasgos=await confirmarDisp(tipo,motivo||'Confirma este cambio');
 const f=await firmarReto(tipo,DEV[tipo].id,true);
