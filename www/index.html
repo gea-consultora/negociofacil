@@ -1014,6 +1014,34 @@ r.setProperty('--pri',p);r.setProperty('--pri2',dark?mixc(p,'#000000',.75):mixc(
 const m=document.querySelector('meta[name=theme-color]');if(m)m.content=p;
 }
 function logoFromFile(f){return new Promise((ok,mal)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const m=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);const g=c.getContext('2d');const png=/png|webp|gif|svg/.test(f.type||'');if(!png){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let out=png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.88);if(png&&out.length>330000){const k=.65,c2=document.createElement('canvas');c2.width=Math.round(c.width*k);c2.height=Math.round(c.height*k);c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);out=c2.toDataURL('image/png')}ok(out)};im.onerror=()=>mal(new Error('No se pudo leer la imagen'));im.src=u})}
+let LOGOP=null;
+async function logoSet(u){S.biz.logo=u;const c=await colorsFromLogo(u);if(c&&!S.biz.brand)S.biz.brand={p:c.p,s:c.s||mixc(c.p,'#ffffff',.88)};save('biz');applyBrand();closeSheet();render();toast(c?'Logo guardado y colores tomados':'Logo guardado')}
+/* quita el fondo liso (si lo hay) y recorta los márgenes; devuelve PNG o null si no aplica */
+function logoAuto(f){return new Promise(ok=>{const im=new Image(),u=URL.createObjectURL(f);im.onerror=()=>ok(null);im.onload=()=>{try{
+ const m=Math.min(1,420/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*m)),h=Math.max(1,Math.round(im.height*m)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+ const id=g.getImageData(0,0,w,h),d=id.data,n=w*h;let hasA=false;for(let i=3;i<d.length;i+=4)if(d[i]<250){hasA=true;break}
+ let removed=0;
+ if(!hasA){
+  const px=(x,y)=>{const i=(y*w+x)*4;return[d[i],d[i+1],d[i+2]]},cs=[px(0,0),px(w-1,0),px(0,h-1),px(w-1,h-1)],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  const bg=[0,1,2].map(k=>cs.map(c=>c[k]).sort((a,b)=>a-b)[1]);
+  if(cs.some(c=>dist(c,bg)>40))return ok(null); // fondo no uniforme: no se toca
+  const TOL=46,seen=new Uint8Array(n),q=[];const push=(x,y)=>{const k=y*w+x;if(!seen[k]){seen[k]=1;q.push(k)}};
+  for(let x=0;x<w;x++){push(x,0);push(x,h-1)}for(let y=0;y<h;y++){push(0,y);push(w-1,y)}
+  const gone=new Uint8Array(n);
+  while(q.length){const k=q.pop(),x=k%w,y=(k-k%w)/w,i=k*4;if(dist([d[i],d[i+1],d[i+2]],bg)>TOL)continue;gone[k]=1;removed++;if(x>0)push(x-1,y);if(x<w-1)push(x+1,y);if(y>0)push(x,y-1);if(y<h-1)push(x,y+1)}
+  if(removed<n*.03||removed>n*.97)return ok(null);
+  for(let k=0;k<n;k++){const i=k*4;if(gone[k]){d[i+3]=0;continue}
+   const x=k%w,y=(k-x)/w;let near=false;if(x>0&&gone[k-1]||x<w-1&&gone[k+1]||y>0&&gone[k-w]||y<h-1&&gone[k+w])near=true;
+   if(near){const dd=dist([d[i],d[i+1],d[i+2]],bg);if(dd<TOL+40)d[i+3]=Math.round(255*Math.max(0,(dd-TOL)/40))}}
+  g.putImageData(id,0,0)}
+ // recorte de márgenes transparentes
+ let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(d[(y*w+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+ if(x1<0)return ok(null);
+ const pad=Math.round(Math.max(x1-x0,y1-y0)*.03);x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w-1,x1+pad);y1=Math.min(h-1,y1+pad);
+ const cw=x1-x0+1,ch=y1-y0+1;if(!removed&&cw>w*.96&&ch>h*.96)return ok(null); // ya venía listo
+ const c2=document.createElement('canvas');c2.width=cw;c2.height=ch;c2.getContext('2d').drawImage(c,x0,y0,cw,ch,0,0,cw,ch);
+ let out=c2.toDataURL('image/png');if(out.length>330000){const k=.65,c3=document.createElement('canvas');c3.width=Math.round(cw*k);c3.height=Math.round(ch*k);c3.getContext('2d').drawImage(c2,0,0,c3.width,c3.height);out=c3.toDataURL('image/png')}
+ ok(out)}catch(err){ok(null)}}; im.src=u})}
 function colorsFromLogo(u){return new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d');g.drawImage(im,0,0,48,48);const d=g.getImageData(0,0,48,48).data,B={};
 for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const r=d[i],gg=d[i+1],b=d[i+2];if(r>225&&gg>225&&b>225)continue;if(Math.max(r,gg,b)-Math.min(r,gg,b)<28)continue;const k=(r>>5)+','+(gg>>5)+','+(b>>5),e=B[k]||(B[k]={n:0,r:0,g:0,b:0});e.n++;e.r+=r;e.g+=gg;e.b+=b}
 const L=Object.values(B).sort((a,b)=>b.n-a.n).map(e=>'#'+hx(e.r/e.n)+hx(e.g/e.n)+hx(e.b/e.n));
@@ -2754,6 +2782,7 @@ return entregarPdf(p.build(),'Catalogo '+sc.nombre+' '+(b.name||''));
 
 Object.assign(A,{
 catretry(){CATERR=false;catLoad()},
+logoauto(){if(LOGOP)logoSet(LOGOP.auto)},logoorig(){if(LOGOP)logoSet(LOGOP.orig)},
 catwa(el){const sc=catSecs().find(x=>x.id===el.dataset.v);if(!sc)return;const cp=cpGet(),hay=cp.price[sc.id]||sc.p.some(x=>cp.pp[x.f]||x.pr&&x.pr.price);const pr=hay?confirm('¿Incluir los precios en el PDF?\n\nAceptar = con precios · Cancelar = sin precios'):false;toast('Preparando catálogo con tu logo…');pdfCatalogoVenta(sc,pr).catch(e=>{console.error(e);toast('No se pudo generar. Revisa tu conexión.')})},
 catback(){UI.csec=null;render();window.scrollTo(0,0)},
 catsec(el){UI.csec=el.dataset.v;render();window.scrollTo(0,0)},
@@ -3090,7 +3119,8 @@ if(el&&A[el.dataset.a]){try{A[el.dataset.a](el)}catch(err){console.error(err);to
 });
 document.addEventListener('change',async e=>{
 if(e.target.id==='id_logo'&&e.target.files[0]){
- try{S.biz.logo=await logoFromFile(e.target.files[0]);const c=await colorsFromLogo(S.biz.logo);if(c&&!S.biz.brand)S.biz.brand={p:c.p,s:c.s||mixc(c.p,'#ffffff',.88)};save('biz');applyBrand();render();toast(c?'Logo guardado y colores tomados':'Logo guardado')}catch(err){toast(err.message)}
+ try{const f=e.target.files[0];e.target.value='';const orig=await logoFromFile(f),auto=await logoAuto(f);if(!auto)return await logoSet(orig);LOGOP={orig,auto};
+  sheet(`<h2>Tu logo</h2><div class="sub">El sistema quitó el fondo y recortó los márgenes para que se vea bien en todos los formatos. Elige cómo prefieres usarlo.</div><div class="row" style="gap:10px;margin:12px 0"><div class="sp" style="text-align:center"><div style="background:repeating-conic-gradient(#e6e6e6 0 25%,#fff 0 50%) 0 0/16px 16px;border-radius:12px;padding:10px;height:120px;display:flex;align-items:center;justify-content:center"><img src="${auto}" style="max-width:100%;max-height:100%"></div><div class="sub">Sin fondo y recortado</div></div><div class="sp" style="text-align:center"><div style="background:#fff;border:1px solid #0002;border-radius:12px;padding:10px;height:120px;display:flex;align-items:center;justify-content:center"><img src="${orig}" style="max-width:100%;max-height:100%"></div><div class="sub">Original</div></div></div><button class="btn" data-a="logoauto">Usar sin fondo (recomendado)</button><div style="height:8px"></div><button class="btn sec" data-a="logoorig">Usar el original</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Cancelar</button>`)}catch(err){toast(err.message)}
 }});
 document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(el&&el.dataset.c==='vdiaf'&&el.value){UI.vday=el.value;render()}});
 document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(el&&I[el.dataset.i])I[el.dataset.i](el)});
