@@ -125,14 +125,24 @@ function jpegFromDataUrl(u){
     };im.onerror=()=>ok(null);im.src=u;
   });
 }
-/* Guardar / compartir el PDF: en el APK abre el menú de compartir; en navegador lo descarga. */
+/* Cada PDF generado ofrece: compartir/descargar o imprimir */
+let PDFQ=null;
 async function entregarPdf(bytes,nombre){
   nombre=nombre.replace(/[^\w\-. ]+/g,'').replace(/\s+/g,'_');if(!/\.pdf$/i.test(nombre))nombre+='.pdf';
+  PDFQ={bytes,nombre};
+  const nat=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+  if(typeof sheet!=='function')return guardarPdf(bytes,nombre);
+  sheet('<h2>📄 PDF listo</h2><div class="sub" style="word-break:break-all">'+nombre+'</div><div style="height:10px"></div>'+
+   '<button class="btn" data-a="pdfprint">🖨️ Imprimir</button><div style="height:8px"></div>'+
+   '<button class="btn sec" data-a="pdfsave">'+(nat?'📤 Compartir o guardar PDF':'⬇️ Descargar PDF')+'</button><div style="height:8px"></div>'+
+   '<button class="btn ghost" data-a="close">Cerrar</button>');
+  return true;
+}
+async function guardarPdf(bytes,nombre){
   try{
     const P=window.Capacitor&&window.Capacitor.Plugins;
     if(P&&P.Filesystem&&P.Share){
-      let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
-      const r=await P.Filesystem.writeFile({path:nombre,data:btoa(bin),directory:'CACHE'});
+      const r=await P.Filesystem.writeFile({path:nombre,data:b64Pdf(bytes),directory:'CACHE'});
       await P.Share.share({title:nombre,url:r.uri,dialogTitle:'Enviar o guardar PDF'});
       return true;
     }
@@ -140,5 +150,27 @@ async function entregarPdf(bytes,nombre){
   const blob=new Blob([bytes],{type:'application/pdf'}),url=URL.createObjectURL(blob);
   const a=document.createElement('a');a.href=url;a.download=nombre;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
+  return true;
+}
+function b64Pdf(bytes){let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(bin)}
+async function imprimirPdf(bytes,nombre){
+  try{
+    const P=window.Capacitor&&window.Capacitor.Plugins;
+    if(P&&P.Filesystem&&P.NFPrint){
+      const r=await P.Filesystem.writeFile({path:nombre,data:b64Pdf(bytes),directory:'CACHE'});
+      await P.NFPrint.printPdf({path:String(r.uri).replace(/^file:\/\//,''),name:nombre.replace(/\.pdf$/i,'')});
+      return true;
+    }
+    if(P&&P.Filesystem&&P.Share){ // sin plugin de impresión: el menú del sistema suele incluir "Imprimir"
+      const r=await P.Filesystem.writeFile({path:nombre,data:b64Pdf(bytes),directory:'CACHE'});
+      await P.Share.share({title:nombre,url:r.uri,dialogTitle:'Elige Imprimir'});return true;
+    }
+  }catch(e){if(e&&/cancel/i.test(String(e.message||e)))return true}
+  const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  try{
+    const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';f.src=url;
+    f.onload=()=>{setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(url,'_blank')}},400)};
+    document.body.appendChild(f);setTimeout(()=>{f.remove();URL.revokeObjectURL(url)},180000);
+  }catch(e){window.open(url,'_blank')}
   return true;
 }

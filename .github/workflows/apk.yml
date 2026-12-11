@@ -37,6 +37,76 @@ jobs:
           </vector>
           XML
       - run: npx cap sync android
+      - name: Plugin nativo de impresión
+        run: |
+          D=android/app/src/main/java/com/gea/negociofacil
+          mkdir -p $D
+          cat > $D/NFPrintPlugin.java <<'JAVA'
+          package com.gea.negociofacil;
+          import android.content.Context;
+          import android.os.Bundle;
+          import android.os.CancellationSignal;
+          import android.os.ParcelFileDescriptor;
+          import android.print.PageRange;
+          import android.print.PrintAttributes;
+          import android.print.PrintDocumentAdapter;
+          import android.print.PrintDocumentInfo;
+          import android.print.PrintManager;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import java.io.FileInputStream;
+          import java.io.FileOutputStream;
+          import java.io.InputStream;
+          import java.io.OutputStream;
+          @CapacitorPlugin(name = "NFPrint")
+          public class NFPrintPlugin extends Plugin {
+            @PluginMethod
+            public void printPdf(final PluginCall call) {
+              final String path = call.getString("path", "");
+              final String name = call.getString("name", "Documento");
+              getActivity().runOnUiThread(new Runnable() {
+                public void run() {
+                  try {
+                    PrintManager pm = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
+                    pm.print(name, new PrintDocumentAdapter() {
+                      @Override
+                      public void onLayout(PrintAttributes o, PrintAttributes n, CancellationSignal c, LayoutResultCallback cb, Bundle b) {
+                        if (c.isCanceled()) { cb.onLayoutCancelled(); return; }
+                        cb.onLayoutFinished(new PrintDocumentInfo.Builder(name).setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).build(), true);
+                      }
+                      @Override
+                      public void onWrite(PageRange[] pages, ParcelFileDescriptor dest, CancellationSignal c, WriteResultCallback cb) {
+                        try {
+                          InputStream in = new FileInputStream(path);
+                          OutputStream out = new FileOutputStream(dest.getFileDescriptor());
+                          byte[] buf = new byte[16384]; int r;
+                          while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+                          in.close(); out.close();
+                          cb.onWriteFinished(new PageRange[]{PageRange.ALL_PAGES});
+                        } catch (Exception e) { cb.onWriteFailed(e.toString()); }
+                      }
+                    }, null);
+                    call.resolve();
+                  } catch (Exception e) { call.reject(e.toString()); }
+                }
+              });
+            }
+          }
+          JAVA
+          cat > $D/MainActivity.java <<'JAVA'
+          package com.gea.negociofacil;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              registerPlugin(NFPrintPlugin.class);
+              super.onCreate(savedInstanceState);
+            }
+          }
+          JAVA
       - name: Firma fija y número de versión
         run: |
           mkdir -p ~/.android && cp debug.keystore ~/.android/debug.keystore

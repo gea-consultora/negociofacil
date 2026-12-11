@@ -172,7 +172,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.14.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.15.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -2819,6 +2819,7 @@ return entregarPdf(p.build(),'Catalogo '+sc.nombre+' '+(b.name||''));
 
 Object.assign(A,{
 catretry(){CATERR=false;catLoad()},
+pdfprint(){if(PDFQ){closeSheet();imprimirPdf(PDFQ.bytes,PDFQ.nombre)}},pdfsave(){if(PDFQ){closeSheet();guardarPdf(PDFQ.bytes,PDFQ.nombre)}},
 blankpdf(el){pdfBlancoDe(el.dataset.v)},
 logoauto(){if(LOGOP)logoSet(LOGOP.auto)},logoorig(){if(LOGOP)logoSet(LOGOP.orig)},
 catwa(el){const sc=catSecs().find(x=>x.id===el.dataset.v);if(!sc)return;const cp=cpGet(),hay=cp.price[sc.id]||sc.p.some(x=>cp.pp[x.f]||x.pr&&x.pr.price);const pr=hay?confirm('¿Incluir los precios en el PDF?\n\nAceptar = con precios · Cancelar = sin precios'):false;toast('Preparando catálogo con tu logo…');pdfCatalogoVenta(sc,pr).catch(e=>{console.error(e);toast('No se pudo generar. Revisa tu conexión.')})},
