@@ -167,7 +167,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.11.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.11.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -822,6 +822,7 @@ else if(owner){
 return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>Mi cuenta</h1></div>
 <div class="card"><div class="sub">Correo</div><b>${esc(EMAIL||(ME&&ME.email)||'')}</b>${S.biz?`<div class="sub" style="margin-top:8px">Negocio</div><b>${esc(S.biz.name||'')}</b>`:''}${isStaff()?`<div class="sub" style="margin-top:8px">Usuario</div><b>${ME.role==='admin'?'Administrador':'Vendedor'}${ME.branch?' · '+esc(ME.branch):''}</b>`:''}</div>
 ${sub}
+<div class="card"><b>💻 Usar en computadora</b><p class="sub">Entra a tu negocio desde cualquier computadora con tu mismo correo y contraseña. Envíate el enlace por WhatsApp.</p><button class="btn" data-a="webenl">Enviar enlace por WhatsApp</button></div>
 ${segCard()}
 <div class="card"><b>💬 Soporte</b><p class="sub">¿Dudas, problemas o quieres renovar? Escríbenos por WhatsApp.</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/${PLAN_WA}?text=${encodeURIComponent('Hola, necesito soporte con NegocioFácil. Mi correo: '+(EMAIL||'')+(S.biz&&S.biz.name?' · Negocio: '+S.biz.name:''))}">Escribir a soporte por WhatsApp</a><div class="sub" style="margin-top:6px">WhatsApp +502 4279-4894</div></div>
 <div class="pad"><button class="btn ghost" data-a="go" data-v="salir">Cerrar sesión</button></div>
@@ -2254,6 +2255,14 @@ setInterval(()=>{if(PREM()&&TOKEN&&!document.hidden&&!Object.values(pend).some(B
 
 
 
+
+
+const WEB_URL='https://negociofacil.manolo-esau.workers.dev';
+function webMsg(){return '💻 Tu negocio en la computadora\n\nEntra a NegocioFácil desde cualquier navegador:\n'+WEB_URL+'\n\nInicia sesión con tu mismo correo ('+(EMAIL||'')+') y tu contraseña. Tus datos son los mismos que en el teléfono.'}
+Object.assign(A,{
+webenl(){const b=S.biz||{};sheet(`<h2>💻 Enlace para la computadora</h2><p class="sub">Se envía por WhatsApp al número que elijas (por defecto, el de tu negocio). El enlace no incluye tu contraseña: al abrirlo inicias sesión con tu correo y contraseña.</p><label>Número de WhatsApp</label><input id="we_tel" inputmode="tel" value="${esc(b.wa||b.tel||'')}" placeholder="Ej. 5555 1234"><div class="card" style="margin:10px 0"><div class="sub" style="white-space:pre-wrap;font-size:12.5px">${esc(webMsg())}</div></div><button class="btn" data-a="webenl2">Enviar por WhatsApp</button><div style="height:8px"></div><div class="row"><button class="btn sec sp" data-a="copytxt" data-t="${esc(webMsg())}">Copiar mensaje</button><button class="btn ghost sp" data-a="close">Cerrar</button></div>`)},
+webenl2(){const t=($('#we_tel')||{}).value||'';if(t.replace(/\D/g,'').length<8)return toast('Escribe un número de WhatsApp válido');window.open(phoneLink(t,webMsg()),'_blank')}
+});
 
 /* ===== Cumpleaños de pacientes ===== */
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];

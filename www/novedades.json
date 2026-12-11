@@ -1,9 +1,7 @@
 {
- "version": "2.11.0.0",
+ "version": "2.11.1.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Orden de laboratorio, formato de aro propio y recibo: ahora se abren para revisar y corregir los datos antes de generar el PDF",
-  "Dispositivos sin huella o rostro: los cambios importantes se confirman con la contraseña de la cuenta",
-  "Al guardar la ficha se abre la orden ya preparada, con lo que pidió el examen marcado"
+  "Mi cuenta → Usar en computadora: genera el enlace de la versión web y lo envía por WhatsApp"
  ]
 }
