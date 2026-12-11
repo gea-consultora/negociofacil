@@ -1,7 +1,8 @@
 {
- "version": "2.8.0.0",
+ "version": "2.9.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "La orden de laboratorio se genera sola al guardar la ficha del examen, con la RX final, tipo de lente, material y tratamientos ya escritos"
+  "El recibo en PDF se genera solo al registrar una venta o un abono, con los datos de la venta y del cliente",
+  "Se puede desactivar en Ajustes"
  ]
 }

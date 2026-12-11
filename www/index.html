@@ -167,7 +167,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.8.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.9.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -581,7 +581,7 @@ save('products');
 if(tb){tb.order=[];save('tables')}
 if(UI.cart.orderId){const o=S.orders.find(o=>o.id===UI.cart.orderId);if(o)o.status='entregado';save('orders')}
 UI.cart={lines:[],cust:null,tableId:null,orderId:null};UI.ck=null;
-receiptSheet(x);
+receiptSheet(x);reciboAuto(x);
 if(tb)UI.view='mesas';
 render();
 }
@@ -845,6 +845,7 @@ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">�
 <div class="row"><div class="sp"><label>Moneda</label><input id="s_cur" value="${esc(b.cur)}" maxlength="4"></div><div class="sp"><label>Código país</label><input id="s_cc" value="${esc(b.cc||'502')}"></div></div>
 ${has('optica')&&!PREM()?`<label>Sucursal de este teléfono</label><select id="s_branch">${BRANCHES.map(x=>`<option ${b.branch===x?'selected':''}>${x}</option>`).join('')}</select>`:''}
 <label>Mensaje al pie de los recibos</label><input id="s_foot" value="${esc(b.foot||'')}" placeholder="¡Gracias por su compra!">
+<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="s_autorc" ${b.autorc===false?'':'checked'} style="width:auto"> Generar el recibo en PDF automáticamente al vender o recibir un abono</label>
 <div style="height:12px"></div><button class="btn" data-a="ssave">Guardar cambios</button></div>
 <div class="card"><b>Identidad del negocio</b><p class="sub">Su logo y colores aparecen en la app y en todos los documentos (recibos, recetas, historia clínica).</p>
 <div class="row" style="align-items:center">${b.logo?`<img src="${b.logo}" alt="" style="width:64px;height:64px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff">`:'<div style="width:64px;height:64px;border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px">🖼️</div>'}
@@ -1109,6 +1110,22 @@ ${opt?`<div class="row"><div class="sp"><label>Marca de la armazón</label><inpu
 <div class="row"><div class="sp"><label>Nombre para factura</label><input id="rc_nf" value="${v('nf',c.name||'')}"></div><div class="sp"><label>NIT</label><input id="rc_nit" value="${v('nit',c.nit||'')}"></div></div>
 <label>Fecha prometida</label><input id="rc_fp" type="date" value="${v('fp')}">
 <div style="height:14px"></div><button class="btn" data-a="rcgo" data-v="${x.id}">Generar recibo en PDF</button>`);
+}
+// recibo automático: arma los datos del recibo con la venta (igual que el formulario) y genera el PDF
+function rcAuto(x){
+if(x.type==='payment'&&!x.rnum)x.rnum=nextN();
+if(!x.rc){
+const c=S.contacts.find(c=>c.id===x.cust)||{};
+const isP=x.type==='payment',balNow=balances()[x.cust]||0;
+const tot=isP?x.total+balNow:x.total,ab=isP?x.total:(x.method==='credit'?0:(x.paid!=null?x.paid:x.total));
+x.rc={sal:Math.max(tot-ab,0),ef:x.method==='cash'?String(ab):'',tj:x.method==='card'?String(ab):'',chq:'',bco:'',mm:'',mc:'',de:c.name||'',tel:c.phone||'',dir:c.addr||'',tot,ab,m:x.method,au:'',desc:(x.lines||[]).map(l=>l.qty+' '+l.name).join(', '),ma:'',mo:'',co:'',mt:'',dc:'',cd:'',nf:c.name||'',nit:c.nit||'',fp:''};
+}
+save(txKey(x));
+}
+function reciboAuto(x){
+if(S.biz&&S.biz.autorc===false)return;
+try{rcAuto(x)}catch(e){console.error(e);return}
+setTimeout(()=>{toast('Generando recibo…');pdfReciboFormato(x).catch(e=>{console.error(e);toast('No se pudo generar el recibo')})},300);
 }
 function rcLeer(x){
 const g=i=>{const e=$('#'+i);return e?e.value.trim():''};
@@ -1736,7 +1753,7 @@ abm(el){UI.abm=el.dataset.v;document.querySelectorAll('#abm button').forEach(b=>
 abonosave(el){
 const a=num($('#f_amt').value);if(a<=0)return toast('Escribe el monto');
 const x={id:uid(),t:Date.now(),type:'payment',n:nextN(),method:UI.abm,cust:el.dataset.v,total:a};
-addTx(x);render();receiptSheet(x);
+addTx(x);render();receiptSheet(x);reciboAuto(x);
 },
 gasto(){gastoSheet()},
 gm(el){UI.gm=el.dataset.v;el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
@@ -1789,7 +1806,7 @@ ostat(el){const o=S.orders.find(o=>o.id===el.dataset.v);o.status=el.dataset.s;sa
 ocancel(el){S.orders=S.orders.filter(o=>o.id!==el.dataset.v);save('orders');render();toast('Pedido cancelado')},
 odeliver(el){const o=S.orders.find(o=>o.id===el.dataset.v);UI.cart={lines:o.lines.map(l=>Object.assign({},l)),cust:o.cust,tableId:null,orderId:o.id};UI.ck={method:'cash',disc:'',tip:'',tipMode:'pct',tipPct:0,recv:'',note:'',paid:'',name:null};ckSheet()},
 ssave(){
-const b=S.biz;b.name=$('#s_name').value.trim()||b.name;b.type=$('#s_type').value;b.cur=$('#s_cur').value.trim()||'Q';b.cc=$('#s_cc').value.replace(/\D/g,'')||'502';b.foot=$('#s_foot').value.trim();if($('#s_branch'))b.branch=$('#s_branch').value;
+const b=S.biz;b.autorc=$('#s_autorc').checked;b.name=$('#s_name').value.trim()||b.name;b.type=$('#s_type').value;b.cur=$('#s_cur').value.trim()||'Q';b.cc=$('#s_cc').value.replace(/\D/g,'')||'502';b.foot=$('#s_foot').value.trim();if($('#s_branch'))b.branch=$('#s_branch').value;
 if(has('mesas')&&!S.tables.length){S.tables=[1,2,3,4,5,6].map(n=>({id:uid(),name:'Mesa '+n,order:[]}));save('tables')}
 save('biz');render();toast('Ajustes guardados');
 },
