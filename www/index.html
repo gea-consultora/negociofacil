@@ -167,7 +167,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.10.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.10.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -409,7 +409,7 @@ if(UI.gate){$('#nav').innerHTML='';$('#app').innerHTML=vGate();return}
 if(!S.biz){$('#nav').innerHTML='';$('#app').innerHTML=vOnboard();return}
 const FORB=isStaff()?(ME.role==='admin'?['ajustes','equipo','admin']:['ajustes','equipo','admin','rep','compra']):(ME&&ME.admin?[]:['admin']);
 if(FORB.includes(UI.view))UI.view='home';
-const V={cuenta:vCuenta,equipo:vEquipo,admin:vAdmin,home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,mesas:vMesas,pedidos:vPedidos,ajustes:vAjustes};
+const V={bday:vBday,cuenta:vCuenta,equipo:vEquipo,admin:vAdmin,home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,mesas:vMesas,pedidos:vPedidos,ajustes:vAjustes};
 $('#app').innerHTML=(V[UI.view]||vHome)();
 const items=[['home','🏠','Inicio'],['pos','🛒','Vender'],['inv','📦','Productos'],['cuentas','👥','Cuentas'],['mas','☰','Más']];
 if(DESK.matches){
@@ -468,7 +468,7 @@ acts.push(['cuentas','🤝','Cobrar']);
 acts.push(['caja','🧾','Caja']);
 acts.push(['rep','📊','Reportes']);
 if(has('compras'))acts.push(['compra','🚛','Compra']);
-if(has('optica')){acts.push(['qorden','🧪','Orden lab.']);acts.push(['qaro','👓','Aro propio']);acts.push(['qrecibo','🧾','Recibo']);}
+if(has('optica')){acts.push(['bday','🎂','Cumpleaños']);acts.push(['qorden','🧪','Orden lab.']);acts.push(['qaro','👓','Aro propio']);acts.push(['qrecibo','🧾','Recibo']);}
 return`<div class="top">${S.biz.logo?`<img src="${S.biz.logo}" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line)">`:''}<div class="sp"><h1>${esc(S.biz.name)}</h1><div class="sub">${new Date().toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long'})}</div></div><span class="sub" id="syncchip">${syncText()}</span></div>${brBar()}${subBar()}${bdCard()}
 <div class="card"><div class="sub">Ventas de hoy</div><div class="big">${money(s.ventas)}</div>
 <div class="row" style="margin-top:6px"><span class="sub sp">${s.n} venta${s.n===1?'':'s'}</span><span class="sub">Utilidad aprox. <b class="${s.util>=0?'pos':'neg'}">${money(s.util)}</b></span></div></div>
@@ -830,6 +830,7 @@ ${segCard()}
 function masItems(){
 const it=[['cuenta','👤','Mi cuenta','Suscripción, tiempo restante y soporte'],['mov','🧾','Movimientos','Ventas, gastos, compras y abonos'],['caja','💵','Caja','Abrir y cerrar turno']];if(!(isStaff()&&ME.role!=='admin'))it.push(['rep','📊','Reportes','Ventas, utilidad y más vendidos']);
 if(has('optica')){it.unshift(['opt','👓','Clínica óptica','Pacientes, citas y controles']);it.unshift(['hc','🗂️','Historial clínico','Ficha de examen visual (2 caras) y PDF']);}
+if(has('optica'))it.push(['bday','🎂','Cumpleaños','Pacientes que cumplen años y mensajes para felicitarlos']);
 if(has('mesas'))it.push(['mesas','🪑','Mesas y comandas','Órdenes por mesa']);
 if(has('pedidos'))it.push(['pedidos','📋','Pedidos','Domicilios, preventas y encargos']);
 if(has('compras')&&!(isStaff()&&ME.role!=='admin'))it.push(['compra','🚛','Registrar compra','Abastece tu inventario']);
@@ -2242,7 +2243,7 @@ const bdWhen=b=>b.dif===0?'¡Hoy!':b.dif===1?'Mañana':'En '+b.dif+' días ('+b.
 function bdCard(){
 if(S.biz&&S.biz.bdnotif===false)return '';
 const L=bdays(7);if(!L.length)return '';
-return`<div class="card" style="border-color:var(--amb)"><b>🎂 Cumpleaños de pacientes</b>${L.slice(0,5).map(b=>`<button class="li" style="width:100%;text-align:left" data-a="bdopen" data-v="${b.c.id}"><div class="sp"><b>${esc(b.c.name)}</b><div class="sub">${bdWhen(b)} · cumple ${b.age} años</div></div><span class="tag ${b.dif===0?'a':''}">${b.dif===0?'Hoy':'Felicitar'}</span></button>`).join('')}${L.length>5?`<div class="sub" style="padding:6px 0">y ${L.length-5} más esta semana</div>`:''}</div>`;
+return`<div class="card" style="border-color:var(--amb)"><b>🎂 Cumpleaños de pacientes</b>${L.slice(0,5).map(b=>`<button class="li" style="width:100%;text-align:left" data-a="bdopen" data-v="${b.c.id}"><div class="sp"><b>${esc(b.c.name)}</b><div class="sub">${bdWhen(b)} · cumple ${b.age} años</div></div><span class="tag ${b.dif===0?'a':''}">${b.dif===0?'Hoy':'Felicitar'}</span></button>`).join('')}<button class="btn sm ghost" style="width:100%;margin-top:6px" data-a="go" data-v="bday">Ver todos los cumpleaños</button></div>`;
 }
 function bdMsgs(c,age){
 const b=S.biz,nom=(c.name||'').trim().split(/\s+/)[0]||'',neg=b.name||'nuestra óptica';
@@ -2268,6 +2269,15 @@ const c=S.contacts.find(c=>c.id===cid);if(!c)return;
 const b=bdays(366).find(x=>x.c.id===cid);if(!b)return toast('Este paciente no tiene fecha de nacimiento');
 const M=bdMsgs(c,b.age);
 sheet(`<h2>🎂 ${esc(c.name)}</h2><p class="sub">${bdWhen(b)} · cumple ${b.age} años${c.phone?' · '+esc(c.phone):' · sin teléfono registrado'}</p>${M.map((m,i)=>`<div class="card" style="margin:8px 0"><b>${m[0]}</b><div style="font-size:13px;margin:6px 0;white-space:pre-wrap" id="bdm${i}">${esc(m[1])}</div><div class="row">${c.phone?`<a class="btn sp" target="_blank" rel="noopener" href="${phoneLink(c.phone,m[1])}">Enviar por WhatsApp</a>`:''}<button class="btn sec sp" data-a="copytxt" data-t="${esc(m[1])}">Copiar</button></div></div>`).join('')}<button class="btn ghost" data-a="close">Cerrar</button>`);
+}
+
+function vBday(){
+const L=bdays(90),sin=S.contacts.filter(c=>c.kind==='cliente'&&!c.nac).length;
+const G=[['Hoy',x=>x.dif===0],['Esta semana',x=>x.dif>0&&x.dif<=7],['Este mes',x=>x.dif>7&&x.dif<=30],['Próximos 3 meses',x=>x.dif>30]];
+return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="${has('optica')?'home':'mas'}">‹</button><h1>🎂 Cumpleaños</h1></div>
+<p class="pad sub">Pacientes que cumplen años. Toca uno para ver mensajes sugeridos y enviarlos por WhatsApp.</p>
+${G.map(g=>{const r=L.filter(g[1]);if(!r.length)return '';return`<div class="pad"><b>${g[0]}</b> <span class="tag">${r.length}</span></div><div class="card pad0">${r.map(b=>`<button class="li" data-a="bdopen" data-v="${b.c.id}"><div class="ic">🎂</div><div class="sp"><b>${esc(b.c.name)}</b><div class="sub">${bdWhen(b)} · cumple ${b.age} años${b.c.phone?'':' · sin teléfono'}</div></div>›</button>`).join('')}</div>`}).join('')||'<div class="empty"><div class="e">🎂</div><p>No hay cumpleaños en los próximos 3 meses.</p></div>'}
+${sin?`<div class="card"><div class="sub">${sin} paciente${sin>1?'s':''} sin fecha de nacimiento. Agrégala en su ficha para que aparezca aquí y recibas el aviso.</div></div>`:''}`;
 }
 async function bdSchedule(){
 const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;

@@ -1,5 +1,5 @@
 {
- "version": "2.10.0.0",
+ "version": "2.10.1.0",
  "fecha": "2026-12-10",
  "cambios": [
   "Orden de laboratorio con el formato completo del taller: se marca solo lo que pide el examen",
