@@ -1,8 +1,11 @@
 {
- "version": "2.9.0.0",
+ "version": "2.10.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "El recibo en PDF se genera solo al registrar una venta o un abono, con los datos de la venta y del cliente",
-  "Se puede desactivar en Ajustes"
+  "Orden de laboratorio con el formato completo del taller: se marca solo lo que pide el examen",
+  "Nuevos accesos en Inicio: Orden lab., Aro propio y Recibo, para generarlos de cualquier paciente",
+  "Al guardar la ficha se genera sola la orden de laboratorio y, si es aro propio, también su formato",
+  "La ficha tiene campos nuevos: tipo de aro, medidas, tratamientos y línea fotocromática",
+  "Cumpleaños de pacientes: aviso en Inicio y notificación a las 8:00 a.m., con mensajes sugeridos para enviar por WhatsApp"
  ]
 }

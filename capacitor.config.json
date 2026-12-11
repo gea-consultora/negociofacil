@@ -1,1 +1,1 @@
-{"appId":"com.gea.negociofacil","appName":"NegocioFácil","webDir":"www","android":{"allowMixedContent":false},"server":{"androidScheme":"https"}}
+{"appId": "com.gea.negociofacil", "appName": "NegocioFácil", "webDir": "www", "android": {"allowMixedContent": false}, "server": {"androidScheme": "https"}, "plugins": {"LocalNotifications": {"smallIcon": "ic_stat_cake", "iconColor": "#0f6b4f"}}}

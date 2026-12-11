@@ -167,7 +167,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.9.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.10.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -248,7 +248,9 @@ else if(k.startsWith('tx_'))S.tx[k.slice(3)]=d.items||[];
 if(['products','contacts','orders','tables'].includes(k))snap(k);
 }
 function snap(k){const o={};S[listRef(k)].forEach(i=>{if(i&&i.id)o[i.id]=normI(k,i)});SNAP[k]=o}
+let bdT=0;function bdDeb(){clearTimeout(bdT);bdT=setTimeout(()=>{try{bdSchedule()}catch(e){}},4000)}
 function save(k){
+if(k==='contacts'||k==='biz')bdDeb();
 if(isStaff()&&(k==='biz'||(k==='products'&&ME.role!=='admin'))){if(k==='products'&&PREM())k=stkDoc();else return}
 if(k==='cash'&&isStaff())k='cash_'+ME.uk;
 if(k==='products'&&PREM()&&!isStaff()){save(stkDoc())}
@@ -311,7 +313,7 @@ const a=document.activeElement;
 if(!quiet||!(a&&a.closest&&a.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render();
 }
 function afterLoad(){
-subRemind();offerSeg();
+subRemind();offerSeg();setTimeout(bdSchedule,3000);
 if(!S.biz)return;
 if(PREM()){applyStk();if(isMulti())S.biz.branch=curBr().name;else if(isStaff()&&!S.biz.branch)S.biz.branch=curBr().name}
 }
@@ -466,7 +468,8 @@ acts.push(['cuentas','🤝','Cobrar']);
 acts.push(['caja','🧾','Caja']);
 acts.push(['rep','📊','Reportes']);
 if(has('compras'))acts.push(['compra','🚛','Compra']);
-return`<div class="top">${S.biz.logo?`<img src="${S.biz.logo}" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line)">`:''}<div class="sp"><h1>${esc(S.biz.name)}</h1><div class="sub">${new Date().toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long'})}</div></div><span class="sub" id="syncchip">${syncText()}</span></div>${brBar()}${subBar()}
+if(has('optica')){acts.push(['qorden','🧪','Orden lab.']);acts.push(['qaro','👓','Aro propio']);acts.push(['qrecibo','🧾','Recibo']);}
+return`<div class="top">${S.biz.logo?`<img src="${S.biz.logo}" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line)">`:''}<div class="sp"><h1>${esc(S.biz.name)}</h1><div class="sub">${new Date().toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long'})}</div></div><span class="sub" id="syncchip">${syncText()}</span></div>${brBar()}${subBar()}${bdCard()}
 <div class="card"><div class="sub">Ventas de hoy</div><div class="big">${money(s.ventas)}</div>
 <div class="row" style="margin-top:6px"><span class="sub sp">${s.n} venta${s.n===1?'':'s'}</span><span class="sub">Utilidad aprox. <b class="${s.util>=0?'pos':'neg'}">${money(s.util)}</b></span></div></div>
 ${bannerUpdate()}
@@ -474,7 +477,7 @@ ${(()=>{let ok=1;try{ok=localStorage.getItem('nf_rec_'+EMAIL)}catch(e){}return o
 <div class="grid2"><div class="card kpi"><div class="l">Por cobrar (fiado)</div><div class="v ${porCobrar>0?'warn':''}">${money(porCobrar)}</div></div>
 <div class="card kpi"><div class="l">Gastos de hoy</div><div class="v">${money(s.gastos+s.compras)}</div></div></div>
 ${(low||pedP)?`<div class="card" style="padding:4px">${low?`<button class="li" data-a="go" data-v="inv"><div class="ic">⚠️</div><div class="sp"><b>${low} producto${low>1?'s':''} con stock bajo</b></div>›</button>`:''}${pedP?`<button class="li" data-a="go" data-v="pedidos"><div class="ic">📋</div><div class="sp"><b>${pedP} pedido${pedP>1?'s':''} por entregar</b></div>›</button>`:''}</div>`:''}
-<div class="grid2" style="grid-template-columns:repeat(4,1fr)">${acts.map(a=>`<button class="card" style="text-align:center;padding:12px 4px;margin:0" data-a="${a[0]==='gasto'?'gasto':a[0]==='compra'?'compra':'go'}" data-v="${a[0]}"><div style="font-size:24px">${a[1]}</div><div style="font-size:12px">${a[2]}</div></button>`).join('')}</div>
+<div class="grid2" style="grid-template-columns:repeat(4,1fr)">${acts.map(a=>`<button class="card" style="text-align:center;padding:12px 4px;margin:0" data-a="${['gasto','compra','qorden','qaro','qrecibo'].includes(a[0])?a[0]:'go'}" data-v="${a[0]}"><div style="font-size:24px">${a[1]}</div><div style="font-size:12px">${a[2]}</div></button>`).join('')}</div>
 <div class="top" style="padding-top:12px"><h1 style="font-size:16px">Últimos movimientos</h1><button class="btn sm sec" data-a="go" data-v="mov">Ver todo</button></div>
 ${mv.length?`<div class="card pad0">${mv.map(movRow).join('')}</div>`:empty('🧾','Aún no hay movimientos. Registra tu primera venta.','<button class="btn sm" data-a="go" data-v="pos" style="width:auto">Vender</button>')}`;
 }
@@ -846,6 +849,8 @@ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">�
 ${has('optica')&&!PREM()?`<label>Sucursal de este teléfono</label><select id="s_branch">${BRANCHES.map(x=>`<option ${b.branch===x?'selected':''}>${x}</option>`).join('')}</select>`:''}
 <label>Mensaje al pie de los recibos</label><input id="s_foot" value="${esc(b.foot||'')}" placeholder="¡Gracias por su compra!">
 <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="s_autorc" ${b.autorc===false?'':'checked'} style="width:auto"> Generar el recibo en PDF automáticamente al vender o recibir un abono</label>
+<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="s_bdnotif" ${b.bdnotif===false?'':'checked'} style="width:auto"> Avisarme de los cumpleaños de mis pacientes</label>
+<label>Obsequio de cumpleaños (para los mensajes)</label><input id="s_bdreg" value="${esc(b.bdreg||'')}" placeholder="una limpieza y ajuste gratis de tus lentes">
 <div style="height:12px"></div><button class="btn" data-a="ssave">Guardar cambios</button></div>
 <div class="card"><b>Identidad del negocio</b><p class="sub">Su logo y colores aparecen en la app y en todos los documentos (recibos, recetas, historia clínica).</p>
 <div class="row" style="align-items:center">${b.logo?`<img src="${b.logo}" alt="" style="width:64px;height:64px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff">`:'<div style="width:64px;height:64px;border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px">🖼️</div>'}
@@ -917,10 +922,12 @@ alarm:'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2 2M5 4L3 6M19 4l2 2"/>',
 gift:'<rect x="3" y="9" width="18" height="4"/><path d="M5 13v8h14v-8M12 9v12M12 9C10 5 6 6 7 9c.5 1.500 3 1 5 0zM12 9c2-4 6-3 5 0-.5 1.500-3 1-5 0z"/>',
 save:'<path d="M5 3h12l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
 lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+flask:'<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 001.3 2.2h12.4a1.5 1.5 0 001.3-2.2L14 9V3M7.5 15h9"/>',
+cake:'<path d="M12 3v3M12 6a1 1 0 100-.1M4 12h16v8H4zM4 15c2 1.500 3 1.500 4 0s3-1.500 4 0 3 1.500 4 0 3 1.500 4 0M7 12V9h10v3"/>',
 finger:'<path d="M7 11a5 5 0 0 1 10 0v2M12 11v4a6 6 0 0 1-1.5 4M9 13v1a8 8 0 0 1-2 5M15 13v2a8 8 0 0 1-1 4M4.5 9A8 8 0 0 1 19.5 9M19 13v1"/>',
 face:'<circle cx="12" cy="12" r="9"/><path d="M9 10v1.5M15 10v1.5M9 15c1.200 1 4.800 1 6 0"/>'
 };
-const EMO={'🏠':'home','🛒':'cart','📦':'box','👥':'users','🤝':'users','👤':'user','☰':'menu','🏪':'store','🍽':'utensils','🍴':'utensils','🚚':'truck','🚛':'truck','💈':'brief','👁':'eye','👓':'glasses','💵':'cash','💸':'down','🧾':'receipt','📊':'chart','🪑':'table','📋':'clip','⚙':'sliders','🔑':'key','📅':'cal','✅':'ok','⚠':'warn','📄':'file','⬆':'up','✨':'star','☁':'cloud','🔍':'search','🖼':'image','⏳':'clock','✕':'x','→':'right','📝':'edit','🏭':'factory','🗂':'folder','👋':'','🏬':'building','🏢':'building','🧑‍🤝‍🧑':'team','🎟':'ticket','🛡':'shield','💳':'card','💬':'chat','⏰':'alarm','🎁':'gift','💾':'save','🔒':'lock','🕶':'glasses','⭐':'star','🔐':'lock','👆':'finger','🙂':'face'};
+const EMO={'🏠':'home','🛒':'cart','📦':'box','👥':'users','🤝':'users','👤':'user','☰':'menu','🏪':'store','🍽':'utensils','🍴':'utensils','🚚':'truck','🚛':'truck','💈':'brief','👁':'eye','👓':'glasses','💵':'cash','💸':'down','🧾':'receipt','📊':'chart','🪑':'table','📋':'clip','⚙':'sliders','🔑':'key','📅':'cal','✅':'ok','⚠':'warn','📄':'file','⬆':'up','✨':'star','☁':'cloud','🔍':'search','🖼':'image','⏳':'clock','✕':'x','→':'right','📝':'edit','🏭':'factory','🗂':'folder','👋':'','🏬':'building','🏢':'building','🧑‍🤝‍🧑':'team','🎟':'ticket','🛡':'shield','💳':'card','💬':'chat','⏰':'alarm','🎁':'gift','💾':'save','🔒':'lock','🕶':'glasses','⭐':'star','🔐':'lock','🧪':'flask','🎂':'cake','👆':'finger','🙂':'face'};
 const ER=new RegExp('('+Object.keys(EMO).join('|')+')️?','g'),ET=new RegExp('('+Object.keys(EMO).join('|')+')');
 function svgIcon(n){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+(P[n]||'')+'</svg>'}
 function iconizeText(n){
@@ -1250,7 +1257,8 @@ const HC=[
 {k:'chk',bar:'ARO DE FORMATO PROPIO',groups:[['Cuando el paciente trae su propio aro o una receta de otro lugar',[['aro_propio','Aro propio del paciente'],['rx_ext','Receta externa']]]]},
 {k:'f',rows:[[['aro_desc','Cómo viene el aro (marca, color, tipo, estado)']]]},
 {k:'note',text:'AROPROP'},
-{k:'f',bar:'ORDEN DE LABORATORIO (datos para el taller)',rows:[[['alt_od','Altura OD'],['alt_oi','Altura OI']],[['prog_marca','Progresivo: marca (AO, 3P…)'],['bif_tipo','Bifocal: Flat-top / Invisible']],[['montaje','Montaje: Completo / Ranurado / 3 piezas'],['aro_marca','Marca del aro']],[['lab','Laboratorio'],['lab_obs','Indicaciones al laboratorio']]]},
+{k:'f',bar:'ORDEN DE LABORATORIO (datos para el taller)',rows:[[['alt_od','Altura OD'],['alt_oi','Altura OI']],[['prog_marca','Progresivo: marca (AO, 3P…)'],['bif_tipo','Bifocal: Flat-top / Invisible']],[['montaje','Montaje: Completo / Ranurado / 3 piezas'],['aro_marca','Marca del aro']],[['lab','Laboratorio'],['lab_obs','Indicaciones al laboratorio']],[['fo_linea','Fotocromático: línea (Transition / Magic)']],[['m_h','Medida horizontal'],['m_v','Vertical'],['m_d','Diagonal'],['m_p','Puente']]]},
+{k:'chk',bar:'ARO Y TRATAMIENTOS DEL TALLER',groups:[['Tipo de aro',[['aro_metal','Metal'],['aro_carey','Carey'],['aro_aereo','Aéreo'],['aro_semi','Semi-aéreo']]],['Tratamientos',[['tr_arev','AR aplicado (EV)'],['tr_sold','Soldadura'],['tr_uv','UV / Antiscratch'],['tr_facet','Facetado'],['tr_endur','Endurecido']]]]},
 {k:'chk',bar:'TIPO DE LENTE',groups:[['',[['tl_vs','VS'],['tl_vsd','VS Digital'],['tl_prog','Progresivo'],['tl_bif','Bifocal']]]]},
 {k:'chk',bar:'MATERIAL',groups:[['',[['mat_pol','Policarbonato'],['mat_tl','Thin & Lite'],['mat_cr','CR39'],['mat_vi','Vidrio']]]]},
 {k:'chk',bar:'TRATAMIENTO / PELÍCULA',groups:[['Antirreflejo',[['ar_clear','Clear'],['ar_plus','Clear Plus']]],['Spektra',[['sp_luz','Luz azul']]],['Fotocromático',[['fo_br','BR'],['fo_gray','Gray'],['fo_green','Green']]],['Polarizado',[['po_br','BR'],['po_gray','Gray'],['po_green','Green']]]]},
@@ -1320,50 +1328,116 @@ if(!f.ol){b.ol=(b.ol||0)+1;f.ol=b.ol;save('biz')}
 f.olt=Date.now();save('contacts');
 const C=brandColors(),logo=await jpegFromDataUrl(b.logo);
 const p=new Pdf({c1:C.c1,c2:C.c2,logo});
-const X=p.M,W=p.W-2*p.M,GR='#6b6b6b',INK='#111111',RED='#b03a2e';
-const L=(x0,y,w,lab,val,o)=>{o=o||{};const l=lab+':',lw=pdfW(l,8.5,1)+4;p.text(l,x0,y,{size:8.5,bold:1,color:C.c1});p.text(pfit(String(val||''),w-lw-2,o.size||9.5,1),x0+lw,y-.5,{size:o.size||9.5,bold:1,color:INK});p.line(x0+lw-2,y+3,x0+w,y+3,'#9aa5b1',.6)};
-let y=30;
+const X=p.M,W=p.W-2*p.M,GR='#6b6b6b',INK='#111111',RED='#c0392b',LN=C.c1;
+const T=(s,x,y,o)=>p.text(s,x,y,o||{});
+const pm=String(d.prog_marca||'').toLowerCase(),tn=String(d.tinte||'').toLowerCase(),fl=String(d.fo_linea||'').toLowerCase(),mo=String(d.montaje||'').toLowerCase(),bt=String(d.bif_tipo||'').toLowerCase();
+const ar=!!(d.ar_clear||d.ar_plus),fo=!!(d.fo_br||d.fo_gray||d.fo_green),po=!!(d.po_br||d.po_gray||d.po_green),mg=/magic/.test(fl);
+// ---------- qué se marca (según la ficha del examen) ----------
+const S1={};
+const on=(k,v)=>{if(v)S1[k]=1};
+on('poly',d.mat_pol);on('cr39',d.mat_cr);on('hi',d.mat_tl);on('vidrio',d.mat_vi);on('comfort',/comfort/.test(pm));on('physio',/physio/.test(pm));
+on('mono',d.tl_vs||d.tl_vsd);on('flat',d.tl_bif&&!/invis/.test(bt));on('invis',d.tl_bif&&/invis/.test(bt));on('prog',d.tl_prog);
+on('active',/active(?!\s*air)/.test(pm));on('activeair',/active\s*air/.test(pm));on('discreet',/discreet/.test(pm));on('freedom',/freedom(?!\s*adv)/.test(pm));on('freedomadv',/freedom\s*adv/.test(pm));
+on('magicff',/magic\s*free|free\s*form/.test(pm));on('primera',/primera/.test(pm));on('intelens',/intelens/.test(pm));on('totalpro',/total/.test(pm));
+on('blanco',!fo&&!po&&!tn&&!d.sp_luz&&!ar&&!/blue\s*gray/.test(fl));
+on('blancoar',ar&&!fo&&!po&&!d.sp_luz);
+on('mgray',fo&&mg&&d.fo_gray&&!ar);on('mgrayar',fo&&mg&&d.fo_gray&&ar);on('mbrown',fo&&mg&&d.fo_br&&!ar);on('mbrownar',fo&&mg&&d.fo_br&&ar);
+on('bluescreen',d.sp_luz);on('bluegray',/blue\s*gray/.test(fl));
+on('t_gray',fo&&!mg&&d.fo_gray);on('t_brown',fo&&!mg&&d.fo_br);on('t_graphite',fo&&!mg&&d.fo_green);
+on('t_safiro',/safiro|zafiro/.test(tn));on('t_amatista',/amatista/.test(tn));on('t_emerald',/emerald|esmeralda/.test(tn));on('t_ruby',/ruby|rub[ií]/.test(tn));on('t_amber',/amber|[áa]mbar/.test(tn));
+on('pg_gray',d.po_gray);on('pg_brown',d.po_br);
+on('c_azul',/azul/.test(tn));on('c_morado',/morad|violeta/.test(tn));on('c_verde',/verde/.test(tn));on('c_rosado',/rosad|rosa/.test(tn));
+on('arev',d.tr_arev);on('sold',d.tr_sold);on('uv',d.tr_uv);on('facet',d.tr_facet);on('endur',d.tr_endur);on('tinte',tn);
+on('a_metal',d.aro_metal);on('a_carey',d.aro_carey);on('a_aereo',d.aro_aereo||/3\s*p|piezas|a[eé]reo/.test(mo));on('a_semi',d.aro_semi||/ranur|semi/.test(mo));
+// ---------- encabezado ----------
+let y=28;
 if(logo){const s=58,sc=Math.min(s/logo.w,s/logo.h);p.image(logo,X,y,logo.w*sc,logo.h*sc)}
-if(b.lema)p.text(b.lema,X,y+70,{size:8,color:GR});
-p.text('ORDEN DE LABORATORIO',X+W,y+16,{size:17,bold:1,color:C.c1,align:'right'});
-p.text('Nº '+String(f.ol).padStart(6,'0'),X+W,y+38,{size:17,bold:1,color:RED,align:'right'});
+const nx=X+(logo?68:0);
+T(pfit(b.name||'',210,13,1),nx,y+22,{size:13,bold:1,color:C.c1});
+if(b.lema)T(pfit(b.lema,210,8,0),nx,y+35,{size:8,color:GR});
+T(pfit([b.addr,b.wa||b.tel&&('Tel. '+b.tel)].filter(Boolean).join(' · '),210,7.5,0),nx,y+47,{size:7.5,color:GR});
+T('ORDEN DE LABORATORIO',nx,y+62,{size:9,bold:1,color:C.c1});
+const bx=X+W-222,bw=222;p.rrect(bx,y,bw,66,7,{stroke:LN,w:1.1});
+p.line(bx,y+22,bx+bw,y+22,LN,.8);p.line(bx,y+44,bx+bw,y+44,LN,.8);
+T('LABORATORIO:',bx+8,y+15,{size:7.5,bold:1,color:GR});T(pfit(d.lab||'',bw-84,10,1),bx+76,y+15,{size:10,bold:1});
 const fe=(d.fecha||new Date().toISOString().slice(0,10)).split('-').reverse().join('/');
-p.text((b.branch||'')+'   Fecha: '+fe,X+W,y+56,{size:9.5,bold:1,color:'#333333',align:'right'});
-y+=88;
-L(X,y,W*0.72,'Paciente',d.nombre||c.name);L(X+W*0.76,y,W*0.24,'Exp.',d.exp||'');y+=22;
-// tabla RX
-const cols=['ESF','CIL','EJE','ADD','DIP','PROGRESIVO','ALTURA'],cw=[0,0,0,0,0,0,0].map((_,i)=>i===5?96:(W-36-96)/6),rh=24,hh=18;
-p.rrect(X,y,W,hh+rh*2,5,{stroke:C.c1,w:1});
-p.line(X,y+hh,X+W,y+hh,C.c1,.7);p.line(X,y+hh+rh,X+W,y+hh+rh,C.c1,.7);
-let cx=X+36;p.line(cx,y,cx,y+hh+rh*2,C.c1,.7);
-const xs=[];cols.forEach((t,i)=>{xs.push(cx);p.text(t,cx+cw[i]/2,y+12.5,{size:8,bold:1,color:C.c1,align:'center'});cx+=cw[i];if(i<6)p.line(cx,y,cx,y+hh+rh*2,C.c1,.7)});
-const dip=d.dnp_od||d.dnp_oi?[d.dnp_od,d.dnp_oi]:[d.dp,''];
-const prog=d.tl_prog?(d.prog_marca||'Sí'):'';
-['od','oi'].forEach((o,r)=>{const yy=y+hh+rh*r;p.text(o.toUpperCase(),X+18,yy+16,{size:10,bold:1,color:C.c1,align:'center'});
- const vals=[d['rf_'+o+'_esf'],d['rf_'+o+'_cyl'],d['rf_'+o+'_eje'],d['rf_'+o+'_add'],o==='od'?(d.dnp_od||d.dp):(d.dnp_oi||d.dp),prog,d['alt_'+o]];
- vals.forEach((v,i)=>p.text(pfit(String(v||''),cw[i]-6,10,1),xs[i]+cw[i]/2,yy+16,{size:10,bold:1,align:'center'}))});
-y+=hh+rh*2+20;
-const M=(k,t)=>(d[k]?'[X] ':'[  ] ')+t;
-const Rw=(lab,opts,extra)=>{p.text(lab,X,y+9,{size:9,bold:1,color:C.c1});let x0=X+86;opts.forEach(o=>{p.text(o,x0,y+9,{size:9,bold:/^\[X\]/.test(o)});x0+=pdfW(o,9,1)+26});if(extra)p.text(pfit(extra,X+W-x0,9,1),x0,y+9,{size:9,bold:1});p.line(X+80,y+13,X+W,y+13,'#9aa5b1',.6);y+=24};
-Rw('VIDRIO',[M('mat_pol','POLICARBONATO'),M('mat_cr','CR-39'),M('mat_tl','CR-H-INDEX'),M('mat_vi','VIDRIO')]);
-const ar=d.ar_clear||d.ar_plus?(d.ar_plus?'Clear Plus':'Clear'):'';
-const fo=['br','gray','green'].filter(k=>d['fo_'+k]).map(k=>k.toUpperCase()).join('/');
-const po=['br','gray','green'].filter(k=>d['po_'+k]).map(k=>k.toUpperCase()).join('/');
-Rw('BLANCO',[(ar?'[X] ':'[  ] ')+'AR',(fo?'[X] ':'[  ] ')+'FOTOCROMATICO',M('sp_luz','BLUE')+'' ,(po?'[X] ':'[  ] ')+'POLARIZADO'],[ar,fo,po].filter(Boolean).join(' · '));
-Rw('TEÑIDO',[],d.tinte||'');
-Rw('BIFOCAL',[M('tl_bif','BIFOCAL'),(/flat/i.test(d.bif_tipo||'')?'[X] ':'[  ] ')+'FLAT-TOP',(/invis/i.test(d.bif_tipo||'')?'[X] ':'[  ] ')+'INVISIBLE'],!/flat|invis/i.test(d.bif_tipo||'')?(d.bif_tipo||''):'');
-Rw('PROGRESIVO',[M('tl_prog','PROGRESIVO'),(/ao/i.test(d.prog_marca||'')?'[X] ':'[  ] ')+'AO',(/3p/i.test(d.prog_marca||'')?'[X] ':'[  ] ')+'3P'],!/ao|3p/i.test(d.prog_marca||'')?(d.prog_marca||''):'');
-Rw('LENTE',[M('tl_vs','VS'),M('tl_vsd','VS DIGITAL')]);
-L(X,y+9,W*0.6,d.aro_propio?'ARO PROPIO':'MARCA ARO',d.aro_propio?(d.aro_desc||'del paciente'):(d.aro_marca||''));L(X+W*0.64,y+9,W*0.36,'CÓDIGO',d.aro||'');y+=24;
-const mo=d.montaje||'';
-Rw('MEDIDAS',[(/complet/i.test(mo)?'[X] ':'[  ] ')+'COMPLETO',(/ranur/i.test(mo)?'[X] ':'[  ] ')+'RANURADO',(/3\s*p|piezas/i.test(mo)?'[X] ':'[  ] ')+'3P'],!/complet|ranur|3\s*p|piezas/i.test(mo)?mo:'');
-const ob=[d.lab_obs,d.dtrab&&('Dist. trabajo: '+d.dtrab),d.af&&('AF: '+d.af)].filter(Boolean).join(' · ');
-p.text('OBSERVACIONES',X,y+9,{size:9,bold:1,color:C.c1});y+=16;
-const ls=p.wrap(ob,W,9.5,1).slice(0,3);for(let i=0;i<3;i++){p.text(ls[i]||'',X,y+9,{size:9.5,bold:1});p.line(X,y+13,X+W,y+13,'#9aa5b1',.6);y+=20}
-L(X,y+8,W,'LAB',d.lab||'');y+=34;
-p.line(X,y,X+W,y,C.c1,1);
-p.text([b.name,b.wa||b.tel&&('Tel. '+b.tel),b.addr].filter(Boolean).join('  ·  '),X+W/2,y+14,{size:8,color:GR,align:'center'});
-if(b.redes)p.text(b.redes,X+W/2,y+26,{size:8,color:GR,align:'center'});
+T('FECHA:',bx+8,y+37,{size:7.5,bold:1,color:GR});T(fe,bx+48,y+37,{size:10,bold:1});
+T('CLIENTE:',bx+8,y+59,{size:7.5,bold:1,color:GR});T(pfit((b.name||'')+(b.branch?' · '+b.branch:''),bw-62,9,1),bx+56,y+59,{size:9,bold:1});
+y+=76;
+// paciente / orden
+p.rrect(X,y,W,22,8,{stroke:LN,w:1});
+T('PACIENTE:',X+10,y+15,{size:7.5,bold:1,color:GR});T(pfit(d.nombre||c.name||'',W-190,11,1),X+60,y+15,{size:11,bold:1});
+T('ORDEN:',X+W-120,y+15,{size:7.5,bold:1,color:GR});T('Nº '+String(f.ol).padStart(6,'0'),X+W-82,y+15,{size:11,bold:1,color:RED});
+y+=30;
+// RX
+const lw=40,cw=(W-lw)/6,hh=17,rh=22,cols=['ESFERA','CILINDRO','EJE','PRISMA','DIR.','ADICIÓN'];
+p.rrect(X,y,W,hh+rh*2,6,{stroke:LN,w:1});
+p.line(X,y+hh,X+W,y+hh,LN,.8);p.line(X,y+hh+rh,X+W,y+hh+rh,LN,.8);p.line(X+lw,y,X+lw,y+hh+rh*2,LN,.8);
+cols.forEach((t,i)=>{const cx=X+lw+cw*i;T(t,cx+cw/2,y+12,{size:8,bold:1,color:GR,align:'center'});if(i)p.line(cx,y,cx,y+hh+rh*2,LN,.6)});
+T('RX',X+lw/2,y+12,{size:8,bold:1,color:GR,align:'center'});
+['od','oi'].forEach((o,r)=>{const yy=y+hh+rh*r;T(o.toUpperCase(),X+lw/2,yy+15,{size:10,bold:1,color:GR,align:'center'});
+ [d['rf_'+o+'_esf'],d['rf_'+o+'_cyl'],d['rf_'+o+'_eje'],d['prisma_'+o]||'',d['dir_'+o]||'',d['rf_'+o+'_add']].forEach((v,i)=>T(pfit(String(v||''),cw-8,11,1),X+lw+cw*i+cw/2,yy+15,{size:11,bold:1,align:'center'}))});
+y+=hh+rh*2+8;
+p.rrect(X,y,W,22,8,{stroke:LN,w:1});
+const dpv=(d.dnp_od||d.dnp_oi)?[d.dnp_od,d.dnp_oi].filter(Boolean).join(' / '):(d.dp||''),alt=[d.alt_od,d.alt_oi].filter(Boolean).join(' / ');
+T('DP:',X+10,y+15,{size:7.5,bold:1,color:GR});T(pfit(dpv,W/2-50,11,1),X+30,y+15,{size:11,bold:1});
+T('ALTURA:',X+W/2+10,y+15,{size:7.5,bold:1,color:GR});T(pfit(alt,W/2-70,11,1),X+W/2+52,y+15,{size:11,bold:1});
+y+=30;
+// ---------- cuadro de opciones ----------
+const top=y,RH=17,LWD=94;
+const opt=(x,yy,lab,key,w)=>{w=w||LWD;const sel=!!S1[key];
+ p.rrect(x,yy,w,14,3,{stroke:sel?LN:'#9aa5b1',fill:sel?C.c2:null,w:sel?1.3:.6});
+ T(pfit(lab,w-6,7,sel),x+w/2,yy+10,{size:7,bold:sel,color:sel?LN:'#666666',align:'center'});
+ const cx=x+w+4;p.box(cx,yy,14,14,sel?LN:'#9aa5b1',sel?1.3:.6);
+ if(sel){p.line(cx+2.5,yy+7.5,cx+6,yy+11.5,RED,2);p.line(cx+6,yy+11.5,cx+12,yy+2.5,RED,2)}};
+const hdr=(t,x,yy)=>T(t,x,yy+9,{size:8,bold:1,color:C.c1});
+const PIT=126,x1=X+8,x2=x1+PIT,x3=x2+PIT,x4=x3+PIT,y1=top+8;
+// col 1: material
+[['POLY','poly'],['CR-39','cr39'],['HI INDEX','hi'],['VIDRIO','vidrio'],['COMFORT','comfort'],['PHYSIO','physio']].forEach((o,i)=>opt(x1,y1+i*RH,o[0],o[1]));
+// col 2: tipo
+[['MONOFOCAL','mono'],['FLAT TOP','flat'],['INVISIBLE','invis'],['PROGRESIVO','prog']].forEach((o,i)=>opt(x2,y1+i*RH,o[0],o[1]));
+hdr('POLARIZADO GRADIANT',x2,y1+4*RH+8);
+[['GRAY','pgg_gray'],['BROWN','pgg_brown']].forEach((o,i)=>opt(x2,y1+4*RH+24+i*RH,o[0],o[1]));
+// col 3: diseños
+hdr("O'CLEAR HD",x3,y1-8);
+[['ACTIVE','active'],['ACTIVE AIR','activeair'],['DISCREET','discreet'],['FREEDOM','freedom'],['FREEDOM ADVANTAGE','freedomadv'],['MAGIC FREE FORM','magicff'],['PRIMERA','primera'],['INTELENS AI','intelens'],['TOTAL PRO','totalpro']].forEach((o,i)=>opt(x3,y1+8+i*RH,o[0],o[1]));
+// col 4: magic
+hdr('MAGIC',x4,y1-8);
+[['BLANCO','blanco'],['BLANCO AR (SV)','blancoar'],['MAGIC GRAY','mgray'],['MAGIC GRAY AR (SV)','mgrayar'],['MAGIC BROWN','mbrown'],['MAGIC BROWN AR (SV)','mbrownar'],['MAGIC BLUE SCREEN','bluescreen'],['BLUE GRAY PLUS','bluegray']].forEach((o,i)=>opt(x4,y1+8+i*RH,o[0],o[1]));
+hdr('1.56 COLORS',x4,y1+8+8*RH+6);
+[['AZUL','c_azul'],['MORADO','c_morado'],['VERDE','c_verde'],['ROSADO','c_rosado']].forEach((o,i)=>opt(x4,y1+8+8*RH+22+i*RH,o[0],o[1]));
+// transition (col1-2, bajo material)
+const ty=y1+6*RH+10;hdr('TRANSITION',x1,ty);
+[['GRAY','t_gray'],['BROWN','t_brown'],['SAFIRO','t_safiro'],['AMATISTA','t_amatista']].forEach((o,i)=>opt(x1,ty+16+i*RH,o[0],o[1],72));
+[['EMERALD','t_emerald'],['RUBY','t_ruby'],['AMBER','t_amber'],['GRAPHITE GREEN','t_graphite']].forEach((o,i)=>opt(x1+96,ty+16+i*RH,o[0],o[1],72));
+// col 3 abajo: polarizado
+const py=y1+8+9*RH+6;hdr('POLARIZADO',x3,py);[['GRAY','pg_gray'],['BROWN','pg_brown']].forEach((o,i)=>opt(x3,py+16+i*RH,o[0],o[1]));
+const blockEnd=Math.max(y1+8+8*RH+22+4*RH,py+16+2*RH)+6;
+p.line(X+6,blockEnd,X+W-6,blockEnd,LN,.8);
+// tratamientos + aro
+const y2=blockEnd+8;
+[['AR APLICADO (EV)','arev'],['SOLDADURA','sold'],['UV / ANTISCRATCH','uv'],['FACETADO','facet'],['ENDURECIDO','endur'],['TINTE Y COLOR','tinte']].forEach((o,i)=>opt(x1,y2+i*RH,o[0],o[1],112));
+if(tn)T(pfit(d.tinte,78,8,1),x1+142,y2+5*RH+10,{size:8,bold:1,color:RED});
+const ax=x1+160,aw=W-8-160-8;
+T('TAMAÑO Y TIPO DE ARO',ax+aw/2,y2+8,{size:9,bold:1,color:C.c1,align:'center'});
+const tw=aw/4;[['METAL','a_metal'],['CAREY','a_carey'],['AEREO','a_aereo'],['SEMI-AEREO','a_semi']].forEach((o,i)=>{const w0=tw-24,xx=ax+tw*i+4;opt(xx,y2+16,o[0],o[1],w0)});
+[['HORIZONTAL','m_h'],['VERTICAL','m_v'],['DIAGONAL','m_d'],['PUENTE','m_p']].forEach((o,i)=>{const xx=ax+tw*i+4,w0=tw-8;T(o[0],xx+w0/2,y2+54,{size:7.5,bold:1,color:GR,align:'center'});p.rrect(xx,y2+58,w0,26,4,{stroke:LN,w:.9});T(pfit(String(d[o[1]]||''),w0-6,11,1),xx+w0/2,y2+76,{size:11,bold:1,align:'center'})});
+const boxEnd=y2+6*RH+6;
+p.rrect(X,top-2,W,boxEnd-top+2,9,{stroke:LN,w:1.2});
+y=boxEnd+8;
+// observaciones
+const aroTxt=d.aro_propio?('Montaje en aro propio'+(d.aro_desc?': '+d.aro_desc:'')):(d.aro_marca?'Aro: '+d.aro_marca+(d.aro?' ('+d.aro+')':''):'');
+const extra=[d.po_green&&'Polarizado GREEN',d.prog_marca&&!(S1.active||S1.activeair||S1.discreet||S1.freedom||S1.freedomadv||S1.magicff||S1.primera||S1.intelens||S1.totalpro||S1.comfort||S1.physio)&&('Progresivo: '+d.prog_marca),d.dtrab&&('Dist. trabajo: '+d.dtrab),d.af&&('AF: '+d.af)].filter(Boolean);
+const ob=[aroTxt,d.lab_obs].concat(extra).filter(Boolean).join('  ·  ');
+p.rrect(X,y,W,60,8,{stroke:LN,w:1});
+T('OBSERVACIONES Y/O INSTRUCCIONES ESPECIALES',X+10,y+13,{size:8,bold:1,color:C.c1});
+const ls=p.wrap(ob,W-24,10,1).slice(0,3);ls.forEach((t,i)=>T(t,X+12,y+28+i*13,{size:10,bold:1}));
+y+=68;
+// atendió / médico
+const hw=(W-10)/2;
+[['ATENDIÓ',d.atendio||(ME&&ME.name)||''],['MÉDICO',d.optometra||b.dr||'']].forEach((o,i)=>{const xx=X+i*(hw+10);p.rrect(xx,y,hw,40,8,{stroke:LN,w:1});T(o[0],xx+10,y+13,{size:8,bold:1,color:C.c1});T(pfit(o[1],hw-20,11,1),xx+hw/2,y+30,{size:11,bold:1,align:'center'})});
+y+=52;
+T([b.name,b.wa||b.tel&&('Tel. '+b.tel),b.addr].filter(Boolean).join('  ·  '),X+W/2,y+4,{size:7.5,color:GR,align:'center'});
 return entregarPdf(p.build(),'Orden laboratorio '+String(f.ol).padStart(6,'0')+' '+(d.nombre||c.name));
 }
 
@@ -1806,7 +1880,7 @@ ostat(el){const o=S.orders.find(o=>o.id===el.dataset.v);o.status=el.dataset.s;sa
 ocancel(el){S.orders=S.orders.filter(o=>o.id!==el.dataset.v);save('orders');render();toast('Pedido cancelado')},
 odeliver(el){const o=S.orders.find(o=>o.id===el.dataset.v);UI.cart={lines:o.lines.map(l=>Object.assign({},l)),cust:o.cust,tableId:null,orderId:o.id};UI.ck={method:'cash',disc:'',tip:'',tipMode:'pct',tipPct:0,recv:'',note:'',paid:'',name:null};ckSheet()},
 ssave(){
-const b=S.biz;b.autorc=$('#s_autorc').checked;b.name=$('#s_name').value.trim()||b.name;b.type=$('#s_type').value;b.cur=$('#s_cur').value.trim()||'Q';b.cc=$('#s_cc').value.replace(/\D/g,'')||'502';b.foot=$('#s_foot').value.trim();if($('#s_branch'))b.branch=$('#s_branch').value;
+const b=S.biz;b.autorc=$('#s_autorc').checked;b.bdnotif=$('#s_bdnotif').checked;b.bdreg=$('#s_bdreg').value.trim();b.name=$('#s_name').value.trim()||b.name;b.type=$('#s_type').value;b.cur=$('#s_cur').value.trim()||'Q';b.cc=$('#s_cc').value.replace(/\D/g,'')||'502';b.foot=$('#s_foot').value.trim();if($('#s_branch'))b.branch=$('#s_branch').value;
 if(has('mesas')&&!S.tables.length){S.tables=[1,2,3,4,5,6].map(n=>({id:uid(),name:'Mesa '+n,order:[]}));save('tables')}
 save('biz');render();toast('Ajustes guardados');
 },
@@ -1929,6 +2003,7 @@ if(el.dataset.pdf==='1'){
 }
 // la orden de laboratorio se genera sola con los datos de la ficha
 if(listo){toast('Ficha guardada · generando orden de laboratorio…');await pdfOrdenLab(c.id,f.id)}
+if(d.aro_propio){toast('Generando formato de aro propio…');await pdfAroPropio(c.id,f.id)}
 else if(el.dataset.pdf==='2')toast('Para la orden de laboratorio falta: '+faltaOL().join(' y '));
 else if(el.dataset.pdf!=='1')toast('Ficha guardada');
 }catch(e){console.error(e);toast('No se pudo generar el documento')}
@@ -2145,6 +2220,102 @@ async admstaff(el){try{await api('/api/admin/staff',{method:'POST',body:JSON.str
 Object.assign(I,{admq(el){UI.admq=el.value;const p=el.selectionStart;render();const n=$('#aq');if(n){n.focus();n.setSelectionRange(p,p)}}});
 setInterval(()=>{if(PREM()&&TOKEN&&!document.hidden&&!Object.values(pend).some(Boolean)&&!Object.values(busy).some(Boolean)&&!$('#ov').classList.contains('on')&&!['hcform'].includes(UI.view))loadAll(true)},60000);
 
+
+
+
+/* ===== Cumpleaños de pacientes ===== */
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function bdays(n){
+const out=[],hoy=new Date();hoy.setHours(12,0,0,0);
+S.contacts.forEach(c=>{if(c.kind!=='cliente'||!c.nac)return;
+const m=c.nac.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return;
+const by=+m[1],mo=+m[2]-1,da=+m[3];
+for(const yr of [hoy.getFullYear(),hoy.getFullYear()+1]){
+ let dd=da;if(mo===1&&da===29&&!(yr%4===0&&(yr%100!==0||yr%400===0)))dd=28;
+ const f=new Date(yr,mo,dd,12,0,0),dif=Math.round((f-hoy)/86400000);
+ if(dif>=0&&dif<=n){out.push({c,f,dif,age:yr-by});break}
+ if(dif>n)break;
+}});
+return out.sort((a,b)=>a.dif-b.dif||a.c.name.localeCompare(b.c.name));
+}
+const bdWhen=b=>b.dif===0?'¡Hoy!':b.dif===1?'Mañana':'En '+b.dif+' días ('+b.f.getDate()+' de '+MESES[b.f.getMonth()]+')';
+function bdCard(){
+if(S.biz&&S.biz.bdnotif===false)return '';
+const L=bdays(7);if(!L.length)return '';
+return`<div class="card" style="border-color:var(--amb)"><b>🎂 Cumpleaños de pacientes</b>${L.slice(0,5).map(b=>`<button class="li" style="width:100%;text-align:left" data-a="bdopen" data-v="${b.c.id}"><div class="sp"><b>${esc(b.c.name)}</b><div class="sub">${bdWhen(b)} · cumple ${b.age} años</div></div><span class="tag ${b.dif===0?'a':''}">${b.dif===0?'Hoy':'Felicitar'}</span></button>`).join('')}${L.length>5?`<div class="sub" style="padding:6px 0">y ${L.length-5} más esta semana</div>`:''}</div>`;
+}
+function bdMsgs(c,age){
+const b=S.biz,nom=(c.name||'').trim().split(/\s+/)[0]||'',neg=b.name||'nuestra óptica';
+const fs=(c.fichas||[]).slice().sort((a,z)=>(z.t||0)-(a.t||0)),f=fs[0];
+const ult=f?new Date(f.t):null;
+const meses=ult?Math.floor((Date.now()-ult)/2629800000):null;
+const sale=allTx().filter(x=>x.cust===c.id&&x.type==='sale').sort((a,z)=>z.t-a.t)[0];
+const regalo=(b.bdreg||'una limpieza y ajuste gratis de tus lentes').trim();
+const firma=' — '+neg+(b.branch?' · '+b.branch:'');
+const out=[];
+out.push(['Cálido y breve',`🎂 ¡Feliz cumpleaños, ${nom}! Hoy cumples ${age} años y queremos desearte un día lleno de salud, alegría y mucho cariño. Gracias por confiarnos el cuidado de tu visión.${firma}`]);
+out.push(['Con obsequio',`🎉 ¡Feliz cumpleaños, ${nom}! En tu día queremos regalarte ${regalo}. Pásate por ${neg} esta semana y con gusto te lo entregamos. ¡Que cumplas ${age} años rodeado de los tuyos!${firma}`]);
+let ctl;
+const due=f&&f.d&&(f.d.pc6||f.d.pc12)?(f.d.pc6?6:12):12;
+if(meses!=null&&meses>=due-1)ctl=`👓 ¡Feliz cumpleaños, ${nom}! Aprovechamos para recordarte que ya pasó ${meses>=24?'más de un año':'tiempo'} desde tu último examen visual (${MESES[ult.getMonth()]} de ${ult.getFullYear()}). Como regalo de cumpleaños, agenda tu control visual esta semana y consiéntete con una revisión completa. ¡Te esperamos!${firma}`;
+else if(sale&&Date.now()-sale.t<31557600000)ctl=`🎂 ¡Feliz cumpleaños, ${nom}! Esperamos que tus lentes nuevos te estén dando una excelente visión. Si necesitas un ajuste o una limpieza, pasa cuando quieras, va por nuestra cuenta. ¡Que cumplas ${age} años muy feliz!${firma}`;
+else ctl=`🎂 ¡Feliz cumpleaños, ${nom}! Que este nuevo año de vida te regale mucha salud y ver todo con claridad. Cuando quieras revisar tu vista o conocer nuestras nuevas monturas, aquí estamos para ti.${firma}`;
+out.push(['Cuidado visual',ctl]);
+return out;
+}
+function bdSheet(cid){
+const c=S.contacts.find(c=>c.id===cid);if(!c)return;
+const b=bdays(366).find(x=>x.c.id===cid);if(!b)return toast('Este paciente no tiene fecha de nacimiento');
+const M=bdMsgs(c,b.age);
+sheet(`<h2>🎂 ${esc(c.name)}</h2><p class="sub">${bdWhen(b)} · cumple ${b.age} años${c.phone?' · '+esc(c.phone):' · sin teléfono registrado'}</p>${M.map((m,i)=>`<div class="card" style="margin:8px 0"><b>${m[0]}</b><div style="font-size:13px;margin:6px 0;white-space:pre-wrap" id="bdm${i}">${esc(m[1])}</div><div class="row">${c.phone?`<a class="btn sp" target="_blank" rel="noopener" href="${phoneLink(c.phone,m[1])}">Enviar por WhatsApp</a>`:''}<button class="btn sec sp" data-a="copytxt" data-t="${esc(m[1])}">Copiar</button></div></div>`).join('')}<button class="btn ghost" data-a="close">Cerrar</button>`);
+}
+async function bdSchedule(){
+const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+if(!NATIVE||!LN||!S.biz)return;
+try{
+const pend=await LN.getPending();
+const ids=(pend.notifications||[]).map(n=>({id:n.id})).filter(n=>n.id>=9000&&n.id<9200);
+if(ids.length)await LN.cancel({notifications:ids});
+if(S.biz.bdnotif===false)return;
+const pr=await LN.checkPermissions();
+if(pr.display!=='granted'){const r=await LN.requestPermissions();if(r.display!=='granted')return}
+const por={};bdays(60).forEach(b=>{const k=b.f.getFullYear()+'-'+b.f.getMonth()+'-'+b.f.getDate();(por[k]=por[k]||{f:b.f,l:[]}).l.push(b)});
+const list=[];let id=9000;
+Object.values(por).slice(0,150).forEach(g=>{
+ const at=new Date(g.f.getFullYear(),g.f.getMonth(),g.f.getDate(),8,0,0);
+ if(at<=new Date())return;
+ const nm=g.l.slice(0,3).map(b=>b.c.name.split(/\s+/)[0]+' ('+b.age+')').join(', ')+(g.l.length>3?' y '+(g.l.length-3)+' más':'');
+ list.push({id:id++,title:'🎂 Cumpleaños de pacientes hoy',body:nm+'. Toca para enviar una felicitación.',schedule:{at,allowWhileIdle:true}});
+});
+if(list.length)await LN.schedule({notifications:list});
+}catch(e){console.error('bdSchedule',e)}
+}
+Object.assign(A,{bdopen(el){bdSheet(el.dataset.v)}});
+
+/* ---- Accesos rápidos de óptica: orden de laboratorio, aro propio y recibo ---- */
+function pickPac(kind,q){
+const T={orden:'Orden de laboratorio',aro:'Formato aro propio',recibo:'Recibo'}[kind];
+const last=c=>Math.max(0,...(c.fichas||[]).map(f=>f.t||0),...allTx().filter(x=>x.cust===c.id).map(x=>x.t||0));
+let L=optPac().filter(c=>kind==='recibo'?allTx().some(x=>x.cust===c.id&&(x.type==='sale'||x.type==='payment')):(c.fichas||[]).length);
+const qq=(q||'').toLowerCase();if(qq)L=L.filter(c=>c.name.toLowerCase().includes(qq));
+L=L.sort((a,b)=>last(b)-last(a)).slice(0,30);
+sheet(`<h2>${T}</h2><p class="sub">Elige el paciente. Se genera con los datos de ${kind==='recibo'?'su última venta':'su última ficha del examen'}.</p><input id="pp_q" placeholder="Buscar paciente…" value="${esc(q||'')}" data-a="ppq" data-k="${kind}"><div style="height:8px"></div>${L.length?L.map(c=>`<button class="li" data-a="ppgo" data-k="${kind}" data-v="${c.id}"><div class="ic">👓</div><div class="sp"><b>${esc(c.name)}</b><div class="sub">${fdate(last(c))}</div></div>›</button>`).join(''):'<div class="empty"><p>No hay pacientes con '+(kind==='recibo'?'ventas':'fichas')+' todavía.</p></div>'}${kind==='aro'?'<div style="height:8px"></div><button class="btn sec" data-a="ppgo" data-k="aro" data-v="">Formato en blanco</button>':''}`);
+setTimeout(()=>{const i=$('#pp_q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},50);
+}
+async function pacDocs(kind,cid){
+const c=S.contacts.find(c=>c.id===cid);
+try{
+if(kind==='aro'){const f=c&&(c.fichas||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];toast('Generando formato…');await pdfAroPropio(c&&f?c.id:null,f?f.id:null);return}
+if(!c)return;
+if(kind==='orden'){const f=(c.fichas||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];if(!f)return toast('Este paciente no tiene ficha');if(!olListo(f.d))return toast('A la ficha le falta la RX final y el tipo de lente o material');toast('Generando orden…');await pdfOrdenLab(c.id,f.id);return}
+if(kind==='recibo'){const x=allTx().filter(x=>x.cust===c.id&&(x.type==='sale'||x.type==='payment')).sort((a,b)=>b.t-a.t)[0];if(!x)return toast('Este paciente no tiene ventas');rcAuto(x);toast('Generando recibo…');await pdfReciboFormato(x)}
+}catch(e){console.error(e);toast('No se pudo generar el documento')}
+}
+Object.assign(A,{
+qorden(){pickPac('orden')},qaro(){pickPac('aro')},qrecibo(){pickPac('recibo')},
+ppq(el){pickPac(el.dataset.k,el.value)},
+ppgo(el){closeSheet();pacDocs(el.dataset.k,el.dataset.v)}
+});
 
 /* ===== Seguridad: huella, rostro y verificación de cambios importantes ===== */
 const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
