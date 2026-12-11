@@ -1,7 +1,8 @@
 {
- "version": "2.11.1.0",
+ "version": "2.12.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Mi cuenta → Usar en computadora: genera el enlace de la versión web y lo envía por WhatsApp"
+  "Nuevo formato de Rectificación: cuando el paciente regresa porque no ve bien, se registra el motivo, el nuevo examen y lo corregido, y el paciente firma que ya ve bien",
+  "Acceso en Inicio y en la ficha del paciente; si hay que reponer lentes, prepara la nueva orden de laboratorio"
  ]
 }

@@ -167,7 +167,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.11.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.12.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -468,7 +468,7 @@ acts.push(['cuentas','🤝','Cobrar']);
 acts.push(['caja','🧾','Caja']);
 acts.push(['rep','📊','Reportes']);
 if(has('compras'))acts.push(['compra','🚛','Compra']);
-if(has('optica')){acts.push(['bday','🎂','Cumpleaños']);acts.push(['qorden','🧪','Orden lab.']);acts.push(['qaro','👓','Aro propio']);acts.push(['qrecibo','🧾','Recibo']);}
+if(has('optica')){acts.push(['bday','🎂','Cumpleaños']);acts.push(['qrect','🔄','Rectificación']);acts.push(['qorden','🧪','Orden lab.']);acts.push(['qaro','👓','Aro propio']);acts.push(['qrecibo','🧾','Recibo']);}
 return`<div class="top">${S.biz.logo?`<img src="${S.biz.logo}" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line)">`:''}<div class="sp"><h1>${esc(S.biz.name)}</h1><div class="sub">${new Date().toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long'})}</div></div><span class="sub" id="syncchip">${syncText()}</span></div>${brBar()}${subBar()}${bdCard()}
 <div class="card"><div class="sub">Ventas de hoy</div><div class="big">${money(s.ventas)}</div>
 <div class="row" style="margin-top:6px"><span class="sub sp">${s.n} venta${s.n===1?'':'s'}</span><span class="sub">Utilidad aprox. <b class="${s.util>=0?'pos':'neg'}">${money(s.util)}</b></span></div></div>
@@ -477,7 +477,7 @@ ${(()=>{let ok=1;try{ok=localStorage.getItem('nf_rec_'+EMAIL)}catch(e){}return o
 <div class="grid2"><div class="card kpi"><div class="l">Por cobrar (fiado)</div><div class="v ${porCobrar>0?'warn':''}">${money(porCobrar)}</div></div>
 <div class="card kpi"><div class="l">Gastos de hoy</div><div class="v">${money(s.gastos+s.compras)}</div></div></div>
 ${(low||pedP)?`<div class="card" style="padding:4px">${low?`<button class="li" data-a="go" data-v="inv"><div class="ic">⚠️</div><div class="sp"><b>${low} producto${low>1?'s':''} con stock bajo</b></div>›</button>`:''}${pedP?`<button class="li" data-a="go" data-v="pedidos"><div class="ic">📋</div><div class="sp"><b>${pedP} pedido${pedP>1?'s':''} por entregar</b></div>›</button>`:''}</div>`:''}
-<div class="grid2" style="grid-template-columns:repeat(4,1fr)">${acts.map(a=>`<button class="card" style="text-align:center;padding:12px 4px;margin:0" data-a="${['gasto','compra','qorden','qaro','qrecibo'].includes(a[0])?a[0]:'go'}" data-v="${a[0]}"><div style="font-size:24px">${a[1]}</div><div style="font-size:12px">${a[2]}</div></button>`).join('')}</div>
+<div class="grid2" style="grid-template-columns:repeat(4,1fr)">${acts.map(a=>`<button class="card" style="text-align:center;padding:12px 4px;margin:0" data-a="${['gasto','compra','qorden','qaro','qrecibo','qrect'].includes(a[0])?a[0]:'go'}" data-v="${a[0]}"><div style="font-size:24px">${a[1]}</div><div style="font-size:12px">${a[2]}</div></button>`).join('')}</div>
 <div class="top" style="padding-top:12px"><h1 style="font-size:16px">Últimos movimientos</h1><button class="btn sm sec" data-a="go" data-v="mov">Ver todo</button></div>
 ${mv.length?`<div class="card pad0">${mv.map(movRow).join('')}</div>`:empty('🧾','Aún no hay movimientos. Registra tu primera venta.','<button class="btn sm" data-a="go" data-v="pos" style="width:auto">Vender</button>')}`;
 }
@@ -924,12 +924,13 @@ alarm:'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2 2M5 4L3 6M19 4l2 2"/>',
 gift:'<rect x="3" y="9" width="18" height="4"/><path d="M5 13v8h14v-8M12 9v12M12 9C10 5 6 6 7 9c.5 1.500 3 1 5 0zM12 9c2-4 6-3 5 0-.5 1.500-3 1-5 0z"/>',
 save:'<path d="M5 3h12l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
 lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+refresh:'<path d="M20 11a8 8 0 00-14.5-4M4 5v3.5h3.5M4 13a8 8 0 0014.5 4M20 19v-3.5h-3.5"/>',
 flask:'<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 001.3 2.2h12.4a1.5 1.5 0 001.3-2.2L14 9V3M7.5 15h9"/>',
 cake:'<path d="M12 3v3M12 6a1 1 0 100-.1M4 12h16v8H4zM4 15c2 1.500 3 1.500 4 0s3-1.500 4 0 3 1.500 4 0 3 1.500 4 0M7 12V9h10v3"/>',
 finger:'<path d="M7 11a5 5 0 0 1 10 0v2M12 11v4a6 6 0 0 1-1.5 4M9 13v1a8 8 0 0 1-2 5M15 13v2a8 8 0 0 1-1 4M4.5 9A8 8 0 0 1 19.5 9M19 13v1"/>',
 face:'<circle cx="12" cy="12" r="9"/><path d="M9 10v1.5M15 10v1.5M9 15c1.200 1 4.800 1 6 0"/>'
 };
-const EMO={'🏠':'home','🛒':'cart','📦':'box','👥':'users','🤝':'users','👤':'user','☰':'menu','🏪':'store','🍽':'utensils','🍴':'utensils','🚚':'truck','🚛':'truck','💈':'brief','👁':'eye','👓':'glasses','💵':'cash','💸':'down','🧾':'receipt','📊':'chart','🪑':'table','📋':'clip','⚙':'sliders','🔑':'key','📅':'cal','✅':'ok','⚠':'warn','📄':'file','⬆':'up','✨':'star','☁':'cloud','🔍':'search','🖼':'image','⏳':'clock','✕':'x','→':'right','📝':'edit','🏭':'factory','🗂':'folder','👋':'','🏬':'building','🏢':'building','🧑‍🤝‍🧑':'team','🎟':'ticket','🛡':'shield','💳':'card','💬':'chat','⏰':'alarm','🎁':'gift','💾':'save','🔒':'lock','🕶':'glasses','⭐':'star','🔐':'lock','🧪':'flask','🎂':'cake','👆':'finger','🙂':'face'};
+const EMO={'🏠':'home','🛒':'cart','📦':'box','👥':'users','🤝':'users','👤':'user','☰':'menu','🏪':'store','🍽':'utensils','🍴':'utensils','🚚':'truck','🚛':'truck','💈':'brief','👁':'eye','👓':'glasses','💵':'cash','💸':'down','🧾':'receipt','📊':'chart','🪑':'table','📋':'clip','⚙':'sliders','🔑':'key','📅':'cal','✅':'ok','⚠':'warn','📄':'file','⬆':'up','✨':'star','☁':'cloud','🔍':'search','🖼':'image','⏳':'clock','✕':'x','→':'right','📝':'edit','🏭':'factory','🗂':'folder','👋':'','🏬':'building','🏢':'building','🧑‍🤝‍🧑':'team','🎟':'ticket','🛡':'shield','💳':'card','💬':'chat','⏰':'alarm','🎁':'gift','💾':'save','🔒':'lock','🕶':'glasses','⭐':'star','🔐':'lock','🧪':'flask','🎂':'cake','🔄':'refresh','👆':'finger','🙂':'face'};
 const ER=new RegExp('('+Object.keys(EMO).join('|')+')️?','g'),ET=new RegExp('('+Object.keys(EMO).join('|')+')');
 function svgIcon(n){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+(P[n]||'')+'</svg>'}
 function iconizeText(n){
@@ -1311,6 +1312,7 @@ let ED=null;
 function edHtml(groups,v){
 const inp=f=>{const k=f[0],l=f[1],t=f[2]||'t',val=v[k];
  if(t==='c')return`<label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px"><input type="checkbox" data-e="${k}" ${val?'checked':''} style="width:auto"> ${l}</label>`;
+ if(t==='d')return`<div class="sp"><label>${l}</label><input type="date" data-e="${k}" value="${esc(val||'')}"></div>`;
  if(t==='a')return`<div class="sp" style="flex-basis:100%"><label>${l}</label><textarea data-e="${k}" rows="2">${esc(val||'')}</textarea></div>`;
  return`<div class="sp"><label>${l}</label><input data-e="${k}" value="${esc(val==null?'':val)}"></div>`};
 return groups.map(g=>`<div class="card" style="margin:8px 0"><b>${g[0]}</b><div class="row" style="flex-wrap:wrap;gap:0 8px">${g[1].map(inp).join('')}</div></div>`).join('');
@@ -1718,7 +1720,7 @@ ${c.ant?`<div class="card" style="margin:8px 0"><div class="sub">Antecedentes</d
 ${b>0.004?`<div class="card" style="margin:8px 0;text-align:center"><div class="sub">Saldo pendiente</div><div class="big neg">${money(b)}</div></div>`:''}
 ${e?`<div class="card" style="margin:8px 0"><div class="sub">Última receta · ${esc(e.date)}</div><div>OD: ${esc(rxEye(e.od))}</div><div>OI: ${esc(rxEye(e.oi))}</div>${e.nxd?`<div class="sub">Próximo control: ${esc(e.nxd)}</div>`:''}</div>`:''}
 <button class="btn" data-a="exnew" data-v="${id}">Nuevo examen de la vista</button><div style="height:8px"></div>
-<button class="btn sec" data-a="hcpdf" data-v="${id}">📄 Historia clínica (PDF)</button><div style="height:8px"></div><button class="btn sec" data-a="appdf" data-v="${id}">🕶️ Formato aro propio (PDF)</button><div style="height:8px"></div>
+<button class="btn sec" data-a="hcpdf" data-v="${id}">📄 Historia clínica (PDF)</button><div style="height:8px"></div><button class="btn sec" data-a="appdf" data-v="${id}">🕶️ Formato aro propio (PDF)</button><div style="height:8px"></div><button class="btn sec" data-a="rtpdf" data-v="${id}">🔄 Rectificación (paciente no ve bien)</button><div style="height:8px"></div>
 <div class="row"><button class="btn sec sp" data-a="cinew" data-v="${id}">Agendar cita</button><button class="btn sec sp" data-a="optvender" data-v="${id}">Vender</button></div><div style="height:8px"></div>
 <button class="btn ghost" data-a="patedit" data-v="${id}">Editar datos del paciente</button>
 <div class="top" style="padding:12px 0 4px"><h1 style="font-size:15px">Historial de exámenes</h1></div>
@@ -2342,9 +2344,90 @@ if(list.length)await LN.schedule({notifications:list});
 }
 Object.assign(A,{bdopen(el){bdSheet(el.dataset.v)}});
 
+
+/* ---- Rectificación: el paciente regresa porque no ve bien con lo recibido ---- */
+const RT_MOT=[['r_lejos','Ve borroso de lejos'],['r_cerca','Ve borroso de cerca'],['r_mareo','Mareo o dolor de cabeza'],['r_dist','Distorsión o se ve "chueco"'],['r_aro','Molestia con el aro o montura']];
+const RT_HEC=[['c_grad','Cambio de graduación'],['c_mont','Ajuste del montaje o aro'],['c_alt','Corrección de altura o centrado'],['c_lent','Reposición de lentes (laboratorio)'],['c_adap','Período de adaptación indicado'],['c_gar','Sin costo para el paciente (garantía)']];
+function rectEdit(cid){
+const c=S.contacts.find(c=>c.id===cid);if(!c)return;
+const fs=(c.fichas||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0)),prev=fs[0],pd=prev?prev.d:{};
+const sale=allTx().filter(x=>x.cust===c.id&&x.type==='sale').sort((a,b)=>b.t-a.t)[0];
+const v={fecha:today(),nombre:c.name,tel:c.phone||'',entrega:sale?new Date(sale.t).toISOString().slice(0,10):(prev?new Date(prev.t).toISOString().slice(0,10):''),producto:sale?(sale.lines||[]).map(l=>l.name).join(', '):'',doc:sale?String(nro(sale)):'',optometra:pd.optometra||S.biz.dr||'',rf_od_esf:pd.rf_od_esf||'',rf_od_cyl:pd.rf_od_cyl||'',rf_od_eje:pd.rf_od_eje||'',rf_od_add:pd.rf_od_add||'',rf_oi_esf:pd.rf_oi_esf||'',rf_oi_cyl:pd.rf_oi_cyl||'',rf_oi_eje:pd.rf_oi_eje||'',rf_oi_add:pd.rf_oi_add||'',dp:pd.dp||'',alt_od:pd.alt_od||'',alt_oi:pd.alt_oi||'',av_od:'',av_oi:''};
+const rx=(a,b)=>[['rf_'+a+'_esf','Esfera '+b],['rf_'+a+'_cyl','Cilindro '+b],['rf_'+a+'_eje','Eje '+b],['rf_'+a+'_add','Adición '+b],['av_'+a,'Agudeza visual '+b]];
+const G=[
+['Datos de la entrega',[['fecha','Fecha de hoy','d'],['nombre','Paciente'],['tel','Teléfono'],['entrega','Fecha de entrega original','d'],['producto','Producto recibido'],['doc','Recibo / orden No.']]],
+['Por qué regresa el paciente',RT_MOT.map(m=>[m[0],m[1],'c']).concat([['r_otro','Otro motivo','a']])],
+['Nuevo examen (RX actual)',rx('od','OD').concat(rx('oi','OI'),[['dp','DP'],['alt_od','Altura OD'],['alt_oi','Altura OI']])],
+['Rectificación realizada',RT_HEC.map(m=>[m[0],m[1],'c']).concat([['rt_obs','Observaciones','a'],['optometra','Optómetra que atendió']])]
+];
+const rxTxt=pd.rf_od_esf||pd.rf_oi_esf?'Última RX registrada: OD '+[pd.rf_od_esf,pd.rf_od_cyl,pd.rf_od_eje].join(' ')+' · OI '+[pd.rf_oi_esf,pd.rf_oi_cyl,pd.rf_oi_eje].join(' ')+'. Se muestra abajo para corregirla con el nuevo examen.':'Este paciente no tiene RX registrada; escribe el nuevo examen.';
+edSheet('🔄 Rectificación',rxTxt,G,v,'Guardar y generar PDF',async o=>{
+ const rt={id:uid(),t:Date.now(),d:o,prev:prev?{od:[pd.rf_od_esf,pd.rf_od_cyl,pd.rf_od_eje,pd.rf_od_add],oi:[pd.rf_oi_esf,pd.rf_oi_cyl,pd.rf_oi_eje,pd.rf_oi_add]}:null};
+ const b=S.biz;b.rt=(b.rt||0)+1;rt.n=b.rt;
+ const cambio=['esf','cyl','eje','add'].some(k=>['od','oi'].some(e=>String(o['rf_'+e+'_'+k]||'')!==String(pd['rf_'+e+'_'+k]||'')));
+ if(cambio||o.c_lent){const nf={id:uid(),t:Date.now(),d:Object.assign({},pd,{nombre:c.name,fecha:o.fecha,mot:'Rectificación',rectif:true,rf_od_esf:o.rf_od_esf,rf_od_cyl:o.rf_od_cyl,rf_od_eje:o.rf_od_eje,rf_od_add:o.rf_od_add,rf_oi_esf:o.rf_oi_esf,rf_oi_cyl:o.rf_oi_cyl,rf_oi_eje:o.rf_oi_eje,rf_oi_add:o.rf_oi_add,dp:o.dp,alt_od:o.alt_od,alt_oi:o.alt_oi,optometra:o.optometra||pd.optometra})};(c.fichas||(c.fichas=[])).push(nf);rt.fid=nf.id}
+ (c.rects||(c.rects=[])).push(rt);save('contacts');save('biz');
+ closeSheet();toast('Generando rectificación…');
+ try{await pdfRectificacion(c.id,rt.id)}catch(e){console.error(e);toast('No se pudo generar el PDF')}
+ if(o.c_lent&&rt.fid)setTimeout(()=>{if(confirm('¿Preparar la nueva orden de laboratorio para reponer los lentes?'))ordenEdit(c.id,rt.fid)},700);
+});
+}
+async function pdfRectificacion(cid,rid){
+const c=S.contacts.find(c=>c.id===cid),rt=(c.rects||[]).find(x=>x.id===rid),d=rt.d,b=S.biz;
+const C=brandColors(),logo=await jpegFromDataUrl(b.logo),GR='#6b6b6b',INK='#111111',RED='#b03a2e',LN=C.c1;
+const p=new Pdf({c1:C.c1,c2:C.c2,logo});
+const X=p.M,W=p.W-2*p.M;let y=30;
+const T=(s,x,yy,o)=>p.text(s,x,yy,o||{});
+if(logo){const s=56,sc=Math.min(s/logo.w,s/logo.h);p.image(logo,X,y,logo.w*sc,logo.h*sc)}
+T(pfit(b.name||'',230,13,1),X+(logo?66:0),y+22,{size:13,bold:1,color:C.c1});
+if(b.lema)T(pfit(b.lema,230,8,0),X+(logo?66:0),y+36,{size:8,color:GR});
+T('RECTIFICACIÓN',X+W,y+18,{size:18,bold:1,color:C.c1,align:'right'});
+T('Nº '+String(rt.n||0).padStart(6,'0'),X+W,y+40,{size:15,bold:1,color:RED,align:'right'});
+const fe=String(d.fecha||'').split('-').reverse().join('/');
+T((b.branch?b.branch+'   ':'')+'Fecha: '+fe,X+W,y+58,{size:9.5,bold:1,color:'#333333',align:'right'});
+y+=76;
+const F=(x,yy,w,lab,val)=>{const L=lab+':',lw=pdfW(L,9,0)+4;T(L,x,yy,{size:9,color:C.c1});T(pfit(String(val||''),w-lw-4,9.5,1),x+lw,yy-1,{size:9.5,bold:1,color:INK});p.line(x+lw-2,yy+2.5,x+w,yy+2.5,'#8a96a3',.6)};
+const hw=W/2;
+F(X,y,W*0.62,'Paciente',d.nombre||c.name);F(X+W*0.66,y,W*0.34,'Tel.',d.tel);y+=22;
+F(X,y,hw-8,'Fecha de entrega',String(d.entrega||'').split('-').reverse().join('/'));F(X+hw,y,hw,'Recibo / orden No.',d.doc);y+=22;
+F(X,y,W,'Producto recibido',d.producto);y+=28;
+const CK=(x,yy,lab,on)=>{p.box(x,yy-9,11,11,LN,.9);if(on){p.line(x+2,yy-7,x+9,yy,RED,1.6);p.line(x+9,yy-7,x+2,yy,RED,1.6)}T(lab,x+16,yy,{size:9,bold:on,color:on?INK:'#555555'})};
+const sec=t=>{p.rect(X,y-10,W,15,C.c2);T(t,X+8,y+1,{size:9,bold:1,color:C.c1});y+=20};
+sec('MOTIVO POR EL QUE REGRESA EL PACIENTE');
+RT_MOT.forEach((m,i)=>CK(X+8+(i%2)*(W/2),y+Math.floor(i/2)*17,m[1],d[m[0]]));
+y+=Math.ceil(RT_MOT.length/2)*17+2;
+F(X+8,y,W-8,'Otro',d.r_otro);y+=26;
+sec('NUEVO EXAMEN VISUAL');
+const lw=44,cw=(W-lw)/6,hh=16,rh=20,cols=['ESFERA','CILINDRO','EJE','ADICIÓN','AV','DP / ALT.'];
+p.rrect(X,y,W,hh+rh*4,5,{stroke:LN,w:1});
+for(let i=1;i<=4;i++)p.line(X,y+hh+rh*(i-1),X+W,y+hh+rh*(i-1),LN,.6);
+p.line(X+lw,y,X+lw,y+hh+rh*4,LN,.7);
+cols.forEach((t,i)=>{const cx=X+lw+cw*i;T(t,cx+cw/2,y+11.5,{size:7.5,bold:1,color:GR,align:'center'});if(i)p.line(cx,y,cx,y+hh+rh*4,LN,.5)});
+const prev=rt.prev||{od:['','','',''],oi:['','','','']};
+[['ENTREGADA OD',prev.od,'',''],['ENTREGADA OI',prev.oi,'',''],['NUEVA OD',['rf_od_esf','rf_od_cyl','rf_od_eje','rf_od_add'].map(k=>d[k]),d.av_od,[d.dp,d.alt_od].filter(Boolean).join(' / ')],['NUEVA OI',['rf_oi_esf','rf_oi_cyl','rf_oi_eje','rf_oi_add'].map(k=>d[k]),d.av_oi,d.alt_oi]].forEach((r,i)=>{
+ const yy=y+hh+rh*i,nuevo=i>=2;T(r[0].replace('ENTREGADA','ANT.').replace('NUEVA','NUEVA'),X+lw/2,yy+13,{size:7,bold:1,color:nuevo?C.c1:GR,align:'center'});
+ const vals=(r[1]||[]).concat([r[2],r[3]]);vals.forEach((v,j)=>T(pfit(String(v||''),cw-6,nuevo?10.5:9.5,nuevo),X+lw+cw*j+cw/2,yy+14,{size:nuevo?10.5:9.5,bold:nuevo,color:nuevo?INK:GR,align:'center'}))});
+y+=hh+rh*4+22;
+sec('RECTIFICACIÓN REALIZADA');
+RT_HEC.forEach((m,i)=>CK(X+8+(i%2)*(W/2),y+Math.floor(i/2)*17,m[1],d[m[0]]));
+y+=Math.ceil(RT_HEC.length/2)*17+6;
+T('Observaciones:',X+8,y,{size:9,color:C.c1});y+=6;
+const ob=p.wrap(String(d.rt_obs||''),W-20,9.5,1);
+for(let i=0;i<3;i++){T(ob[i]||'',X+10,y+14+i*20-4,{size:9.5,bold:1});p.line(X,y+14+i*20,X+W,y+14+i*20,'#9aa5b1',.6)}
+y+=3*20+22;
+p.rrect(X,y,W,64,7,{stroke:LN,w:1.1});
+T('CONFORMIDAD DEL PACIENTE',X+W/2,y+15,{size:9,bold:1,color:C.c1,align:'center'});
+p.wrap('Yo, '+(d.nombre||c.name)+', declaro que después de la rectificación realizada por '+(b.name||'la óptica')+' VEO BIEN con el producto recibido y estoy conforme con el resultado.',W-30,9,1).slice(0,3).forEach((l,i)=>T(l,X+15,y+30+i*12,{size:9,bold:1}));
+y+=64+44;
+[['Firma del paciente','Veo bien · Conforme'],['Optómetra',d.optometra||''],['Asesor responsable','']].forEach((t,i)=>{const w=(W-40)/3,x=X+i*(w+20);p.line(x,y,x+w,y,'#555555',.7);T(t[0],x+w/2,y+11,{size:8,bold:1,align:'center'});if(t[1])T(pfit(t[1],w,7.5,0),x+w/2,y+21,{size:7.5,align:'center',color:GR})});
+y+=44;
+T([b.name,b.wa||b.tel&&('Tel. '+b.tel),b.addr].filter(Boolean).join('  ·  '),X+W/2,y,{size:7.5,color:GR,align:'center'});
+return entregarPdf(p.build(),'Rectificacion '+String(rt.n||0).padStart(6,'0')+' '+(d.nombre||c.name));
+}
+
 /* ---- Accesos rápidos de óptica: orden de laboratorio, aro propio y recibo ---- */
 function pickPac(kind,q){
-const T={orden:'Orden de laboratorio',aro:'Formato aro propio',recibo:'Recibo'}[kind];
+const T={orden:'Orden de laboratorio',aro:'Formato aro propio',recibo:'Recibo',rect:'Rectificación'}[kind];
 const last=c=>Math.max(0,...(c.fichas||[]).map(f=>f.t||0),...allTx().filter(x=>x.cust===c.id).map(x=>x.t||0));
 let L=optPac().filter(c=>kind==='recibo'?allTx().some(x=>x.cust===c.id&&(x.type==='sale'||x.type==='payment')):(c.fichas||[]).length);
 const qq=(q||'').toLowerCase();if(qq)L=L.filter(c=>c.name.toLowerCase().includes(qq));
@@ -2355,6 +2438,7 @@ setTimeout(()=>{const i=$('#pp_q');if(i){i.focus();i.setSelectionRange(i.value.l
 async function pacDocs(kind,cid){
 const c=S.contacts.find(c=>c.id===cid);
 try{
+if(kind==='rect'){if(c)rectEdit(c.id);return}
 if(kind==='aro'){const f=c&&(c.fichas||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];aroEdit(c&&f?c.id:null,f?f.id:null);return}
 if(!c)return;
 if(kind==='orden'){const f=(c.fichas||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];if(!f)return toast('Este paciente no tiene ficha');ordenEdit(c.id,f.id);return}
@@ -2362,7 +2446,7 @@ if(kind==='recibo'){const x=allTx().filter(x=>x.cust===c.id&&(x.type==='sale'||x
 }catch(e){console.error(e);toast('No se pudo generar el documento')}
 }
 Object.assign(A,{
-qorden(){pickPac('orden')},qaro(){pickPac('aro')},qrecibo(){pickPac('recibo')},
+qorden(){pickPac('orden')},qrect(){pickPac('rect')},rtpdf(el){rectEdit(el.dataset.v)},qaro(){pickPac('aro')},qrecibo(){pickPac('recibo')},
 ppq(el){pickPac(el.dataset.k,el.value)},
 ppgo(el){closeSheet();pacDocs(el.dataset.k,el.dataset.v)}
 });
