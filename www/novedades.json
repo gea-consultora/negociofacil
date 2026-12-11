@@ -1,11 +1,9 @@
 {
- "version": "2.10.1.0",
+ "version": "2.11.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Orden de laboratorio con el formato completo del taller: se marca solo lo que pide el examen",
-  "Nuevos accesos en Inicio: Orden lab., Aro propio y Recibo, para generarlos de cualquier paciente",
-  "Al guardar la ficha se genera sola la orden de laboratorio y, si es aro propio, también su formato",
-  "La ficha tiene campos nuevos: tipo de aro, medidas, tratamientos y línea fotocromática",
-  "Cumpleaños de pacientes: aviso en Inicio y notificación a las 8:00 a.m., con mensajes sugeridos para enviar por WhatsApp"
+  "Orden de laboratorio, formato de aro propio y recibo: ahora se abren para revisar y corregir los datos antes de generar el PDF",
+  "Dispositivos sin huella o rostro: los cambios importantes se confirman con la contraseña de la cuenta",
+  "Al guardar la ficha se abre la orden ya preparada, con lo que pidió el examen marcado"
  ]
 }

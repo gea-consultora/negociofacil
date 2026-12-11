@@ -167,7 +167,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.10.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.11.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -261,7 +261,7 @@ const r=await fetch('https://negociofacil.manolo-esau.workers.dev'+path,{method:
 let j={};try{j=await r.json()}catch(e){}
 if(r.status===401&&TOKEN){logout();throw new Error('Sesión vencida')}
 if(r.status===403&&TOKEN&&/Premium|desactivado/.test(j.error||'')&&path!=='/api/me'){logout();toast(j.error);throw new Error(j.error)}
-if(r.status===403&&j.error==='VERIF'){VT=null;throw new Error('Este cambio solo se puede hacer desde la app del teléfono del titular, con huella o rostro')}
+if(r.status===403&&j.error==='VERIF'){VT=null;throw new Error('Verifica tu identidad para hacer este cambio')}
 if(r.status===402&&j.error==='SUSCRIPCION'&&TOKEN){UI.gate=true;render();throw new Error('Suscripción vencida')}
 if(!r.ok)throw new Error(j.error||'Error del servidor');
 return j;
@@ -270,7 +270,7 @@ async function flush(k){
 if(busy[k]){save(k);return}
 busy[k]=true;
 try{if(PREM()&&['products','contacts','orders','tables'].includes(k))await mergeRemote(k);await api('/api/docs/'+k,{method:'PUT',body:JSON.stringify(ser(k))});if(SNAP[k]!==undefined)snap(k);writeFail=false}
-catch(e){writeFail=true;toast('No se pudo guardar: '+e.message);if(/solo se puede hacer desde la app/.test(e.message)){busy[k]=false;writeFail=false;try{await loadAll()}catch(x){}}}
+catch(e){writeFail=true;toast('No se pudo guardar: '+e.message);if(/Verifica tu identidad/.test(e.message)){busy[k]=false;writeFail=false;try{await loadAll()}catch(x){}}}
 busy[k]=false;refreshSync();
 }
 function listRef(k){return k==='products'?'products':k==='contacts'?'contacts':k==='orders'?'orders':'tables'}
@@ -584,7 +584,7 @@ save('products');
 if(tb){tb.order=[];save('tables')}
 if(UI.cart.orderId){const o=S.orders.find(o=>o.id===UI.cart.orderId);if(o)o.status='entregado';save('orders')}
 UI.cart={lines:[],cust:null,tableId:null,orderId:null};UI.ck=null;
-receiptSheet(x);reciboAuto(x);
+showRecibo(x);
 if(tb)UI.view='mesas';
 render();
 }
@@ -849,7 +849,7 @@ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">�
 <div class="row"><div class="sp"><label>Moneda</label><input id="s_cur" value="${esc(b.cur)}" maxlength="4"></div><div class="sp"><label>Código país</label><input id="s_cc" value="${esc(b.cc||'502')}"></div></div>
 ${has('optica')&&!PREM()?`<label>Sucursal de este teléfono</label><select id="s_branch">${BRANCHES.map(x=>`<option ${b.branch===x?'selected':''}>${x}</option>`).join('')}</select>`:''}
 <label>Mensaje al pie de los recibos</label><input id="s_foot" value="${esc(b.foot||'')}" placeholder="¡Gracias por su compra!">
-<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="s_autorc" ${b.autorc===false?'':'checked'} style="width:auto"> Generar el recibo en PDF automáticamente al vender o recibir un abono</label>
+<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="s_autorc" ${b.autorc===false?'':'checked'} style="width:auto"> Abrir el recibo listo para revisar y generar el PDF al vender o recibir un abono</label>
 <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="s_bdnotif" ${b.bdnotif===false?'':'checked'} style="width:auto"> Avisarme de los cumpleaños de mis pacientes</label>
 <label>Obsequio de cumpleaños (para los mensajes)</label><input id="s_bdreg" value="${esc(b.bdreg||'')}" placeholder="una limpieza y ajuste gratis de tus lentes">
 <div style="height:12px"></div><button class="btn" data-a="ssave">Guardar cambios</button></div>
@@ -1101,7 +1101,8 @@ const v=(k,d)=>esc(r[k]!==undefined?r[k]:(d||''));
 const desc=(x.lines||[]).map(l=>l.qty+' '+l.name).join(', ');
 const isP=x.type==='payment',balNow=balances()[x.cust]||0;
 const dTot=isP?x.total+balNow:x.total,dAb=isP?x.total:(x.method==='credit'?0:(x.paid!=null?x.paid:x.total)),dMeth=r.m||x.method;
-sheet(`<h2>Recibo</h2><div class="sub">Completa los datos y genera el PDF con el formato de tu negocio.</div>
+const chg=x.recv>x.total&&x.method==='cash'?`<div class="card" style="margin:6px 0;text-align:center">✅ Venta registrada · Cambio a entregar<div class="big pos">${money(x.recv-x.total)}</div></div>`:'';
+sheet(`<h2>Recibo</h2>${chg}<div class="sub">Revisa y corrige los datos si hace falta; luego genera el PDF con el formato de tu negocio.</div>
 <label>Recibí de</label><input id="rc_de" value="${v('de',c.name||'')}">
 <div class="row"><div class="sp"><label>Teléfono</label><input id="rc_tel" value="${v('tel',c.phone||'')}"></div><div class="sp"><label>Dirección</label><input id="rc_dir" value="${v('dir',c.addr||'')}"></div></div>
 <div class="row"><div class="sp"><label>Monto total</label><input id="rc_tot" inputmode="decimal" value="${v('tot',dTot)}"></div><div class="sp"><label>Abono (pagado ahora)</label><input id="rc_ab" inputmode="decimal" value="${v('ab',dAb)}"></div><div class="sp"><label>Saldo</label><input id="rc_sal" inputmode="decimal" value="${v('sal',Math.max(dTot-dAb,0))}"></div></div>
@@ -1117,24 +1118,9 @@ ${opt?`<div class="row"><div class="sp"><label>Marca de la armazón</label><inpu
 <label>Condiciones en que se recibe</label><input id="rc_cd" value="${v('cd')}">`:''}
 <div class="row"><div class="sp"><label>Nombre para factura</label><input id="rc_nf" value="${v('nf',c.name||'')}"></div><div class="sp"><label>NIT</label><input id="rc_nit" value="${v('nit',c.nit||'')}"></div></div>
 <label>Fecha prometida</label><input id="rc_fp" type="date" value="${v('fp')}">
-<div style="height:14px"></div><button class="btn" data-a="rcgo" data-v="${x.id}">Generar recibo en PDF</button>`);
+<div style="height:14px"></div><button class="btn" data-a="rcgo" data-v="${x.id}">Generar recibo en PDF</button><div style="height:8px"></div><div class="row"><button class="btn sec sp" data-a="rcpt" data-v="${x.id}">Comprobante / WhatsApp</button><button class="btn ghost sp" data-a="close">Cerrar</button></div>`);
 }
-// recibo automático: arma los datos del recibo con la venta (igual que el formulario) y genera el PDF
-function rcAuto(x){
-if(x.type==='payment'&&!x.rnum)x.rnum=nextN();
-if(!x.rc){
-const c=S.contacts.find(c=>c.id===x.cust)||{};
-const isP=x.type==='payment',balNow=balances()[x.cust]||0;
-const tot=isP?x.total+balNow:x.total,ab=isP?x.total:(x.method==='credit'?0:(x.paid!=null?x.paid:x.total));
-x.rc={sal:Math.max(tot-ab,0),ef:x.method==='cash'?String(ab):'',tj:x.method==='card'?String(ab):'',chq:'',bco:'',mm:'',mc:'',de:c.name||'',tel:c.phone||'',dir:c.addr||'',tot,ab,m:x.method,au:'',desc:(x.lines||[]).map(l=>l.qty+' '+l.name).join(', '),ma:'',mo:'',co:'',mt:'',dc:'',cd:'',nf:c.name||'',nit:c.nit||'',fp:''};
-}
-save(txKey(x));
-}
-function reciboAuto(x){
-if(S.biz&&S.biz.autorc===false)return;
-try{rcAuto(x)}catch(e){console.error(e);return}
-setTimeout(()=>{toast('Generando recibo…');pdfReciboFormato(x).catch(e=>{console.error(e);toast('No se pudo generar el recibo')})},300);
-}
+function showRecibo(x){if(S.biz&&S.biz.autorc===false)receiptSheet(x);else reciboForm(x.id)}
 function rcLeer(x){
 const g=i=>{const e=$('#'+i);return e?e.value.trim():''};
 if(x.type==='payment'&&!x.rnum){x.rnum=nextN()}
@@ -1318,13 +1304,56 @@ const c=S.contacts.find(c=>c.id===cid),f=c&&(c.fichas||[]).find(x=>x.id===fid);i
 sheet(`<h2>🧪 Orden de laboratorio lista</h2><div class="sub">Se armó con los datos de la ficha de ${esc(c.name)}: RX final, tipo de lente, material y tratamientos.</div>
 <div style="height:10px"></div><button class="btn" data-a="olpdf" data-v="${cid}" data-i="${fid}">Generar PDF para el laboratorio</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Ahora no</button>`);
 }
-function ordenLabHacer(cid,fid){
+function ordenLabHacer(cid,fid,next){ordenEdit(cid,fid,next)}
+/* ---- Editor de formatos antes de generar el PDF ---- */
+let ED=null;
+function edHtml(groups,v){
+const inp=f=>{const k=f[0],l=f[1],t=f[2]||'t',val=v[k];
+ if(t==='c')return`<label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px"><input type="checkbox" data-e="${k}" ${val?'checked':''} style="width:auto"> ${l}</label>`;
+ if(t==='a')return`<div class="sp" style="flex-basis:100%"><label>${l}</label><textarea data-e="${k}" rows="2">${esc(val||'')}</textarea></div>`;
+ return`<div class="sp"><label>${l}</label><input data-e="${k}" value="${esc(val==null?'':val)}"></div>`};
+return groups.map(g=>`<div class="card" style="margin:8px 0"><b>${g[0]}</b><div class="row" style="flex-wrap:wrap;gap:0 8px">${g[1].map(inp).join('')}</div></div>`).join('');
+}
+function edSheet(title,sub,groups,v,btn,cb){
+ED={groups,cb};
+sheet(`<h2>${title}</h2><div class="sub">${sub}</div>${edHtml(groups,v)}<div style="height:10px"></div><button class="btn" data-a="edgo">${btn}</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Cancelar</button>`);
+}
+function edCollect(){const o={};document.querySelectorAll('#sheet [data-e]').forEach(e=>{o[e.dataset.e]=e.type==='checkbox'?e.checked:e.value.trim()});return o}
+function ordenEdit(cid,fid,next){
 const c=S.contacts.find(c=>c.id===cid),f=c&&(c.fichas||[]).find(x=>x.id===fid);if(!f)return;
-if(!olListo(f.d)){toast('Falta la RX final y el tipo de lente o material');return}
-closeSheet();toast('Generando orden…');pdfOrdenLab(cid,fid).catch(e=>{console.error(e);toast('No se pudo generar la orden')});
+const v=Object.assign({atendio:(ME&&ME.name)||'',nombre:c.name},f.d,f.olo||{});
+const od=(a,b)=>[['rf_'+a+'_esf','Esfera '+b],['rf_'+a+'_cyl','Cilindro '+b],['rf_'+a+'_eje','Eje '+b],['prisma_'+a,'Prisma '+b],['dir_'+a,'Dir. '+b],['rf_'+a+'_add','Adición '+b]];
+const G=[
+['Datos del examen (RX final)',od('od','OD').concat(od('oi','OI'),[['dp','DP'],['dnp_od','DNP OD'],['dnp_oi','DNP OI'],['alt_od','Altura OD'],['alt_oi','Altura OI']])],
+['Material',[['mat_pol','Poly (policarbonato)','c'],['mat_cr','CR-39','c'],['mat_tl','Hi index / Thin & Lite','c'],['mat_vi','Vidrio','c']]],
+['Tipo de lente',[['tl_vs','Monofocal (VS)','c'],['tl_vsd','VS digital','c'],['tl_bif','Bifocal','c'],['tl_prog','Progresivo','c'],['bif_tipo','Bifocal: Flat-top / Invisible'],['prog_marca','Diseño (Active, Freedom, Primera…, Comfort, Physio)']]],
+['Tratamientos y color',[['ar_clear','AR Clear','c'],['ar_plus','AR Clear Plus','c'],['sp_luz','Luz azul','c'],['fo_gray','Fotocromático gray','c'],['fo_br','Fotocromático brown','c'],['fo_green','Fotocromático green','c'],['fo_linea','Línea fotocromática (Transition / Magic)'],['po_gray','Polarizado gray','c'],['po_br','Polarizado brown','c'],['tinte','Tinte / color']]],
+['Taller y aro',[['tr_arev','AR aplicado (EV)','c'],['tr_sold','Soldadura','c'],['tr_uv','UV / Antiscratch','c'],['tr_facet','Facetado','c'],['tr_endur','Endurecido','c'],['aro_metal','Aro metal','c'],['aro_carey','Aro carey','c'],['aro_aereo','Aro aéreo','c'],['aro_semi','Aro semi-aéreo','c'],['montaje','Montaje (Completo / Ranurado / 3 piezas)'],['m_h','Horizontal'],['m_v','Vertical'],['m_d','Diagonal'],['m_p','Puente']]],
+['Datos de la orden',[['nombre','Paciente'],['lab','Laboratorio'],['atendio','Atendió'],['optometra','Médico / optómetra'],['aro_propio','Aro propio del paciente','c'],['aro_desc','Descripción del aro propio'],['lab_obs','Observaciones e instrucciones especiales','a']]]
+];
+edSheet('🧪 Orden de laboratorio','Revisa y corrige lo que haga falta. Lo que marques aquí es lo que se resalta en el formato.',G,v,'Generar PDF',async o=>{
+ f.olo=o;save('contacts');closeSheet();toast('Generando orden…');
+ try{await pdfOrdenLab(cid,fid)}catch(e){console.error(e);toast('No se pudo generar la orden')}
+ if(next)setTimeout(next,600);
+});
+}
+function aroEdit(cid,fid,next){
+const c=cid?S.contacts.find(c=>c.id===cid):null,f=c&&fid?(c.fichas||[]).find(x=>x.id===fid):null,d=f?f.d:{};
+const v=Object.assign({nombre:d.nombre||(c&&c.name)||'',tel:d.tel||(c&&c.phone)||'',tienda:S.biz.branch||'',mail:(c&&c.email)||'',aro_desc:d.aro_desc||''},(f&&f.apo)||{});
+const G=[
+['Documento',[['fac','Factura No.'],['rec','Recibo No.'],['ot','Orden de trabajo No.'],['tienda','Tienda']]],
+['Paciente',[['nombre','Paciente'],['tel','Teléfono'],['mail','Mail']]],
+['Motivo',[['traspaso','Traspaso','c'],['muestra','Muestra','c'],['reparacion','Reparación','c'],['enderezado','Enderezado','c'],['otros','Otros']]],
+['Condiciones al recibir',[['aro_desc','Observaciones del aro','a'],['lente_obs','Observaciones del lente','a']]]
+];
+edSheet('🕶️ Formato aro propio','Revisa y corrige los datos antes de generar el PDF.',G,v,'Generar PDF',async o=>{
+ if(f){f.apo=o;save('contacts')}closeSheet();toast('Generando formato…');
+ try{await pdfAroPropio(c?c.id:null,f?f.id:null,o)}catch(e){console.error(e);toast('No se pudo generar el formato')}
+ if(next)setTimeout(next,600);
+});
 }
 async function pdfOrdenLab(cid,fid){
-const c=S.contacts.find(c=>c.id===cid),f=(c.fichas||[]).find(x=>x.id===fid),d=f.d,b=S.biz;
+const c=S.contacts.find(c=>c.id===cid),f=(c.fichas||[]).find(x=>x.id===fid),d=Object.assign({},f.d,f.olo||{}),b=S.biz;
 if(!f.ol){b.ol=(b.ol||0)+1;f.ol=b.ol;save('biz')}
 f.olt=Date.now();save('contacts');
 const C=brandColors(),logo=await jpegFromDataUrl(b.logo);
@@ -1443,8 +1472,9 @@ return entregarPdf(p.build(),'Orden laboratorio '+String(f.ol).padStart(6,'0')+'
 }
 
 /* ---- Formato Aro Propio (recepción de aro/lente del paciente) ---- */
-async function pdfAroPropio(cid,fid){
-const c=cid?S.contacts.find(c=>c.id===cid):null,f=c&&fid?(c.fichas||[]).find(x=>x.id===fid):null,d=f?f.d:{},b=S.biz;
+async function pdfAroPropio(cid,fid,ov){
+const c=cid?S.contacts.find(c=>c.id===cid):null,f=c&&fid?(c.fichas||[]).find(x=>x.id===fid):null,b=S.biz;
+ov=ov||(f&&f.apo)||{};const d=Object.assign({},f?f.d:{},ov.nombre!=null?{nombre:ov.nombre}:{},ov.tel!=null?{tel:ov.tel}:{},ov.aro_desc!=null?{aro_desc:ov.aro_desc}:{});
 if(f&&!f.ap){b.ap=(b.ap||0)+1;f.ap=b.ap;save('biz');save('contacts')}
 else if(!f){b.ap=(b.ap||0)+1;save('biz')}
 const nro=f?f.ap:b.ap;
@@ -1462,11 +1492,11 @@ y+=82;
 const F=(x,yy,w,lab,val)=>{const L=lab+':',lw=pdfW(L,9,0)+4;p.text(L,x,yy,{size:9,color:C.c1});p.text(pfit(String(val||''),w-lw-4,9.5,1),x+lw,yy-1,{size:9.5,bold:1,color:INK});p.line(x+lw-2,yy+2.5,x+w,yy+2.5,'#8a96a3',.6)};
 const CK=(x,yy,lab,on)=>{p.text(lab,x,yy,{size:9,color:C.c1});const w=pdfW(lab,9,0)+5;p.box(x+w,yy-9,11,11,C.c1,.8);if(on){p.line(x+w+2,yy-7,x+w+9,yy,INK,1.1);p.line(x+w+9,yy-7,x+w+2,yy,INK,1.1)}return w+18};
 const hw=W/2;
-F(X,y,hw-10,'Factura No.','');F(X+hw,y,hw,'Orden de trabajo No.','');y+=22;
-F(X,y,hw-10,'Recibo No.','');F(X+hw,y,hw,'Tienda',b.branch||'');y+=22;
+F(X,y,hw-10,'Factura No.',ov.fac||'');F(X+hw,y,hw,'Orden de trabajo No.',ov.ot||'');y+=22;
+F(X,y,hw-10,'Recibo No.',ov.rec||'');F(X+hw,y,hw,'Tienda',ov.tienda!=null?ov.tienda:(b.branch||''));y+=22;
 F(X,y,W*0.68,'Paciente',d.nombre||(c&&c.name)||'');F(X+W*0.7,y,W*0.3,'Tel.',d.tel||(c&&c.phone)||'');y+=22;
-F(X,y,W*0.5,'Mail',(c&&c.email)||'');{let x=X+W*0.55;x+=CK(x,y,'Traspaso',false);CK(x,y,'Muestra',false)}y+=22;
-{let x=X;x+=CK(x,y,'Reparación',false)+8;x+=CK(x,y,'Enderezado',false)+8;F(x,y,X+W-x,'Otros','')}y+=22;
+F(X,y,W*0.5,'Mail',ov.mail!=null?ov.mail:((c&&c.email)||''));{let x=X+W*0.55;x+=CK(x,y,'Traspaso',!!ov.traspaso);CK(x,y,'Muestra',!!ov.muestra)}y+=22;
+{let x=X;x+=CK(x,y,'Reparación',!!ov.reparacion)+8;x+=CK(x,y,'Enderezado',!!ov.enderezado)+8;F(x,y,X+W-x,'Otros',ov.otros||'')}y+=22;
 p.text('Condiciones del ARO y del LENTE al momento de la recepción',X+W/2,y+4,{size:10.5,bold:1,color:C.c1,align:'center'});y+=12;
 const y0=y,bh=432;p.rrect(X,y0,W,bh,8,{stroke:C.c1,w:1});
 p.text('Observaciones del Aro:',X+8,y0+16,{size:9.5,color:C.c1});
@@ -1481,7 +1511,7 @@ p.text('Nota: marca sobre el dibujo (y por escrito) las condiciones del aro y de
 {const ty=dy+190;p.line(mid-150,ty+14,mid+60,ty+30,G,1.3);p.line(mid-150,ty+14,mid-180,ty-18,G,1.3);p.rrect(mid+60,ty-2,9,34,3,{stroke:G,w:1.2});p.line(mid+64,ty+4,mid+64,ty+26,G,.8)}
 const ly=dy+246;p.line(X,ly,X+W,ly,C.c1,.9);
 p.text('Observaciones del lente:',X+8,ly+18,{size:9.5,color:C.c1});
-for(let i=0;i<3;i++)p.line(X,ly+40+i*22,X+W,ly+40+i*22,'#9aa5b1',.6);
+{const ol=p.wrap(String(ov.lente_obs||''),W-20,9.5,1);for(let i=0;i<3;i++){p.text(ol[i]||'',X+10,ly+36+i*22,{size:9.5,bold:1});p.line(X,ly+40+i*22,X+W,ly+40+i*22,'#9aa5b1',.6)}}
 y=y0+bh+14;
 const tw=W/2-8;
 p.text('RIESGOS:',X,y+8,{size:6.8,bold:1});p.wrap('Producto recibido para reparación, enderezado, colocación de tornillos, etc.; tanto lentes como aros corren riesgo de daños al momento de la reparación, por lo que el cliente acepta este riesgo.',tw-34,6.8,0).forEach((l,i)=>p.text(l,X+34,y+8+i*8.5,{size:6.8}));
@@ -1828,7 +1858,7 @@ abm(el){UI.abm=el.dataset.v;document.querySelectorAll('#abm button').forEach(b=>
 abonosave(el){
 const a=num($('#f_amt').value);if(a<=0)return toast('Escribe el monto');
 const x={id:uid(),t:Date.now(),type:'payment',n:nextN(),method:UI.abm,cust:el.dataset.v,total:a};
-addTx(x);render();receiptSheet(x);reciboAuto(x);
+addTx(x);render();showRecibo(x);
 },
 gasto(){gastoSheet()},
 gm(el){UI.gm=el.dataset.v;el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))},
@@ -1953,7 +1983,7 @@ save('contacts');UI.otab='cita';closeSheet();go('opt');toast('Cita guardada');
 cistat(el){const c=S.contacts.find(c=>c.id===el.dataset.v),ci=c.citas.find(x=>x.id===el.dataset.i);ci.st=el.dataset.s;save('contacts');render()},
 exedit(el){exForm(el.dataset.v,el.dataset.i)},
 expdf(el){toast('Generando PDF…');pdfReceta(el.dataset.v,el.dataset.i).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
-appdf(el){toast('Generando formato…');const c=S.contacts.find(c=>c.id===el.dataset.v),fl=c&&(c.fichas||[]).slice().sort((a,b)=>b.t-a.t)[0];pdfAroPropio(c?c.id:null,el.dataset.i||(fl&&fl.id)||null).catch(e=>{console.error(e);toast('No se pudo generar')})},
+appdf(el){const c=S.contacts.find(c=>c.id===el.dataset.v),fl=c&&(c.fichas||[]).slice().sort((a,b)=>b.t-a.t)[0];aroEdit(c?c.id:null,el.dataset.i||(fl&&fl.id)||null)},
 hcpdf(el){toast('Generando PDF…');pdfHistoria(el.dataset.v).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 blancopdf(){pdfFicha(null,null).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 rcform(el){reciboForm(el.dataset.v)},
@@ -2003,14 +2033,15 @@ if(el.dataset.pdf==='1'){
  else{toast('Generando PDF…');await pdfFicha(c.id,f.id)}
 }
 // la orden de laboratorio se genera sola con los datos de la ficha
-if(listo){toast('Ficha guardada · generando orden de laboratorio…');await pdfOrdenLab(c.id,f.id)}
-if(d.aro_propio){toast('Generando formato de aro propio…');await pdfAroPropio(c.id,f.id)}
+if(listo){toast('Ficha guardada · revisa la orden de laboratorio');ordenEdit(c.id,f.id,d.aro_propio?()=>aroEdit(c.id,f.id):null)}
+else if(d.aro_propio&&el.dataset.pdf!=='2'){toast('Ficha guardada · revisa el formato de aro propio');aroEdit(c.id,f.id)}
 else if(el.dataset.pdf==='2')toast('Para la orden de laboratorio falta: '+faltaOL().join(' y '));
 else if(el.dataset.pdf!=='1')toast('Ficha guardada');
 }catch(e){console.error(e);toast('No se pudo generar el documento')}
 })();
 },
 olpdf(el){ordenLabHacer(el.dataset.v,el.dataset.i)},
+async edgo(){if(ED&&ED.cb)await ED.cb(edCollect())},
 lprice(el){const l=lines()[+el.dataset.v];sheet(`<h2>Precio de ${esc(l.name)}</h2><label>Precio por unidad</label><input id="lp_v" inputmode="decimal" value="${esc(l.price)}"><div style="height:14px"></div><button class="btn" data-a="lpricesave" data-v="${el.dataset.v}">Cambiar precio</button>`)},
 lpricesave(el){const l=lines()[+el.dataset.v],v=num($('#lp_v').value);if(v<0)return toast('Precio no válido');l.price=v;l.fixed=true;saveCart();cartSheet();render()},
 mvedit(el){
@@ -2315,10 +2346,10 @@ setTimeout(()=>{const i=$('#pp_q');if(i){i.focus();i.setSelectionRange(i.value.l
 async function pacDocs(kind,cid){
 const c=S.contacts.find(c=>c.id===cid);
 try{
-if(kind==='aro'){const f=c&&(c.fichas||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];toast('Generando formato…');await pdfAroPropio(c&&f?c.id:null,f?f.id:null);return}
+if(kind==='aro'){const f=c&&(c.fichas||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];aroEdit(c&&f?c.id:null,f?f.id:null);return}
 if(!c)return;
-if(kind==='orden'){const f=(c.fichas||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];if(!f)return toast('Este paciente no tiene ficha');if(!olListo(f.d))return toast('A la ficha le falta la RX final y el tipo de lente o material');toast('Generando orden…');await pdfOrdenLab(c.id,f.id);return}
-if(kind==='recibo'){const x=allTx().filter(x=>x.cust===c.id&&(x.type==='sale'||x.type==='payment')).sort((a,b)=>b.t-a.t)[0];if(!x)return toast('Este paciente no tiene ventas');rcAuto(x);toast('Generando recibo…');await pdfReciboFormato(x)}
+if(kind==='orden'){const f=(c.fichas||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0))[0];if(!f)return toast('Este paciente no tiene ficha');ordenEdit(c.id,f.id);return}
+if(kind==='recibo'){const x=allTx().filter(x=>x.cust===c.id&&(x.type==='sale'||x.type==='payment')).sort((a,b)=>b.t-a.t)[0];if(!x)return toast('Este paciente no tiene ventas');reciboForm(x.id)}
 }catch(e){console.error(e);toast('No se pudo generar el documento')}
 }
 Object.assign(A,{
@@ -2372,9 +2403,8 @@ S=emptyState();UI.loaded=false;UI.auth=false;render();await loadAll();
 // verificación para cambios importantes: devuelve true si se puede continuar
 async function seguro(motivo){
 if(VT&&VT.exp>Date.now()+5000)return true;
-if(!NATIVE)return true;
-const tipo=DEV.rostro?'rostro':DEV.huella?'huella':'';
-if(!tipo)return true;
+const tipo=NATIVE?(DEV.rostro?'rostro':DEV.huella?'huella':''):'';
+if(!tipo)return await seguroPw(motivo);
 try{
 const rasgos=await confirmarDisp(tipo,motivo||'Confirma este cambio');
 const f=await firmarReto(tipo,DEV[tipo].id,true);
@@ -2382,6 +2412,16 @@ const j=await api('/api/disp/verificar',{method:'POST',body:JSON.stringify({id:D
 VT={t:j.vtoken,exp:j.exp};return true;
 }catch(e){toast(e.message);return false}
 }
+// sin huella ni rostro (o en computadora): confirma con la contraseña de la cuenta
+function seguroPw(motivo){
+return new Promise(ok=>{
+let done=false;const fin=v=>{if(!done){done=true;ok(v)}};SEGPW=fin;
+sheet(`<h2>🔐 Confirma con tu contraseña</h2><p class="sub">${esc(motivo||'Este cambio es importante')}. Escribe la contraseña de tu cuenta para continuar.</p><input id="vp_pw" type="password" autocomplete="current-password"><div style="height:12px"></div><div class="row"><button class="btn ghost sp" data-a="vpno">Cancelar</button><button class="btn sp" data-a="vpgo">Confirmar</button></div>`);
+setTimeout(()=>{const i=$('#vp_pw');i&&i.focus()},100);
+const ov=$('#ov');const obs=new MutationObserver(()=>{if(!ov.classList.contains('on')){obs.disconnect();fin(false)}});obs.observe(ov,{attributes:true,attributeFilter:['class']});
+});
+}
+let SEGPW=null;
 async function activarDisp(tipo,pw){
 try{
 if(!pw)return toast('Escribe tu contraseña');
@@ -2407,17 +2447,19 @@ function offerSeg(){
 if(!NATIVE||DEV.huella||DEV.rostro||!ME||(ME.premium&&!ME.premium.on&&ME.role==='owner'&&!ME.admin))return;
 let no='';try{no=localStorage.getItem('nf_devno')||''}catch(e){}if(no)return;
 try{localStorage.setItem('nf_devno','1')}catch(e){}
-setTimeout(()=>sheet(`<h2>🔐 Entra más rápido y protege tu cuenta</h2><p class="sub">Activa tu huella o tu rostro para entrar sin escribir tu contraseña y para confirmar cambios importantes. Puedes hacerlo después en Mi cuenta.</p><button class="btn" data-a="devon" data-v="huella">👆 Activar huella</button><div style="height:8px"></div><button class="btn sec" data-a="devon" data-v="rostro">🙂 Registrar mi rostro</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Ahora no</button>`),1500);
+setTimeout(async()=>{try{const c=await BIO().checkBiometry();if(!c||!c.isAvailable)return}catch(e){return}sheet(`<h2>🔐 Entra más rápido y protege tu cuenta</h2><p class="sub">Activa tu huella o tu rostro para entrar sin escribir tu contraseña y para confirmar cambios importantes. Puedes hacerlo después en Mi cuenta.</p><button class="btn" data-a="devon" data-v="huella">👆 Activar huella</button><div style="height:8px"></div><button class="btn sec" data-a="devon" data-v="rostro">🙂 Registrar mi rostro</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Ahora no</button>`)},1500);
 }
 function segCard(){
 const n=(t)=>DEV[t]?`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div class="sp"><b>${t==='huella'?'Huella digital':'Rostro'}</b><div class="sub">Activado en este teléfono</div></div><button class="btn sm ghost" data-a="devoff" data-v="${t}">Quitar</button></div>`:`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><div class="sp"><b>${t==='huella'?'Huella digital':'Rostro'}</b><div class="sub">${t==='huella'?'Entra con tu huella':'Entra con la cámara (con prueba de vida)'}</div></div><button class="btn sm sec" data-a="devon" data-v="${t}">Activar</button></div>`;
-return`<div class="card"><b>🔐 Seguridad</b>${NATIVE?n('huella')+n('rostro')+'<div class="sub" style="margin-top:6px">Con huella o rostro activado, esta app te pide verificarte antes de cambios importantes: cambiar contraseña, eliminar datos o usuarios, el panel administrativo, anular ventas y cerrar caja.</div>':'<div class="sub" style="margin-top:6px">La huella y el rostro están disponibles en la app instalada en el teléfono.</div>'}<div style="height:8px"></div><button class="btn sec" data-a="pwsheet">Cambiar contraseña</button></div>`;
+return`<div class="card"><b>🔐 Seguridad</b>${NATIVE?n('huella')+n('rostro')+'<div class="sub" style="margin-top:6px">Con huella o rostro activado, esta app te pide verificarte antes de cambios importantes: cambiar contraseña, eliminar datos o usuarios, el panel administrativo, anular ventas y cerrar caja.</div>':'<div class="sub" style="margin-top:6px">La huella y el rostro están disponibles en la app instalada en el teléfono. Sin ellos, los cambios importantes se confirman con tu contraseña.</div>'}<div style="height:8px"></div><button class="btn sec" data-a="pwsheet">Cambiar contraseña</button></div>`;
 }
 function authDevBtns(){
 if(!NATIVE||(!DEV.huella&&!DEV.rostro))return '';
 return`<div class="card" style="margin-top:0"><div class="sub" style="margin-bottom:6px">Entrar rápido${DEV.huella&&DEV.huella.email?' · '+esc(DEV.huella.email):DEV.rostro&&DEV.rostro.email?' · '+esc(DEV.rostro.email):''}</div><div class="row">${DEV.huella?'<button class="btn sp" data-a="devlogin" data-v="huella">👆 Huella</button>':''}${DEV.rostro?'<button class="btn sp" data-a="devlogin" data-v="rostro">🙂 Rostro</button>':''}</div></div>`;
 }
 Object.assign(A,{
+vpno(){closeSheet()},
+async vpgo(){const pw=($('#vp_pw')||{}).value;if(!pw)return toast('Escribe tu contraseña');try{const j=await api('/api/disp/verificar-pw',{method:'POST',body:JSON.stringify({password:pw})});VT={t:j.vtoken,exp:j.exp};const f=SEGPW;SEGPW=null;if(f)f(true);closeSheet()}catch(e){toast(e.message)}},
 devon(el){pwSheet(el.dataset.v)},
 devgo(el){activarDisp(el.dataset.v,($('#pw_a')||{}).value)},
 devlogin(el){entrarConDisp(el.dataset.v)},
