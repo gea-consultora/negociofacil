@@ -167,7 +167,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.7.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.7.2.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -268,7 +268,7 @@ async function flush(k){
 if(busy[k]){save(k);return}
 busy[k]=true;
 try{if(PREM()&&['products','contacts','orders','tables'].includes(k))await mergeRemote(k);await api('/api/docs/'+k,{method:'PUT',body:JSON.stringify(ser(k))});if(SNAP[k]!==undefined)snap(k);writeFail=false}
-catch(e){writeFail=true;toast('No se pudo guardar: '+e.message)}
+catch(e){writeFail=true;toast('No se pudo guardar: '+e.message);if(/solo se puede hacer desde la app/.test(e.message)){busy[k]=false;writeFail=false;try{await loadAll()}catch(x){}}}
 busy[k]=false;refreshSync();
 }
 function listRef(k){return k==='products'?'products':k==='contacts'?'contacts':k==='orders'?'orders':'tables'}
