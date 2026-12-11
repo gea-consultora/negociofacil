@@ -844,6 +844,7 @@ ${segCard()}
 function masItems(){
 const it=[['cuenta','👤','Mi cuenta','Suscripción, tiempo restante y soporte'],['vdia','🧾','Ventas del día','Por efectivo, POS y en línea, con detalle y total'],['catl','📖','Catálogo de ventas','Monturas y accesorios para mostrar al paciente'],['emp','🏢','Empresas asociadas','Convenios y jornadas: examinados, compras y saldos'],['cat','📑','Registro de inventario','Lista de artículos y precios, con formato PDF'],...(isMulti()?[['invg','🌐','Inventario global','Existencias de todas las sucursales y solicitud de traslados'],['trf','🚚','Traslados','Solicitudes enviadas y recibidas']]:[]),['mov','🧾','Movimientos','Ventas, gastos, compras y abonos'],['caja','💵','Caja','Abrir y cerrar turno']];if(!(isStaff()&&ME.role!=='admin'))it.push(['rep','📊','Reportes','Ventas, utilidad y más vendidos']);
 if(has('optica')){it.unshift(['opt','👓','Clínica óptica','Pacientes, citas y controles']);it.unshift(['hc','🗂️','Historial clínico','Ficha de examen visual (2 caras) y PDF']);}
+if(!NATIVE&&!PWA_STANDALONE&&/^https?:/.test(location.protocol))it.push(['instalar','⬇️','Instalar como programa','Icono en el escritorio; se abre en su propia ventana']);
 if(has('optica'))it.push(['bday','🎂','Cumpleaños','Pacientes que cumplen años y mensajes para felicitarlos']);
 if(has('mesas'))it.push(['mesas','🪑','Mesas y comandas','Órdenes por mesa']);
 if(has('pedidos'))it.push(['pedidos','📋','Pedidos','Domicilios, preventas y encargos']);
@@ -1824,7 +1825,7 @@ const pw=$('#rc_pw').value;if(!pw)return toast('Escriba su contraseña');
 try{const j=await api('/api/recovery/new',{method:'POST',body:JSON.stringify({password:pw})});recoverySheet(j.recovery,'Su nuevo código de recuperación')}catch(e){toast(e.message)}
 },
 recok(){try{localStorage.setItem('nf_rec_'+EMAIL,'1')}catch(e){}closeSheet();render()},
-go(el){if(el.dataset.v==='salir'){if(confirm('¿Cerrar sesión?'))logout();return}
+go(el){if(el.dataset.v==='instalar')return pwaInstall();if(el.dataset.v==='salir'){if(confirm('¿Cerrar sesión?'))logout();return}
 if(el.dataset.v==='equipo'){go('equipo');loadTeam();return}
 if(el.dataset.v==='admin'){seguro('Abrir el panel administrativo').then(ok=>{if(ok){go('admin');loadAdmin()}});return}
 if(UI.view==='pos'&&el.dataset.v!=='pos'&&UI.cart.tableId&&el.dataset.v!=='mesas')UI.cart.tableId=null;go(el.dataset.v)},
@@ -2772,6 +2773,24 @@ catprodsave(el){const cp=cpGet(),name=$('#cp_name').value.trim();if(!name)return
  if(id)Object.assign(cp.prods.find(p=>p.id===id),o);else cp.prods.push(Object.assign({id:uid()},o));save('catpers');closeSheet();render()},
 catproddel(el){if(!confirm('¿Eliminar este producto?'))return;const cp=cpGet();cp.prods=cp.prods.filter(p=>p.id!==el.dataset.v);save('catpers');closeSheet();UI.csec=null;render()}
 });
+
+
+/* ===== Instalar como programa (PWA) ===== */
+const PWA_STANDALONE=!!(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches)||navigator.standalone);
+let PWA_EVT=null;
+(function(){if(!/^https?:/.test(location.protocol)||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return;
+ const add=(t,a)=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);document.head.appendChild(e)};
+ add('link',{rel:'manifest',href:'/manifest.webmanifest'});add('meta',{name:'theme-color',content:'#0f6b4f'});add('link',{rel:'apple-touch-icon',href:'/icon-192.png'});add('meta',{name:'mobile-web-app-capable',content:'yes'});
+ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA_EVT=e});
+ window.addEventListener('appinstalled',()=>{PWA_EVT=null;try{toast('✅ Instalada: busca el icono de NegocioFácil en tu escritorio')}catch(_){}});
+})();
+async function pwaInstall(){
+ if(PWA_EVT){PWA_EVT.prompt();try{await PWA_EVT.userChoice}catch(_){}PWA_EVT=null;return}
+ sheet(`<h2>⬇️ Instalar como programa</h2><div class="sub">Así NegocioFácil tendrá su propio icono y se abrirá en su propia ventana, como un programa instalado.</div>
+ <div class="card" style="margin:10px 0"><b>Chrome o Edge (computadora)</b><div class="sub">Busca el icono de instalar ⊕ al final de la barra de direcciones y pulsa <b>Instalar</b>. Si no aparece: menú ⋮ → <b>Guardar y compartir</b> → <b>Instalar NegocioFácil</b> (en Edge: menú ··· → Aplicaciones → Instalar este sitio como aplicación).</div></div>
+ <div class="card" style="margin:10px 0"><b>Safari (Mac) o iPhone</b><div class="sub">Botón Compartir → <b>Añadir al Dock</b> / <b>Añadir a pantalla de inicio</b>.</div></div>
+ <div class="sub">Después puedes anclarla a la barra de tareas. Para el celular Android descarga la app (APK).</div><div style="height:10px"></div><button class="btn" data-a="close">Entendido</button>`)}
 
 /* ===== Cumpleaños de pacientes ===== */
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
