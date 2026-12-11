@@ -7,6 +7,7 @@
   "Traslados: solicitar, enviar, recibir y formato de traslado en PDF",
   "Registro de inventario: lista de artículos y precios con descuentos calculados y formato PDF profesional (en blanco para quien no tiene datos)",
   "Empresas asociadas: registro de empresas para jornadas; en cada formato indica si el paciente es de empresa afiliada y ve examinados, compras y saldos con reporte PDF",
-  "Catálogo de ventas: más de 580 páginas de monturas y accesorios con buscador por modelo, modo presentación para el paciente, precios y productos propios con foto"
+  "Catálogo de ventas: más de 580 páginas de monturas y accesorios con buscador por modelo, modo presentación para el paciente, precios y productos propios con foto",
+  "PDF con nuevo estilo: franja de encabezado con tu logo, barras y marcos redondeados; ahora puedes subir tu logo en PNG sin fondo"
  ]
 }

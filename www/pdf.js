@@ -78,7 +78,12 @@ class Pdf{
     obj(2,'<< /Type /Pages /Count '+np+' /Kids ['+this.pages.map((_,i)=>(pgBase+i*2)+' 0 R').join(' ')+'] >>');
     obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
     obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-    this.imgs.forEach((im,i)=>obj(imgBase+i,['<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+im.bytes.length+' >>\nstream\n',im.bytes,'\nendstream']));
+    const smBase=pgBase+np*2;let smN=0;const smId=[];
+    this.imgs.forEach((im,i)=>{if(im.alpha){smId[i]=smBase+smN++}});
+    this.imgs.forEach((im,i)=>{
+      const f=im.flate!==undefined?(im.flate?' /Filter /FlateDecode':''):' /Filter /DCTDecode';
+      obj(imgBase+i,['<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8'+f+(smId[i]?' /SMask '+smId[i]+' 0 R':'')+' /Length '+im.bytes.length+' >>\nstream\n',im.bytes,'\nendstream']);
+    });
     const xo=this.imgs.map((_,i)=>'/Im'+i+' '+(imgBase+i)+' 0 R').join(' ');
     this.pages.forEach((ops,i)=>{
       const pid=pgBase+i*2,cid=pid+1;
@@ -86,7 +91,8 @@ class Pdf{
       const st=raw(ops.join('\n'));
       obj(cid,['<< /Length '+st.length+' >>\nstream\n',st,'\nendstream']);
     });
-    const total=pgBase+np*2,xr=len;
+    this.imgs.forEach((im,i)=>{if(smId[i])obj(smId[i],['<< /Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceGray /BitsPerComponent 8'+(im.alphaFlate?' /Filter /FlateDecode':'')+' /Length '+im.alpha.length+' >>\nstream\n',im.alpha,'\nendstream'])});
+    const total=pgBase+np*2+smN,xr=len;
     let x='xref\n0 '+total+'\n0000000000 65535 f \n';
     for(let n=1;n<total;n++)x+=String(offs[n]).padStart(10,'0')+' 00000 n \n';
     push(raw(x+'trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF'));
@@ -94,11 +100,26 @@ class Pdf{
     return out;
   }
 }
+/* PNG con transparencia -> RGB + máscara alfa (Flate si el navegador lo permite) */
+async function zlibBytes(u8){
+  if(typeof CompressionStream==='undefined')return null;
+  try{const cs=new CompressionStream('deflate'),w=cs.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(cs.readable).arrayBuffer())}catch(e){return null}
+}
+async function pngImg(im){
+  const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,w,h).data,n=w*h,rgb=new Uint8Array(n*3),al=new Uint8Array(n);let tr=false;
+  for(let i=0;i<n;i++){const a=d[i*4+3];al[i]=a;if(a<255)tr=true;
+    // sobre fondo blanco donde es transparente, para que los bordes no salgan negros
+    rgb[i*3]=a?d[i*4]:255;rgb[i*3+1]=a?d[i*4+1]:255;rgb[i*3+2]=a?d[i*4+2]:255}
+  const zr=await zlibBytes(rgb),za=tr?await zlibBytes(al):null;
+  return{w,h,flate:!!zr,bytes:zr||rgb,alpha:tr?(za||al):null,alphaFlate:!!za};
+}
 /* dataURL JPEG -> {bytes,w,h} */
 function jpegFromDataUrl(u){
   return new Promise((ok,mal)=>{
     if(!u)return ok(null);
     const im=new Image();im.onload=()=>{
+      if(/^data:image\/(png|webp|gif|svg)/.test(u)){pngImg(im).then(ok).catch(()=>ok(null));return}
       const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
       ok({bytes:a,w:im.naturalWidth,h:im.naturalHeight});
     };im.onerror=()=>ok(null);im.src=u;

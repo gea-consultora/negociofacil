@@ -871,7 +871,7 @@ ${has('optica')&&!PREM()?`<label>Sucursal de este teléfono</label><select id="s
 <div style="height:12px"></div><button class="btn" data-a="ssave">Guardar cambios</button></div>
 <div class="card"><b>Identidad del negocio</b><p class="sub">Su logo y colores aparecen en la app y en todos los documentos (recibos, recetas, historia clínica).</p>
 <div class="row" style="align-items:center">${b.logo?`<img src="${b.logo}" alt="" style="width:64px;height:64px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff">`:'<div style="width:64px;height:64px;border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px">🖼️</div>'}
-<div class="sp"><label style="margin-top:0">Logo o emblema</label><input id="id_logo" type="file" accept="image/*"></div></div>
+<div class="sp"><label style="margin-top:0">Logo o emblema (mejor PNG sin fondo)</label><input id="id_logo" type="file" accept="image/*"></div></div>
 ${b.logo?`<div style="height:6px"></div><button class="btn sm ghost" data-a="logoclear">Quitar logo</button>`:''}
 <div class="row"><div class="sp"><label>Color principal</label><input id="id_c1" type="color" data-i="bc1" value="${brandColors().c1}" style="height:44px;padding:2px"></div><div class="sp"><label>Color de apoyo</label><input id="id_c2" type="color" data-i="bc2" value="${brandColors().acc||mixc(brandColors().c1,'#ffffff',.5)}" style="height:44px;padding:2px"></div></div>
 <div class="row" style="margin-top:8px">${b.logo?`<button class="btn sm sec" data-a="brandlogo">Tomar colores del logo</button>`:''}<button class="btn sm ghost" data-a="brandreset">Colores originales</button></div>
@@ -1013,9 +1013,9 @@ if(dark){while(lumc(p)<.25&&n++<10)p=mixc(p,'#ffffff',.2)}else{while(lumc(p)>.3&
 r.setProperty('--pri',p);r.setProperty('--pri2',dark?mixc(p,'#000000',.75):mixc(p,'#ffffff',.88));
 const m=document.querySelector('meta[name=theme-color]');if(m)m.content=p;
 }
-function logoFromFile(f){return new Promise((ok,mal)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const m=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.88))};im.onerror=()=>mal(new Error('No se pudo leer la imagen'));im.src=u})}
+function logoFromFile(f){return new Promise((ok,mal)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const m=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);const g=c.getContext('2d');const png=/png|webp|gif|svg/.test(f.type||'');if(!png){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);let out=png?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.88);if(png&&out.length>330000){const k=.65,c2=document.createElement('canvas');c2.width=Math.round(c.width*k);c2.height=Math.round(c.height*k);c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);out=c2.toDataURL('image/png')}ok(out)};im.onerror=()=>mal(new Error('No se pudo leer la imagen'));im.src=u})}
 function colorsFromLogo(u){return new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d');g.drawImage(im,0,0,48,48);const d=g.getImageData(0,0,48,48).data,B={};
-for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2];if(r>225&&gg>225&&b>225)continue;if(Math.max(r,gg,b)-Math.min(r,gg,b)<28)continue;const k=(r>>5)+','+(gg>>5)+','+(b>>5),e=B[k]||(B[k]={n:0,r:0,g:0,b:0});e.n++;e.r+=r;e.g+=gg;e.b+=b}
+for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const r=d[i],gg=d[i+1],b=d[i+2];if(r>225&&gg>225&&b>225)continue;if(Math.max(r,gg,b)-Math.min(r,gg,b)<28)continue;const k=(r>>5)+','+(gg>>5)+','+(b>>5),e=B[k]||(B[k]={n:0,r:0,g:0,b:0});e.n++;e.r+=r;e.g+=gg;e.b+=b}
 const L=Object.values(B).sort((a,b)=>b.n-a.n).map(e=>'#'+hx(e.r/e.n)+hx(e.g/e.n)+hx(e.b/e.n));
 if(!L.length)return ok(null);
 const far=(a,b)=>{const A=hexRgb(a),B2=hexRgb(b);return Math.hypot(A[0]-B2[0],A[1]-B2[1],A[2]-B2[2])>.35};
@@ -1154,6 +1154,20 @@ if(x.type==='payment'&&!x.rnum){x.rnum=nextN()}
 x.rc={sal:g('rc_sal')===''?null:num(g('rc_sal')),ef:g('rc_ef'),tj:g('rc_tj'),chq:g('rc_chq'),bco:g('rc_bco'),mm:g('rc_mm'),mc:g('rc_mc'),de:g('rc_de'),tel:g('rc_tel'),dir:g('rc_dir'),tot:num(g('rc_tot')),ab:num(g('rc_ab')),m:g('rc_m'),au:g('rc_au'),desc:g('rc_desc'),ma:g('rc_ma'),mo:g('rc_mo'),co:g('rc_co'),mt:g('rc_mt'),dc:g('rc_dc'),cd:g('rc_cd'),nf:g('rc_nf'),nit:g('rc_nit'),fp:g('rc_fp')};
 save(txKey(x));
 }
+
+/* ===== Estilo "Deluxe": franja de encabezado, barras y marcos redondeados ===== */
+function dlxHead(p,b,C,logo,title,right){
+ const W=p.W;p.rect(0,0,W,70,C.c1);let x=36;
+ if(logo){const s=48,k=Math.min(s/logo.w,s/logo.h),w=logo.w*k,h=logo.h*k;p.rrect(x-2,11,s+4,s+4,7,{fill:'#ffffff'});p.image(logo,x+(s-w)/2,13+(s-h)/2,w,h);x+=s+16}
+ p.text(pfit(b.name||'',250,18,1),x,logo?36:40,{size:18,bold:1,color:'#ffffff'});
+ if(b.lema)p.text(pfit(String(b.lema).toUpperCase(),250,7,1),x,50,{size:7,bold:1,color:'#ffffff'});
+ [b.tel&&('TEL: '+b.tel),b.wa&&('WhatsApp: '+b.wa),b.web,b.addr].filter(Boolean).slice(0,4).forEach((t,i)=>p.text(pfit(t,230,8.5,i<2),W-36,22+i*11,{size:8.5,bold:i<2,color:'#ffffff',align:'right'}));
+ p.rrect(36,82,W-72,24,7,{stroke:C.c1,w:1.2});
+ p.text(pfit(String(title).toUpperCase(),300,11,1),50,98,{size:11,bold:1,color:C.c1});
+ if(right)p.text(pfit(String(right),W-72-290,9,1),W-50,98,{size:9,bold:1,color:'#333333',align:'right'});
+ return 120}
+function dlxBar(p,C,x,y,w,t,t2){p.rrect(x,y,w,16,5,{fill:C.c1});p.text(t,x+8,y+11.5,{size:9,bold:1,color:'#ffffff'});if(t2)p.text(t2,x+w-8,y+11.5,{size:9,bold:1,color:'#ffffff',align:'right'})}
+
 async function pdfReciboFormato(x){
 const r=x.rc||{},b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo),opt=has('optica');
 const p=new Pdf({c1:C.c1,c2:C.c2,logo});
@@ -2331,13 +2345,9 @@ async function pdfVdia(day){
 const D=dayData(day),t=D.tot,b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo);
 const p=new Pdf({c1:C.c1,c2:C.c2,logo});const X=p.M,W=p.W-2*p.M,GR='#6b6b6b';
 const T=(s,x,y,o)=>p.text(s,x,y,o||{});
-let y=30;if(logo){const s=50,sc=Math.min(s/logo.w,s/logo.h);p.image(logo,X,y,logo.w*sc,logo.h*sc)}
-T(pfit(b.name||'',260,13,1),X+(logo?60:0),y+22,{size:13,bold:1,color:C.c1});
-T('VENTAS DEL DÍA',X+W,y+18,{size:16,bold:1,color:C.c1,align:'right'});
-T(new Date(day+'T12:00:00').toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(b.branch?' · '+b.branch:''),X+W,y+36,{size:9.5,bold:1,color:'#333333',align:'right'});
-p.y=y+64;
+p.y=dlxHead(p,b,C,logo,'Ventas del día',new Date(day+'T12:00:00').toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(b.branch?' · '+b.branch:''));
 const need=h=>{if(p.y+h>p.H-50){p.newPage();p.y=p.M}};
-const secH=(t1,t2)=>{need(40);p.rect(X,p.y,W,16,C.c2);T(t1,X+6,p.y+11.5,{size:9.5,bold:1,color:C.c1});T(t2,X+W-6,p.y+11.5,{size:9.5,bold:1,color:C.c1,align:'right'});p.y+=20};
+const secH=(t1,t2)=>{need(40);dlxBar(p,C,X,p.y,W,t1,t2);p.y+=21};
 const R=x=>{const c=D.cobr(x),sal=x.type==='sale'?x.total-c:0;const det=lineTxt(x)+(sal>0.004&&x.method!=='credit'?' (a fiado '+money(sal)+')':'');const ls=p.wrap(det,W-190,8.5,0).slice(0,3);const h=Math.max(14,ls.length*10+4);need(h+2);
  T(hhmm(x.t),X+4,p.y+9,{size:8.5,bold:1});T('Nº '+nro(x),X+36,p.y+9,{size:8.5});T(pfit(cliName(x),100,8.5,1),X+74,p.y+9,{size:8.5,bold:1});
  ls.forEach((l,i)=>T(l,X+178,p.y+9+i*10,{size:8.5,color:'#333333'}));T(money(x.total),X+W-4,p.y+9,{size:8.5,bold:1,align:'right'});p.line(X,p.y+h,X+W,p.y+h,'#dddddd',.5);p.y+=h+2};
@@ -2462,16 +2472,12 @@ async function pdfTraslado(id){
 const t=S.trf['trf_'+id],b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo),f=t.fmt||{};
 const p=new Pdf({c1:C.c1,c2:C.c2,logo});const X=p.M,W=p.W-2*p.M,GR='#6b6b6b',LN=C.c1,RED='#b03a2e';
 const T=(s,x,y,o)=>p.text(s,x,y,o||{});
-let y=30;if(logo){const s=54,sc=Math.min(s/logo.w,s/logo.h);p.image(logo,X,y,logo.w*sc,logo.h*sc)}
-T(pfit(b.name||'',230,13,1),X+(logo?64:0),y+22,{size:13,bold:1,color:C.c1});
-T('TRASLADO',X+W,y+18,{size:18,bold:1,color:C.c1,align:'right'});T(trfCode(t),X+W,y+40,{size:13,bold:1,color:RED,align:'right'});
-T('Fecha: '+fdateL(t.t)+' · Estado: '+(TRF_ST[t.status]||[t.status])[0],X+W,y+58,{size:9.5,bold:1,color:'#333333',align:'right'});
-y+=78;
+let y=dlxHead(p,b,C,logo,'Traslado '+trfCode(t),'Fecha: '+fdateL(t.t)+' · '+(TRF_ST[t.status]||[t.status])[0]);
 const hw=(W-12)/2;[['ORIGEN (entrega)',brName(t.from)],['DESTINO (recibe)',brName(t.to)]].forEach((o,i)=>{const x=X+i*(hw+12);p.rrect(x,y,hw,44,7,{stroke:LN,w:1});T(o[0],x+10,y+14,{size:8,bold:1,color:GR});T(pfit(o[1],hw-20,13,1),x+10,y+34,{size:13,bold:1})});
 y+=56;T('Solicitado por: '+(t.by||''),X,y,{size:9,color:'#333333'});y+=16;
 // tabla
 const cw=[24,W-24-70*3,70,70,70];const hd=['#','PRODUCTO','SOLICITADO','ENVIADO','RECIBIDO'];
-p.rect(X,y,W,16,C.c2);let cx=X;hd.forEach((h,i)=>{T(h,i===1?cx+6:cx+cw[i]/2,y+11.5,{size:8,bold:1,color:C.c1,align:i===1?'left':'center'});cx+=cw[i]});y+=18;
+p.rrect(X,y,W,17,5,{fill:C.c1});let cx=X;hd.forEach((h,i)=>{T(h,i===1?cx+8:cx+cw[i]/2,y+12,{size:8,bold:1,color:'#ffffff',align:i===1?'left':'center'});cx+=cw[i]});y+=20;
 t.items.forEach((it,n)=>{const vals=[String(n+1),it.name+(it.code?' ('+it.code+')':''),String(it.qty),it.qs!=null?String(it.qs):'',it.qr!=null?String(it.qr):''];let x=X;vals.forEach((v,i)=>{T(i===1?pfit(v,cw[1]-8,9.5,1):v,i===1?x+6:x+cw[i]/2,y+11,{size:9.5,bold:i>0&&i!==1,align:i===1?'left':'center'});x+=cw[i]});p.line(X,y+16,X+W,y+16,'#cccccc',.5);y+=18});
 y+=10;T('Nota:',X,y,{size:9,bold:1,color:C.c1});p.wrap(f.nota!=null?f.nota:(t.note||''),W-40,9.5,1).slice(0,3).forEach((l,i)=>T(l,X+34,y+i*12,{size:9.5,bold:1}));y+=50;
 y=Math.max(y,p.H-190);
@@ -2529,17 +2535,9 @@ const p=new Pdf({c1:C.c1,c2:C.c2,logo});p.M=36;
 const X=36,W=p.W-72,GR='#6b6b6b',INK='#1b1b1b';
 const T=(s,x,y,o)=>p.text(s,x,y,o||{});
 const cw=[28,W-28-112-62-62-52-52,112,62,62,52,52],hd=['No.','ARTÍCULO','MODELO','PÚBLICO',(c.esp||'ESPECIAL').toUpperCase(),'DESC. Q.','DESC. %'];
-const hdr=()=>{p.rect(X,p.y,W,19,C.c1);let x=X;hd.forEach((h,i)=>{T(pfit(h,cw[i]-4,8,1),i===1||i===2?x+6:x+cw[i]/2,p.y+12.8,{size:8,bold:1,color:'#ffffff',align:i===1||i===2?'left':'center'});x+=cw[i]});p.y+=19};
+const hdr=()=>{p.rrect(X,p.y,W,19,6,{fill:C.c1});let x=X;hd.forEach((h,i)=>{T(pfit(h,cw[i]-4,8,1),i===1||i===2?x+6:x+cw[i]/2,p.y+12.8,{size:8,bold:1,color:'#ffffff',align:i===1||i===2?'left':'center'});x+=cw[i]});p.y+=19};
 // encabezado de la primera página
-let y=30;if(logo){const s=54,sc=Math.min(s/logo.w,s/logo.h);p.image(logo,X,y,logo.w*sc,logo.h*sc)}
-T(pfit(b.name||'',250,13,1),X+(logo?64:0),y+22,{size:13,bold:1,color:C.c1});
-if(b.lema)T(pfit(b.lema,250,8,0),X+(logo?64:0),y+35,{size:8,color:GR});
-T(pfit([b.addr,b.wa||b.tel&&('Tel. '+b.tel)].filter(Boolean).join(' · '),250,7.5,0),X+(logo?64:0),y+47,{size:7.5,color:GR});
-T(pfit((c.titulo||'Registro de inventario').toUpperCase(),300,17,1),X+W,y+20,{size:17,bold:1,color:C.c1,align:'right'});
-if(c.sub)T(pfit(c.sub,300,10,1),X+W,y+37,{size:10,bold:1,color:'#333333',align:'right'});
-T('Emitido: '+fdateL(Date.now())+(b.branch?' · '+b.branch:''),X+W,y+52,{size:8.5,color:GR,align:'right'});
-p.line(X,y+64,X+W,y+64,C.c1,1.4);
-p.y=y+76;hdr();
+p.y=dlxHead(p,b,C,logo,c.titulo||'Registro de inventario',(c.sub?c.sub+' · ':'')+fdateL(Date.now())+(b.branch?' · '+b.branch:''))+4;hdr();
 const rh=17,total=blank?28:c.items.length;
 for(let i=0;i<total;i++){
  if(p.y+rh>p.H-(i>=total-1?150:70)){p.newPage();p.y=40;hdr()}
@@ -2620,11 +2618,7 @@ sheet(`<h2>${id?'Editar empresa':'Nueva empresa'}</h2>${f('name','Nombre de la e
 async function pdfEmpresa(id){
 const e=empGet().items.find(x=>x.id===id),st=empStats(id),b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo);
 const p=new Pdf({c1:C.c1,c2:C.c2,logo});p.M=36;const X=36,W=p.W-72,GR='#6b6b6b',INK='#1b1b1b',T=(s,x,y,o)=>p.text(s,x,y,o||{});
-let y=30;if(logo){const s=50,sc=Math.min(s/logo.w,s/logo.h);p.image(logo,X,y,logo.w*sc,logo.h*sc)}
-T(pfit(b.name||'',260,13,1),X+(logo?60:0),y+22,{size:13,bold:1,color:C.c1});
-T('REPORTE DE EMPRESA ASOCIADA',X+W,y+18,{size:15,bold:1,color:C.c1,align:'right'});
-T('Emitido: '+fdateL(Date.now()),X+W,y+34,{size:8.5,color:GR,align:'right'});
-p.line(X,y+56,X+W,y+56,C.c1,1.4);y+=74;
+let y=dlxHead(p,b,C,logo,'Empresa asociada','Emitido: '+fdateL(Date.now()));y+=6;
 T(pfit(e.name,W,15,1),X,y,{size:15,bold:1,color:INK});y+=15;
 const meta=[e.nit&&'NIT '+e.nit,e.addr,e.contact&&('Contacto: '+e.contact),e.tel,e.jor].filter(Boolean).join('  ·  ');if(meta){T(pfit(meta,W,8.5,0),X,y,{size:8.5,color:GR});y+=14}
 y+=6;const bw=(W-18)/4;
@@ -2633,7 +2627,7 @@ y+=58;T('Total vendido: '+money(st.tot)+'      Saldo pendiente: '+money(st.pend)
 p.y=y;
 const tbl=(title,list,cols,fn)=>{
  if(p.y>p.H-100){p.newPage();p.y=44}
- p.rect(X,p.y,W,17,C.c1);T(title+' ('+list.length+')',X+8,p.y+12,{size:9.5,bold:1,color:'#ffffff'});p.y+=17;
+ dlxBar(p,C,X,p.y,W,title+' ('+list.length+')');p.y+=19;
  if(!list.length){T('Ninguno',X+8,p.y+13,{size:9,color:GR});p.y+=22;return}
  list.forEach((r,i)=>{if(p.y>p.H-60){p.newPage();p.y=44}const y0=p.y;if(i%2===0)p.rect(X,y0,W,16,C.c2);
   T(String(i+1),X+8,y0+11.5,{size:8.5,color:GR});T(pfit(r.c.name,260,9,1),X+30,y0+11.5,{size:9,bold:1,color:INK});T(pfit(r.c.phone||'',90,8.5,0),X+300,y0+11.5,{size:8.5,color:GR});T(fn(r),X+W-8,y0+11.5,{size:9,bold:1,color:INK,align:'right'});p.y+=16});
@@ -2905,21 +2899,15 @@ const C=brandColors(),logo=await jpegFromDataUrl(b.logo),GR='#6b6b6b',INK='#1111
 const p=new Pdf({c1:C.c1,c2:C.c2,logo});
 const X=p.M,W=p.W-2*p.M;let y=30;
 const T=(s,x,yy,o)=>p.text(s,x,yy,o||{});
-if(logo){const s=56,sc=Math.min(s/logo.w,s/logo.h);p.image(logo,X,y,logo.w*sc,logo.h*sc)}
-T(pfit(b.name||'',230,13,1),X+(logo?66:0),y+22,{size:13,bold:1,color:C.c1});
-if(b.lema)T(pfit(b.lema,230,8,0),X+(logo?66:0),y+36,{size:8,color:GR});
-T('RECTIFICACIÓN',X+W,y+18,{size:18,bold:1,color:C.c1,align:'right'});
-T('Nº '+String(rt.n||0).padStart(6,'0'),X+W,y+40,{size:15,bold:1,color:RED,align:'right'});
 const fe=String(d.fecha||'').split('-').reverse().join('/');
-T((b.branch?b.branch+'   ':'')+'Fecha: '+fe,X+W,y+58,{size:9.5,bold:1,color:'#333333',align:'right'});
-y+=76;
+y=dlxHead(p,b,C,logo,'Rectificación Nº '+String(rt.n||0).padStart(6,'0'),(b.branch?b.branch+' · ':'')+'Fecha: '+fe);
 const F=(x,yy,w,lab,val)=>{const L=lab+':',lw=pdfW(L,9,0)+4;T(L,x,yy,{size:9,color:C.c1});T(pfit(String(val||''),w-lw-4,9.5,1),x+lw,yy-1,{size:9.5,bold:1,color:INK});p.line(x+lw-2,yy+2.5,x+w,yy+2.5,'#8a96a3',.6)};
 const hw=W/2;
 F(X,y,W*0.62,'Paciente',d.nombre||c.name);F(X+W*0.66,y,W*0.34,'Tel.',d.tel);y+=22;
 F(X,y,hw-8,'Fecha de entrega',String(d.entrega||'').split('-').reverse().join('/'));F(X+hw,y,hw,'Recibo / orden No.',d.doc);y+=22;
 F(X,y,W,'Producto recibido',d.producto);y+=28;
 const CK=(x,yy,lab,on)=>{p.box(x,yy-9,11,11,LN,.9);if(on){p.line(x+2,yy-7,x+9,yy,RED,1.6);p.line(x+9,yy-7,x+2,yy,RED,1.6)}T(lab,x+16,yy,{size:9,bold:on,color:on?INK:'#555555'})};
-const sec=t=>{p.rect(X,y-10,W,15,C.c2);T(t,X+8,y+1,{size:9,bold:1,color:C.c1});y+=20};
+const sec=t=>{p.rrect(X,y-10,W,16,5,{fill:C.c1});T(t,X+W/2,y+1.5,{size:9,bold:1,color:'#ffffff',align:'center'});y+=21};
 sec('MOTIVO POR EL QUE REGRESA EL PACIENTE');
 RT_MOT.forEach((m,i)=>CK(X+8+(i%2)*(W/2),y+Math.floor(i/2)*17,m[1],d[m[0]]));
 y+=Math.ceil(RT_MOT.length/2)*17+2;
