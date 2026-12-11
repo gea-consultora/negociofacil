@@ -1,7 +1,7 @@
 {
- "version": "2.7.2.0",
+ "version": "2.8.0.0",
  "fecha": "2026-12-10",
  "cambios": [
-  "Anular ventas y cerrar caja ahora también las protege el servidor: solo se pueden desde el teléfono del titular con huella o rostro"
+  "La orden de laboratorio se genera sola al guardar la ficha del examen, con la RX final, tipo de lente, material y tratamientos ya escritos"
  ]
 }

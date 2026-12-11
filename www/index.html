@@ -167,7 +167,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.7.2.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.8.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1901,13 +1901,21 @@ const fs=c.fichas||(c.fichas=[]);let f=UI.hcf.fid?fs.find(x=>x.id===UI.hcf.fid):
 if(f)f.d=d;else{f={id:uid(),t:Date.now(),d};fs.push(f)}
 UI.hcf={cid:c.id,fid:f.id,d};
 save('contacts');save('biz');
+const listo=olListo(d);
+const faltaOL=()=>{const f=[];if(!(String(d.rf_od_esf||'').trim()||String(d.rf_oi_esf||'').trim()))f.push('RX final');if(!['tl_vs','tl_vsd','tl_prog','tl_bif','mat_pol','mat_tl','mat_cr','mat_vi'].some(k=>d[k]))f.push('tipo de lente o material');return f};
+(async()=>{
+try{
 if(el.dataset.pdf==='1'){
  const m=hcMiss(d);
- if(m.length&&!confirm('La ficha está incompleta. Faltan: '+m.join(', ')+'.\n\n¿Generar el PDF de todos modos?')){toast('Ficha guardada');return}
- toast('Generando PDF…');pdfFicha(c.id,f.id).catch(e=>{console.error(e);toast('No se pudo generar el PDF')});
-}else if(el.dataset.pdf==='2'){ordenLabHacer(c.id,f.id)}
-else{toast('Ficha guardada');if(olListo(d))ordenLabSheet(c.id,f.id)}
-if(el.dataset.pdf==='1'&&olListo(d))setTimeout(()=>ordenLabSheet(c.id,f.id),400);
+ if(m.length&&!confirm('La ficha está incompleta. Faltan: '+m.join(', ')+'.\n\n¿Generar el PDF de todos modos?')){toast('Ficha guardada')}
+ else{toast('Generando PDF…');await pdfFicha(c.id,f.id)}
+}
+// la orden de laboratorio se genera sola con los datos de la ficha
+if(listo){toast('Ficha guardada · generando orden de laboratorio…');await pdfOrdenLab(c.id,f.id)}
+else if(el.dataset.pdf==='2')toast('Para la orden de laboratorio falta: '+faltaOL().join(' y '));
+else if(el.dataset.pdf!=='1')toast('Ficha guardada');
+}catch(e){console.error(e);toast('No se pudo generar el documento')}
+})();
 },
 olpdf(el){ordenLabHacer(el.dataset.v,el.dataset.i)},
 lprice(el){const l=lines()[+el.dataset.v];sheet(`<h2>Precio de ${esc(l.name)}</h2><label>Precio por unidad</label><input id="lp_v" inputmode="decimal" value="${esc(l.price)}"><div style="height:14px"></div><button class="btn" data-a="lpricesave" data-v="${el.dataset.v}">Cambiar precio</button>`)},
