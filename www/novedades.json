@@ -1,5 +1,5 @@
 {
- "version": "2.13.0.0",
+ "version": "2.14.0.0",
  "fecha": "2026-12-10",
  "cambios": [
   "Ventas del día: detalle de cada venta clasificado por efectivo, POS y en línea, con total y PDF",
