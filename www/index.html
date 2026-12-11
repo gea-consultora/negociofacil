@@ -2656,7 +2656,7 @@ emppdf(el){toast('Generando reporte…');pdfEmpresa(el.dataset.v).catch(e=>{cons
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='em_sn'){const d=$('#em_id');if(d)d.style.display=e.target.value==='1'?'':'none'}});
 
 /* ===== Catálogo de ventas (global + personalizable) ===== */
-const CATB='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/catalogo/';
+const CATB='https://negociofacil.manolo-esau.workers.dev/catalogo/';
 let CATIDX=null,CATERR=false;
 const cpGet=()=>S.cp||(S.cp={hide:{},price:{},pp:{},prods:[]});
 async function catLoad(){if(CATIDX||CATERR==='load')return;CATERR='load';
