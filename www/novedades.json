@@ -1,12 +1,11 @@
 {
- "version": "2.16.0.0",
+ "version": "2.17.0.0",
  "fecha": "2026-12-10",
  "cambios": [
+  "Todos los formatos llevan su número correlativo en rojo (ficha, orden, aro propio, recibo, rectificación, traslado, ventas del día, inventario, empresa)",
   "Recibo, Orden de laboratorio y Aro propio con el nuevo diseño redondeado",
   "Botón «Formato en blanco» al elegir paciente en cada formato",
   "Todos los PDF ofrecen ahora Imprimir y Descargar/Compartir al generarse",
-  "Impresión directa desde la app de Android",
-  "Formatos en blanco, catálogo de ventas, empresas asociadas y logo sin fondo (versión 2.14)",
-  "Ventas del día: detalle de cada venta clasificado por efectivo, POS y en línea, con total y PDF"
+  "Impresión directa desde la app de Android"
  ]
 }

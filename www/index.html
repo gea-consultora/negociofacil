@@ -172,7 +172,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.16.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.17.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1184,7 +1184,9 @@ save(txKey(x));
 }
 
 /* ===== Estilo "Deluxe": franja de encabezado, barras y marcos redondeados ===== */
-function dlxHead(p,b,C,logo,title,right){
+const nroFmt=n=>'Nº '+String(n).padStart(6,'0');
+function corr(key){const b=S.biz;b[key]=(b[key]||0)+1;save('biz');return b[key]}
+function dlxHead(p,b,C,logo,title,right,num){
  const W=p.W;p.rect(0,0,W,70,C.c1);let x=36;
  if(logo){const s=48,k=Math.min(s/logo.w,s/logo.h),w=logo.w*k,h=logo.h*k;p.rrect(x-2,11,s+4,s+4,7,{fill:'#ffffff'});p.image(logo,x+(s-w)/2,13+(s-h)/2,w,h);x+=s+16}
  p.text(pfit(b.name||'',250,18,1),x,logo?36:40,{size:18,bold:1,color:'#ffffff'});
@@ -1192,7 +1194,9 @@ function dlxHead(p,b,C,logo,title,right){
  [b.tel&&('TEL: '+b.tel),b.wa&&('WhatsApp: '+b.wa),b.web,b.addr].filter(Boolean).slice(0,4).forEach((t,i)=>p.text(pfit(t,230,8.5,i<2),W-36,22+i*11,{size:8.5,bold:i<2,color:'#ffffff',align:'right'}));
  p.rrect(36,82,W-72,24,7,{stroke:C.c1,w:1.2});
  p.text(pfit(String(title).toUpperCase(),300,11,1),50,98,{size:11,bold:1,color:C.c1});
- if(right)p.text(pfit(String(right),W-72-290,9,1),W-50,98,{size:9,bold:1,color:'#333333',align:'right'});
+ let rx=W-50;
+ if(num){p.text(num,rx,99,{size:12,bold:1,color:'#b03a2e',align:'right'});rx-=pdfW(num,12,1)+16}
+ if(right)p.text(pfit(String(right),Math.max(60,rx-50-260),9,1),rx,98,{size:9,bold:1,color:'#333333',align:'right'});
  return 120}
 function dlxBar(p,C,x,y,w,t,t2){p.rrect(x,y,w,16,5,{fill:C.c1});p.text(t,x+8,y+11.5,{size:9,bold:1,color:'#ffffff'});if(t2)p.text(t2,x+w-8,y+11.5,{size:9,bold:1,color:'#ffffff',align:'right'})}
 
@@ -1214,7 +1218,7 @@ const copia=(y0,etq)=>{
  if(b.lema)p.text(pfit(String(b.lema).toUpperCase(),W*0.42,6.5,1),hx,y+26,{size:6.5,bold:1,color:'#ffffff'});
  p.text(pfit([b.addr,b.wa||b.tel,b.mail].filter(Boolean).join(' · '),W*0.5,7,0),hx,y+38,{size:7,color:'#ffffff'});
  p.text('RECIBO SERIE '+(x.serie||'A')+'  ·  '+etq,X+W-10,y+15,{size:7,bold:1,color:'#ffffff',align:'right'});
- p.text(BL?'Nº ________':'Nº '+String(nro).padStart(6,'0'),X+W-10,y+36,{size:15,bold:1,color:'#ffffff',align:'right'});
+ {const nt=BL?'Nº ________':'Nº '+String(nro).padStart(6,'0'),nw=pdfW(nt,14,1)+16;p.rrect(X+W-10-nw,y+20,nw,22,6,{fill:'#ffffff'});p.text(nt,X+W-18,y+36,{size:14,bold:1,color:RED,align:'right'})}
  y+=62;
  p.rrect(X+W-150,y-4,150,28,8,{stroke:C.c1,w:1.1});p.text('Q.',X+W-142,y+15,{size:11,bold:1,color:C.c1});if(!BL)p.text(money(ab||tot).replace(/^Q\s?/,''),X+W-8,y+16,{size:14,bold:1,color:INK,align:'right'});
  L(X,y+12,W-170,BL?(ciudad||'Ciudad')+',        de                       del 20     ':(ciudad||'Ciudad')+', '+d.getDate()+' de '+MES[d.getMonth()]+' del '+d.getFullYear(),'',{nocolon:1});
@@ -1452,7 +1456,7 @@ on('arev',d.tr_arev);on('sold',d.tr_sold);on('uv',d.tr_uv);on('facet',d.tr_facet
 on('a_metal',d.aro_metal);on('a_carey',d.aro_carey);on('a_aereo',d.aro_aereo||/3\s*p|piezas|a[eé]reo/.test(mo));on('a_semi',d.aro_semi||/ranur|semi/.test(mo));
 // ---------- encabezado ----------
 const fe=(d.fecha||new Date().toISOString().slice(0,10)).split('-').reverse().join('/');
-let y=dlxHead(p,b,C,logo,'Orden de laboratorio','Fecha: '+fe);
+let y=dlxHead(p,b,C,logo,'Orden de laboratorio','Fecha: '+fe,BL?'Nº ________':nroFmt(f.ol));
 p.rrect(X,y,W,22,8,{stroke:LN,w:1});
 T('LABORATORIO:',X+10,y+15,{size:7.5,bold:1,color:GR});T(pfit(d.lab||'',W*0.4,10,1),X+76,y+15,{size:10,bold:1});
 T('CLIENTE:',X+W*0.5,y+15,{size:7.5,bold:1,color:GR});T(pfit((b.name||'')+(b.branch?' · '+b.branch:''),W*0.5-70,9,1),X+W*0.5+48,y+15,{size:9,bold:1});
@@ -1546,7 +1550,7 @@ const C=brandColors(),logo=await jpegFromDataUrl(b.logo),GR='#6b6b6b',INK='#1111
 const p=new Pdf({c1:C.c1,c2:C.c2,logo});
 const X=p.M,W=p.W-2*p.M;
 const dt0=new Date(),fh=BL?'Fecha ____/____/______':'Fecha '+dt0.getDate()+'/'+(dt0.getMonth()+1)+'/'+dt0.getFullYear();
-let y=dlxHead(p,b,C,logo,'Formato aro propio',(BL?'Nº ________':'Nº '+String(nro).padStart(6,'0'))+'   ·   '+fh)+12;
+let y=dlxHead(p,b,C,logo,'Formato aro propio',fh,BL?'Nº ________':nroFmt(nro))+12;
 const F=(x,yy,w,lab,val)=>{const L=lab+':',lw=pdfW(L,9,0)+4;p.text(L,x,yy,{size:9,color:C.c1});p.text(pfit(String(val||''),w-lw-4,9.5,1),x+lw,yy-1,{size:9.5,bold:1,color:INK});p.line(x+lw-2,yy+2.5,x+w,yy+2.5,'#8a96a3',.6)};
 const CK=(x,yy,lab,on)=>{p.text(lab,x,yy,{size:9,color:C.c1});const w=pdfW(lab,9,0)+5;p.box(x+w,yy-9,11,11,C.c1,.8);if(on){p.line(x+w+2,yy-7,x+w+9,yy,INK,1.1);p.line(x+w+9,yy-7,x+w+2,yy,INK,1.1)}return w+18};
 const hw=W/2;
@@ -1605,6 +1609,7 @@ p.gap(2);
 function pchk(p,x,y,lab,on,size){p.box(x,y-7,8,8,'#555555',.7);if(on){p.line(x+1,y-6,x+7,y,'#111111',1);p.line(x+7,y-6,x+1,y,'#111111',1)}p.text(lab,x+12,y,{size:size||8.5})}
 async function pdfFicha(cid,fid){
 const c=cid?S.contacts.find(c=>c.id===cid):null,f=c&&fid?(c.fichas||[]).find(x=>x.id===fid):null,d=f?f.d:{};
+if(f&&!f.fn){f.fn=corr('fc');save('contacts')}window.__fnum=f?nroFmt(f.fn):'Nº ________';
 const C=brandColors(),logo=await jpegFromDataUrl(S.biz.logo),b=S.biz,GR='#6b6b6b',INK='#111111';
 const p=new Pdf({c1:C.c1,c2:C.c2,logo,header:(p,n)=>{
  if(n===1){
@@ -1614,7 +1619,7 @@ const p=new Pdf({c1:C.c1,c2:C.c2,logo,header:(p,n)=>{
   if(b.lema)p.text(b.lema.toUpperCase(),x,50,{size:7,bold:1,color:'#ffffff'});
   const inf=[b.tel&&('TEL: '+b.tel),b.wa&&('WhatsApp: '+b.wa),b.web,b.addr].filter(Boolean);
   inf.slice(0,4).forEach((t,i)=>p.text(t,p.W-p.M,24+i*11,{size:8.5,bold:i<2,color:'#ffffff',align:'right'}));
-  p.y=80;
+  p.text(window.__fnum||'Nº ________',p.W-p.M,92,{size:12,bold:1,color:'#b03a2e',align:'right'});p.y=96;
  }else{p.rect(0,0,p.W,24,C.c1);p.text(b.name+' · HISTORIAL CLÍNICO',p.M,16,{size:9,bold:1,color:'#ffffff'});p.y=36}
 }});
 const W=p.W-2*p.M,H=20;
@@ -2361,7 +2366,7 @@ if(day==='blank')return pdfVdiaBlanco();
 const D=dayData(day),t=D.tot,b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo);
 const p=new Pdf({c1:C.c1,c2:C.c2,logo});const X=p.M,W=p.W-2*p.M,GR='#6b6b6b';
 const T=(s,x,y,o)=>p.text(s,x,y,o||{});
-p.y=dlxHead(p,b,C,logo,'Ventas del día',new Date(day+'T12:00:00').toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(b.branch?' · '+b.branch:''));
+p.y=dlxHead(p,b,C,logo,'Ventas del día',new Date(day+'T12:00:00').toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+(b.branch?' · '+b.branch:''),nroFmt(corr('vd')));
 const need=h=>{if(p.y+h>p.H-50){p.newPage();p.y=p.M}};
 const secH=(t1,t2)=>{need(40);dlxBar(p,C,X,p.y,W,t1,t2);p.y+=21};
 const R=x=>{const c=D.cobr(x),sal=x.type==='sale'?x.total-c:0;const det=lineTxt(x)+(sal>0.004&&x.method!=='credit'?' (a fiado '+money(sal)+')':'');const ls=p.wrap(det,W-190,8.5,0).slice(0,3);const h=Math.max(14,ls.length*10+4);need(h+2);
@@ -2488,7 +2493,7 @@ async function pdfTraslado(id){
 const BL=id==='blank',t=BL?{t:Date.now(),status:'pendiente',from:'',to:'',by:'',note:'',items:Array.from({length:12},()=>({name:'',qty:'',qs:null,qr:null}))}:S.trf['trf_'+id],b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo),f=t.fmt||{};
 const p=new Pdf({c1:C.c1,c2:C.c2,logo});const X=p.M,W=p.W-2*p.M,GR='#6b6b6b',LN=C.c1,RED='#b03a2e';
 const T=(s,x,y,o)=>p.text(s,x,y,o||{});
-let y=dlxHead(p,b,C,logo,'Traslado '+(BL?'Nº ________':trfCode(t)),BL?'Fecha: ____ / ____ / ________':'Fecha: '+fdateL(t.t)+' · '+(TRF_ST[t.status]||[t.status])[0]);
+let y=dlxHead(p,b,C,logo,'Traslado',BL?'Fecha: ____ / ____ / ________':'Fecha: '+fdateL(t.t)+' · '+(TRF_ST[t.status]||[t.status])[0],BL?'Nº ________':'Nº '+trfCode(t));
 const hw=(W-12)/2;[['ORIGEN (entrega)',BL?'':brName(t.from)],['DESTINO (recibe)',BL?'':brName(t.to)]].forEach((o,i)=>{const x=X+i*(hw+12);p.rrect(x,y,hw,44,7,{stroke:LN,w:1});T(o[0],x+10,y+14,{size:8,bold:1,color:GR});T(pfit(o[1],hw-20,13,1),x+10,y+34,{size:13,bold:1})});
 y+=56;T('Solicitado por: '+(t.by||''),X,y,{size:9,color:'#333333'});y+=16;
 // tabla
@@ -2553,7 +2558,7 @@ const T=(s,x,y,o)=>p.text(s,x,y,o||{});
 const cw=[28,W-28-112-62-62-52-52,112,62,62,52,52],hd=['No.','ARTÍCULO','MODELO','PÚBLICO',(c.esp||'ESPECIAL').toUpperCase(),'DESC. Q.','DESC. %'];
 const hdr=()=>{p.rrect(X,p.y,W,19,6,{fill:C.c1});let x=X;hd.forEach((h,i)=>{T(pfit(h,cw[i]-4,8,1),i===1||i===2?x+6:x+cw[i]/2,p.y+12.8,{size:8,bold:1,color:'#ffffff',align:i===1||i===2?'left':'center'});x+=cw[i]});p.y+=19};
 // encabezado de la primera página
-p.y=dlxHead(p,b,C,logo,c.titulo||'Registro de inventario',(c.sub?c.sub+' · ':'')+fdateL(Date.now())+(b.branch?' · '+b.branch:''))+4;hdr();
+p.y=dlxHead(p,b,C,logo,c.titulo||'Registro de inventario',(c.sub?c.sub+' · ':'')+fdateL(Date.now())+(b.branch?' · '+b.branch:''),blank?'Nº ________':nroFmt(corr('ci')))+4;hdr();
 const rh=17,total=blank?28:c.items.length;
 for(let i=0;i<total;i++){
  if(p.y+rh>p.H-(i>=total-1?150:70)){p.newPage();p.y=40;hdr()}
@@ -2634,7 +2639,7 @@ sheet(`<h2>${id?'Editar empresa':'Nueva empresa'}</h2>${f('name','Nombre de la e
 
 async function pdfVdiaBlanco(){
 const b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo),p=new Pdf({c1:C.c1,c2:C.c2,logo}),X=p.M,W=p.W-2*p.M,T=(s,x,y,o)=>p.text(s,x,y,o||{});
-p.y=dlxHead(p,b,C,logo,'Ventas del día','Fecha: ____ / ____ / ________'+(b.branch?' · '+b.branch:''));
+p.y=dlxHead(p,b,C,logo,'Ventas del día','Fecha: ____ / ____ / ________'+(b.branch?' · '+b.branch:''),'Nº ________');
 const need=h=>{if(p.y+h>p.H-50){p.newPage();p.y=p.M}};
 ['Efectivo','POS (tarjeta)','Transferencia en línea','Fiado'].forEach(m=>{need(110);dlxBar(p,C,X,p.y,W,m,'Q ________');p.y+=21;
  T('Hora',X+4,p.y+8,{size:7.5,bold:1,color:'#6b6b6b'});T('Nº',X+40,p.y+8,{size:7.5,bold:1,color:'#6b6b6b'});T('Cliente',X+78,p.y+8,{size:7.5,bold:1,color:'#6b6b6b'});T('Detalle',X+190,p.y+8,{size:7.5,bold:1,color:'#6b6b6b'});T('Total',X+W-4,p.y+8,{size:7.5,bold:1,color:'#6b6b6b',align:'right'});p.y+=12;
@@ -2646,7 +2651,7 @@ return entregarPdf(p.build(),'Ventas del dia en blanco');
 }
 async function pdfEmpresaBlanco(){
 const b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo),p=new Pdf({c1:C.c1,c2:C.c2,logo});p.M=36;const X=36,W=p.W-72,T=(s,x,y,o)=>p.text(s,x,y,o||{});
-p.y=dlxHead(p,b,C,logo,'Empresa asociada · Registro de jornada','Fecha: ____ / ____ / ________');
+p.y=dlxHead(p,b,C,logo,'Empresa asociada · Registro de jornada','Fecha: ____ / ____ / ________','Nº ________');
 const F=(x,y,w,l)=>{const L=l+':',lw=pdfW(L,8,0)+4;T(L,x,y,{size:8,bold:1,color:'#6b6b6b'});p.line(x+lw,y+3,x+w,y+3,'#9aa5b1',.6)};
 F(X,p.y,W*0.6,'Empresa');F(X+W*0.64,p.y,W*0.36,'NIT');p.y+=20;F(X,p.y,W*0.5,'Contacto');F(X+W*0.54,p.y,W*0.46,'Teléfono');p.y+=22;
 const cw=[24,W-24-90-50-60-70,90,50,60,70],hd=['No.','NOMBRE DEL EXAMINADO','TELÉFONO','COMPRÓ','TOTAL','SALDO'];
@@ -2669,7 +2674,7 @@ function vBlank(){return`<div class="top"><button class="btn sm ghost" data-a="g
 async function pdfEmpresa(id){
 const e=empGet().items.find(x=>x.id===id),st=empStats(id),b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo);
 const p=new Pdf({c1:C.c1,c2:C.c2,logo});p.M=36;const X=36,W=p.W-72,GR='#6b6b6b',INK='#1b1b1b',T=(s,x,y,o)=>p.text(s,x,y,o||{});
-let y=dlxHead(p,b,C,logo,'Empresa asociada','Emitido: '+fdateL(Date.now()));y+=6;
+let y=dlxHead(p,b,C,logo,'Empresa asociada','Emitido: '+fdateL(Date.now()),nroFmt(corr('ee')));y+=6;
 T(pfit(e.name,W,15,1),X,y,{size:15,bold:1,color:INK});y+=15;
 const meta=[e.nit&&'NIT '+e.nit,e.addr,e.contact&&('Contacto: '+e.contact),e.tel,e.jor].filter(Boolean).join('  ·  ');if(meta){T(pfit(meta,W,8.5,0),X,y,{size:8.5,color:GR});y+=14}
 y+=6;const bw=(W-18)/4;
@@ -2954,7 +2959,7 @@ const p=new Pdf({c1:C.c1,c2:C.c2,logo});
 const X=p.M,W=p.W-2*p.M;let y=30;
 const T=(s,x,yy,o)=>p.text(s,x,yy,o||{});
 const fe=String(d.fecha||'').split('-').reverse().join('/');
-y=dlxHead(p,b,C,logo,'Rectificación Nº '+(rt.n?String(rt.n).padStart(6,'0'):'________'),(b.branch?b.branch+' · ':'')+'Fecha: '+fe);
+y=dlxHead(p,b,C,logo,'Rectificación',(b.branch?b.branch+' · ':'')+'Fecha: '+fe,rt.n?nroFmt(rt.n):'Nº ________');
 const F=(x,yy,w,lab,val)=>{const L=lab+':',lw=pdfW(L,9,0)+4;T(L,x,yy,{size:9,color:C.c1});T(pfit(String(val||''),w-lw-4,9.5,1),x+lw,yy-1,{size:9.5,bold:1,color:INK});p.line(x+lw-2,yy+2.5,x+w,yy+2.5,'#8a96a3',.6)};
 const hw=W/2;
 F(X,y,W*0.62,'Paciente',d.nombre||c.name);F(X+W*0.66,y,W*0.34,'Tel.',d.tel);y+=22;
