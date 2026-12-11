@@ -1,11 +1,11 @@
 {
- "version": "2.17.0.0",
+ "version": "2.18.0.0",
  "fecha": "2026-12-10",
  "cambios": [
+  "Nuevo «Comprobante tipo factura (no fiscal)»: pide NIT, nombre, dirección, teléfono y correo, y lleva la nota de que no es una factura",
+  "Al cobrar aparecen los datos del comprobante; también se genera desde el recibo",
   "Todos los formatos llevan su número correlativo en rojo (ficha, orden, aro propio, recibo, rectificación, traslado, ventas del día, inventario, empresa)",
   "Recibo, Orden de laboratorio y Aro propio con el nuevo diseño redondeado",
-  "Botón «Formato en blanco» al elegir paciente en cada formato",
-  "Todos los PDF ofrecen ahora Imprimir y Descargar/Compartir al generarse",
-  "Impresión directa desde la app de Android"
+  "Botón «Formato en blanco» al elegir paciente en cada formato"
  ]
 }

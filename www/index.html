@@ -172,7 +172,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.17.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.18.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -559,6 +559,11 @@ ${ck.method!=='credit'?`<label>Pagó ahora (si paga solo una parte, el resto que
 ${ck.method==='cash'?`<label>Recibido (efectivo)</label><input data-i="recv" inputmode="decimal" placeholder="${money(T.total)}" value="${esc(ck.recv)}"><div class="sub" id="ck_change" style="margin-top:4px"></div>`:''}
 <div class="row"><div class="sp"><label>Descuento</label><input data-i="disc" inputmode="decimal" placeholder="0" value="${esc(ck.disc)}"></div>
 ${has('propina')?`<div class="sp"><label>Propina</label><div class="seg"><button class="${ck.tipMode==='pct'&&ck.tipPct===0?'on':''}" data-a="tip" data-v="0">0</button><button class="${ck.tipMode==='pct'&&ck.tipPct===10?'on':''}" data-a="tip" data-v="10">10%</button><button class="${ck.tipMode==='pct'&&ck.tipPct===15?'on':''}" data-a="tip" data-v="15">15%</button></div></div>`:''}</div>
+<div class="card" style="margin:12px 0 4px"><b>🧾 Datos para el comprobante</b><div class="sub" style="margin-bottom:4px">Se imprime con formato de factura, marcado como NO fiscal.</div>
+<label>Nombre para el comprobante</label><input data-i="fx" data-k="nf" value="${esc(ck.fx.nf||'')}" placeholder="${esc((ck.name!=null?ck.name:(c?c.name:''))||'Consumidor final')}">
+<div class="row"><div class="sp"><label>NIT</label><input data-i="fx" data-k="nit" value="${esc(ck.fx.nit||'')}" placeholder="${esc((c&&c.nit)||'CF')}"></div><div class="sp"><label>Teléfono</label><input data-i="fx" data-k="tel" inputmode="tel" value="${esc(ck.fx.tel||'')}" placeholder="${esc((c&&c.phone)||'')}"></div></div>
+<label>Dirección</label><input data-i="fx" data-k="dir" value="${esc(ck.fx.dir||'')}" placeholder="${esc((c&&c.addr)||'Ciudad')}">
+<label>Correo electrónico</label><input data-i="fx" data-k="mail" inputmode="email" value="${esc(ck.fx.mail||'')}" placeholder="${esc((c&&c.email)||'')}"></div>
 <label>Nota (opcional)</label><input data-i="note" value="${esc(ck.note)}" placeholder="Ej. entregar en la tarde">
 <div style="height:14px"></div><button class="btn" data-a="ckdone">Confirmar venta</button>`);
 ckUpdate();
@@ -589,7 +594,7 @@ const cost=L.reduce((s,l)=>s+l.qty*(l.cost||0),0);
 const x={id:uid(),t:Date.now(),type:'sale',n:nextN(),method:ck.method,cust:UI.cart.cust||null,
 lines:L.map(l=>({pid:l.pid,name:l.name,qty:l.qty,price:l.price,cost:l.cost||0,track:l.track})),
 subtotal:T.sub,disc:T.disc,tip:T.tip,rev:T.sub-T.disc,total:T.total,cost,note:ck.note||'',table:tb?tb.name:null,
-recv:ck.method==='cash'?num(ck.recv):0,branch:S.biz.branch||null};
+recv:ck.method==='cash'?num(ck.recv):0,branch:S.biz.branch||null,fx:Object.assign({},ck.fx||{})};
 if(paid!==null)x.paid=paid;
 addTx(x);
 L.forEach(l=>{const p=S.products.find(p=>p.id===l.pid);if(p&&p.track!==false)p.stock=(p.stock||0)-l.qty});
@@ -627,7 +632,7 @@ function receiptSheet(x){
 const txt=receiptText(x),c=S.contacts.find(c=>c.id===x.cust);
 const ch=x.recv>x.total&&x.method==='cash'?`<div class="card" style="margin:6px 0;text-align:center">Cambio a entregar<div class="big pos">${money(x.recv-x.total)}</div></div>`:'';
 sheet(`${S.biz.logo?`<div style="text-align:center"><img src="${S.biz.logo}" alt="" style="height:54px;max-width:60%;object-fit:contain;border-radius:8px"></div>`:''}<h2>✅ ${x.type==='payment'?'Abono registrado':'Venta registrada'}</h2>${ch}<pre class="rc">${esc(txt.replace(/\*/g,''))}</pre>
-<button class="btn" data-a="rcform" data-v="${x.id}">🧾 Generar recibo (formato)</button><div style="height:8px"></div><button class="btn sec" data-a="recpdf" data-v="${x.id}">📄 Comprobante simple en PDF</button><div style="height:8px"></div><a class="btn sec" target="_blank" rel="noopener" href="${phoneLink(c&&c.phone,txt)}">Enviar por WhatsApp</a><div style="height:8px"></div>
+<button class="btn" data-a="rcform" data-v="${x.id}">🧾 Generar recibo (formato)</button><div style="height:8px"></div><button class="btn sec" data-a="recpdf" data-v="${x.id}">📄 Comprobante simple en PDF</button><div style="height:8px"></div><button class="btn sec" data-a="facnf" data-v="${x.id}">🧾 Comprobante tipo factura (no fiscal)</button><div style="height:8px"></div><a class="btn sec" target="_blank" rel="noopener" href="${phoneLink(c&&c.phone,txt)}">Enviar por WhatsApp</a><div style="height:8px"></div>
 <div class="row"><button class="btn sec" data-a="copytxt" data-t="${esc(txt)}">Copiar</button><button class="btn ghost" data-a="close">Listo</button></div>`);
 }
 function vInv(){
@@ -1173,7 +1178,7 @@ ${opt?`<div class="row"><div class="sp"><label>Marca de la armazón</label><inpu
 <label>Condiciones en que se recibe</label><input id="rc_cd" value="${v('cd')}">`:''}
 <div class="row"><div class="sp"><label>Nombre para factura</label><input id="rc_nf" value="${v('nf',c.name||'')}"></div><div class="sp"><label>NIT</label><input id="rc_nit" value="${v('nit',c.nit||'')}"></div></div>
 <label>Fecha prometida</label><input id="rc_fp" type="date" value="${v('fp')}">
-<div style="height:14px"></div><button class="btn" data-a="rcgo" data-v="${x.id}">Generar recibo en PDF</button><div style="height:8px"></div><div class="row"><button class="btn sec sp" data-a="rcpt" data-v="${x.id}">Comprobante / WhatsApp</button><button class="btn ghost sp" data-a="close">Cerrar</button></div>`);
+<div style="height:14px"></div><button class="btn" data-a="rcgo" data-v="${x.id}">Generar recibo en PDF</button><div style="height:8px"></div><button class="btn sec" data-a="facnf2" data-v="${x.id}">🧾 Comprobante tipo factura (no fiscal)</button><div style="height:8px"></div><div class="row"><button class="btn sec sp" data-a="rcpt" data-v="${x.id}">Comprobante / WhatsApp</button><button class="btn ghost sp" data-a="close">Cerrar</button></div>`);
 }
 function showRecibo(x){if(S.biz&&S.biz.autorc===false)receiptSheet(x);else reciboForm(x.id)}
 function rcLeer(x){
@@ -1271,6 +1276,52 @@ const e1=copia(26,'ORIGINAL · CLIENTE');
 p.line(X,e1+8,X+W,e1+8,'#999999',.6);
 copia(e1+14,'COPIA · '+(b.name||'NEGOCIO').toUpperCase());
 return entregarPdf(p.build(),BL?'Recibo en blanco':'Recibo '+String(nro).padStart(6,'0'));
+}
+async function pdfFacturaNF(x){
+const b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo),c=x.cust?S.contacts.find(k=>k.id===x.cust):null,fx=x.fx||{};
+const p=new Pdf({c1:C.c1,c2:C.c2,logo});p.M=36;const X=36,W=p.W-72,GR='#6b6b6b',INK='#111111',RED='#b03a2e',T=(s,x0,y0,o)=>p.text(s,x0,y0,o||{});
+if(!x.fnum){x.fnum=corr('cf');save('tx_'+ymd(x.t)+txSfx())}
+let y=dlxHead(p,b,C,logo,'Comprobante de venta',fdateL(x.t)+(x.branch?' · '+x.branch:''),nroFmt(x.fnum));
+// leyenda no fiscal
+p.rrect(X,y,W,22,7,{fill:'#fdecea'});p.rrect(X,y,W,22,7,{stroke:RED,w:1.2});
+T('DOCUMENTO NO FISCAL · ESTE COMPROBANTE NO ES UNA FACTURA',X+W/2,y+15,{size:10,bold:1,color:RED,align:'center'});y+=34;
+// datos del cliente
+const F=(x0,yy,w,lab,val)=>{const L=lab+':',lw=pdfW(L,8.5,1)+4;T(L,x0,yy,{size:8.5,bold:1,color:C.c1});T(pfit(String(val||''),w-lw-4,9.5,1),x0+lw,yy-.5,{size:9.5,bold:1,color:INK});p.line(x0+lw-2,yy+3,x0+w,yy+3,'#9aa5b1',.6)};
+const hw=W/2;
+p.rrect(X,y-12,W,100,8,{stroke:C.c1,w:1});y+=6;
+F(X+10,y,W-20,'Nombre',fx.nf||(c&&c.name)||'Consumidor final');y+=22;
+F(X+10,y,hw-14,'NIT',fx.nit||(c&&c.nit)||'CF');F(X+hw,y,hw-10,'Teléfono',fx.tel||(c&&c.phone)||'');y+=22;
+F(X+10,y,W-20,'Dirección',fx.dir||(c&&c.addr)||'Ciudad');y+=22;
+F(X+10,y,hw-14,'Correo',fx.mail||(c&&c.email)||'');F(X+hw,y,hw-10,'Forma de pago',METH[x.method]||'');y+=34;
+// tabla
+const cw=[40,W-40-70-70-80,70,70,80],hd=['CANT.','DESCRIPCIÓN','P. UNITARIO','DESCUENTO','TOTAL'];
+p.rrect(X,y,W,20,6,{fill:C.c1});let xx=X;hd.forEach((h,i)=>{T(h,i===1?xx+8:xx+cw[i]/2,y+13.5,{size:8,bold:1,color:'#ffffff',align:i===1?'left':'center'});xx+=cw[i]});y+=20;
+const sub=x.subtotal!=null?x.subtotal:x.total;let rows=(x.lines||[]).slice();
+if(!rows.length)rows=[{qty:1,name:x.type==='payment'?'Abono a cuenta':'Venta',price:x.total}];
+const rh=22,minRows=Math.max(rows.length,10);
+for(let i=0;i<minRows;i++){const l=rows[i];if(i%2===0)p.rect(X,y,W,rh,C.c2);
+ if(l){xx=X;T(String(l.qty),xx+cw[0]/2,y+15,{size:9.5,align:'center'});T(pfit(l.name,cw[1]-14,9.5,0),X+cw[0]+8,y+15,{size:9.5});
+ T(money(l.price),X+cw[0]+cw[1]+cw[2]-8,y+15,{size:9.5,align:'right'});T(money(l.qty*l.price),X+W-8,y+15,{size:9.5,bold:1,align:'right'})}
+ y+=rh;if(y>650&&i<minRows-1){p.newPage();y=60}}
+p.line(X,y,X+W,y,C.c1,1);y+=14;
+// totales
+const IVA=x.total-x.total/1.12;
+const bx=X+W-230;
+[['Subtotal',money(sub)],x.disc>0&&['Descuento','-'+money(x.disc)],x.tip>0&&['Propina',money(x.tip)],['IVA 12% incluido (ref.)',money(IVA)]].filter(Boolean).forEach(r=>{T(r[0],bx,y,{size:9.5,color:GR});T(r[1],X+W-6,y,{size:9.5,align:'right'});y+=15});
+y+=2;p.rrect(bx-8,y-4,238,30,8,{fill:C.c1});T('TOTAL',bx,y+16,{size:11,bold:1,color:'#ffffff'});T(money(x.total),X+W-6,y+17,{size:15,bold:1,color:'#ffffff',align:'right'});
+const ly=y+16;T('Son:',X,ly-14,{size:8.5,bold:1,color:C.c1});p.wrap(numLetras(x.total),bx-X-40,9,1).slice(0,2).forEach((t,i)=>T(t,X+26,ly-14+i*11,{size:9,bold:1}));
+y+=44;
+if(x.paid!=null&&x.paid<x.total){T('Abono: '+money(x.paid)+'      Saldo pendiente: '+money(x.total-x.paid),X,y,{size:9.5,bold:1,color:RED});y+=16}
+if(x.note){T(pfit('Nota: '+x.note,W,9,0),X,y,{size:9,color:GR});y+=14}
+y+=26;
+T('Recibí conforme',X+80,y+12,{size:8,bold:1,align:'center'});p.line(X,y,X+160,y,'#555555',.7);
+T('Entregado por: '+(b.dr||b.name||''),X+W-80,y+12,{size:8,bold:1,align:'center'});p.line(X+W-160,y,X+W,y,'#555555',.7);
+y+=34;
+p.rrect(X,y,W,34,8,{stroke:RED,w:1});
+T('Este documento es un comprobante interno de venta y no sustituye la factura electrónica (FEL).',X+W/2,y+14,{size:8.5,bold:1,color:RED,align:'center'});
+T('Si necesita factura, solicítela al momento de su compra.',X+W/2,y+26,{size:8,color:GR,align:'center'});
+T(b.foot||'¡Gracias por su preferencia!',X+W/2,y+52,{size:9,bold:1,color:C.c1,align:'center'});
+return entregarPdf(p.build(),'Comprobante '+String(x.fnum).padStart(6,'0')+' '+(fx.nf||(c&&c.name)||''));
 }
 async function pdfRecibo(x){
 const cust=x.cust?cname(x.cust):'';
@@ -1882,7 +1933,7 @@ dec(el){const L=lines(),i=+el.dataset.v;if(--L[i].qty<=0)L.splice(i,1);saveCart(
 clear(){UI.cart={lines:[],cust:null,tableId:null,orderId:null};closeSheet();render()},
 free(){sheet(`<h2>Venta libre</h2><label>Descripción</label><input id="f_name" placeholder="Ej. Varios"><label>Monto</label><input id="f_amt" inputmode="decimal"><div style="height:14px"></div><button class="btn" data-a="freeadd">Agregar al carrito</button>`)},
 freeadd(){const a=num($('#f_amt').value);if(a<=0)return toast('Escribe un monto');lines().push({pid:'free'+uid(),name:$('#f_name').value.trim()||'Venta libre',price:a,cost:0,qty:1,track:false});saveCart();closeSheet();render()},
-ck(){UI.ck={method:'cash',disc:'',tip:'',tipMode:'pct',tipPct:0,recv:'',note:'',paid:'',name:null};closeSheet();ckSheet()},
+ck(){UI.ck={method:'cash',disc:'',tip:'',tipMode:'pct',tipPct:0,recv:'',note:'',paid:'',name:null,fx:{}};closeSheet();ckSheet()},
 ckm(el){UI.ck.method=el.dataset.v;ckSheet()},
 tip(el){UI.ck.tipMode='pct';UI.ck.tipPct=+el.dataset.v;ckSheet()},
 ckdone(){ckDone()},
@@ -1972,7 +2023,7 @@ save('orders');UI.cart={lines:[],cust:null,tableId:null,orderId:null};closeSheet
 ptab(el){UI.ptab=el.dataset.v;render()},
 ostat(el){const o=S.orders.find(o=>o.id===el.dataset.v);o.status=el.dataset.s;save('orders');render()},
 ocancel(el){S.orders=S.orders.filter(o=>o.id!==el.dataset.v);save('orders');render();toast('Pedido cancelado')},
-odeliver(el){const o=S.orders.find(o=>o.id===el.dataset.v);UI.cart={lines:o.lines.map(l=>Object.assign({},l)),cust:o.cust,tableId:null,orderId:o.id};UI.ck={method:'cash',disc:'',tip:'',tipMode:'pct',tipPct:0,recv:'',note:'',paid:'',name:null};ckSheet()},
+odeliver(el){const o=S.orders.find(o=>o.id===el.dataset.v);UI.cart={lines:o.lines.map(l=>Object.assign({},l)),cust:o.cust,tableId:null,orderId:o.id};UI.ck={method:'cash',disc:'',tip:'',tipMode:'pct',tipPct:0,recv:'',note:'',paid:'',name:null,fx:{}};ckSheet()},
 ssave(){
 const b=S.biz;b.autorc=$('#s_autorc').checked;b.bdnotif=$('#s_bdnotif').checked;b.bdreg=$('#s_bdreg').value.trim();b.name=$('#s_name').value.trim()||b.name;b.type=$('#s_type').value;b.cur=$('#s_cur').value.trim()||'Q';b.cc=$('#s_cc').value.replace(/\D/g,'')||'502';b.foot=$('#s_foot').value.trim();if($('#s_branch'))b.branch=$('#s_branch').value;
 if(has('mesas')&&!S.tables.length){S.tables=[1,2,3,4,5,6].map(n=>({id:uid(),name:'Mesa '+n,order:[]}));save('tables')}
@@ -2008,6 +2059,7 @@ disc(el){UI.ck.disc=el.value;ckUpdate()},
 recv(el){UI.ck.recv=el.value;ckUpdate()},
 note(el){UI.ck.note=el.value},
 paid(el){UI.ck.paid=el.value;ckUpdate()},
+fx(el){UI.ck.fx=UI.ck.fx||{};UI.ck.fx[el.dataset.k]=el.value},
 cname(el){UI.ck.name=el.value;const m=S.contacts.find(c=>c.kind==='cliente'&&c.name.trim().toLowerCase()===el.value.trim().toLowerCase());UI.cart.cust=m?m.id:null},
 pusup(el){PU.sup=el.value}
 };
@@ -2051,7 +2103,9 @@ appdf(el){const c=S.contacts.find(c=>c.id===el.dataset.v),fl=c&&(c.fichas||[]).s
 hcpdf(el){toast('Generando PDF…');pdfHistoria(el.dataset.v).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 blancopdf(){pdfFicha(null,null).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 rcform(el){reciboForm(el.dataset.v)},
+facnf2(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;if(x.cust)empSave(x.cust);rcLeer(x);const r=x.rc||{};x.fx=Object.assign({},x.fx||{},{nf:r.nf||r.de||(x.fx||{}).nf,nit:r.nit||(x.fx||{}).nit,tel:r.tel||(x.fx||{}).tel,dir:r.dir||(x.fx||{}).dir});toast('Generando comprobante…');pdfFacturaNF(x).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 rcgo(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;if(x.cust)empSave(x.cust);rcLeer(x);toast('Generando recibo…');pdfReciboFormato(x).catch(e=>{console.error(e);toast('No se pudo generar el recibo')})},
+facnf(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;toast('Generando PDF…');pdfFacturaNF(x).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 recpdf(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;toast('Generando PDF…');pdfRecibo(x).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 ciedit(el){citaForm(el.dataset.v,el.dataset.i)},
 cidel(el){const c=S.contacts.find(c=>c.id===el.dataset.v);if(!confirm('¿Eliminar esta cita?'))return;c.citas=c.citas.filter(x=>x.id!==el.dataset.i);save('contacts');closeSheet();render()},
