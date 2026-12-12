@@ -1,10 +1,9 @@
 {
- "version": "2.26.0.0",
+ "version": "2.27.0.0",
  "fecha": "2026-12-11",
  "cambios": [
-  "Paquetes de suscripción para ópticas: Óptica Esencial, Óptica Clínica y Óptica Total",
-  "En Mi cuenta → Paquete ve qué incluye su paquete y puede pedir mejorarlo por WhatsApp",
-  "Las funciones de otro paquete muestran un candado con lo que incluye cada opción",
-  "Si ya tenía suscripción, conserva todo incluido sin cambios"
+  "Nuevo «Reportar pago»: elija su paquete y los meses, vea el monto exacto y envíe el comprobante por correo",
+  "Su código de suscripción le llega a su correo, sin esperar respuesta por WhatsApp",
+  "El WhatsApp +502 4279-4894 queda para atención personalizada"
  ]
 }
