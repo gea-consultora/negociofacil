@@ -1,13 +1,11 @@
 {
- "version": "2.44.0.0",
+ "version": "2.45.0.0",
  "fecha": "2026-12-12",
  "cambios": [
-  "Nuevo punto de venta: en computadora, los productos a la izquierda y la venta a la derecha (F2 buscar, F9 cobrar)",
-  "Escanee códigos de barras con la cámara del teléfono o con un lector USB o Bluetooth",
-  "Anticipos y saldos: el saldo queda ligado a la orden y se cobra con un clic al entregar los lentes",
-  "Orden de laboratorio automática al vender lentes graduados, con la última receta del paciente (Óptica Clínica)",
-  "Corte de caja por efectivo, tarjeta y transferencia, con gastos de caja chica, en PDF, ticket o WhatsApp",
-  "Ticket rediseñado con su logo, anticipo, saldo, orden y código QR; personalícelo en Ajustes → Diseño del ticket",
-  "Libros contables de Ventas, de Compras y Servicios y de Caja, listos para su contador en Excel y PDF (Óptica Clínica)"
+  "La pantalla Vender ahora se llama POS",
+  "En el POS puede crear productos y paquetes con el botón «+ Agregar» (en computadora: «+ Producto» y «+ Paquete»)",
+  "Los paquetes con precio aparecen en el POS, en la categoría Paquetes: al venderlos se descuentan del inventario los productos que incluyen y, si llevan lentes graduados, se crea la orden de laboratorio",
+  "Inicio tiene accesos directos a Saldos y Libros contables",
+  "Incluye todo lo de la versión 2.44: escáner, anticipos y saldos, orden automática, corte de caja, ticket con su logo y libros contables"
  ]
 }
