@@ -1,8 +1,8 @@
 {
- "version": "2.32.0.0",
+ "version": "2.33.0.0",
  "fecha": "2026-12-12",
  "cambios": [
-  "Prueba gratis de 7 días: incluye 20 mensajes automáticos de WhatsApp y 40 interacciones del asistente administrativo con IA",
-  "El asesor de ventas con IA del sitio web se activa solo con Óptica Plus"
+  "Manual de usuario actualizado: paquetes y prueba gratis, WhatsApp automático y asistentes de IA",
+  "El botón del asesor de ventas del sitio web usa un ícono de destellos, para distinguirlo del botón de WhatsApp"
  ]
 }

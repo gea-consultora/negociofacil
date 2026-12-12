@@ -442,7 +442,7 @@ function footer(){var b=D.biz,V=vit(),S2=V.servicios||[],R=redes(),T=stores(),pa
 var IA={open:false,wait:false,m:[]};
 function iaKey(){return'nf_ia_'+TK}
 function iaInit(){if(!D||!D.ia||D.pac||$('#iafab'))return;try{IA.m=JSON.parse(sessionStorage.getItem(iaKey())||'[]')||[]}catch(e){IA.m=[]}
- var b=document.createElement('button');b.id='iafab';if(!D.biz.wa)b.className='solo';b.setAttribute('data-a','iaopen');b.setAttribute('aria-label','Asesor virtual');b.innerHTML=ic('chat',22)+'<span>¿Le ayudamos?</span>';document.body.appendChild(b)}
+ var b=document.createElement('button');b.id='iafab';if(!D.biz.wa)b.className='solo';b.setAttribute('data-a','iaopen');b.setAttribute('aria-label','Asesor virtual');b.innerHTML='<svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8z"/><path d="M19 14l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span>¿Le ayudamos?</span>';document.body.appendChild(b)}
 function iaSave(){try{sessionStorage.setItem(iaKey(),JSON.stringify(IA.m.slice(-20)))}catch(e){}}
 function iaFmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*[-*•]\s+/gm,'• ').replace(/\n/g,'<br>')}
 function iaDraw(){var w=$('#iaw');if(!IA.open){if(w)w.remove();return}
