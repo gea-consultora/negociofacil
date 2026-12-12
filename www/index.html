@@ -182,7 +182,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.25.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.26.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -216,6 +216,18 @@ let UI={view:'home',cat:'Todos',q:'',cart:{lines:[],cust:null,tableId:null,order
 let MODE='server',writeFail=false,TOKEN=null,EMAIL='';
 let ME=null;const SNAP={},RAWSTK={};
 const PREM=()=>!!(ME&&ME.premium&&ME.premium.on);
+const TIERN={negocio:1,esencial:1,clinica:2,total:3},TIERNOM={negocio:'Negocio',esencial:'Óptica Esencial',clinica:'Óptica Clínica',total:'Óptica Total'};
+const FEAT={lab:2,cotiz:2,catl:2,xls:2,portal:2,ticket:2,vitrina:3},FEATNOM={lab:'Laboratorio',cotiz:'Cotizaciones',catl:'Catálogo de monturas',xls:'Exportar a Excel',portal:'Portal del paciente',ticket:'Ticket térmico',vitrina:'Sitio web y vitrina digital',suc:'Más sucursales'};
+const PAQ=[['esencial','Óptica Esencial','Q199',['Pacientes, historia clínica y recetas','Citas, controles y recordatorios','Ventas, caja, inventario y recibos','1 sucursal · 1 usuario']],['clinica','Óptica Clínica','Q299',['Todo lo de Esencial','Laboratorio con aviso al paciente','Cotizaciones y ticket térmico','Catálogo, reportes y Excel','Portal del paciente','1 sucursal · hasta 3 usuarios']],['total','Óptica Total','Q449',['Todo lo de Clínica','Sitio web con citas en línea y Google','2 sucursales · hasta 25 usuarios','Soporte prioritario y configuración inicial']]];
+function tier(){if(!ME||ME.admin)return'total';const p=ME.premium||{};return p.plan==='trial'?'total':(TIERN[p.tier]?p.tier:'total')}
+function feat(f){const p=(ME&&ME.premium)||{};if(f==='vitrina'&&p.web)return true;if(!has('optica')&&f!=='vitrina')return true;return TIERN[tier()]>=(FEAT[f]||1)}
+function maxSuc(){return(TIERN[tier()]>=3?2:1)+((ME&&ME.premium&&ME.premium.suc)||0)}
+function paqHtml(hl){const cur=tier(),tr=ME&&ME.premium&&ME.premium.plan==='trial';return PAQ.map(p=>`<div class="card" style="margin:8px 0;${p[0]===hl?'border:2px solid var(--pri)':''}"><div class="row" style="align-items:baseline"><b class="sp">${p[1]}</b><b style="font-size:20px;color:var(--pri)">${p[2]}<span class="sub" style="font-weight:400">/mes</span></b></div>${p[0]===cur&&!tr?'<span class="tag">Su paquete</span>':''}<ul style="margin:6px 0 0;padding-left:18px;font-size:14px">${p[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')+`<div class="sub" style="margin:4px 0 10px">Extras: sucursal adicional +Q150/mes · sitio web suelto +Q150/mes. Pago anual: 12 meses por el precio de 10.</div>`}
+function waUp(need){return 'https://wa.me/50242794894?text='+encodeURIComponent(`Hola, quiero ${need?'el paquete '+TIERNOM[need]:'mejorar mi paquete'} de NegocioFácil. Mi correo: ${EMAIL||(ME&&ME.email)||''}`)}
+function upSheet(f){const need=f==='suc'?'total':(FEAT[f]>=3?'total':'clinica'),ms=maxSuc();
+ sheet(`<h2>🔒 ${esc(FEATNOM[f]||'Mejorar paquete')}</h2><p class="sub">${f==='suc'?`Su paquete ${TIERNOM[tier()]} incluye ${ms} sucursal${ms>1?'es':''}. Agregue una sucursal por Q150 al mes o pase a Óptica Total.`:`Está incluido en ${TIERNOM[need]}${f==='vitrina'?' o como extra de Q150 al mes':''}. Su paquete actual es ${TIERNOM[tier()]}.`}</p>${paqHtml(need)}${isStaff()?'<div class="sub">Pida al dueño del negocio que mejore el paquete.</div>':`<a class="btn" target="_blank" rel="noopener" href="${waUp(need)}">Quiero mejorar mi paquete</a><div class="sub" style="margin-top:8px">Le enviamos el código del nuevo paquete y lo ingresa en Mi cuenta.</div>`}`)}
+function lockCard(f){return`<div class="card" style="text-align:center;padding:24px 16px"><div style="font-size:40px">🔒</div><b>${esc(FEATNOM[f])}</b><p class="sub">Incluido en ${TIERNOM[FEAT[f]>=3?'total':'clinica']}${f==='vitrina'?' o como extra':''}. Su paquete actual es ${TIERNOM[tier()]}.</p><button class="btn" data-a="upsheet" data-v="${f}">Ver paquetes</button></div>`}
+function vLock(f){return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>${esc(FEATNOM[f])}</h1></div>`+lockCard(f)}
 const isStaff=()=>!!(ME&&ME.role&&ME.role!=='owner');
 const brList=()=>{const l=(S.biz&&S.biz.branches)||[];return l.length?l:[{id:'b1',name:(S.biz&&S.biz.branch)||'Principal'}]};
 const isMulti=()=>PREM()&&((S.biz&&S.biz.branches)||[]).length>1;
@@ -438,7 +450,7 @@ const FORB=isStaff()?(ME.role==='admin'?['ajustes','equipo','admin']:['ajustes',
 if(FORB.includes(UI.view))UI.view='home';
 if(!permOk(UI.view))UI.view='home';
 const V={blank:vBlank,catl:vCatl,emp:vEmp,empd:vEmpD,cat:vCat,invg:vInvG,trf:vTrf,vdia:vVdia,bday:vBday,cuenta:vCuenta,equipo:vEquipo,admin:vAdmin,home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,mesas:vMesas,pedidos:vPedidos,cotiz:vCotiz,ayuda:vAyuda,vitrina:vVitrina,ajustes:vAjustes};
-$('#app').innerHTML=(V[UI.view]||vHome)();
+const LKV={cotiz:1,catl:1,vitrina:1};$('#app').innerHTML=(LKV[UI.view]&&!feat(UI.view)?()=>vLock(UI.view):(V[UI.view]||vHome))();
 const items=[['home','🏠','Inicio'],['pos','🛒','Vender'],['inv','📦','Productos'],['cuentas','👥','Cuentas'],['mas','☰','Más']].filter(i=>permOk(i[0]));
 if(DESK.matches){
 const ex=masItems().filter(i=>!['equipo'].includes(i[0])||i[2]==='Sucursales'||i[2]==='Multiusuario');
@@ -852,7 +864,7 @@ else if(owner){
  const pct=pl.on?Math.max(4,Math.min(100,Math.round(d/tot*100))):0;
  sub=`<div class="card"><div class="row"><b class="sp">${tr?'🎁 Prueba gratis':'⭐ Mi suscripción'}</b><span class="tag ${pl.on?(d<=2?'r':''):'r'}">${pl.on?(d<=2?'Por vencer':'Activa'):'Vencida'}</span></div>
  ${pl.on?`<div style="font-size:30px;font-weight:800;margin:6px 0 2px">${d<=0?'Vence hoy':d+' día'+(d===1?'':'s')}</div><div class="sub">Vence el ${fdateL(pl.until)}</div><div style="height:8px;border-radius:6px;background:var(--line);margin:10px 0;overflow:hidden"><div style="height:100%;width:${pct}%;background:${d<=2?'#c0392b':'var(--pri)'}"></div></div>`:`<div class="sub" style="margin:6px 0">Tu suscripción venció${pl.until?' el '+fdateL(pl.until):''}.</div>`}
- <button class="btn sec" data-a="codesheet">🎟️ Ingresar código de suscripción</button></div>${bankCard().replace('margin:10px 0','')}`;
+ <button class="btn sec" data-a="codesheet">🎟️ Ingresar código de suscripción</button></div><div class="card"><div class="row" style="align-items:center"><div class="sp"><div class="sub">Paquete</div><b>${tr?'Prueba con todo incluido':TIERNOM[tier()]}</b>${pl.web&&tier()!=='total'?'<div class="sub">+ Sitio web</div>':''}${pl.suc?`<div class="sub">+ ${pl.suc} sucursal${pl.suc>1?'es':''} adicional${pl.suc>1?'es':''}</div>`:''}</div><button class="btn sm sec" data-a="paqs">Ver paquetes</button></div></div>${bankCard().replace('margin:10px 0','')}`;
 }else sub=`<div class="card"><b>Suscripción</b><div class="sub">La administra el dueño del negocio.</div></div>`;
 return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>Mi cuenta</h1></div>
 <div class="card"><div class="sub">Correo</div><b>${esc(EMAIL||(ME&&ME.email)||'')}</b>${S.biz?`<div class="sub" style="margin-top:8px">Negocio</div><b>${esc(S.biz.name||'')}</b>`:''}${isStaff()?`<div class="sub" style="margin-top:8px">Usuario</div><b>${ME.role==='admin'?'Administrador':'Vendedor'}${ME.branch?' · '+esc(ME.branch):''}</b>`:''}</div>
@@ -878,7 +890,7 @@ if(!isStaff()){it.push(['equipo','🏬','Sucursales','Varias tiendas, cada una c
 return it.filter(i=>permOk(i[0]))}
 function vMas(){
 const it=masItems();
-return`<div class="top"><h1>Más</h1></div><div class="card pad0">${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}</b><div class="sub">${i[3]}</div></div>›</button>`).join('')}</div>`;
+return`<div class="top"><h1>Más</h1></div><div class="card pad0">${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}${FEAT[i[0]]&&!feat(i[0])?' 🔒':''}</b><div class="sub">${i[3]}</div></div>›</button>`).join('')}</div>`;
 }
 function vAjustes(){
 const b=S.biz;
@@ -1970,7 +1982,7 @@ function preqHtml(){
 <div class="row" style="margin-top:8px"><button class="btn sm sp" data-a="preqok" data-v="${r.id}">${d.tipo==='acceso'?'Enviar acceso':d.tipo==='msg'?'Responder':d.tipo==='cancel'?'Cancelar la cita':'Confirmar cita'}</button><button class="btn sm ghost sp" data-a="preqno" data-v="${r.id}">${d.tipo==='cancel'?'Mantener':(d.tipo==='acceso'||d.tipo==='msg')?'Descartar':'No disponible'}</button></div></div>`}).join('')}</div>`;
 }
 function portalBizCard(){return`<div class="card"><div class="row"><div class="sp"><b>🌐 Portal y vitrina digital</b><div class="sub">Su página con promociones, paquetes y citas en línea.</div></div><button class="btn sm sec" data-a="go" data-v="vitrina">Abrir</button></div></div>`}
-async function portalPac(cid,nuevo){
+async function portalPac(cid,nuevo){if(!feat('portal')){upSheet('portal');return}
  const c=S.contacts.find(x=>x.id===cid);if(!c)return;toast('Preparando enlace…');
  let j;try{j=await api('/api/portal/link',{method:'POST',body:JSON.stringify({cid,nuevo:!!nuevo})})}catch(e){return toast(e.message)}
  if(c.ptk!==j.tk){c.ptk=j.tk;save('contacts')}
@@ -2139,7 +2151,7 @@ function xlsData(f,t){
  const s0=[[{v:S.biz.name+' · Resumen',s:5}],['Período','Del '+fd(f)+' al '+fd(t)],[],H(['Concepto','Monto']),['Ventas (sin propina)',M(sm.ventas)],['Costo de lo vendido',M(sm.costo)],['Utilidad bruta',M(sm.ventas-sm.costo)],['Gastos',M(sm.gastos)],['Utilidad aproximada',B(sm.util)],['Compras de mercadería',M(sm.compras)],['Abonos recibidos',M(sm.abonos)],['Propinas',M(sm.tips)],[],H(['Método de pago','Total']),...Object.keys(sm.m).map(k=>[METH[k]||k,M(sm.m[k])]),[],['Número de ventas',sm.n],['Cotizaciones del período',Q.length]];
  return[{name:'Resumen',rows:s0,widths:[30,22]},{name:'Ventas',rows:s1,widths:[11,7,7,6,26,12,16,11,10,9,11,11,11,16,24],freeze:1,filter:1,filterEnd:n1},{name:'Detalle de productos',rows:s2,widths:[11,7,24,32,9,10,11,13,11],freeze:1,filter:1},{name:'Compras y gastos',rows:s3,widths:[11,9,24,44,12,16],freeze:1,filter:1,filterEnd:n3},{name:'Abonos',rows:s4,widths:[11,7,26,11,16,24],freeze:1,filter:1},{name:'Libro de ventas',rows:s5,widths:[11,7,9,12,28,12,13,11],freeze:4},{name:'Cotizaciones',rows:s6,widths:[11,7,26,13,11,11,12],freeze:1,filter:1}];
 }
-function xlsSheet(){
+function xlsSheet(){if(!feat('xls'))return upSheet('xls');
  const t=today(),m0=t.slice(0,8)+'01';
  sheet(`<h2>📊 Exportar a Excel</h2><p class="sub">Un archivo de Excel con resumen, ventas, detalle de productos, compras y gastos, abonos, libro de ventas y cotizaciones, listo para su contador.</p>
 <div class="seg">${[['m','Este mes'],['pm','Mes anterior'],['y','Este año']].map((o,i)=>`<button class="${i?'':'on'}" data-a="xlsper" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>
@@ -2288,7 +2300,7 @@ const pend=citas.filter(x=>x.ci.st==='pendiente').sort((a,b)=>(a.ci.date+(a.ci.t
 const ctrl=pac.map(c=>({c,e:lastRx(c)})).filter(x=>x.e&&x.e.nxd&&x.e.nxd<=addDays(t,30)).sort((a,b)=>a.e.nxd.localeCompare(b.e.nxd));
 const nJ=allJobs().filter(x=>x.j.st!=='entregado').length;const tabs=[['res','Resumen'],['pac','Pacientes '+(pac.length||'')],['cita','Citas '+((pend.length+preqPend().length)||'')],['lab','Laboratorio '+(nJ||'')],['ctrl','Controles '+(ctrl.length||'')]];
 let body='';
-if(tab==='res'){body=optRes()}else if(tab==='lab'){body=optLab()}else if(tab==='pac'){
+if(tab==='res'){body=optRes()}else if(tab==='lab'){body=feat('lab')?optLab():lockCard('lab')}else if(tab==='pac'){
 const q=(UI.oq||'').toLowerCase();
 const L=pac.filter(c=>!q||(c.name+' '+(c.phone||'')).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
 body=`<div class="pad"><input id="oq" data-i="oq" placeholder="Buscar paciente por nombre o teléfono…" value="${esc(UI.oq||'')}"></div>`+
@@ -2821,6 +2833,7 @@ const now=UI.adm.now,on=o.plan==='premium'&&o.until>now;
 sheet(`<h2>${esc(o.email)}</h2>
 <div class="sub">Registrado el ${fdateL(o.created)} · ${o.ndocs} documentos</div>
 <div class="card" style="margin:10px 0"><b>${on?'⭐ Premium hasta '+fdateL(o.until):o.plan==='premium'?'Premium vencido el '+fdateL(o.until):'Plan gratuito'}</b>${o.note?`<div class="sub">${esc(o.note)}</div>`:''}</div>
+<label>Paquete</label><div class="row"><select id="adm_t" class="sp">${Object.keys(TIERNOM).map(k=>`<option value="${k}" ${(o.tier||'total')===k?'selected':''}>${TIERNOM[k]}</option>`).join('')}</select><input id="adm_s" type="number" min="0" max="20" value="${o.suc||0}" title="Sucursales extra" style="width:80px;flex:0 0 auto"></div><label style="display:flex;gap:10px;align-items:center;color:inherit"><input type="checkbox" id="adm_w" ${o.web?'checked':''} style="width:20px;height:20px;margin:0"> Sitio web extra · el número es sucursales extra</label><button class="btn sm sec" data-a="admtier" data-v="${id}">Guardar paquete</button>
 <label>Extender / activar Premium</label>
 <div class="row"><button class="btn sm sec sp" data-a="admplan" data-v="${id}" data-m="1">+1 mes</button><button class="btn sm sec sp" data-a="admplan" data-v="${id}" data-m="3">+3</button><button class="btn sm sec sp" data-a="admplan" data-v="${id}" data-m="6">+6</button><button class="btn sm sec sp" data-a="admplan" data-v="${id}" data-m="12">+12</button></div>
 <label>Nota (cobro, referencia…)</label><input id="adm_note" value="${esc(o.note||'')}">
@@ -2835,7 +2848,7 @@ async gtredeem(){const c=($('#gt_code')||{}).value||'';if(!c.trim())return toast
 brsel(el){try{localStorage.setItem('nf_br',el.dataset.v)}catch(e){}const b=brList().find(b=>b.id===el.dataset.v);if(b)S.biz.branch=b.name;S.products.forEach(p=>{p._b=p._b})  ;applyStk();render()},
 fbset(el){UI.fb=el.dataset.v;render()},
 bradd(){sheet(`<h2>Nueva sucursal</h2><label>Nombre</label><input id="br_name" placeholder="Ej. Santa Lucía Cotzumalguapa"><div class="sub" style="margin-top:6px">Empieza con inventario en cero. Los clientes y pacientes se comparten entre sucursales.</div><div style="height:14px"></div><button class="btn" data-a="brsave">Crear sucursal</button>`)},
-brsave(){const n=$('#br_name').value.trim();if(!n)return toast('Escribe el nombre');if(!PREM())return toast('Función Premium');
+brsave(){const n=$('#br_name').value.trim();if(!n)return toast('Escribe el nombre');if(!PREM())return toast('Función Premium');if(((S.biz.branches&&S.biz.branches.length)||1)>=maxSuc())return upSheet('suc');
 if(!(S.biz.branches&&S.biz.branches.length))S.biz.branches=[{id:'b1',name:S.biz.branch||'Principal'}];
 if(S.biz.branches.some(b=>b.name.toLowerCase()===n.toLowerCase()))return toast('Ya existe esa sucursal');
 S.biz.branches.push({id:'b'+Date.now().toString(36),name:n});save('biz');closeSheet();render();toast('Sucursal creada')},
@@ -2856,9 +2869,10 @@ closeSheet();toast(id?'Usuario actualizado':'Usuario creado. Entrará con su cor
 },
 async tmdel(el){if(!confirm('¿Eliminar este usuario? Sus ventas anteriores se conservan.'))return;try{await api('/api/team/'+el.dataset.v,{method:'DELETE'});closeSheet();loadTeam()}catch(e){toast(e.message)}},
 admopen(el){admSheet(el.dataset.v)},
-admgen(){sheet(`<h2>🎟️ Generar códigos de suscripción</h2><label>Duración</label><select id="cg_m"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select><label>Cantidad</label><input id="cg_n" type="number" min="1" max="50" value="1"><label>Nota (para quién es)</label><input id="cg_note" placeholder="Ej. Óptica Darieliz"><div style="height:12px"></div><button class="btn" data-a="admgen2">Generar</button>`)},
-async admgen2(){try{const j=await api('/api/admin/codes',{method:'POST',body:JSON.stringify({months:+$('#cg_m').value,count:+$('#cg_n').value,note:$('#cg_note').value})});const t=j.codes.join('\n');sheet(`<h2>Códigos generados (${j.months} mes${j.months>1?'es':''})</h2><div class="card" style="font-size:18px;font-weight:800;letter-spacing:1px;white-space:pre-line;user-select:all;text-align:center">${esc(t)}</div><div style="height:10px"></div><button class="btn" data-a="copytxt" data-t="${esc(t)}">Copiar</button><p class="sub">Cada código se usa una sola vez.</p>`)}catch(e){toast(e.message)}},
-async admcodes(){try{const j=await api('/api/admin/codes');sheet(`<h2>Códigos (últimos 100)</h2>${j.codes.map(c=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><div class="sp"><b style="letter-spacing:1px">${esc(c.code)}</b><div class="sub">${c.months} mes${c.months>1?'es':''}${c.note?' · '+esc(c.note):''}</div></div><span class="tag ${c.used_at?'':'a'}">${c.used_at?'Usado: '+esc(c.used_email||''):'Disponible'}</span></div>`).join('')||'<p class="sub">Aún no hay códigos.</p>'}`)}catch(e){toast(e.message)}},
+admgen(){sheet(`<h2>🎟️ Generar códigos de suscripción</h2><label>Paquete</label><select id="cg_t"><option value="esencial">Óptica Esencial (Q199)</option><option value="clinica" selected>Óptica Clínica (Q299)</option><option value="total">Óptica Total (Q449)</option><option value="negocio">Negocio (Q99)</option></select><label style="display:flex;gap:10px;align-items:center;color:inherit"><input type="checkbox" id="cg_w" style="width:20px;height:20px;margin:0"> Incluye sitio web (extra)</label><label>Duración</label><select id="cg_m"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select><label>Cantidad</label><input id="cg_n" type="number" min="1" max="50" value="1"><label>Nota (para quién es)</label><input id="cg_note" placeholder="Ej. Óptica Darieliz"><div style="height:12px"></div><button class="btn" data-a="admgen2">Generar</button>`)},
+async admgen2(){try{const j=await api('/api/admin/codes',{method:'POST',body:JSON.stringify({months:+$('#cg_m').value,count:+$('#cg_n').value,note:$('#cg_note').value,tier:$('#cg_t').value,web:$('#cg_w').checked})});const t=j.codes.join('\n');sheet(`<h2>Códigos ${TIERNOM[j.tier]||''}${j.web?' + sitio web':''} (${j.months} mes${j.months>1?'es':''})</h2><div class="card" style="font-size:18px;font-weight:800;letter-spacing:1px;white-space:pre-line;user-select:all;text-align:center">${esc(t)}</div><div style="height:10px"></div><button class="btn" data-a="copytxt" data-t="${esc(t)}">Copiar</button><p class="sub">Cada código se usa una sola vez.</p>`)}catch(e){toast(e.message)}},
+async admtier(el){try{await api('/api/admin/tier',{method:'POST',body:JSON.stringify({user_id:el.dataset.v,tier:$('#adm_t').value,web:$('#adm_w').checked,suc:+$('#adm_s').value})});toast('Paquete guardado');closeSheet();await loadAdmin();admSheet(el.dataset.v)}catch(e){toast(e.message)}},
+async admcodes(){try{const j=await api('/api/admin/codes');sheet(`<h2>Códigos (últimos 100)</h2>${j.codes.map(c=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><div class="sp"><b style="letter-spacing:1px">${esc(c.code)}</b><div class="sub">${TIERNOM[c.tier]||'Óptica Total'}${c.web?' + web':''} · ${c.months} mes${c.months>1?'es':''}${c.note?' · '+esc(c.note):''}</div></div><span class="tag ${c.used_at?'':'a'}">${c.used_at?'Usado: '+esc(c.used_email||''):'Disponible'}</span></div>`).join('')||'<p class="sub">Aún no hay códigos.</p>'}`)}catch(e){toast(e.message)}},
 async admbackup(){toast('Respaldando…');try{const j=await api('/api/admin/backup',{method:'POST'});toast('Respaldo listo: '+j.filas+' registros')}catch(e){toast(e.message)}},
 async admplan(el){try{await api('/api/admin/plan',{method:'POST',body:JSON.stringify({user_id:el.dataset.v,plan:'premium',months:+el.dataset.m,note:($('#adm_note')||{}).value||''})});toast('Premium actualizado');closeSheet();await loadAdmin();admSheet(el.dataset.v)}catch(e){toast(e.message)}},
 async admuntil(el){const d=$('#adm_until').value;if(!d)return toast('Elige la fecha');try{await api('/api/admin/plan',{method:'POST',body:JSON.stringify({user_id:el.dataset.v,plan:'premium',until:new Date(d+'T23:59:59').getTime(),note:$('#adm_note').value})});toast('Fecha fijada');closeSheet();await loadAdmin();admSheet(el.dataset.v)}catch(e){toast(e.message)}},
@@ -3731,7 +3745,8 @@ Object.assign(A,{
 tmperm(el){permSheet(el.dataset.v)},
 tmpermsave(el){const k=ukOf(el.dataset.v);S.biz.perms=S.biz.perms||{};S.biz.perms[k]=[...document.querySelectorAll('[data-pm]')].filter(i=>i.checked).map(i=>i.dataset.pm);save('biz');closeSheet();toast('Permisos guardados')},
 tmpermall(el){if(S.biz.perms)delete S.biz.perms[ukOf(el.dataset.v)];save('biz');closeSheet();toast('Acceso completo')},
-cotform(){cotForm()},
+cotform(){if(!feat('cotiz'))return upSheet('cotiz');cotForm()},
+upsheet(el){upSheet(el.dataset.v)},paqs(){sheet(`<h2>📦 Paquetes</h2>${paqHtml(tier())}${isStaff()?'':`<a class="btn" target="_blank" rel="noopener" href="${waUp('')}">Quiero mejorar mi paquete</a>`}`)},
 cotsave(){
  const L=lines();if(!L.length)return;const g=i=>(($('#'+i)||{}).value||'').trim(),sub=subtotal(),disc=Math.min(Math.max(num(g('q_disc')),0),sub);
  S.cotiz=S.cotiz||[];const n=S.cotiz.reduce((m,q)=>Math.max(m,q.n||0),0)+1;
@@ -3751,7 +3766,7 @@ xls(){xlsSheet()},
 xlsper(el){const t=today(),v=el.dataset.v;let f=t.slice(0,8)+'01',e=t;if(v==='pm'){e=addDays(f,-1);f=e.slice(0,8)+'01'}else if(v==='y')f=t.slice(0,4)+'-01-01';$('#xls_f').value=f;$('#xls_t').value=e;document.querySelectorAll('[data-a=xlsper]').forEach(b=>b.classList.toggle('on',b===el))},
 xlsgo(){const f=$('#xls_f').value,t=$('#xls_t').value;if(!f||!t||f>t)return toast('Revise las fechas');toast('Preparando Excel…');
  try{const bytes=xlsxBuild(xlsData(f,t),brandColors().c1);closeSheet();guardarArchivo(bytes,('NegocioFacil '+(S.biz.name||'')+' '+f+' a '+t).replace(/[^\p{L}\p{N}\- ]+/gu,'').replace(/\s+/g,' ').trim()+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}catch(e){console.error(e);toast('No se pudo crear el Excel')}},
-tkt(el){const id=el.dataset.v;let m='80';try{m=localStorage.getItem('nf_tk')||'80'}catch(e){}
+tkt(el){if(!feat('ticket'))return upSheet('ticket');const id=el.dataset.v;let m='80';try{m=localStorage.getItem('nf_tk')||'80'}catch(e){}
  sheet(`<h2>🧾 Ticket para impresora térmica</h2><p class="sub">Elija el ancho del papel de su impresora. El ticket sale en PDF para imprimir o compartir con la app de su impresora.</p><div class="row"><button class="btn ${m==='58'?'':'sec'} sp" data-a="tktgo" data-v="${id}" data-m="58">58 mm</button><button class="btn ${m==='80'?'':'sec'} sp" data-a="tktgo" data-v="${id}" data-m="80">80 mm</button></div>`)},
 tktgo(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;try{localStorage.setItem('nf_tk',el.dataset.m)}catch(e){}closeSheet();pdfTicket(x,+el.dataset.m).catch(e=>{console.error(e);toast('No se pudo generar el ticket')})},
 });

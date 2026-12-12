@@ -1,12 +1,10 @@
 {
- "version": "2.25.0.0",
+ "version": "2.26.0.0",
  "fecha": "2026-12-11",
  "cambios": [
-  "Sitio web completo para su negocio con el estilo de las grandes ópticas: barra de anuncios, carrusel con su portada y promociones, marcas y accesos rápidos",
-  "Páginas propias de Promociones, Colección, Servicios, Siga su pedido, Citas, Tiendas, Nosotros y Contacto, cada una con su enlace para compartir",
-  "Colección de monturas del catálogo con filtro por marca y botón «Me interesa este modelo» por WhatsApp; productos destacados con foto y precios opcionales",
-  "Tiendas y sucursales con dirección, horario, teléfono y botón «Cómo llegar»",
-  "Sus clientes consultan su pedido, piden acceso a su portal y le envían mensajes desde el sitio; los pacientes ven sus compras y su saldo",
-  "Preparado para Google: título, descripción y datos del negocio en cada página, más el mapa del sitio"
+  "Paquetes de suscripción para ópticas: Óptica Esencial, Óptica Clínica y Óptica Total",
+  "En Mi cuenta → Paquete ve qué incluye su paquete y puede pedir mejorarlo por WhatsApp",
+  "Las funciones de otro paquete muestran un candado con lo que incluye cada opción",
+  "Si ya tenía suscripción, conserva todo incluido sin cambios"
  ]
 }
