@@ -1,13 +1,13 @@
 {
- "version": "2.20.0.0",
+ "version": "2.21.0.0",
  "fecha": "2026-12-10",
  "cambios": [
+  "Cotizaciones: se guardan desde el carrito, salen en PDF con su número, se envían por WhatsApp y se convierten en venta con un toque",
+  "Permisos por módulo: el dueño elige qué secciones puede usar cada usuario",
+  "Exportar a Excel: resumen, ventas, detalle, compras y gastos, abonos, libro de ventas y cotizaciones para su contador",
+  "Ticket para impresora térmica de 58 u 80 mm",
+  "Corregido: en los formatos, la dirección larga ya no se encima con el nombre del negocio",
   "Nuevo Portal del paciente: cada paciente recibe por WhatsApp su enlace personal para ver el estado de sus lentes, sus recetas y sus citas",
-  "Desde el portal el paciente pide o cancela citas; usted las confirma en Clínica óptica y le avisa por WhatsApp",
-  "Enlace público para agendar citas: compártalo en redes o WhatsApp",
-  "El portal se puede instalar en el teléfono del paciente como una aplicación con el logo de su negocio",
-  "Clínica óptica: nuevo Resumen con citas de hoy, exámenes del mes, trabajos en laboratorio, atrasados, controles vencidos, saldo por cobrar y ventas de 7 días",
-  "Laboratorio: tablero de trabajos (por enviar, enviado, en proceso, listo, entregado) con costo, precio, margen, fecha prometida y aviso por WhatsApp cuando los lentes están listos",
-  "La orden de laboratorio crea el trabajo automáticamente"
+  "Desde el portal el paciente pide o cancela citas; usted las confirma en Clínica óptica y le avisa por WhatsApp"
  ]
 }
