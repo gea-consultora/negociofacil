@@ -79,6 +79,21 @@ textarea{resize:vertical;min-height:70px}
 .hist details{border-top:1px solid var(--line);padding:10px 0}
 .hist summary{cursor:pointer;font-weight:650;font-size:14px}
 #print{display:none}
+.hero.cov{background-size:cover;background-position:center;min-height:270px;display:flex;flex-direction:column;justify-content:space-between}
+.promo{border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px;background:#fff}
+.promo:last-child{margin-bottom:0}
+.promo img{display:block;width:100%;max-height:260px;object-fit:cover}
+.promo .pb{padding:14px}
+.promo h4{margin:0 0 4px;font-size:17px}
+.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.price b{font-size:24px;color:var(--pri)}
+.price s{color:var(--mut);font-size:15px}
+.save{background:#fdecea;color:var(--neg);font-weight:700;font-size:12px;border-radius:999px;padding:3px 9px}
+.inc{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--txt)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--pri2);color:var(--pri);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600}
+.redes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.redes a{flex:1;min-width:110px}
 @media print{body>*:not(#print){display:none!important}#print{display:block;font:13px/1.4 Arial,sans-serif;color:#111;padding:10px}#print table{width:100%;border-collapse:collapse;margin:12px 0}#print th,#print td{border:1px solid #999;padding:8px;text-align:center}#print th{background:#eee}}
 </style>
 </head>
@@ -97,7 +112,7 @@ function hexRgb(h){h=String(h||'').replace('#','');if(h.length===3)h=h.split('')
 function hx(n){return Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,'0')}
 function mixc(a,b,f){var A=hexRgb(a),B=hexRgb(b);return'#'+A.map(function(v,i){return hx((v*(1-f)+B[i]*f)*255)}).join('')}
 function lumc(h){var c=hexRgb(h).map(function(v){return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
-function brand(){var b=D.biz.brand,c1=b&&/^#[0-9a-f]{6}$/i.test(b.p)?b.p:'#0f6b4f',n=0;while(lumc(c1)>.3&&n++<10)c1=mixc(c1,'#000000',.15);var r=document.documentElement.style;r.setProperty('--pri',c1);r.setProperty('--pri2',mixc(c1,'#ffffff',.88));var m=$('meta[name=theme-color]');if(m)m.content=c1;document.title=(D.pac?'Mi portal · ':'Agende su cita · ')+D.biz.name}
+function brand(){var b=D.biz.brand,c1=b&&/^#[0-9a-f]{6}$/i.test(b.p)?b.p:'#0f6b4f',n=0;while(lumc(c1)>.3&&n++<10)c1=mixc(c1,'#000000',.15);var r=document.documentElement.style;r.setProperty('--pri',c1);r.setProperty('--pri2',mixc(c1,'#ffffff',.88));var m=$('meta[name=theme-color]');if(m)m.content=c1;document.title=D.pac?'Mi portal · '+D.biz.name:D.biz.name+((D.vit&&D.vit.titulo)?' · '+D.vit.titulo:'')}
 function pad(n){return String(n).padStart(2,'0')}
 function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function addDays(s,n){var d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
@@ -160,13 +175,15 @@ function jobsCard(){
 function contactCard(){
  var b=D.biz,nm=D.pac?D.pac.name:'';var h='<div class="card"><h2>💬 Contacto</h2>';
  if(b.addr)h+='<div class="sub" style="margin-bottom:6px">📍 '+esc(b.addr)+'</div>';
- if(b.hor)h+='<div class="sub" style="margin-bottom:6px">🕘 '+esc(b.hor)+'</div>';
+ var hr=vit().hor||b.hor;if(hr)h+='<div class="sub" style="margin-bottom:6px">🕘 '+esc(hr)+'</div>';
  if(b.branches&&b.branches.length>1)h+='<div class="sub" style="margin-bottom:6px">🏬 Sucursales: '+b.branches.map(esc).join(' · ')+'</div>';
  h+='<div class="gap"></div><div class="row">';
  if(b.wa)h+='<a class="btn" target="_blank" rel="noopener" href="'+esc(waL(b.wa,'Hola '+b.name+(nm?', soy '+nm:'')+'. '))+'">WhatsApp</a>';
  if(b.tel)h+='<a class="btn sec" href="tel:'+esc(String(b.tel).replace(/[^\d+]/g,''))+'">Llamar</a>';
  h+='</div>';
  if(b.addr)h+='<div class="gap"></div><a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+' '+b.addr)+'">Cómo llegar</a>';
+ var rd=vit().redes||{},lk=function(u){u=String(u||'').trim();return/^https?:\/\//i.test(u)?u:(u?'https://'+u.replace(/^\/+/,''):'')},rl=[['fb','Facebook'],['ig','Instagram'],['tt','TikTok'],['web','Página web']].filter(function(x){return rd[x[0]]});
+ if(rl.length)h+='<div class="redes">'+rl.map(function(x){return'<a class="btn sec sm" target="_blank" rel="noopener" href="'+esc(lk(rd[x[0]]))+'">'+x[1]+'</a>'}).join('')+'</div>';
  return h+'</div>';
 }
 function installCard(){
@@ -175,17 +192,31 @@ function installCard(){
  return'<div class="card" id="inst"><h2>📲 Tenga su portal a la mano</h2><div class="sub">Instálelo en su teléfono como una aplicación, sin ocupar espacio.</div><div class="gap"></div>'+
  (EVT?'<button class="btn sec" data-a="install">Instalar en mi teléfono</button>':ios?'<div class="sub">En iPhone: toque <b>Compartir</b> y luego <b>Agregar a pantalla de inicio</b>.</div>':'<div class="sub">En Android: abra el menú <b>⋮</b> del navegador y toque <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.</div>')+'</div>';
 }
+function vit(){return D.vit||{}}
 function hero(){
+ var V=vit(),cov=V.portada?' cov" style="background-image:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.62)),url(\''+V.portada+'\')':'';
  var b=D.biz,lg=b.logo?'<img src="'+esc(b.logo)+'" alt="">':'<div class="ini">'+esc((b.name||'Ó').charAt(0))+'</div>';
- var hi=D.pac?'<div class="hi">Hola, '+esc(first(D.pac.name))+' 👋</div><div class="s">Este es su portal personal de '+esc(b.name)+'.</div>':'<div class="hi">Agende su cita</div><div class="s">Elija el día y la hora que le convienen. Le confirmaremos por WhatsApp.</div>';
- return'<div class="hero"><div class="b">'+lg+'<div><h1>'+esc(b.name)+'</h1>'+(b.lema?'<div class="l">'+esc(b.lema)+'</div>':'')+'</div></div>'+hi+'</div>';
+ var hi=D.pac?'<div class="hi">Hola, '+esc(first(D.pac.name))+' 👋</div><div class="s">Este es su portal personal de '+esc(b.name)+'.</div>':'<div class="hi">'+esc(V.titulo||(V.citas===false?'Bienvenidos':'Agende su cita'))+'</div><div class="s">'+esc(V.sub||(V.citas===false?'Conozca nuestros servicios y promociones.':'Elija el día y la hora que le convienen. Le confirmaremos por WhatsApp.'))+'</div>';
+ return'<div class="hero'+cov+'"><div class="b">'+lg+'<div><h1>'+esc(b.name)+'</h1>'+(b.lema?'<div class="l">'+esc(b.lema)+'</div>':'')+'</div></div>'+hi+'</div>';
 }
+function money(n){return'Q'+(Math.round(n*100)/100).toLocaleString('es-GT',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}
+function promoCard(){
+ var P=(vit().promos||[]);if(!P.length)return'';
+ return'<div class="card"><h2>🎁 Promociones y paquetes</h2>'+P.map(function(p){var sv=p.antes>p.precio&&p.precio>0?p.antes-p.precio:0;
+  return'<div class="promo">'+(p.img?'<img src="'+esc(p.img)+'" alt="">':'')+'<div class="pb"><h4>'+esc(p.titulo)+'</h4>'+(p.desc?'<div class="sub" style="white-space:pre-line">'+esc(p.desc)+'</div>':'')+
+  (p.incluye&&p.incluye.length?'<ul class="inc">'+p.incluye.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+
+  (p.precio?'<div class="price"><b>'+money(p.precio)+'</b>'+(sv?'<s>'+money(p.antes)+'</s><span class="save">Ahorra '+money(sv)+'</span>':'')+'</div>':'')+
+  (p.hasta?'<div class="sub">Válida hasta el '+esc(fy(p.hasta))+'</div>':'')+
+  '<div class="gap"></div><div class="row">'+(D.biz.wa?'<a class="btn sec" target="_blank" rel="noopener" href="'+esc(waL(D.biz.wa,'Hola '+D.biz.name+', me interesa la promoción «'+p.titulo+'»'+(D.pac?'. Soy '+D.pac.name:'')+'.'))+'">Me interesa</a>':'')+(vit().citas!==false?'<button class="btn" data-a="bookp" data-v="'+esc(p.titulo)+'">Agendar</button>':'')+'</div></div></div>'}).join('')+'</div>';
+}
+function servCard(){var S2=vit().servicios||[];if(!S2.length)return'';return'<div class="card"><h2>✨ Nuestros servicios</h2><div class="chips">'+S2.map(function(x){return'<span>'+esc(x)+'</span>'}).join('')+'</div></div>'}
+function aboutCard(){var a=vit().about;if(!a)return'';return'<div class="card"><h2>👋 Sobre nosotros</h2><div class="sub" style="color:var(--txt);white-space:pre-line">'+esc(a)+'</div></div>'}
 function bookFields(pre){
  var t=today(),b=D.biz,h='';
  if(!D.pac)h+='<label for="bk_n">Nombre completo</label><input id="bk_n" autocomplete="name" maxlength="80"><label for="bk_t">Teléfono / WhatsApp</label><input id="bk_t" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="8 dígitos">';
  h+='<div class="row"><div><label for="bk_f">Fecha</label><input id="bk_f" type="date" min="'+t+'" max="'+addDays(t,120)+'" value="'+addDays(t,1)+'"></div><div><label for="bk_h">Hora</label><select id="bk_h"><option value="">Cualquier hora</option>';
  for(var m=8*60;m<=18*60;m+=30){var v=pad(Math.floor(m/60))+':'+pad(m%60);h+='<option>'+v+'</option>'}
- h+='</select></div></div><label for="bk_m">Motivo</label><select id="bk_m">'+MOT.map(function(x){return'<option'+(x===pre?' selected':'')+'>'+x+'</option>'}).join('')+'</select>';
+ h+='</select></div></div><label for="bk_m">Motivo</label><select id="bk_m">'+(pre&&MOT.indexOf(pre)<0?'<option selected>'+esc(pre)+'</option>':'')+MOT.map(function(x){return'<option'+(x===pre?' selected':'')+'>'+x+'</option>'}).join('')+'</select>';
  if(b.branches&&b.branches.length>1)h+='<label for="bk_s">Sucursal</label><select id="bk_s">'+b.branches.map(function(x){return'<option>'+esc(x)+'</option>'}).join('')+'</select>';
  h+='<label for="bk_o">Comentario (opcional)</label><textarea id="bk_o" maxlength="300" placeholder="Ej. veo borroso de lejos, prefiero por la tarde"></textarea>';
  return h;
@@ -193,12 +224,12 @@ function bookFields(pre){
 function render(){
  if(!D)return;var h=hero()+'<main>';
  if(D.pac){
-  h+=jobsCard()+citasCard()+rxCard()+contactCard()+installCard();
+  h+=jobsCard()+citasCard()+rxCard()+promoCard()+contactCard()+installCard();
   h+='<div class="foot">🔒 Este es su enlace personal; no lo comparta.<br><a href="#" data-a="reload">Actualizar</a></div>';
  }else if(SENT){
   h+='<div class="card" style="text-align:center"><div style="font-size:46px">✅</div><h2 style="justify-content:center">¡Gracias, '+esc(first(SENT.nombre))+'!</h2><p class="sub">Recibimos su solicitud para el <b style="color:var(--txt)">'+esc(fl(SENT.fecha))+(SENT.hora?', '+esc(SENT.hora):'')+'</b>. Le confirmaremos por WhatsApp.</p><button class="btn sec" data-a="again">Agendar otra cita</button></div>'+contactCard()+installCard();
  }else{
-  h+='<div class="card"><h2>📅 Solicitar cita</h2>'+bookFields('')+'<div class="gap"></div><button class="btn" data-a="send">Enviar solicitud</button></div>'+contactCard()+installCard();
+  h+=promoCard()+servCard()+(vit().citas!==false?'<div class="card" id="bkc"><h2>📅 Solicitar cita</h2>'+bookFields(window.__pre||'')+'<div class="gap"></div><button class="btn" data-a="send">Enviar solicitud</button></div>':'')+aboutCard()+contactCard()+installCard();
  }
  h+='<div class="foot" style="margin-top:8px">'+esc(D.biz.name)+' · con NegocioFácil</div></main>';
  $('#app').innerHTML=h;
@@ -227,6 +258,7 @@ document.addEventListener('click',function(e){
  var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a;
  if(a==='reload'){e.preventDefault();load();toast('Actualizando…')}
  else if(a==='book'){sheet('<h3>Agendar una cita</h3><div class="sub">Elija el día y la hora que le convienen. La óptica le confirmará.</div>'+bookFields(el.dataset.m||'')+'<div class="gap"></div><button class="btn" data-a="send">Enviar solicitud</button><button class="btn ghost" data-a="close">Cancelar</button>')}
+ else if(a==='bookp'){var pr='Promoción: '+String(el.dataset.v||'').slice(0,46);if(D.pac){sheet('<h3>Agendar: '+esc(el.dataset.v)+'</h3><div class="sub">Elija el día y la hora. La óptica le confirmará.</div>'+bookFields(pr)+'<div class="gap"></div><button class="btn" data-a="send">Enviar solicitud</button><button class="btn ghost" data-a="close">Cancelar</button>')}else{window.__pre=pr;SENT=null;render();var c=$('#bkc');if(c)c.scrollIntoView({behavior:'smooth'})}}
  else if(a==='close')closeSheet();
  else if(a==='send'){var b=readBook();if(!b.fecha)return toast('Elija la fecha');if(!D.pac&&(b.nombre.length<3||b.tel.replace(/\D/g,'').length<8))return toast('Escriba su nombre y un teléfono de 8 dígitos');
   post(b,el).then(function(){closeSheet();if(D.pac){toast('¡Solicitud enviada! La óptica le confirmará pronto.');load()}else{SENT=b;render();scrollTo(0,0)}}).catch(function(x){toast(x.message)})}

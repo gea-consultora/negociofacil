@@ -1,12 +1,12 @@
 {
- "version": "2.23.0.0",
+ "version": "2.24.0.0",
  "fecha": "2026-12-10",
  "cambios": [
+  "Nuevo «Portal y vitrina digital»: su página pública con portada, promociones, paquetes, servicios, horario, redes y citas en línea",
+  "Paquetes promocionales con imagen, productos incluidos, precio especial y ahorro; se publican solos y se pueden vender desde el carrito",
+  "Enlace personalizado con el nombre de su negocio y vista previa al compartir en WhatsApp",
   "Soporte técnico desde la app: Ayuda → Reportar un problema, y la respuesta le llega ahí mismo",
   "Correo de soporte: geaconsultora.contacto@gmail.com · WhatsApp solo para reportar pagos",
-  "Nueva sección Ayuda: preguntas frecuentes con buscador y manual de usuario en PDF para descargar",
-  "Íconos de Imprimir, Compartir y demás con el mismo estilo de toda la app",
-  "Cotizaciones: se guardan desde el carrito, salen en PDF con su número, se envían por WhatsApp y se convierten en venta con un toque",
-  "Permisos por módulo: el dueño elige qué secciones puede usar cada usuario"
+  "Nueva sección Ayuda: preguntas frecuentes con buscador y manual de usuario en PDF para descargar"
  ]
 }
