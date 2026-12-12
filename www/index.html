@@ -103,6 +103,16 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .tb{display:flex;gap:6px;padding:4px 16px}
 .tb button{flex:1;border:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px}
 .tb button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tb{overflow-x:auto;scrollbar-width:none}.tb::-webkit-scrollbar{display:none}.tb button{flex:1 0 auto;white-space:nowrap}
+.kg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 16px}
+.kb{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;padding:0 16px 96px;align-items:start}
+.kbh{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid;padding:6px 2px;margin-bottom:8px}
+.obars{display:flex;align-items:flex-end;gap:6px;height:120px;margin:10px 0 6px}.obc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.obv{width:100%;max-width:38px;background:var(--pri);border-radius:6px 6px 2px 2px}.obl{font-size:11px;color:var(--mut);margin-top:4px}.obn{font-size:9px;color:var(--mut);margin-bottom:2px}
+.dstrip{display:flex;gap:6px;overflow-x:auto;padding:6px 16px 10px;scrollbar-width:none}.dstrip::-webkit-scrollbar{display:none}
+.dch{flex:0 0 auto;min-width:54px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;position:relative;font-size:11px;color:var(--mut)}
+.dch b{font-size:16px;color:var(--txt,inherit)}.dch.on{background:var(--pri);border-color:var(--pri);color:#fff}.dch.on b{color:#fff}
+.dch i{position:absolute;top:-5px;right:-3px;background:#b03a2e;color:#fff;border-radius:999px;font-style:normal;font-size:10px;padding:1px 6px}
 .pc{position:relative}.pc .pe{position:absolute;right:8px;top:8px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:rgba(127,127,127,.18);color:var(--mut,#999)}.pc>b{padding-right:28px}
 
 /* ===== Versión de escritorio ===== */
@@ -172,7 +182,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.18.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.19.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1118,10 +1128,8 @@ firmas(p);pieDoc(p,S.biz.name+' · Historia clínica de '+c.name);
 return entregarPdf(p.build(),'Historia clinica '+c.name);
 }
 async function pdfReceta(cid,eid){
-const c=S.contacts.find(c=>c.id===cid),e=c.exams.find(x=>x.id===eid);
-const p=await nuevoPdf('RECETA / EXAMEN DE LA VISTA',e.date);
-datosPaciente(p,c);bloqueExamen(p,e,'Resultado del examen');firmas(p);pieDoc(p,S.biz.name+' · Receta de '+c.name);
-return entregarPdf(p.build(),'Receta '+c.name+' '+e.date);
+const c=S.contacts.find(c=>c.id===cid),r=rxList(c).find(x=>x.src==='ex'&&x.id===eid);
+return pdfRecetaRx(c,r);
 }
 async function pdfBlanco(){
 const p=await nuevoPdf('REGISTRO CLÍNICO','Formato en blanco');
@@ -1481,7 +1489,7 @@ edSheet('🕶️ Formato aro propio','Revisa y corrige los datos antes de genera
 async function pdfOrdenLab(cid,fid){
 const BL=!cid;const c=BL?{name:'',fichas:[]}:S.contacts.find(c=>c.id===cid),f=BL?{d:{},ol:0}:(c.fichas||[]).find(x=>x.id===fid),d=Object.assign({},f.d,f.olo||{}),b=S.biz;
 if(!BL){if(!f.ol){b.ol=(b.ol||0)+1;f.ol=b.ol;save('biz')}
-f.olt=Date.now();save('contacts')}
+f.olt=Date.now();save('contacts');try{jobFromFicha(c,f)}catch(e){console.error(e)}}
 const C=brandColors(),logo=await jpegFromDataUrl(b.logo);
 const p=new Pdf({c1:C.c1,c2:C.c2,logo});
 const X=p.M,W=p.W-2*p.M,GR='#6b6b6b',INK='#111111',RED='#c0392b',LN=C.c1;
@@ -1775,6 +1783,162 @@ const DX=['Miopía','Hipermetropía','Astigmatismo','Presbicia','Ojo seco','Otro
 const LENTES=['Monofocal','Bifocal','Progresivo','Fotocromático','Filtro luz azul','Lentes de contacto'];
 const CITA_MOT=['Examen de la vista','Control','Entrega de lentes','Ajuste / reparación','Otro'];
 const sg=v=>{v=String(v==null?'':v).trim();if(v==='')return'';const n=parseFloat(v.replace(',','.'));if(!isFinite(n))return v;return(n>0?'+':'')+n.toFixed(2)};
+/* ===== Clínica óptica PRO: tablero, taller de laboratorio, evolución de graduación, receta y recordatorios ===== */
+var JOB_ST=[['nuevo','Por enviar','#6b7280','Nuevo'],['enviado','Enviado al lab','#2563eb','Enviar al lab'],['proceso','En proceso','#d97706','En proceso'],['listo','Listo para entregar','#059669','Marcar listo'],['entregado','Entregado','#374151','Entregar']];
+function jobSt(k){return JOB_ST.find(s=>s[0]===k)||JOB_ST[0]}
+function fdt(t){return new Date(t).toLocaleString('es-GT',{dateStyle:'short',timeStyle:'short'})}
+function allJobs(){const o=[],fb=effFB();optPac().forEach(c=>(c.jobs||[]).forEach(j=>{if(j.st==='anulado')return;if(fb&&(j.branch||'')!==fb)return;o.push({c,j})}));return o}
+function rxNum(v){const n=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(n)?n:null}
+function rxList(c){
+ const o=[];
+ (c.exams||[]).forEach(e=>{const ey=(k,av)=>Object.assign({},e[k]||{},{av:e[av]||''});o.push({src:'ex',id:e.id,t:e.t||0,date:e.date||ymd(e.t),od:ey('od','avod'),oi:ey('oi','avoi'),dp:e.dp,dx:e.dx,lente:e.lente,obs:e.obs,dr:e.dr,nxd:e.nxd})});
+ (c.fichas||[]).forEach(f=>{const d=f.d||{},ey=k=>({esf:d['rf_'+k+'_esf'],cil:d['rf_'+k+'_cyl'],eje:d['rf_'+k+'_eje'],add:d['rf_'+k+'_add'],av:d['rf_'+k+'_av']||''});
+  if(!['od','oi'].some(k=>{const e=ey(k);return e.esf||e.cil||e.add}))return;
+  const date=d.fecha||ymd(f.t||Date.now());
+  o.push({src:'fi',id:f.id,t:f.t||0,date,od:ey('od'),oi:ey('oi'),dp:d.dp,dx:d.dx||'',lente:d.tlu||'',obs:d.obs||'',dr:d.optometra||'',nxd:addDays(date,365),rect:!!d.rectif})});
+ return o.sort((a,b)=>a.date===b.date?(b.t-a.t):(a.date<b.date?1:-1));
+}
+function lastRx(c){return rxList(c)[0]||null}
+function jobDesc(f){const d=Object.assign({},f.d||{},f.olo||{});const mats=[['mat_pol','Policarbonato'],['mat_tl','Thin & Lite'],['mat_cr','CR39'],['mat_vi','Vidrio']].filter(m=>d[m[0]]&&d[m[0]]!=='0').map(m=>m[1]);return [d.tlu,mats.join(' / ')].filter(Boolean).join(' · ')||'Lentes graduados'}
+function jobFromFicha(c,f){
+ c.jobs=c.jobs||[];const d=Object.assign({},f.d||{},f.olo||{});let j=c.jobs.find(x=>x.fid===f.id&&x.st!=='anulado');
+ if(!j){const t=Date.now();j={id:uid(),t,n:f.ol,fid:f.id,st:'nuevo',lab:d.lab||'',desc:jobDesc(f),costo:'',precio:'',prom:addDays(today(),7),branch:S.biz.branch||null,hist:[{st:'nuevo',t,by:(typeof ME!=='undefined'&&ME&&ME.name)||''}]};c.jobs.push(j)}
+ else{j.n=f.ol;if(d.lab)j.lab=d.lab}
+ save('contacts');return j;
+}
+function jobMsg(c,j){const b=balances()[c.id]||0,B=S.biz;return `Hola ${c.name}, le saludamos de ${B.name}. ¡Sus lentes ya están listos! 👓 Puede pasar a recogerlos${B.branch?' a nuestra sucursal de '+B.branch:''}${B.addr?' ('+B.addr+')':''}. Orden ${nroFmt(j.n)}.`+(b>0.004?` Su saldo pendiente es de ${money(b)}.`:'')+' ¡Le esperamos!'}
+function jobAviso(cid,jid){const c=S.contacts.find(x=>x.id===cid),j=c&&(c.jobs||[]).find(x=>x.id===jid);if(!c||!j)return;
+ if(!c.phone)return toast('El paciente no tiene teléfono registrado');
+ sheet(`<h2>✅ Trabajo listo</h2><div class="sub">${esc(c.name)} · ${nroFmt(j.n)}</div><pre class="rc">${esc(jobMsg(c,j))}</pre><a class="btn" target="_blank" rel="noopener" data-a="jobnotif" data-v="${cid}" data-i="${jid}" href="${phoneLink(c.phone,jobMsg(c,j))}">📲 Avisar por WhatsApp</a><div style="height:8px"></div><button class="btn ghost" data-a="close">Ahora no</button>`)}
+function jobMove(cid,jid,dir){
+ const c=S.contacts.find(x=>x.id===cid),j=c&&(c.jobs||[]).find(x=>x.id===jid);if(!j)return;
+ const i=JOB_ST.findIndex(s=>s[0]===j.st),ni=Math.max(0,Math.min(JOB_ST.length-1,i+dir));if(ni===i)return;
+ j.st=JOB_ST[ni][0];(j.hist||(j.hist=[])).push({st:j.st,t:Date.now(),by:(typeof ME!=='undefined'&&ME&&ME.name)||''});if(j.st==='entregado')j.ent=Date.now();
+ save('contacts');render();toast(jobSt(j.st)[1]);
+ if(j.st==='listo'&&c.phone&&dir>0)jobAviso(cid,jid);
+}
+function jobForm(cid,jid){
+ const c=cid?S.contacts.find(x=>x.id===cid):null,j=c&&jid?(c.jobs||[]).find(x=>x.id===jid):null;
+ const labs=[...new Set(allJobs().map(x=>x.j.lab).filter(Boolean))];
+ const pats=optPac().slice().sort((a,b)=>a.name.localeCompare(b.name));
+ const mg=j&&j.precio?num(j.precio)-num(j.costo):null;
+ sheet(`<h2>${j?'Trabajo '+nroFmt(j.n):'Nuevo trabajo de laboratorio'}</h2>
+${c?`<div class="sub">${esc(c.name)}${j&&j.fid?' · creado desde la orden de laboratorio':''}</div>`:`<label>Paciente</label><select id="jb_c"><option value="">— elegir —</option>${pats.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>`}
+<label>Descripción del trabajo</label><input id="jb_desc" value="${esc(j?j.desc||'':'')}" placeholder="Ej. Progresivo policarbonato con antirreflejo">
+<label>Laboratorio</label><input id="jb_lab" list="jb_labs" value="${esc(j?j.lab||'':'')}" placeholder="Nombre del laboratorio"><datalist id="jb_labs">${labs.map(l=>`<option value="${esc(l)}">`).join('')}</datalist>
+<div class="row"><div class="sp"><label>Costo del laboratorio</label><input id="jb_cos" inputmode="decimal" value="${esc(j?j.costo||'':'')}" placeholder="0.00"></div><div class="sp"><label>Precio al paciente</label><input id="jb_pre" inputmode="decimal" value="${esc(j?j.precio||'':'')}" placeholder="0.00"></div></div>
+${mg!=null?`<div class="sub" style="margin-top:4px">Margen de este trabajo: <b class="${mg>=0?'pos':'neg'}">${money(mg)}</b></div>`:''}
+<div class="row"><div class="sp"><label>Entrega prometida</label><input id="jb_prom" type="date" value="${esc(j?j.prom||'':addDays(today(),7))}"></div><div class="sp"><label>Estado</label><select id="jb_st">${JOB_ST.map(s=>`<option value="${s[0]}" ${(j?j.st:'nuevo')===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select></div></div>
+<label>Nota</label><input id="jb_note" value="${esc(j&&j.note||'')}" placeholder="Ej. paciente pide entrega el sábado">
+${j&&j.hist&&j.hist.length?`<div class="card" style="margin:10px 0"><b>Seguimiento</b>${j.hist.map(h=>`<div class="sub">• ${esc(jobSt(h.st)[1])} · ${fdt(h.t)}${h.by?' · '+esc(h.by):''}</div>`).join('')}${j.notif?`<div class="sub">• Paciente avisado por WhatsApp · ${fdt(j.notif)}</div>`:''}</div>`:''}
+<div style="height:12px"></div><button class="btn" data-a="jobsave" data-v="${cid||''}" data-i="${jid||''}">Guardar</button>
+${j?`<div style="height:8px"></div><button class="btn red" data-a="jobdel" data-v="${cid}" data-i="${jid}">Anular trabajo</button>`:''}`);
+}
+function optLab(){
+ const t=today(),all=allJobs(),show=!!UI.jbAll;
+ const cols=JOB_ST.filter(s=>show||s[0]!=='entregado');
+ const vis=all.filter(x=>x.j.st!=='entregado'||(x.j.ent||x.j.t)>Date.now()-30*864e5);
+ const isLate=j=>j.st!=='entregado'&&j.st!=='listo'&&j.prom&&j.prom<t;
+ const late=all.filter(x=>isLate(x.j)).length,act=all.filter(x=>x.j.st!=='entregado').length;
+ const card=({c,j})=>{const st=jobSt(j.st),i=JOB_ST.findIndex(s=>s[0]===j.st),lt=isLate(j),last=(j.hist||[]).slice(-1)[0],days=Math.floor((Date.now()-(last?last.t:j.t))/864e5),mg=num(j.precio)-num(j.costo);
+  return`<div class="card" style="margin:0 0 8px;border-left:4px solid ${st[2]}"><div class="row"><b class="sp">${esc(c.name)}</b><b style="color:#b03a2e;font-size:13px">${nroFmt(j.n)}</b></div>
+<div class="sub">${esc(j.desc||'Trabajo de laboratorio')}${j.lab?' · 🏭 '+esc(j.lab):''}</div>
+<div class="sub">${j.prom&&j.st!=='entregado'?`<span class="${lt?'neg':''}">${lt?'⚠️ Atrasado · ':''}Entrega ${esc(j.prom)}</span>`:''}${j.st!=='entregado'&&days>0?' · '+days+' día'+(days>1?'s':'')+' en este estado':''}${j.st==='entregado'&&j.ent?'Entregado '+fdateL(j.ent):''}${j.precio?' · Margen '+money(mg):''}</div>
+<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">${i>0&&j.st!=='entregado'?`<button class="btn sm ghost" data-a="jobmv" data-v="${c.id}" data-i="${j.id}" data-d="-1">◀</button>`:''}<button class="btn sm sec" data-a="jobed" data-v="${c.id}" data-i="${j.id}">Detalles</button>${j.st==='listo'?`<button class="btn sm sec" data-a="jobav" data-v="${c.id}" data-i="${j.id}">📲 ${j.notif?'Avisado ✓':'Avisar'}</button>`:''}${i<JOB_ST.length-1?`<button class="btn sm sp" data-a="jobmv" data-v="${c.id}" data-i="${j.id}" data-d="1">${JOB_ST[i+1][3]} ▶</button>`:''}</div></div>`};
+ return`<div class="pad"><div class="row"><div class="sub sp">${act} trabajo${act===1?'':'s'} activo${act===1?'':'s'}${late?` · <b class="neg">${late} atrasado${late>1?'s':''}</b>`:''}</div><button class="btn sm ghost" data-a="jball">${show?'Ocultar entregados':'Ver entregados'}</button></div></div>
+<div class="kb">${cols.map(s=>{const L=vis.filter(x=>x.j.st===s[0]).sort((a,b)=>(a.j.prom||'9').localeCompare(b.j.prom||'9'));return`<div class="kbc"><div class="kbh" style="border-color:${s[2]}"><b>${s[1]}</b><span class="chip" style="padding:2px 9px">${L.length}</span></div>${L.length?L.map(card).join(''):'<div class="sub" style="padding:4px 2px 12px">Sin trabajos</div>'}</div>`}).join('')}</div>
+<button class="fab" data-a="jobnew">+ Trabajo</button>`;
+}
+function optRes(){
+ const t=today(),m0=t.slice(0,8)+'01',pac=optPac(),bal=balances();
+ const citas=[];pac.forEach(c=>(c.citas||[]).forEach(ci=>citas.push({c,ci})));
+ const hoy=citas.filter(x=>x.ci.date===t&&x.ci.st==='pendiente').sort((a,b)=>(a.ci.time||'').localeCompare(b.ci.time||''));
+ const exMes=[];pac.forEach(c=>rxList(c).forEach(r=>{if(r.date>=m0&&r.date<=t)exMes.push({c,r})}));
+ const exC=[...new Set(exMes.map(x=>x.c.id))];
+ const buyers=new Set(txRange(m0,t).filter(x=>x.type==='sale'&&x.cust).map(x=>x.cust));
+ const conv=exC.length?Math.round(100*exC.filter(id=>buyers.has(id)).length/exC.length):null;
+ const J=allJobs(),lis=J.filter(x=>x.j.st==='listo'),lab=J.filter(x=>x.j.st==='enviado'||x.j.st==='proceso'),late=J.filter(x=>x.j.st!=='entregado'&&x.j.st!=='listo'&&x.j.prom&&x.j.prom<t);
+ const ctrlV=pac.filter(c=>{const e=lastRx(c);return e&&e.nxd&&e.nxd<t}).length;
+ const deuda=pac.reduce((s,c)=>s+Math.max(bal[c.id]||0,0),0);
+ const mg=J.filter(x=>x.j.st==='entregado'&&ymd(x.j.ent||x.j.t)>=m0).reduce((s,x)=>s+num(x.j.precio)-num(x.j.costo),0);
+ const days=[];for(let i=6;i>=0;i--){const d=addDays(t,-i);days.push({d,v:sums(d,d).ventas})}
+ const mx=Math.max(1,...days.map(x=>x.v)),DL=['D','L','M','M','J','V','S'];
+ const K=(l,v,a,cls)=>`<button class="card kpi" ${a?`data-a="otab" data-v="${a}"`:''} style="text-align:left;margin:0;width:100%"><div class="l">${l}</div><div class="v ${cls||''}">${v}</div></button>`;
+ return`<div class="kg">${K('Citas de hoy',hoy.length,'cita')}${K('Exámenes del mes',exMes.length,'pac')}${K('En laboratorio',lab.length,'lab')}${K('Listos para entregar',lis.length,'lab',lis.length?'pos':'')}${K('Trabajos atrasados',late.length,'lab',late.length?'neg':'')}${K('Controles vencidos',ctrlV,'ctrl',ctrlV?'warn':'')}${K('Saldo por cobrar',money(deuda),'',deuda>0.004?'neg':'')}${K('Compraron tras su examen',conv==null?'—':conv+'%','')}</div>
+<div class="card"><div class="row"><b class="sp">Ventas de los últimos 7 días</b><span class="sub">${money(days.reduce((s,x)=>s+x.v,0))}</span></div><div class="obars">${days.map(x=>`<div class="obc"><div class="obn">${x.v?Math.round(x.v):''}</div><div class="obv" style="height:${Math.max(2,Math.round(80*x.v/mx))}%"></div><div class="obl">${x.d===t?'Hoy':DL[new Date(x.d+'T12:00').getDay()]}</div></div>`).join('')}</div><div class="sub">Margen de laboratorio entregado este mes: <b>${money(mg)}</b></div></div>
+<div class="card"><b>Agenda de hoy</b>${hoy.length?hoy.map(({c,ci})=>`<button class="li" data-a="opac" data-v="${c.id}" style="padding-left:0"><div class="ic">🕒</div><div class="sp"><b>${esc(ci.time||'Sin hora')} · ${esc(c.name)}</b><div class="sub">${esc(ci.mot||'')}${ci.branch?' · '+esc(ci.branch):''}</div></div>›</button>`).join(''):'<div class="sub" style="padding:6px 0">No hay citas pendientes para hoy.</div>'}</div>
+${lis.length?`<div class="card"><b>Listos para entregar</b>${lis.map(({c,j})=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="sp"><b>${esc(c.name)}</b><div class="sub">${nroFmt(j.n)} · ${esc(j.desc||'')}</div></div><button class="btn sm sec" data-a="jobav" data-v="${c.id}" data-i="${j.id}">📲 ${j.notif?'Avisado ✓':'Avisar'}</button></div>`).join('')}</div>`:''}
+<div class="pad"><div class="row"><button class="btn sec sp" data-a="cinew">+ Cita</button><button class="btn sec sp" data-a="jobnew">+ Trabajo</button><button class="btn sec sp" data-a="patnew">+ Paciente</button></div></div>`;
+}
+function citaStrip(pend){
+ const t=today(),sel=UI.cday||'',D=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];let h='';
+ for(let i=0;i<14;i++){const d=addDays(t,i),n=pend.filter(x=>x.ci.date===d).length,dt=new Date(d+'T12:00');h+=`<button class="dch ${sel===d?'on':''}" data-a="cday" data-v="${d}"><span>${i===0?'Hoy':D[dt.getDay()]}</span><b>${dt.getDate()}</b>${n?`<i>${n}</i>`:''}</button>`}
+ const m=addDays(t,1),nm=pend.filter(x=>x.ci.date===m).length;
+ return`<div class="dstrip"><button class="dch ${sel?'':'on'}" data-a="cday" data-v=""><span>Todas</span><b>${pend.length}</b></button>${h}</div>${nm?`<div class="pad" style="padding-top:0"><button class="btn sec" data-a="rqgo" data-v="cita">📲 Recordar ${nm===1?'la cita':'las '+nm+' citas'} de mañana</button></div>`:''}`;
+}
+function optJobsHtml(c){const L=(c.jobs||[]).filter(j=>j.st!=='anulado').sort((a,b)=>b.t-a.t);if(!L.length)return'';
+ return`<div class="top" style="padding:12px 0 4px"><h1 style="font-size:15px">Trabajos de laboratorio</h1></div><div class="card pad0" style="margin:0">${L.map(j=>{const s=jobSt(j.st);return`<button class="li" data-a="jobed" data-v="${c.id}" data-i="${j.id}"><div class="ic">🔬</div><div class="sp"><b>${nroFmt(j.n)} · ${esc(j.desc||'Trabajo')}</b><div class="sub"><span style="color:${s[2]};font-weight:700">${s[1]}</span>${j.prom&&j.st!=='entregado'?' · entrega '+esc(j.prom):''}</div></div>›</button>`}).join('')}</div>`}
+function rxEvo(cid){
+ const c=S.contacts.find(x=>x.id===cid);if(!c)return;const L=rxList(c).slice().reverse();
+ if(!L.length)return toast('Este paciente aún no tiene exámenes con graduación');
+ const a=L.map(r=>rxNum(r.od.esf)),b=L.map(r=>rxNum(r.oi.esf)),vals=a.concat(b).filter(v=>v!=null);
+ let svg='';
+ if(L.length>1&&vals.length){const mn=Math.min(0,...vals),mx=Math.max(0,...vals),rg=(mx-mn)||1,W=320,H=150,px=i=>28+i*(W-44)/(L.length-1),py=v=>12+(mx-v)*(H-38)/rg;
+  const line=(arr,col)=>{const p=arr.map((v,i)=>v==null?null:px(i).toFixed(1)+','+py(v).toFixed(1)).filter(Boolean);return`<polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" points="${p.join(' ')}"/>`+arr.map((v,i)=>v==null?'':`<circle cx="${px(i).toFixed(1)}" cy="${py(v).toFixed(1)}" r="3.5" fill="${col}"/>`).join('')};
+  svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"><line x1="24" x2="${W-8}" y1="${py(0).toFixed(1)}" y2="${py(0).toFixed(1)}" stroke="#bbb" stroke-dasharray="3 3"/>${line(a,'#2563eb')}${line(b,'#ea580c')}${L.map((r,i)=>`<text x="${px(i).toFixed(1)}" y="${H-8}" font-size="9" text-anchor="middle" fill="#888">${esc(r.date.slice(5,7)+'/'+r.date.slice(2,4))}</text>`).join('')}<text x="2" y="${(py(mx)+3).toFixed(1)}" font-size="9" fill="#888">${sg(mx)||'0'}</text><text x="2" y="${(py(mn)+3).toFixed(1)}" font-size="9" fill="#888">${sg(mn)||'0'}</text></svg><div class="sub" style="margin-top:4px"><b style="color:#2563eb">● OD</b> &nbsp; <b style="color:#ea580c">● OI</b> &nbsp; Esfera a lo largo del tiempo</div>`}
+ const R=L.slice().reverse();
+ const rows=R.map((r,i)=>{const p=R[i+1],d=k=>{if(!p)return'';const x=rxNum(r[k].esf),y=rxNum(p[k].esf);if(x==null||y==null)return'';const dd=x-y;return Math.abs(dd)<0.125?' <span class="sub">(sin cambio)</span>':` <b class="warn">(${dd>0?'+':''}${dd.toFixed(2)})</b>`};
+  return`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row"><b class="sp">${esc(r.date)}</b><span class="sub">${r.src==='fi'?(r.rect?'Rectificación':'Historia clínica'):'Examen'}${r.dr?' · '+esc(r.dr):''}</span></div><div>OD: ${esc(rxEye(r.od))}${d('od')}</div><div>OI: ${esc(rxEye(r.oi))}${d('oi')}</div>${r.dp?`<div class="sub">DP ${esc(r.dp)} mm</div>`:''}</div>`}).join('');
+ sheet(`<h2>📈 Evolución de la graduación</h2><div class="sub">${esc(c.name)} · ${L.length} registro${L.length>1?'s':''}</div>${svg?`<div class="card" style="margin:8px 0">${svg}</div>`:''}<div class="card" style="margin:8px 0">${rows}</div><button class="btn" data-a="rxpdfl" data-v="${cid}">📄 Receta del último examen (PDF)</button><div style="height:8px"></div><button class="btn ghost" data-a="opac" data-v="${cid}">Volver al paciente</button>`);
+}
+async function pdfRecetaRx(c,r){
+ const BL=!!r.__blank,b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo);
+ const p=new Pdf({c1:C.c1,c2:C.c2,logo});p.M=36;const X=36,W=p.W-72,GR='#6b6b6b',T=(s,x,y,o)=>p.text(s,x,y,o||{});
+ const host=BL?null:(r.src==='ex'?(c.exams||[]).find(x=>x.id===r.id):(c.fichas||[]).find(x=>x.id===r.id));
+ if(host&&!host.rxn){host.rxn=corr('rx');save('contacts')}
+ const fd=s=>s?s.split('-').reverse().join('/'):'____/____/______';
+ let y=dlxHead(p,b,C,logo,'Receta óptica','Fecha: '+fd(BL?'':r.date),host?nroFmt(host.rxn):'Nº ________');
+ const edad=!BL&&c.nac?Math.floor((Date.now()-new Date(c.nac+'T12:00:00'))/31557600000):null;
+ p.rrect(X,y,W,46,8,{stroke:C.c1,w:1});
+ T('PACIENTE',X+12,y+15,{size:7.5,bold:1,color:C.c1});T(pfit(c.name||'',W*0.58,12,1),X+12,y+33,{size:12,bold:1});
+ T('EDAD',X+W*0.62,y+15,{size:7.5,bold:1,color:C.c1});T(edad!=null?edad+' años':'',X+W*0.62,y+33,{size:11,bold:1});
+ T('TELÉFONO',X+W*0.78,y+15,{size:7.5,bold:1,color:C.c1});T(pfit(c.phone||'',W*0.22-12,10,1),X+W*0.78,y+33,{size:10,bold:1});
+ if(BL){p.line(X+12,y+36,X+W*0.58,y+36,'#9aa5b1',.6);p.line(X+W*0.62,y+36,X+W*0.75,y+36,'#9aa5b1',.6);p.line(X+W*0.78,y+36,X+W-12,y+36,'#9aa5b1',.6)}
+ y+=60;
+ const y0=y,lw=86,cw=(W-lw)/5;
+ p.rrect(X,y,W,24,8,{fill:C.c1});T('RX FINAL',X+12,y+16,{size:8.5,bold:1,color:'#ffffff'});['ESFERA','CILINDRO','EJE','ADICIÓN','A.V.'].forEach((h,i)=>T(h,X+lw+cw*i+cw/2,y+16,{size:8.5,bold:1,color:'#ffffff',align:'center'}));y+=24;
+ [['od','OD','Ojo derecho'],['oi','OI','Ojo izquierdo']].forEach(([k,ab,nm],ri)=>{const e=r[k]||{};if(ri===0)p.rect(X+1,y,W-2,36,C.c2);
+  T(ab,X+12,y+17,{size:14,bold:1,color:C.c1});T(nm,X+12,y+29,{size:6.5,color:GR});
+  const v=BL?['','','','','']:[sg(e.esf)||'Plano',sg(e.cil)||'—',e.eje?e.eje+'°':'—',sg(e.add)||'—',e.av||'—'];
+  v.forEach((s,i)=>{T(pfit(String(s),cw-8,13,1),X+lw+cw*i+cw/2,y+23,{size:13,bold:1,align:'center'});if(i)p.line(X+lw+cw*i,y+4,X+lw+cw*i,y+32,'#d5dbe1',.5)});
+  p.line(X+lw,y+4,X+lw,y+32,'#d5dbe1',.5);y+=36});
+ p.rrect(X,y0,W,y-y0,8,{stroke:C.c1,w:1});y+=18;
+ const F=(lab,val,x0,w)=>{T(lab,x0,y,{size:7.5,bold:1,color:C.c1});if(BL)p.line(x0,y+18,x0+w-12,y+18,'#9aa5b1',.6);else T(pfit(String(val||'—'),w-10,10.5,1),x0,y+16,{size:10.5,bold:1})};
+ F('DISTANCIA PUPILAR (DP)',r.dp?r.dp+' mm':'',X,W/3);F('LENTE RECOMENDADO',r.lente,X+W/3,W/3);F('DIAGNÓSTICO',r.dx,X+2*W/3,W/3);y+=38;
+ T('OBSERVACIONES',X,y,{size:7.5,bold:1,color:C.c1});y+=14;
+ if(BL){for(let i=0;i<3;i++){p.line(X,y+4,X+W,y+4,'#9aa5b1',.6);y+=18}}else if(r.obs){p.wrap(r.obs,W,9.5,0).slice(0,4).forEach(l=>{T(l,X,y,{size:9.5});y+=12})}else{T('—',X,y,{size:9.5,color:GR});y+=12}
+ y+=12;
+ const vig=BL?'':(r.nxd||addDays(r.date,365));
+ p.rrect(X,y,W,30,8,{fill:C.c2});T('Vigencia de la receta y próximo control: '+fd(vig),X+W/2,y+19,{size:10,bold:1,color:C.c1,align:'center'});y+=74;
+ p.line(X+W/2-120,y,X+W/2+120,y,'#555555',.7);T(BL?'Optómetra':(r.dr||b.dr||'Optómetra'),X+W/2,y+14,{size:10,bold:1,align:'center'});T('Firma y sello',X+W/2,y+26,{size:7.5,color:GR,align:'center'});
+ y+=58;
+ T('Receta válida para la elaboración de lentes oftálmicos. Conserve este documento y preséntelo en su próximo control.',X+W/2,y,{size:7.5,color:GR,align:'center'});
+ T(b.foot||'¡Gracias por su preferencia!',X+W/2,y+16,{size:9,bold:1,color:C.c1,align:'center'});
+ return entregarPdf(p.build(),BL?'Receta en blanco':'Receta '+(c.name||'')+' '+r.date);
+}
+var RQ=null;
+function rqStart(kind){
+ const t=today(),pac=optPac();let L=[];
+ if(kind==='ctrl')L=pac.map(c=>({c,e:lastRx(c)})).filter(x=>x.e&&x.e.nxd&&x.e.nxd<=addDays(t,30)&&x.c.phone&&!(x.c.rcd&&x.c.rcd>=addDays(t,-20))).map(x=>({cid:x.c.id,msg:`Hola ${x.c.name}, de ${S.biz.name} le recordamos que ya le toca su control de la vista (último examen: ${x.e.date}). ¿Le agendamos una cita?`}));
+ else{const m=addDays(t,1);pac.forEach(c=>(c.citas||[]).forEach(ci=>{if(ci.st==='pendiente'&&ci.date===m&&c.phone)L.push({cid:c.id,ciid:ci.id,msg:`Hola ${c.name}, le recordamos su cita en ${S.biz.name} mañana ${ci.date}${ci.time?' a las '+ci.time:''}${ci.branch?' en la sucursal '+ci.branch:''}. ¡Le esperamos!`})}))}
+ if(!L.length)return toast(kind==='ctrl'?'No hay controles pendientes por avisar (con teléfono)':'No hay citas para mañana con teléfono');
+ RQ={L,i:0,kind};rqShow();
+}
+function rqShow(){
+ if(!RQ)return;const it=RQ.L[RQ.i];if(!it){closeSheet();toast('Recordatorios terminados');RQ=null;render();return}
+ const c=S.contacts.find(x=>x.id===it.cid);if(!c){RQ.i++;return rqShow()}
+ sheet(`<h2>📲 Recordatorio ${RQ.i+1} de ${RQ.L.length}</h2><div class="sub">${esc(c.name)} · ${esc(c.phone||'')}</div><pre class="rc">${esc(it.msg)}</pre><a class="btn" target="_blank" rel="noopener" data-a="rqsent" href="${phoneLink(c.phone,it.msg)}">Abrir WhatsApp y seguir</a><div style="height:8px"></div><div class="row"><button class="btn sec sp" data-a="rqnext">Saltar</button><button class="btn ghost sp" data-a="rqstop">Terminar</button></div>`);
+}
 function optPac(){return S.contacts.filter(c=>c.kind==='cliente')}
 function lastExam(c){return(c.exams||[]).slice().sort((a,b)=>b.t-a.t)[0]||null}
 function rxEye(o){o=o||{};const p=[];p.push(sg(o.esf)||'Plano');if(o.cil)p.push('Cil '+sg(o.cil)+' × '+(o.eje||'?')+'°');if(o.add)p.push('Add '+sg(o.add));return p.join('  ')}
@@ -1786,27 +1950,28 @@ OD (derecho): ${rxEye(e.od)}
 OI (izquierdo): ${rxEye(e.oi)}${e.dp?'\nDP: '+e.dp+' mm':''}${e.dx?'\nDiagnóstico: '+e.dx:''}${e.lente?'\nLente sugerido: '+e.lente:''}${e.obs?'\nNotas: '+e.obs:''}${e.nxd?'\nPróximo control: '+e.nxd:''}${e.dr?'\nAtendió: '+e.dr:''}`;
 }
 function vOpt(){
-const t=today(),tab=UI.otab||'pac',pac=optPac();
+const t=today(),tab=UI.otab||'res',pac=optPac();
 const citas=[];pac.forEach(c=>(c.citas||[]).forEach(ci=>citas.push({c,ci})));
 const pend=citas.filter(x=>x.ci.st==='pendiente').sort((a,b)=>(a.ci.date+(a.ci.time||'')).localeCompare(b.ci.date+(b.ci.time||'')));
-const ctrl=pac.map(c=>({c,e:lastExam(c)})).filter(x=>x.e&&x.e.nxd&&x.e.nxd<=addDays(t,30)).sort((a,b)=>a.e.nxd.localeCompare(b.e.nxd));
-const tabs=[['pac','Pacientes '+(pac.length||'')],['cita','Citas '+(pend.length||'')],['ctrl','Controles '+(ctrl.length||'')]];
+const ctrl=pac.map(c=>({c,e:lastRx(c)})).filter(x=>x.e&&x.e.nxd&&x.e.nxd<=addDays(t,30)).sort((a,b)=>a.e.nxd.localeCompare(b.e.nxd));
+const nJ=allJobs().filter(x=>x.j.st!=='entregado').length;const tabs=[['res','Resumen'],['pac','Pacientes '+(pac.length||'')],['cita','Citas '+(pend.length||'')],['lab','Laboratorio '+(nJ||'')],['ctrl','Controles '+(ctrl.length||'')]];
 let body='';
-if(tab==='pac'){
+if(tab==='res'){body=optRes()}else if(tab==='lab'){body=optLab()}else if(tab==='pac'){
 const q=(UI.oq||'').toLowerCase();
 const L=pac.filter(c=>!q||(c.name+' '+(c.phone||'')).toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
 body=`<div class="pad"><input id="oq" data-i="oq" placeholder="Buscar paciente por nombre o teléfono…" value="${esc(UI.oq||'')}"></div>`+
-(L.length?`<div class="card pad0">${L.map(c=>{const e=lastExam(c);return`<button class="li" data-a="opac" data-v="${c.id}"><div class="ic">👤</div><div class="sp"><b>${esc(c.name)}</b><div class="sub">${esc(c.phone||'Sin teléfono')}${e?' · último examen '+esc(e.date):' · sin examen'}</div></div>›</button>`}).join('')}</div>`:empty('👓','Aún no hay pacientes. Registra el primero.',''))+
+(L.length?`<div class="card pad0">${L.map(c=>{const e=lastRx(c);return`<button class="li" data-a="opac" data-v="${c.id}"><div class="ic">👤</div><div class="sp"><b>${esc(c.name)}</b><div class="sub">${esc(c.phone||'Sin teléfono')}${e?' · último examen '+esc(e.date):' · sin examen'}</div></div>›</button>`}).join('')}</div>`:empty('👓','Aún no hay pacientes. Registra el primero.',''))+
 `<button class="fab" data-a="patnew">+ Paciente</button>`;
 }else if(tab==='cita'){
-body=pend.length?pend.map(({c,ci})=>`<div class="card"><div class="row"><b class="sp">${esc(c.name)}</b><b class="${ci.date===t?'warn':''}">${ci.date===t?'HOY':esc(ci.date)} ${esc(ci.time||'')}</b></div>
+const pv=UI.cday?pend.filter(x=>x.ci.date===UI.cday):pend;
+body=citaStrip(pend)+(pv.length?pv.map(({c,ci})=>`<div class="card"><div class="row"><b class="sp">${esc(c.name)}</b><b class="${ci.date===t?'warn':''}">${ci.date===t?'HOY':esc(ci.date)} ${esc(ci.time||'')}</b></div>
 <div class="sub">${esc(ci.mot||'')}${ci.branch?' · '+esc(ci.branch):''}${ci.note?' · '+esc(ci.note):''}</div>
-<div class="row" style="margin-top:8px"><a class="btn sm sec" target="_blank" rel="noopener" href="${phoneLink(c.phone,`Hola ${c.name}, le recordamos su cita en ${S.biz.name} el ${ci.date}${ci.time?' a las '+ci.time:''}. ¡Le esperamos!`)}">Recordar</a><button class="btn sm" data-a="cistat" data-v="${c.id}" data-i="${ci.id}" data-s="atendida">Atendida</button><button class="btn sm ghost" data-a="ciedit" data-v="${c.id}" data-i="${ci.id}">Editar</button><button class="btn sm red" data-a="cistat" data-v="${c.id}" data-i="${ci.id}" data-s="cancelada">Cancelar</button></div></div>`).join(''):empty('📅','No hay citas pendientes.','');
+<div class="row" style="margin-top:8px"><a class="btn sm sec" target="_blank" rel="noopener" href="${phoneLink(c.phone,`Hola ${c.name}, le recordamos su cita en ${S.biz.name} el ${ci.date}${ci.time?' a las '+ci.time:''}. ¡Le esperamos!`)}">Recordar</a><button class="btn sm" data-a="cistat" data-v="${c.id}" data-i="${ci.id}" data-s="atendida">Atendida</button><button class="btn sm ghost" data-a="ciedit" data-v="${c.id}" data-i="${ci.id}">Editar</button><button class="btn sm red" data-a="cistat" data-v="${c.id}" data-i="${ci.id}" data-s="cancelada">Cancelar</button></div></div>`).join(''):empty('📅',UI.cday?'No hay citas pendientes ese día.':'No hay citas pendientes.',''));
 body+=`<button class="fab" data-a="cinew">+ Cita</button>`;
 }else{
-body=ctrl.length?ctrl.map(({c,e})=>`<div class="card"><div class="row"><b class="sp">${esc(c.name)}</b><b class="${e.nxd<t?'neg':'warn'}">${e.nxd<t?'Vencido':'Próximo'} · ${esc(e.nxd)}</b></div>
-<div class="sub">Último examen ${esc(e.date)}${e.dx?' · '+esc(e.dx):''}</div>
-<div class="row" style="margin-top:8px"><a class="btn sm sec" target="_blank" rel="noopener" href="${phoneLink(c.phone,`Hola ${c.name}, de ${S.biz.name} le recordamos que ya toca su control de la vista. ¿Le agendamos una cita?`)}">WhatsApp</a><button class="btn sm" data-a="cinew" data-v="${c.id}">Agendar</button></div></div>`).join(''):empty('✅','Ningún control por vencer en los próximos 30 días.','');
+body='<div class="pad"><button class="btn" data-a="rqgo" data-v="ctrl">📲 Enviar recordatorios uno por uno</button></div>'+(ctrl.length?ctrl.map(({c,e})=>`<div class="card"><div class="row"><b class="sp">${esc(c.name)}</b><b class="${e.nxd<t?'neg':'warn'}">${e.nxd<t?'Vencido':'Próximo'} · ${esc(e.nxd)}</b></div>
+<div class="sub">Último examen ${esc(e.date)}${c.rcd?' · Recordado '+esc(c.rcd):''}${e.dx?' · '+esc(e.dx):''}</div>
+<div class="row" style="margin-top:8px"><a class="btn sm sec" target="_blank" rel="noopener" href="${phoneLink(c.phone,`Hola ${c.name}, de ${S.biz.name} le recordamos que ya toca su control de la vista. ¿Le agendamos una cita?`)}">WhatsApp</a><button class="btn sm" data-a="cinew" data-v="${c.id}">Agendar</button></div></div>`).join(''):empty('✅','Ningún control por vencer en los próximos 30 días.',''));
 }
 return`<div class="top"><div class="sp"><h1>👓 Clínica óptica</h1>${S.biz.branch?`<div class="sub">Sucursal: ${esc(S.biz.branch)}</div>`:''}</div></div>
 <div class="tb">${tabs.map(x=>`<button class="${tab===x[0]?'on':''}" data-a="otab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${tab==='pac'?`<div class="pad"><button class="btn sec" data-a="blancopdf">📄 Formato de registro clínico en blanco (PDF)</button></div>`:''}${body}`;
@@ -1824,7 +1989,7 @@ sheet(`<h2>${c.id?'Editar':'Nuevo'} paciente</h2>
 }
 function optSheet(id){
 const c=S.contacts.find(c=>c.id===id);if(!c)return;
-const e=lastExam(c),b=balances()[id]||0,ex=(c.exams||[]).slice().sort((a,b)=>b.t-a.t),ci=(c.citas||[]).slice().sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
+const e=lastRx(c),b=balances()[id]||0,ex=(c.exams||[]).slice().sort((a,b)=>b.t-a.t),ci=(c.citas||[]).slice().sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
 const edad=c.nac?Math.floor((Date.now()-new Date(c.nac+'T12:00:00'))/31557600000):null;
 sheet(`<h2>${esc(c.name)}</h2><div class="sub">${esc(c.phone||'')}${edad!=null?' · '+edad+' años':''}${c.ocu?' · '+esc(c.ocu):''}</div>
 ${c.ant?`<div class="card" style="margin:8px 0"><div class="sub">Antecedentes</div>${esc(c.ant)}</div>`:''}
@@ -1832,11 +1997,11 @@ ${b>0.004?`<div class="card" style="margin:8px 0;text-align:center"><div class="
 ${e?`<div class="card" style="margin:8px 0"><div class="sub">Última receta · ${esc(e.date)}</div><div>OD: ${esc(rxEye(e.od))}</div><div>OI: ${esc(rxEye(e.oi))}</div>${e.nxd?`<div class="sub">Próximo control: ${esc(e.nxd)}</div>`:''}</div>`:''}
 <button class="btn" data-a="exnew" data-v="${id}">Nuevo examen de la vista</button><div style="height:8px"></div>
 <button class="btn sec" data-a="hcpdf" data-v="${id}">📄 Historia clínica (PDF)</button><div style="height:8px"></div><button class="btn sec" data-a="appdf" data-v="${id}">🕶️ Formato aro propio (PDF)</button><div style="height:8px"></div><button class="btn sec" data-a="rtpdf" data-v="${id}">🔄 Rectificación (paciente no ve bien)</button><div style="height:8px"></div>
-<div class="row"><button class="btn sec sp" data-a="cinew" data-v="${id}">Agendar cita</button><button class="btn sec sp" data-a="optvender" data-v="${id}">Vender</button></div><div style="height:8px"></div>
+<div class="row"><button class="btn sec sp" data-a="cinew" data-v="${id}">Agendar cita</button><button class="btn sec sp" data-a="optvender" data-v="${id}">Vender</button></div><div style="height:8px"></div><div class="row" style="gap:6px"><button class="btn sec sp" style="font-size:13px;padding:10px 4px" data-a="rxevo" data-v="${id}">📈 Evolución</button><button class="btn sec sp" style="font-size:13px;padding:10px 4px" data-a="rxpdfl" data-v="${id}">📄 Receta</button><button class="btn sec sp" style="font-size:13px;padding:10px 4px" data-a="jobnew" data-v="${id}">🔬 Laboratorio</button></div><div style="height:8px"></div>
 <button class="btn ghost" data-a="patedit" data-v="${id}">Editar datos del paciente</button>
 <div class="top" style="padding:12px 0 4px"><h1 style="font-size:15px">Historial de exámenes</h1></div>
 ${ex.length?`<div class="card pad0" style="margin:0">${ex.map(x=>`<button class="li" data-a="exview" data-v="${id}" data-i="${x.id}"><div class="ic">👁️</div><div class="sp"><b>${esc(x.date)}</b><div class="sub">${esc(x.dx||x.mot||'Examen')}${x.branch?' · '+esc(x.branch):''}</div></div>›</button>`).join('')}</div>`:'<p class="sub">Sin exámenes todavía.</p>'}
-${ci.length?`<div class="top" style="padding:12px 0 4px"><h1 style="font-size:15px">Citas</h1></div><div class="card pad0" style="margin:0">${ci.map(x=>`<button class="li" data-a="ciedit" data-v="${id}" data-i="${x.id}"><div class="ic">📅</div><div class="sp"><b>${esc(x.date)} ${esc(x.time||'')}</b><div class="sub">${esc(x.mot||'')} · ${esc(x.st)}</div></div>›</button>`).join('')}</div>`:''}`);
+${ci.length?`<div class="top" style="padding:12px 0 4px"><h1 style="font-size:15px">Citas</h1></div><div class="card pad0" style="margin:0">${ci.map(x=>`<button class="li" data-a="ciedit" data-v="${id}" data-i="${x.id}"><div class="ic">📅</div><div class="sp"><b>${esc(x.date)} ${esc(x.time||'')}</b><div class="sub">${esc(x.mot||'')} · ${esc(x.st)}</div></div>›</button>`).join('')}</div>`:''}${optJobsHtml(c)}`);
 }
 function exForm(cid,eid){
 const c=S.contacts.find(c=>c.id===cid),ed=eid?(c.exams||[]).find(x=>x.id===eid):null,p=ed||lastExam(c)||{};
@@ -2717,11 +2882,11 @@ p.rrect(X,p.y-rh*n-18,W,rh*n+18,6,{stroke:C.c1,w:1});
 return entregarPdf(p.build(),'Empresa asociada en blanco');
 }
 function pdfBlancoDe(k){
- const M={ficha:()=>pdfFicha(null,null),orden:()=>pdfOrdenLab(null,null),aro:()=>pdfAroPropio(null,null,{__blank:1}),recibo:()=>pdfReciboFormato({id:'',blank:1,t:Date.now(),total:0,lines:[],rc:{}}),
+ const M={receta:()=>pdfRecetaRx({name:'',phone:''},{__blank:1,date:'',od:{},oi:{}}),ficha:()=>pdfFicha(null,null),orden:()=>pdfOrdenLab(null,null),aro:()=>pdfAroPropio(null,null,{__blank:1}),recibo:()=>pdfReciboFormato({id:'',blank:1,t:Date.now(),total:0,lines:[],rc:{}}),
   rect:()=>pdfRectificacion('__blank','b'),trf:()=>pdfTraslado('blank'),vdia:()=>pdfVdia('blank'),inv:()=>pdfCatalogo(true),emp:()=>pdfEmpresaBlanco()};
  if(M[k]){toast('Generando PDF en blanco…');M[k]().catch(e=>{console.error(e);toast('No se pudo generar el PDF')})}
 }
-const BLANKS=[['ficha','🗂️','Ficha clínica / historial'],['orden','🧪','Orden de laboratorio'],['aro','👓','Aro propio'],['recibo','🧾','Recibo'],['rect','🔄','Rectificación'],['trf','🚚','Traslado entre sucursales'],['vdia','💵','Ventas del día'],['inv','📑','Registro de inventario'],['emp','🏢','Empresa asociada (jornada)']];
+const BLANKS=[['ficha','🗂️','Ficha clínica / historial'],['receta','📄','Receta óptica'],['orden','🧪','Orden de laboratorio'],['aro','👓','Aro propio'],['recibo','🧾','Recibo'],['rect','🔄','Rectificación'],['trf','🚚','Traslado entre sucursales'],['vdia','💵','Ventas del día'],['inv','📑','Registro de inventario'],['emp','🏢','Empresa asociada (jornada)']];
 function vBlank(){return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><div class="sp"><h1>📄 Formatos en blanco</h1><div class="sub">Imprímelos o descárgalos para llenarlos a mano, con tu logo y datos</div></div></div>
 <div class="card pad0">${BLANKS.map(b=>`<button class="li" data-a="blankpdf" data-v="${b[0]}"><div class="ic">${b[1]}</div><div class="sp"><b>${b[2]}</b><div class="sub">PDF en blanco</div></div><span class="tag">PDF</span></button>`).join('')}</div>`}
 
@@ -3196,6 +3361,32 @@ const m={reset:'Borrar todos los datos',void:'Anular este movimiento',cajacloses
 A[n]=async function(el){if(!(await seguro(m)))return;return f.call(this,el)};
 });
 
+Object.assign(A,{
+jobnew(el){if(!optPac().length)return toast('Primero registra un paciente');jobForm(el.dataset.v||null,null)},
+jobed(el){jobForm(el.dataset.v,el.dataset.i)},
+jobmv(el){jobMove(el.dataset.v,el.dataset.i,+el.dataset.d)},
+jobav(el){jobAviso(el.dataset.v,el.dataset.i)},
+jobnotif(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(j){j.notif=Date.now();save('contacts')}setTimeout(()=>{closeSheet();render()},400)},
+jball(){UI.jbAll=!UI.jbAll;render()},
+jobsave(el){
+ let cid=el.dataset.v;if(!cid){const s=$('#jb_c');cid=s&&s.value;if(!cid)return toast('Elige el paciente')}
+ const c=S.contacts.find(x=>x.id===cid);if(!c)return;c.jobs=c.jobs||[];const g=i=>{const e=$('#'+i);return e?e.value.trim():''};
+ const st=g('jb_st')||'nuevo',by=(typeof ME!=='undefined'&&ME&&ME.name)||'';let j=el.dataset.i?c.jobs.find(x=>x.id===el.dataset.i):null;const was=j?j.st:st;
+ if(!j){const t=Date.now();j={id:uid(),t,n:corr('ol'),fid:null,st,branch:S.biz.branch||null,hist:[{st,t,by}]};c.jobs.push(j)}
+ else if(j.st!==st){(j.hist||(j.hist=[])).push({st,t:Date.now(),by});if(st==='entregado')j.ent=Date.now()}
+ Object.assign(j,{st,desc:g('jb_desc'),lab:g('jb_lab'),costo:g('jb_cos'),precio:g('jb_pre'),prom:g('jb_prom'),note:g('jb_note')});
+ save('contacts');closeSheet();render();toast('Trabajo guardado');
+ if(st==='listo'&&was!=='listo'&&c.phone)jobAviso(cid,j.id);
+},
+jobdel(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(!j)return;if(!confirm('¿Anular este trabajo de laboratorio?'))return;j.st='anulado';(j.hist||(j.hist=[])).push({st:'anulado',t:Date.now()});save('contacts');closeSheet();render();toast('Trabajo anulado')},
+rxevo(el){rxEvo(el.dataset.v)},
+rxpdfl(el){const c=S.contacts.find(x=>x.id===el.dataset.v);const r=c&&lastRx(c);if(!r)return toast('Este paciente aún no tiene exámenes con graduación');toast('Generando receta…');pdfRecetaRx(c,r).catch(e=>{console.error(e);toast('No se pudo generar la receta')})},
+cday(el){UI.cday=el.dataset.v||'';render()},
+rqgo(el){rqStart(el.dataset.v)},
+rqsent(){if(!RQ)return;const it=RQ.L[RQ.i],c=S.contacts.find(x=>x.id===it.cid);if(c){if(RQ.kind==='ctrl')c.rcd=today();else{const ci=(c.citas||[]).find(x=>x.id===it.ciid);if(ci)ci.rem=Date.now()}save('contacts')}setTimeout(()=>{RQ.i++;rqShow()},700)},
+rqnext(){if(!RQ)return;RQ.i++;rqShow()},
+rqstop(){RQ=null;closeSheet();render()},
+});
 document.addEventListener('click',e=>{
 if(e.target.id==='ov'){closeSheet();return}
 const el=e.target.closest('[data-a]');

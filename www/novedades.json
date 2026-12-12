@@ -1,11 +1,13 @@
 {
- "version": "2.18.0.0",
+ "version": "2.19.0.0",
  "fecha": "2026-12-10",
  "cambios": [
+  "Clínica óptica: nuevo Resumen con citas de hoy, exámenes del mes, trabajos en laboratorio, atrasados, controles vencidos, saldo por cobrar y ventas de 7 días",
+  "Laboratorio: tablero de trabajos (por enviar, enviado, en proceso, listo, entregado) con costo, precio, margen, fecha prometida y aviso por WhatsApp cuando los lentes están listos",
+  "La orden de laboratorio crea el trabajo automáticamente",
+  "Evolución de la graduación con gráfica y receta óptica en PDF con correlativo",
+  "Citas por día (14 días) y recordatorios por WhatsApp uno por uno para citas de mañana y controles vencidos",
   "Nuevo «Comprobante tipo factura (no fiscal)»: pide NIT, nombre, dirección, teléfono y correo, y lleva la nota de que no es una factura",
-  "Al cobrar aparecen los datos del comprobante; también se genera desde el recibo",
-  "Todos los formatos llevan su número correlativo en rojo (ficha, orden, aro propio, recibo, rectificación, traslado, ventas del día, inventario, empresa)",
-  "Recibo, Orden de laboratorio y Aro propio con el nuevo diseño redondeado",
-  "Botón «Formato en blanco» al elegir paciente en cada formato"
+  "Al cobrar aparecen los datos del comprobante; también se genera desde el recibo"
  ]
 }
