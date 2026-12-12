@@ -1,7 +1,8 @@
 {
- "version": "2.31.0.0",
+ "version": "2.32.0.0",
  "fecha": "2026-12-12",
  "cambios": [
-  "Sitio web y portal: el botón de WhatsApp ahora usa el logo oficial de WhatsApp, en verde, en el encabezado y en el botón flotante"
+  "Prueba gratis de 7 días: incluye 20 mensajes automáticos de WhatsApp y 40 interacciones del asistente administrativo con IA",
+  "El asesor de ventas con IA del sitio web se activa solo con Óptica Plus"
  ]
 }

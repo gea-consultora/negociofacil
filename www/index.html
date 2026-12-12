@@ -191,7 +191,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.31.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.32.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -229,7 +229,7 @@ const TIERN={negocio:1,esencial:1,clinica:2,total:3,plus:4},TIERNOM={negocio:'Ne
 const FEAT={lab:2,cotiz:2,catl:2,xls:2,portal:2,ticket:2,vitrina:3,ia:4},FEATNOM={lab:'Laboratorio',cotiz:'Cotizaciones',catl:'Catálogo de monturas',xls:'Exportar a Excel',portal:'Portal del paciente',ticket:'Ticket térmico',vitrina:'Sitio web y vitrina digital',ia:'Asistentes de IA',suc:'Más sucursales'};
 const PAQ=[['esencial','Óptica Esencial','Q199',['Pacientes, historia clínica y recetas','Citas, controles y recordatorios','Ventas, caja, inventario y recibos','1 sucursal · 1 usuario']],['clinica','Óptica Clínica','Q299',['Todo lo de Esencial','Laboratorio con aviso al paciente','Cotizaciones y ticket térmico','Catálogo, reportes y Excel','Portal del paciente','1 sucursal · hasta 3 usuarios']],['total','Óptica Total','Q449',['Todo lo de Clínica','Sitio web con citas en línea y Google','600 WhatsApp automáticos · 2 sucursales','Usuarios ilimitados','Soporte prioritario y configuración inicial gratis']],['plus','Óptica Plus','Q649',['Todo lo de Total','Asistente administrativo con IA','Asesor de ventas con IA en su sitio web','1,000 interacciones de IA al mes','1,200 WhatsApp automáticos · 3 sucursales','Soporte VIP y entrenamiento de IA']]];
 function tier(){if(!ME||ME.admin)return'plus';const p=ME.premium||{};return p.plan==='trial'?'total':(TIERN[p.tier]?p.tier:'total')}
-function feat(f){const p=(ME&&ME.premium)||{};if(f==='ia')return tier()==='plus';if(f==='vitrina'&&p.web)return true;if(!has('optica')&&f!=='vitrina')return true;return TIERN[tier()]>=(FEAT[f]||1)}
+function feat(f){const p=(ME&&ME.premium)||{};if(f==='ia')return tier()==='plus'||p.plan==='trial';if(f==='vitrina'&&p.web)return true;if(!has('optica')&&f!=='vitrina')return true;return TIERN[tier()]>=(FEAT[f]||1)}
 function maxSuc(){return(TIERN[tier()]>=4?3:TIERN[tier()]>=3?2:1)+((ME&&ME.premium&&ME.premium.suc)||0)}
 function paqHtml(hl){const cur=tier(),tr=ME&&ME.premium&&ME.premium.plan==='trial';return PAQ.map(p=>`<div class="card" style="margin:8px 0;${p[0]===hl?'border:2px solid var(--pri)':''}"><div class="row" style="align-items:baseline"><b class="sp">${p[1]}</b><b style="font-size:20px;color:var(--pri)">${p[2]}<span class="sub" style="font-weight:400">/mes</span></b></div>${p[0]===cur&&!tr?'<span class="tag">Su paquete</span>':''}<ul style="margin:6px 0 0;padding-left:18px;font-size:14px">${p[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')+`<div class="sub" style="margin:4px 0 10px">Extras: sucursal adicional +Q150/mes · sitio web suelto +Q150/mes · paquete extra de WhatsApp o IA +Q50/mes. Pago anual: 12 meses por el precio de 10.</div>`}
 function waUp(need){return 'https://wa.me/50242794894?text='+encodeURIComponent(`Hola, quiero ${need?'el paquete '+TIERNOM[need]:'mejorar mi paquete'} de NegocioFácil. Mi correo: ${EMAIL||(ME&&ME.email)||''}`)}
@@ -2332,15 +2332,15 @@ function vIa(){
  iaLoad();
  const top=`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><div class="sp"><h1>✨ Asistentes IA</h1><div class="sub">Asistente administrativo y asesor de ventas</div></div></div>`;
  const d=IAS.d;if(!d)return top+'<p class="pad sub">Cargando…</p>';
- const ed=!isStaff()||ME.role==='admin',pct=d.cap?Math.min(100,Math.round(d.used*100/d.cap)):0;
+ const ed=!isStaff()||ME.role==='admin',tr=!!(ME&&ME.premium&&ME.premium.plan==='trial'),pct=d.cap?Math.min(100,Math.round(d.used*100/d.cap)):0;
  const ck=(id,on,t,s,dis)=>`<label style="display:flex;gap:10px;align-items:flex-start;margin:12px 0"><input type="checkbox" id="${id}" ${on?'checked':''}${dis||!ed?' disabled':''} style="width:20px;height:20px;margin:2px 0 0;flex:none"><span><b>${t}</b><div class="sub">${s}</div></span></label>`;
  return top+(d.ready?'':`<div class="card" style="border-left:4px solid #d97706"><b>🔧 Activando la IA</b><p class="sub">GEA Consultora está terminando de activar los asistentes. Puede dejar todo configurado.</p></div>`)+
  `<div class="card"><b>Asistentes</b>
 ${ck('ia_adm',d.opt.admin,'Asistente administrativo','Botón ✨ IA en la app: pregúntele por ventas, inventario y cobros'+(has('optica')?', citas, laboratorio y controles':'')+'. También redacta mensajes y promociones.')}
-${ck('ia_ven',d.opt.venta&&d.web,'Asesor de ventas en su sitio web',d.web?'Atiende a sus clientes en su página con su catálogo activo, promociones vigentes y horarios, y deja solicitudes de cita.':'Se activa con el sitio web (Óptica Total o el extra de sitio web).',!d.web)}
+${ck('ia_ven',d.opt.venta&&d.web&&!tr,'Asesor de ventas en su sitio web',tr?'No disponible durante la prueba gratis. Viene en Óptica Plus.':d.web?'Atiende a sus clientes en su página con su catálogo activo, promociones vigentes y horarios, y deja solicitudes de cita.':'Se activa con el sitio web (Óptica Total o el extra de sitio web).',!d.web||tr)}
 ${ed?'<button class="btn" data-a="iasave">Guardar</button>':''}</div>
-<div class="card"><b>Interacciones de este mes</b><div class="sub" style="margin:4px 0 8px">${d.used} de ${d.cap} incluidas. Cada pregunta con su respuesta cuenta como una interacción, en la app o en su sitio.</div><div style="height:8px;background:#e5ece8;border-radius:6px;overflow:hidden"><div style="height:8px;width:${pct}%;background:${pct>=90?'#b03a2e':'#4f46e5'}"></div></div>
-${ed?`<div style="height:10px"></div><button class="btn sec" data-a="iarec">Pedir recarga de ${IA_REC.n.toLocaleString('es-GT')} interacciones (Q${IA_REC.q})</button>`:''}</div>
+<div class="card"><b>${tr?'Interacciones de la prueba':'Interacciones de este mes'}</b><div class="sub" style="margin:4px 0 8px">${d.used} de ${d.cap} incluidas. Cada pregunta con su respuesta cuenta como una interacción, en la app o en su sitio.</div><div style="height:8px;background:#e5ece8;border-radius:6px;overflow:hidden"><div style="height:8px;width:${pct}%;background:${pct>=90?'#b03a2e':'#4f46e5'}"></div></div>
+${ed&&!tr?`<div style="height:10px"></div><button class="btn sec" data-a="iarec">Pedir recarga de ${IA_REC.n.toLocaleString('es-GT')} interacciones (Q${IA_REC.q})</button>`:''}</div>
 ${ME&&ME.admin?iaAdmHtml():''}`}
 function iaAdmHtml(){const a=IAS.adm;if(!a)return`<div class="card"><b>🛡️ IA: configuración (administrador)</b><div style="height:8px"></div><button class="btn sec" data-a="iaadm">Ver configuración</button></div>`;
  const c=a.conf;return`<div class="card"><b>🛡️ IA: configuración (administrador)</b>
