@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f6b4f">
+<meta name="referrer" content="no-referrer">
+<title>Portal de pacientes</title>
+<style>
+:root{--pri:#0f6b4f;--pri2:#e5efeb;--bg:#f3f5f4;--card:#fff;--txt:#16201b;--mut:#66736d;--line:#e2e7e4;--ok:#0f8a4f;--warn:#a8650c;--neg:#b03a2e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding-bottom:36px}
+.hero{background:var(--pri);color:#fff;padding:calc(env(safe-area-inset-top) + 20px) 20px 58px;border-radius:0 0 28px 28px}
+.hero .b{display:flex;align-items:center;gap:14px}
+.hero img{width:58px;height:58px;object-fit:contain;background:#fff;border-radius:16px;padding:5px;flex:0 0 auto}
+.hero .ini{width:58px;height:58px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;flex:0 0 auto}
+.hero h1{font-size:19px;margin:0;line-height:1.2}
+.hero .l{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.07em;margin-top:3px}
+.hero .hi{margin-top:20px;font-size:25px;font-weight:800;line-height:1.15}
+.hero .s{opacity:.9;font-size:14px;margin-top:4px}
+main{padding:0 14px;margin-top:-38px;position:relative}
+.card{background:var(--card);border-radius:20px;padding:16px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.05)}
+.card h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.sub{color:var(--mut);font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:13px 16px;font-weight:650;font-size:15px;background:var(--pri);color:#fff;text-align:center;text-decoration:none;cursor:pointer}
+.btn.sec{background:var(--pri2);color:var(--pri)}
+.btn.ghost{background:transparent;color:var(--mut);padding:10px}
+.btn.sm{padding:9px 12px;font-size:14px;border-radius:11px;width:auto;display:inline-block}
+.btn[disabled]{opacity:.6}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.gap{height:10px}
+.job{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.job:last-child{margin-bottom:0}
+.jh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.nro{color:var(--neg);font-weight:700;font-size:12px;white-space:nowrap}
+.ready{background:#e7f6ee;color:var(--ok);font-weight:700;border-radius:12px;padding:10px 12px;margin-top:10px}
+.steps{display:flex;position:relative;margin:16px 0 2px}
+.steps:before{content:'';position:absolute;left:12.5%;right:12.5%;top:11px;height:3px;background:var(--line);border-radius:3px}
+.steps .bar{position:absolute;left:12.5%;top:11px;height:3px;background:var(--pri);border-radius:3px}
+.st{flex:1;text-align:center;position:relative;font-size:12px;color:var(--mut);line-height:1.2}
+.st i{display:block;width:25px;height:25px;margin:0 auto 6px;border-radius:50%;background:#fff;border:3px solid var(--line)}
+.st.done i{background:var(--pri);border-color:var(--pri)}
+.st.done i:after{content:'✓';color:#fff;font-style:normal;font-size:13px;font-weight:800;line-height:19px;display:block}
+.st.cur i{border-color:var(--pri);box-shadow:0 0 0 5px var(--pri2)}
+.st.done span,.st.cur span{color:var(--txt);font-weight:650}
+.ci{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.ci:last-of-type{border-bottom:0}
+.cal{width:52px;flex:0 0 auto;border-radius:12px;overflow:hidden;text-align:center;border:1px solid var(--line)}
+.cal b{display:block;background:var(--pri);color:#fff;font-size:11px;padding:2px 0;text-transform:uppercase}
+.cal span{display:block;font-size:20px;font-weight:800;padding:3px 0}
+.pill{display:inline-block;font-size:12px;font-weight:650;border-radius:999px;padding:3px 9px;background:var(--pri2);color:var(--pri)}
+.pill.w{background:#fdf2e3;color:var(--warn)}.pill.n{background:#fbe9e7;color:var(--neg)}.pill.o{background:#e7f6ee;color:var(--ok)}
+table.rx{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px;text-align:center}
+table.rx th{background:var(--pri);color:#fff;font-size:11px;font-weight:650;padding:7px 2px;text-transform:uppercase;letter-spacing:.03em}
+table.rx td{padding:10px 2px;font-weight:700;border-top:1px solid var(--line)}
+table.rx td.e{color:var(--pri);font-size:15px}
+table.rx tr:nth-child(2) td{background:var(--pri2)}
+.kv{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}
+.kv span b{font-weight:650}
+.warnbox{background:#fdf2e3;color:var(--warn);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:10px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px;font-weight:600}
+input,select,textarea{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--pri)}
+textarea{resize:vertical;min-height:70px}
+.ov{position:fixed;inset:0;background:rgba(10,20,15,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet h3{margin:4px 0 2px;font-size:19px}
+.grab{width:42px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16201b;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:88%;text-align:center}
+.foot{text-align:center;color:var(--mut);font-size:12px;padding:6px 20px 0}
+.foot a{color:var(--mut)}
+.load{padding:60px 20px;text-align:center;color:var(--mut)}
+.spin{width:34px;height:34px;border:4px solid var(--line);border-top-color:var(--pri);border-radius:50%;margin:0 auto 12px;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.hist{margin-top:10px}
+.hist details{border-top:1px solid var(--line);padding:10px 0}
+.hist summary{cursor:pointer;font-weight:650;font-size:14px}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}#print{display:block;font:13px/1.4 Arial,sans-serif;color:#111;padding:10px}#print table{width:100%;border-collapse:collapse;margin:12px 0}#print th,#print td{border:1px solid #999;padding:8px;text-align:center}#print th{background:#eee}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="load"><div class="spin"></div>Cargando su portal…</div></div>
+<div id="print"></div>
+<script>
+(function(){
+var TK=(location.pathname.match(/^\/p\/([A-Za-z0-9_-]{10,40})/)||[])[1]||'';
+if(TK){var l=document.createElement('link');l.rel='manifest';l.href='/p/'+TK+'/manifest.webmanifest';document.head.appendChild(l);var a=document.createElement('link');a.rel='apple-touch-icon';a.href='/p/'+TK+'/icon.png';document.head.appendChild(a)}
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var D=null,EVT=null,SHOWALL=false,SENT=null;
+var MOT=['Examen de la vista','Control','Entrega de lentes','Ajuste / reparación','Otro'];
+function hexRgb(h){h=String(h||'').replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c}).join('');var n=parseInt(h,16);return h.length===6&&isFinite(n)?[(n>>16)&255,(n>>8)&255,n&255].map(function(v){return v/255}):[.06,.42,.31]}
+function hx(n){return Math.max(0,Math.min(255,Math.round(n))).toString(16).padStart(2,'0')}
+function mixc(a,b,f){var A=hexRgb(a),B=hexRgb(b);return'#'+A.map(function(v,i){return hx((v*(1-f)+B[i]*f)*255)}).join('')}
+function lumc(h){var c=hexRgb(h).map(function(v){return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function brand(){var b=D.biz.brand,c1=b&&/^#[0-9a-f]{6}$/i.test(b.p)?b.p:'#0f6b4f',n=0;while(lumc(c1)>.3&&n++<10)c1=mixc(c1,'#000000',.15);var r=document.documentElement.style;r.setProperty('--pri',c1);r.setProperty('--pri2',mixc(c1,'#ffffff',.88));var m=$('meta[name=theme-color]');if(m)m.content=c1;document.title=(D.pac?'Mi portal · ':'Agende su cita · ')+D.biz.name}
+function pad(n){return String(n).padStart(2,'0')}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function addDays(s,n){var d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function fl(s){if(!s)return'';var d=new Date(s+'T12:00:00');return isNaN(d)?s:d.toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long'})}
+function cap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
+function fy(s){if(!s)return'';var d=new Date(s+'T12:00:00');return isNaN(d)?s:d.toLocaleDateString('es-GT',{day:'numeric',month:'long',year:'numeric'})}
+function sg(v){v=String(v==null?'':v).trim();if(v==='')return'';var n=parseFloat(v.replace(',','.'));if(!isFinite(n))return v;return(n>0?'+':'')+n.toFixed(2)}
+function waL(num,txt){var d=String(num||'').replace(/\D/g,'');if(d.length===8)d=(D.biz.cc||'502')+d;return'https://wa.me/'+d+'?text='+encodeURIComponent(txt)}
+function first(n){return String(n||'').trim().split(/\s+/)[0]||''}
+function toast(t){var o=$('.toast');if(o)o.remove();o=document.createElement('div');o.className='toast';o.textContent=t;document.body.appendChild(o);setTimeout(function(){o.remove()},3600)}
+function standalone(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();EVT=e;var b=$('#inst');if(b)render()});
+function load(){
+ if(!TK){fail('Enlace incompleto. Pida a su óptica que se lo envíe de nuevo.');return}
+ fetch('/api/pub/'+TK,{cache:'no-store'}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'No disponible');return j})}).then(function(j){D=j;brand();render()}).catch(function(e){fail(e.message==='Failed to fetch'?'No hay conexión a internet. Intente de nuevo.':e.message)});
+}
+function fail(m){$('#app').innerHTML='<div class="load"><div style="font-size:42px">👓</div><p>'+esc(m)+'</p><button class="btn sec" data-a="reload" style="max-width:240px;margin:0 auto">Intentar de nuevo</button></div>'}
+var STEPS=[['Recibido',['nuevo']],['En laboratorio',['enviado','proceso']],['Listos',['listo']],['Entregados',['entregado']]];
+function jobHtml(j){
+ var i=0;STEPS.forEach(function(s,k){if(s[1].indexOf(j.st)>=0)i=k});
+ var head=j.st==='listo'?'<div class="ready">🎉 ¡Sus lentes están listos! Puede pasar a recogerlos.</div>':j.st==='entregado'?'<div class="sub" style="margin-top:4px">Entregados'+(j.ent?' el '+esc(fy(new Date(j.ent).toISOString().slice(0,10))):'')+'</div>':(j.prom?'<div class="sub" style="margin-top:4px">Fecha estimada de entrega: <b style="color:var(--txt)">'+esc(fl(j.prom))+'</b></div>':'');
+ var steps=STEPS.map(function(s,k){var c=k<i||j.st==='entregado'?'done':k===i?'cur':'';return'<div class="st '+c+'"><i></i><span>'+s[0]+'</span></div>'}).join('');
+ return'<div class="job"><div class="jh"><b>'+esc(j.desc||'Sus lentes')+'</b><span class="nro">Orden Nº '+String(j.n||0).padStart(6,'0')+'</span></div>'+head+'<div class="steps"><div class="bar" style="width:'+(i/(STEPS.length-1)*75)+'%"></div>'+steps+'</div></div>';
+}
+function rxTable(r){
+ var cell=function(e,k){var v=e[k];return k==='eje'?(v?esc(v)+'°':'—'):esc(sg(v)||(k==='esf'?'Plano':'—'))};
+ var row=function(lab,e){e=e||{};return'<tr><td class="e">'+lab+'</td><td>'+cell(e,'esf')+'</td><td>'+cell(e,'cil')+'</td><td>'+cell(e,'eje')+'</td><td>'+cell(e,'add')+'</td></tr>'};
+ return'<table class="rx"><tr><th></th><th>Esfera</th><th>Cilindro</th><th>Eje</th><th>Adición</th></tr>'+row('OD',r.od)+row('OI',r.oi)+'</table>';
+}
+function nxd(r){return r.nxd||addDays(r.date,365)}
+function citasCard(){
+ var t=today(),P=D.pac,R=D.reqs||[];
+ var up=(P.citas||[]).filter(function(c){return c.st==='pendiente'&&c.date>=t}).sort(function(a,b){return(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))});
+ var canc={};R.forEach(function(r){if(r.tipo==='cancel'&&r.st==='pend')canc[r.cita]=1});
+ var pend=R.filter(function(r){return r.tipo==='cita'&&r.st==='pend'});
+ var no=R.filter(function(r){return r.tipo==='cita'&&r.st==='no'&&r.t>Date.now()-10*864e5});
+ var h='<div class="card"><h2>📅 Mis citas</h2>';
+ up.forEach(function(c){var d=new Date(c.date+'T12:00:00');h+='<div class="ci"><div class="cal"><b>'+esc(d.toLocaleDateString('es-GT',{month:'short'}).replace('.',''))+'</b><span>'+d.getDate()+'</span></div><div style="flex:1;min-width:0"><b>'+esc(cap(fl(c.date)))+'</b><div class="sub">'+(c.time?esc(c.time)+' · ':'')+esc(c.mot||'Cita')+(c.branch?' · '+esc(c.branch):'')+'</div>'+(canc[c.id]?'<span class="pill w" style="margin-top:6px">Cancelación solicitada</span>':'<button class="btn ghost sm" style="padding:6px 0;color:var(--neg)" data-a="cancel" data-v="'+esc(c.id)+'">Cancelar esta cita</button>')+'</div></div>'});
+ pend.forEach(function(r){h+='<div class="ci"><div class="cal" style="opacity:.6"><b>…</b><span>⏳</span></div><div style="flex:1"><b>Solicitud enviada</b><div class="sub">'+esc(cap(fl(r.fecha)))+(r.hora?', '+esc(r.hora):'')+' · '+esc(r.mot||'Cita')+'</div><span class="pill w" style="margin-top:6px">La óptica le confirmará pronto</span></div></div>'});
+ no.forEach(function(r){h+='<div class="ci"><div style="flex:1"><span class="pill n">No se pudo confirmar</span><div class="sub" style="margin-top:4px">Su solicitud para el '+esc(fl(r.fecha))+' no pudo confirmarse. La óptica le contactará para buscar otra fecha.</div></div></div>'});
+ if(!up.length&&!pend.length&&!no.length)h+='<div class="sub" style="margin-bottom:12px">No tiene citas próximas.</div>';
+ h+='<div class="gap"></div><button class="btn" data-a="book">Agendar una cita</button></div>';
+ return h;
+}
+function rxCard(){
+ var L=D.pac.rx||[];if(!L.length)return'';var r=L[0],t=today(),nx=nxd(r),late=nx<=t;
+ var h='<div class="card"><h2>👁️ Mi receta</h2><div class="sub" style="margin:-4px 0 10px">Examen del '+esc(fy(r.date))+'</div>'+rxTable(r)+
+ '<div class="kv">'+(r.dp?'<span>DP: <b>'+esc(r.dp)+' mm</b></span>':'')+(r.lente?'<span>Lente: <b>'+esc(r.lente)+'</b></span>':'')+(r.dr?'<span>Atendió: <b>'+esc(r.dr)+'</b></span>':'')+'</div>'+
+ (late?'<div class="warnbox">⏰ Ya le toca su control de la vista. ¡Agende su cita!</div>':'<div class="sub" style="margin-top:10px">Próximo control recomendado: <b style="color:var(--txt)">'+esc(fy(nx))+'</b></div>')+
+ '<div class="gap"></div><div class="row"><button class="btn sec" data-a="print" data-v="0">Guardar o imprimir</button>'+(late?'<button class="btn" data-a="book" data-m="Control">Agendar control</button>':'')+'</div>';
+ if(L.length>1){h+='<div class="hist">'+L.slice(1).map(function(x,i){return'<details><summary>Receta del '+esc(fy(x.date))+'</summary><div style="margin-top:10px">'+rxTable(x)+'</div><button class="btn ghost sm" data-a="print" data-v="'+(i+1)+'">Guardar o imprimir</button></details>'}).join('')+'</div>'}
+ return h+'</div>';
+}
+function jobsCard(){
+ var J=D.pac.jobs||[],act=J.filter(function(j){return j.st!=='entregado'});
+ var show=act.length?act:J.filter(function(j){return j.st==='entregado'&&j.ent>Date.now()-45*864e5}).slice(0,1);
+ if(!show.length)return'';
+ return'<div class="card"><h2>👓 Mis lentes</h2>'+show.map(jobHtml).join('')+'</div>';
+}
+function contactCard(){
+ var b=D.biz,nm=D.pac?D.pac.name:'';var h='<div class="card"><h2>💬 Contacto</h2>';
+ if(b.addr)h+='<div class="sub" style="margin-bottom:6px">📍 '+esc(b.addr)+'</div>';
+ if(b.hor)h+='<div class="sub" style="margin-bottom:6px">🕘 '+esc(b.hor)+'</div>';
+ if(b.branches&&b.branches.length>1)h+='<div class="sub" style="margin-bottom:6px">🏬 Sucursales: '+b.branches.map(esc).join(' · ')+'</div>';
+ h+='<div class="gap"></div><div class="row">';
+ if(b.wa)h+='<a class="btn" target="_blank" rel="noopener" href="'+esc(waL(b.wa,'Hola '+b.name+(nm?', soy '+nm:'')+'. '))+'">WhatsApp</a>';
+ if(b.tel)h+='<a class="btn sec" href="tel:'+esc(String(b.tel).replace(/[^\d+]/g,''))+'">Llamar</a>';
+ h+='</div>';
+ if(b.addr)h+='<div class="gap"></div><a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(b.name+' '+b.addr)+'">Cómo llegar</a>';
+ return h+'</div>';
+}
+function installCard(){
+ if(standalone())return'';
+ var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ return'<div class="card" id="inst"><h2>📲 Tenga su portal a la mano</h2><div class="sub">Instálelo en su teléfono como una aplicación, sin ocupar espacio.</div><div class="gap"></div>'+
+ (EVT?'<button class="btn sec" data-a="install">Instalar en mi teléfono</button>':ios?'<div class="sub">En iPhone: toque <b>Compartir</b> y luego <b>Agregar a pantalla de inicio</b>.</div>':'<div class="sub">En Android: abra el menú <b>⋮</b> del navegador y toque <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.</div>')+'</div>';
+}
+function hero(){
+ var b=D.biz,lg=b.logo?'<img src="'+esc(b.logo)+'" alt="">':'<div class="ini">'+esc((b.name||'Ó').charAt(0))+'</div>';
+ var hi=D.pac?'<div class="hi">Hola, '+esc(first(D.pac.name))+' 👋</div><div class="s">Este es su portal personal de '+esc(b.name)+'.</div>':'<div class="hi">Agende su cita</div><div class="s">Elija el día y la hora que le convienen. Le confirmaremos por WhatsApp.</div>';
+ return'<div class="hero"><div class="b">'+lg+'<div><h1>'+esc(b.name)+'</h1>'+(b.lema?'<div class="l">'+esc(b.lema)+'</div>':'')+'</div></div>'+hi+'</div>';
+}
+function bookFields(pre){
+ var t=today(),b=D.biz,h='';
+ if(!D.pac)h+='<label for="bk_n">Nombre completo</label><input id="bk_n" autocomplete="name" maxlength="80"><label for="bk_t">Teléfono / WhatsApp</label><input id="bk_t" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="8 dígitos">';
+ h+='<div class="row"><div><label for="bk_f">Fecha</label><input id="bk_f" type="date" min="'+t+'" max="'+addDays(t,120)+'" value="'+addDays(t,1)+'"></div><div><label for="bk_h">Hora</label><select id="bk_h"><option value="">Cualquier hora</option>';
+ for(var m=8*60;m<=18*60;m+=30){var v=pad(Math.floor(m/60))+':'+pad(m%60);h+='<option>'+v+'</option>'}
+ h+='</select></div></div><label for="bk_m">Motivo</label><select id="bk_m">'+MOT.map(function(x){return'<option'+(x===pre?' selected':'')+'>'+x+'</option>'}).join('')+'</select>';
+ if(b.branches&&b.branches.length>1)h+='<label for="bk_s">Sucursal</label><select id="bk_s">'+b.branches.map(function(x){return'<option>'+esc(x)+'</option>'}).join('')+'</select>';
+ h+='<label for="bk_o">Comentario (opcional)</label><textarea id="bk_o" maxlength="300" placeholder="Ej. veo borroso de lejos, prefiero por la tarde"></textarea>';
+ return h;
+}
+function render(){
+ if(!D)return;var h=hero()+'<main>';
+ if(D.pac){
+  h+=jobsCard()+citasCard()+rxCard()+contactCard()+installCard();
+  h+='<div class="foot">🔒 Este es su enlace personal; no lo comparta.<br><a href="#" data-a="reload">Actualizar</a></div>';
+ }else if(SENT){
+  h+='<div class="card" style="text-align:center"><div style="font-size:46px">✅</div><h2 style="justify-content:center">¡Gracias, '+esc(first(SENT.nombre))+'!</h2><p class="sub">Recibimos su solicitud para el <b style="color:var(--txt)">'+esc(fl(SENT.fecha))+(SENT.hora?', '+esc(SENT.hora):'')+'</b>. Le confirmaremos por WhatsApp.</p><button class="btn sec" data-a="again">Agendar otra cita</button></div>'+contactCard()+installCard();
+ }else{
+  h+='<div class="card"><h2>📅 Solicitar cita</h2>'+bookFields('')+'<div class="gap"></div><button class="btn" data-a="send">Enviar solicitud</button></div>'+contactCard()+installCard();
+ }
+ h+='<div class="foot" style="margin-top:8px">'+esc(D.biz.name)+' · con NegocioFácil</div></main>';
+ $('#app').innerHTML=h;
+}
+function sheet(html){closeSheet();var o=document.createElement('div');o.className='ov';o.id='ov';o.innerHTML='<div class="sheet"><div class="grab"></div>'+html+'</div>';document.body.appendChild(o)}
+function closeSheet(){var o=$('#ov');if(o)o.remove()}
+function readBook(){
+ var g=function(i){var e=$('#'+i);return e?e.value.trim():''};
+ return{tipo:'cita',nombre:g('bk_n'),tel:g('bk_t'),fecha:g('bk_f'),hora:g('bk_h'),mot:g('bk_m'),suc:g('bk_s'),nota:g('bk_o')};
+}
+function post(body,btn){
+ if(btn){btn.disabled=true;btn.textContent='Enviando…'}
+ return fetch('/api/pub/'+TK+'/req',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'No se pudo enviar');return j})}).catch(function(e){if(btn){btn.disabled=false;btn.textContent='Enviar solicitud'}throw e});
+}
+function printRx(i){
+ var r=(D.pac.rx||[])[i];if(!r)return;var b=D.biz,f=function(e,k){var v=(e||{})[k];return k==='eje'?(v?esc(v)+'°':'—'):esc(sg(v)||(k==='esf'?'Plano':'—'))};
+ $('#print').innerHTML='<div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #333;padding-bottom:8px">'+(b.logo?'<img src="'+esc(b.logo)+'" style="height:54px">':'')+'<div><b style="font-size:18px">'+esc(b.name)+'</b><div>'+esc([b.addr,b.tel].filter(Boolean).join(' · '))+'</div></div></div>'+
+ '<h2 style="margin:14px 0 4px">Receta óptica</h2><div>Paciente: <b>'+esc(D.pac.name)+'</b> · Fecha del examen: <b>'+esc(fy(r.date))+'</b></div>'+
+ '<table><tr><th></th><th>Esfera</th><th>Cilindro</th><th>Eje</th><th>Adición</th><th>A.V.</th></tr><tr><th>OD</th><td>'+f(r.od,'esf')+'</td><td>'+f(r.od,'cil')+'</td><td>'+f(r.od,'eje')+'</td><td>'+f(r.od,'add')+'</td><td>'+esc((r.od||{}).av||'—')+'</td></tr><tr><th>OI</th><td>'+f(r.oi,'esf')+'</td><td>'+f(r.oi,'cil')+'</td><td>'+f(r.oi,'eje')+'</td><td>'+f(r.oi,'add')+'</td><td>'+esc((r.oi||{}).av||'—')+'</td></tr></table>'+
+ '<div>'+(r.dp?'DP: <b>'+esc(r.dp)+' mm</b> · ':'')+(r.lente?'Lente: <b>'+esc(r.lente)+'</b> · ':'')+'Próximo control: <b>'+esc(fy(nxd(r)))+'</b></div>'+(r.dr?'<p style="margin-top:40px">______________________________<br>'+esc(r.dr)+'</p>':'')+
+ '<p style="color:#666;font-size:11px;margin-top:20px">Copia de su receta generada desde el portal de pacientes de '+esc(b.name)+'.</p>';
+ setTimeout(function(){window.print()},150);
+}
+document.addEventListener('click',function(e){
+ if(e.target.id==='ov'){closeSheet();return}
+ var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a;
+ if(a==='reload'){e.preventDefault();load();toast('Actualizando…')}
+ else if(a==='book'){sheet('<h3>Agendar una cita</h3><div class="sub">Elija el día y la hora que le convienen. La óptica le confirmará.</div>'+bookFields(el.dataset.m||'')+'<div class="gap"></div><button class="btn" data-a="send">Enviar solicitud</button><button class="btn ghost" data-a="close">Cancelar</button>')}
+ else if(a==='close')closeSheet();
+ else if(a==='send'){var b=readBook();if(!b.fecha)return toast('Elija la fecha');if(!D.pac&&(b.nombre.length<3||b.tel.replace(/\D/g,'').length<8))return toast('Escriba su nombre y un teléfono de 8 dígitos');
+  post(b,el).then(function(){closeSheet();if(D.pac){toast('¡Solicitud enviada! La óptica le confirmará pronto.');load()}else{SENT=b;render();scrollTo(0,0)}}).catch(function(x){toast(x.message)})}
+ else if(a==='again'){SENT=null;render()}
+ else if(a==='cancel'){var c=(D.pac.citas||[]).find(function(x){return x.id===el.dataset.v});if(!c)return;if(!confirm('¿Desea cancelar su cita del '+fl(c.date)+(c.time?' a las '+c.time:'')+'?'))return;post({tipo:'cancel',cita:c.id}).then(function(){toast('Listo. La óptica recibió su cancelación.');load()}).catch(function(x){toast(x.message)})}
+ else if(a==='print')printRx(+el.dataset.v||0);
+ else if(a==='install'&&EVT){EVT.prompt();EVT.userChoice.then(function(){EVT=null;render()})}
+});
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('/sw.js').catch(function(){})}catch(e){}}
+load();
+})();
+</script>
+</body>
+</html>

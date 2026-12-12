@@ -182,7 +182,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.19.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.20.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1806,7 +1806,7 @@ function jobFromFicha(c,f){
  else{j.n=f.ol;if(d.lab)j.lab=d.lab}
  save('contacts');return j;
 }
-function jobMsg(c,j){const b=balances()[c.id]||0,B=S.biz;return `Hola ${c.name}, le saludamos de ${B.name}. ¡Sus lentes ya están listos! 👓 Puede pasar a recogerlos${B.branch?' a nuestra sucursal de '+B.branch:''}${B.addr?' ('+B.addr+')':''}. Orden ${nroFmt(j.n)}.`+(b>0.004?` Su saldo pendiente es de ${money(b)}.`:'')+' ¡Le esperamos!'}
+function jobMsg(c,j){const b=balances()[c.id]||0,B=S.biz;return `Hola ${c.name}, le saludamos de ${B.name}. ¡Sus lentes ya están listos! 👓 Puede pasar a recogerlos${B.branch?' a nuestra sucursal de '+B.branch:''}${B.addr?' ('+B.addr+')':''}. Orden ${nroFmt(j.n)}.`+(b>0.004?` Su saldo pendiente es de ${money(b)}.`:'')+' ¡Le esperamos!'+(c.ptk?'\nPuede ver el estado de su orden aquí: '+PORTAL_BASE+c.ptk:'')}
 function jobAviso(cid,jid){const c=S.contacts.find(x=>x.id===cid),j=c&&(c.jobs||[]).find(x=>x.id===jid);if(!c||!j)return;
  if(!c.phone)return toast('El paciente no tiene teléfono registrado');
  sheet(`<h2>✅ Trabajo listo</h2><div class="sub">${esc(c.name)} · ${nroFmt(j.n)}</div><pre class="rc">${esc(jobMsg(c,j))}</pre><a class="btn" target="_blank" rel="noopener" data-a="jobnotif" data-v="${cid}" data-i="${jid}" href="${phoneLink(c.phone,jobMsg(c,j))}">📲 Avisar por WhatsApp</a><div style="height:8px"></div><button class="btn ghost" data-a="close">Ahora no</button>`)}
@@ -1864,11 +1864,11 @@ function optRes(){
  const days=[];for(let i=6;i>=0;i--){const d=addDays(t,-i);days.push({d,v:sums(d,d).ventas})}
  const mx=Math.max(1,...days.map(x=>x.v)),DL=['D','L','M','M','J','V','S'];
  const K=(l,v,a,cls)=>`<button class="card kpi" ${a?`data-a="otab" data-v="${a}"`:''} style="text-align:left;margin:0;width:100%"><div class="l">${l}</div><div class="v ${cls||''}">${v}</div></button>`;
- return`<div class="kg">${K('Citas de hoy',hoy.length,'cita')}${K('Exámenes del mes',exMes.length,'pac')}${K('En laboratorio',lab.length,'lab')}${K('Listos para entregar',lis.length,'lab',lis.length?'pos':'')}${K('Trabajos atrasados',late.length,'lab',late.length?'neg':'')}${K('Controles vencidos',ctrlV,'ctrl',ctrlV?'warn':'')}${K('Saldo por cobrar',money(deuda),'',deuda>0.004?'neg':'')}${K('Compraron tras su examen',conv==null?'—':conv+'%','')}</div>
+ return preqHtml()+`<div class="kg">${K('Citas de hoy',hoy.length,'cita')}${K('Exámenes del mes',exMes.length,'pac')}${K('En laboratorio',lab.length,'lab')}${K('Listos para entregar',lis.length,'lab',lis.length?'pos':'')}${K('Trabajos atrasados',late.length,'lab',late.length?'neg':'')}${K('Controles vencidos',ctrlV,'ctrl',ctrlV?'warn':'')}${K('Saldo por cobrar',money(deuda),'',deuda>0.004?'neg':'')}${K('Compraron tras su examen',conv==null?'—':conv+'%','')}</div>
 <div class="card"><div class="row"><b class="sp">Ventas de los últimos 7 días</b><span class="sub">${money(days.reduce((s,x)=>s+x.v,0))}</span></div><div class="obars">${days.map(x=>`<div class="obc"><div class="obn">${x.v?Math.round(x.v):''}</div><div class="obv" style="height:${Math.max(2,Math.round(80*x.v/mx))}%"></div><div class="obl">${x.d===t?'Hoy':DL[new Date(x.d+'T12:00').getDay()]}</div></div>`).join('')}</div><div class="sub">Margen de laboratorio entregado este mes: <b>${money(mg)}</b></div></div>
 <div class="card"><b>Agenda de hoy</b>${hoy.length?hoy.map(({c,ci})=>`<button class="li" data-a="opac" data-v="${c.id}" style="padding-left:0"><div class="ic">🕒</div><div class="sp"><b>${esc(ci.time||'Sin hora')} · ${esc(c.name)}</b><div class="sub">${esc(ci.mot||'')}${ci.branch?' · '+esc(ci.branch):''}</div></div>›</button>`).join(''):'<div class="sub" style="padding:6px 0">No hay citas pendientes para hoy.</div>'}</div>
 ${lis.length?`<div class="card"><b>Listos para entregar</b>${lis.map(({c,j})=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="sp"><b>${esc(c.name)}</b><div class="sub">${nroFmt(j.n)} · ${esc(j.desc||'')}</div></div><button class="btn sm sec" data-a="jobav" data-v="${c.id}" data-i="${j.id}">📲 ${j.notif?'Avisado ✓':'Avisar'}</button></div>`).join('')}</div>`:''}
-<div class="pad"><div class="row"><button class="btn sec sp" data-a="cinew">+ Cita</button><button class="btn sec sp" data-a="jobnew">+ Trabajo</button><button class="btn sec sp" data-a="patnew">+ Paciente</button></div></div>`;
+${portalBizCard()}<div class="pad"><div class="row"><button class="btn sec sp" data-a="cinew">+ Cita</button><button class="btn sec sp" data-a="jobnew">+ Trabajo</button><button class="btn sec sp" data-a="patnew">+ Paciente</button></div></div>`;
 }
 function citaStrip(pend){
  const t=today(),sel=UI.cday||'',D=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];let h='';
@@ -1926,6 +1926,59 @@ async function pdfRecetaRx(c,r){
  T(b.foot||'¡Gracias por su preferencia!',X+W/2,y+16,{size:9,bold:1,color:C.c1,align:'center'});
  return entregarPdf(p.build(),BL?'Receta en blanco':'Receta '+(c.name||'')+' '+r.date);
 }
+/* ===== Portal del paciente: app aparte para los pacientes de cada óptica ===== */
+var PORTAL_BASE='https://negociofacil.manolo-esau.workers.dev/p/';
+var PREQ={t:0,L:[],busy:false};
+function preqLoad(force){if(typeof TOKEN==='undefined'||!TOKEN||PREQ.busy||(!force&&Date.now()-PREQ.t<45000))return;PREQ.busy=true;api('/api/portal/req').then(j=>{PREQ.L=j.reqs||[];PREQ.t=Date.now();PREQ.busy=false;if(UI.view==='opt')render()}).catch(()=>{PREQ.busy=false;PREQ.t=Date.now()})}
+function preqPend(){return PREQ.L.filter(r=>r.st==='pend')}
+function fechaLarga(d){if(!d)return'';const x=new Date(d+'T12:00:00');return isNaN(x)?d:x.toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long'})}
+function preqHtml(){
+ const L=preqPend();if(!L.length)return'';
+ return`<div class="card" style="border:2px solid var(--pri)"><b>📥 Solicitudes del portal (${L.length})</b>${L.map(r=>{const d=r.d||{},c=r.cid?S.contacts.find(x=>x.id===r.cid):null,nm=c?c.name:(d.nombre||'Paciente nuevo');
+  const ci=d.tipo==='cancel'&&c?(c.citas||[]).find(x=>x.id===d.cita):null;
+  const what=d.tipo==='cancel'?`❌ Pide cancelar su cita${ci?' del '+esc(fechaLarga(ci.date))+(ci.time?' a las '+esc(ci.time):''):''}`:`📅 Pide cita: <b>${esc(fechaLarga(d.fecha))}</b>${d.hora?' · '+esc(d.hora):' · cualquier hora'} · ${esc(d.mot||'Cita')}${d.suc?' · '+esc(d.suc):''}`;
+  return`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="row"><b class="sp">${esc(nm)}${c?'':' <span class="sub">(nuevo)</span>'}</b><span class="sub">${fdt(r.t)}</span></div><div class="sub">${what}${!c&&d.tel?' · Tel. '+esc(d.tel):''}</div>${d.nota?`<div class="sub">“${esc(d.nota)}”</div>`:''}
+<div class="row" style="margin-top:8px"><button class="btn sm sp" data-a="preqok" data-v="${r.id}">${d.tipo==='cancel'?'Cancelar la cita':'Confirmar cita'}</button><button class="btn sm ghost sp" data-a="preqno" data-v="${r.id}">${d.tipo==='cancel'?'Mantener':'No disponible'}</button></div></div>`}).join('')}</div>`;
+}
+function portalBizCard(){return`<div class="card"><div class="row"><div class="sp"><b>🌐 Portal de pacientes</b><div class="sub">Sus pacientes ven sus lentes, recetas y citas, y agendan en línea.</div></div><button class="btn sm sec" data-a="pbiz">Enlace de citas</button></div></div>`}
+async function portalPac(cid,nuevo){
+ const c=S.contacts.find(x=>x.id===cid);if(!c)return;toast('Preparando enlace…');
+ let j;try{j=await api('/api/portal/link',{method:'POST',body:JSON.stringify({cid,nuevo:!!nuevo})})}catch(e){return toast(e.message)}
+ if(c.ptk!==j.tk){c.ptk=j.tk;save('contacts')}
+ const url=PORTAL_BASE+j.tk,msg=`Hola ${c.name}, le saludamos de ${S.biz.name}. 👓 Este es su portal personal: ahí puede ver el estado de sus lentes, sus recetas y sus citas, y agendar una cita nueva.\n${url}\nEs un enlace personal; no lo comparta.`;
+ sheet(`<h2>📱 Portal del paciente</h2><div class="sub">${esc(c.name)}</div><div class="card" style="margin:10px 0;word-break:break-all"><b>${esc(url)}</b></div>
+<p class="sub">El paciente ve el estado de sus lentes, sus recetas y sus citas, y puede pedir una cita o cancelarla. Lo puede instalar en su teléfono como una aplicación.</p>
+${c.phone?`<a class="btn" target="_blank" rel="noopener" href="${phoneLink(c.phone,msg)}">Enviar por WhatsApp</a><div style="height:8px"></div>`:'<div class="sub" style="margin-bottom:8px">Agregue el teléfono del paciente para enviárselo por WhatsApp.</div>'}
+<div class="row"><button class="btn sec sp" data-a="copytxt" data-t="${esc(url)}">Copiar enlace</button><a class="btn sec sp" target="_blank" rel="noopener" href="${esc(url)}">Ver portal</a></div><div style="height:8px"></div>
+<button class="btn ghost" data-a="ptknew" data-v="${cid}">Cambiar enlace (el anterior deja de funcionar)</button>`);
+}
+async function portalBizLink(nuevo){
+ toast('Preparando enlace…');let j;try{j=await api('/api/portal/link',{method:'POST',body:JSON.stringify({nuevo:!!nuevo})})}catch(e){return toast(e.message)}
+ const url=PORTAL_BASE+j.tk,msg=`📅 Agende su cita en ${S.biz.name} desde su celular: ${url}`;
+ sheet(`<h2>🌐 Enlace para agendar citas</h2><p class="sub">Compártalo en WhatsApp, Facebook o Instagram, o imprímalo en su local. Cualquier persona puede pedir una cita y usted la confirma desde la Clínica óptica.</p><div class="card" style="margin:10px 0;word-break:break-all"><b>${esc(url)}</b></div>
+<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Compartir por WhatsApp</a><div style="height:8px"></div>
+<div class="row"><button class="btn sec sp" data-a="copytxt" data-t="${esc(url)}">Copiar enlace</button><a class="btn sec sp" target="_blank" rel="noopener" href="${esc(url)}">Ver página</a></div><div style="height:8px"></div>
+<button class="btn ghost" data-a="pbiznew">Cambiar enlace (el anterior deja de funcionar)</button>`);
+}
+async function preqResolve(id,ok){
+ const r=PREQ.L.find(x=>x.id===id);if(!r)return;const d=r.d||{};let c=r.cid?S.contacts.find(x=>x.id===r.cid):null;
+ if(ok){
+  if(d.tipo==='cancel'){const ci=c&&(c.citas||[]).find(x=>x.id===d.cita);if(ci){ci.st='cancelada';save('contacts')}}
+  else{
+   if(!c){const ph=String(d.tel||'').replace(/\D/g,'').slice(-8);c=ph?optPac().find(x=>String(x.phone||'').replace(/\D/g,'').slice(-8)===ph)||null:null;
+    if(!c){c={id:uid(),kind:'cliente',name:d.nombre||'Paciente',phone:d.tel||'',tier:'detalle',branch:S.biz.branch||null};S.contacts.push(c)}}
+   (c.citas||(c.citas=[])).push({id:uid(),date:d.fecha,time:d.hora||'',mot:d.mot||'Examen de la vista',branch:d.suc||S.biz.branch||null,note:d.nota?'Portal: '+d.nota:'Agendada desde el portal',st:'pendiente'});
+   save('contacts');
+  }
+ }
+ try{await api('/api/portal/req/'+id,{method:'POST',body:JSON.stringify({st:ok?'ok':'no'})});r.st=ok?'ok':'no'}catch(e){return toast(e.message)}
+ render();
+ const nm=c?c.name:(d.nombre||''),ph=(c&&c.phone)||d.tel;let msg='';
+ if(d.tipo==='cancel')msg=ok?`Hola ${nm}, su cita quedó cancelada como lo pidió. Cuando guste puede agendar otra desde su portal. ${S.biz.name}`:'';
+ else msg=ok?`Hola ${nm}, ¡su cita quedó confirmada! 📅 ${fechaLarga(d.fecha)}${d.hora?' a las '+d.hora:''}${d.suc?' en nuestra sucursal de '+d.suc:''}. Le esperamos en ${S.biz.name}.`:`Hola ${nm}, gracias por su solicitud de cita en ${S.biz.name}. Para el ${fechaLarga(d.fecha)}${d.hora?' a las '+d.hora:''} ya no tenemos espacio. ¿Le parece otro día u hora? Con gusto le agendamos.`;
+ if(msg&&ph)sheet(`<h2>${ok?'✅':'📩'} ${d.tipo==='cancel'?'Cita cancelada':ok?'Cita confirmada':'Avisar al paciente'}</h2><pre class="rc">${esc(msg)}</pre><a class="btn" target="_blank" rel="noopener" href="${phoneLink(ph,msg)}">Avisar por WhatsApp</a><div style="height:8px"></div><button class="btn ghost" data-a="close">Listo</button>`);
+ else toast(ok?'Listo':'Solicitud descartada');
+}
 var RQ=null;
 function rqStart(kind){
  const t=today(),pac=optPac();let L=[];
@@ -1950,11 +2003,12 @@ OD (derecho): ${rxEye(e.od)}
 OI (izquierdo): ${rxEye(e.oi)}${e.dp?'\nDP: '+e.dp+' mm':''}${e.dx?'\nDiagnóstico: '+e.dx:''}${e.lente?'\nLente sugerido: '+e.lente:''}${e.obs?'\nNotas: '+e.obs:''}${e.nxd?'\nPróximo control: '+e.nxd:''}${e.dr?'\nAtendió: '+e.dr:''}`;
 }
 function vOpt(){
+preqLoad();
 const t=today(),tab=UI.otab||'res',pac=optPac();
 const citas=[];pac.forEach(c=>(c.citas||[]).forEach(ci=>citas.push({c,ci})));
 const pend=citas.filter(x=>x.ci.st==='pendiente').sort((a,b)=>(a.ci.date+(a.ci.time||'')).localeCompare(b.ci.date+(b.ci.time||'')));
 const ctrl=pac.map(c=>({c,e:lastRx(c)})).filter(x=>x.e&&x.e.nxd&&x.e.nxd<=addDays(t,30)).sort((a,b)=>a.e.nxd.localeCompare(b.e.nxd));
-const nJ=allJobs().filter(x=>x.j.st!=='entregado').length;const tabs=[['res','Resumen'],['pac','Pacientes '+(pac.length||'')],['cita','Citas '+(pend.length||'')],['lab','Laboratorio '+(nJ||'')],['ctrl','Controles '+(ctrl.length||'')]];
+const nJ=allJobs().filter(x=>x.j.st!=='entregado').length;const tabs=[['res','Resumen'],['pac','Pacientes '+(pac.length||'')],['cita','Citas '+((pend.length+preqPend().length)||'')],['lab','Laboratorio '+(nJ||'')],['ctrl','Controles '+(ctrl.length||'')]];
 let body='';
 if(tab==='res'){body=optRes()}else if(tab==='lab'){body=optLab()}else if(tab==='pac'){
 const q=(UI.oq||'').toLowerCase();
@@ -1964,7 +2018,7 @@ body=`<div class="pad"><input id="oq" data-i="oq" placeholder="Buscar paciente p
 `<button class="fab" data-a="patnew">+ Paciente</button>`;
 }else if(tab==='cita'){
 const pv=UI.cday?pend.filter(x=>x.ci.date===UI.cday):pend;
-body=citaStrip(pend)+(pv.length?pv.map(({c,ci})=>`<div class="card"><div class="row"><b class="sp">${esc(c.name)}</b><b class="${ci.date===t?'warn':''}">${ci.date===t?'HOY':esc(ci.date)} ${esc(ci.time||'')}</b></div>
+body=preqHtml()+citaStrip(pend)+(pv.length?pv.map(({c,ci})=>`<div class="card"><div class="row"><b class="sp">${esc(c.name)}</b><b class="${ci.date===t?'warn':''}">${ci.date===t?'HOY':esc(ci.date)} ${esc(ci.time||'')}</b></div>
 <div class="sub">${esc(ci.mot||'')}${ci.branch?' · '+esc(ci.branch):''}${ci.note?' · '+esc(ci.note):''}</div>
 <div class="row" style="margin-top:8px"><a class="btn sm sec" target="_blank" rel="noopener" href="${phoneLink(c.phone,`Hola ${c.name}, le recordamos su cita en ${S.biz.name} el ${ci.date}${ci.time?' a las '+ci.time:''}. ¡Le esperamos!`)}">Recordar</a><button class="btn sm" data-a="cistat" data-v="${c.id}" data-i="${ci.id}" data-s="atendida">Atendida</button><button class="btn sm ghost" data-a="ciedit" data-v="${c.id}" data-i="${ci.id}">Editar</button><button class="btn sm red" data-a="cistat" data-v="${c.id}" data-i="${ci.id}" data-s="cancelada">Cancelar</button></div></div>`).join(''):empty('📅',UI.cday?'No hay citas pendientes ese día.':'No hay citas pendientes.',''));
 body+=`<button class="fab" data-a="cinew">+ Cita</button>`;
@@ -1997,7 +2051,7 @@ ${b>0.004?`<div class="card" style="margin:8px 0;text-align:center"><div class="
 ${e?`<div class="card" style="margin:8px 0"><div class="sub">Última receta · ${esc(e.date)}</div><div>OD: ${esc(rxEye(e.od))}</div><div>OI: ${esc(rxEye(e.oi))}</div>${e.nxd?`<div class="sub">Próximo control: ${esc(e.nxd)}</div>`:''}</div>`:''}
 <button class="btn" data-a="exnew" data-v="${id}">Nuevo examen de la vista</button><div style="height:8px"></div>
 <button class="btn sec" data-a="hcpdf" data-v="${id}">📄 Historia clínica (PDF)</button><div style="height:8px"></div><button class="btn sec" data-a="appdf" data-v="${id}">🕶️ Formato aro propio (PDF)</button><div style="height:8px"></div><button class="btn sec" data-a="rtpdf" data-v="${id}">🔄 Rectificación (paciente no ve bien)</button><div style="height:8px"></div>
-<div class="row"><button class="btn sec sp" data-a="cinew" data-v="${id}">Agendar cita</button><button class="btn sec sp" data-a="optvender" data-v="${id}">Vender</button></div><div style="height:8px"></div><div class="row" style="gap:6px"><button class="btn sec sp" style="font-size:13px;padding:10px 4px" data-a="rxevo" data-v="${id}">📈 Evolución</button><button class="btn sec sp" style="font-size:13px;padding:10px 4px" data-a="rxpdfl" data-v="${id}">📄 Receta</button><button class="btn sec sp" style="font-size:13px;padding:10px 4px" data-a="jobnew" data-v="${id}">🔬 Laboratorio</button></div><div style="height:8px"></div>
+<div class="row"><button class="btn sec sp" data-a="cinew" data-v="${id}">Agendar cita</button><button class="btn sec sp" data-a="optvender" data-v="${id}">Vender</button></div><div style="height:8px"></div><div class="row" style="gap:6px"><button class="btn sec sp" style="font-size:13px;padding:10px 4px" data-a="rxevo" data-v="${id}">📈 Evolución</button><button class="btn sec sp" style="font-size:13px;padding:10px 4px" data-a="rxpdfl" data-v="${id}">📄 Receta</button><button class="btn sec sp" style="font-size:13px;padding:10px 4px" data-a="jobnew" data-v="${id}">🔬 Laboratorio</button></div><div style="height:8px"></div><button class="btn sec" data-a="ppac" data-v="${id}">📱 Portal del paciente</button><div style="height:8px"></div>
 <button class="btn ghost" data-a="patedit" data-v="${id}">Editar datos del paciente</button>
 <div class="top" style="padding:12px 0 4px"><h1 style="font-size:15px">Historial de exámenes</h1></div>
 ${ex.length?`<div class="card pad0" style="margin:0">${ex.map(x=>`<button class="li" data-a="exview" data-v="${id}" data-i="${x.id}"><div class="ic">👁️</div><div class="sp"><b>${esc(x.date)}</b><div class="sub">${esc(x.dx||x.mot||'Examen')}${x.branch?' · '+esc(x.branch):''}</div></div>›</button>`).join('')}</div>`:'<p class="sub">Sin exámenes todavía.</p>'}
@@ -2274,7 +2328,7 @@ facnf(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;toast('Gener
 recpdf(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;toast('Generando PDF…');pdfRecibo(x).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 ciedit(el){citaForm(el.dataset.v,el.dataset.i)},
 cidel(el){const c=S.contacts.find(c=>c.id===el.dataset.v);if(!confirm('¿Eliminar esta cita?'))return;c.citas=c.citas.filter(x=>x.id!==el.dataset.i);save('contacts');closeSheet();render()},
-patdel(el){const c=S.contacts.find(c=>c.id===el.dataset.v);if(!confirm('¿Eliminar a '+c.name+' y todo su historial clínico? No se puede deshacer.'))return;S.contacts=S.contacts.filter(x=>x.id!==c.id);save('contacts');closeSheet();render()},
+patdel(el){const c=S.contacts.find(c=>c.id===el.dataset.v);if(!confirm('¿Eliminar a '+c.name+' y todo su historial clínico? No se puede deshacer.'))return;S.contacts=S.contacts.filter(x=>x.id!==c.id);save('contacts');if(c.ptk)api('/api/portal/revoke',{method:'POST',body:JSON.stringify({cid:c.id})}).catch(()=>{});closeSheet();render()},
 idsave(){
 const b=S.biz;['addr','tel','nit','col','dr','wa','web','lema','redes','mail'].forEach(k=>{const e=$('#id_'+k);if(e)b[k]=e.value.trim()});
 b.name=($('#id_name').value.trim())||b.name;
@@ -3386,6 +3440,14 @@ rqgo(el){rqStart(el.dataset.v)},
 rqsent(){if(!RQ)return;const it=RQ.L[RQ.i],c=S.contacts.find(x=>x.id===it.cid);if(c){if(RQ.kind==='ctrl')c.rcd=today();else{const ci=(c.citas||[]).find(x=>x.id===it.ciid);if(ci)ci.rem=Date.now()}save('contacts')}setTimeout(()=>{RQ.i++;rqShow()},700)},
 rqnext(){if(!RQ)return;RQ.i++;rqShow()},
 rqstop(){RQ=null;closeSheet();render()},
+});
+Object.assign(A,{
+ppac(el){portalPac(el.dataset.v)},
+ptknew(el){if(!confirm('El enlace anterior dejará de funcionar. ¿Crear un enlace nuevo?'))return;portalPac(el.dataset.v,true)},
+pbiz(){portalBizLink()},
+pbiznew(){if(!confirm('El enlace anterior dejará de funcionar. ¿Crear un enlace nuevo?'))return;portalBizLink(true)},
+preqok(el){preqResolve(el.dataset.v,true)},
+preqno(el){preqResolve(el.dataset.v,false)},
 });
 document.addEventListener('click',e=>{
 if(e.target.id==='ov'){closeSheet();return}
