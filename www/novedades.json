@@ -1,7 +1,8 @@
 {
- "version": "2.41.0.0",
+ "version": "2.42.0.0",
  "fecha": "2026-12-12",
  "cambios": [
-  "Nueva dirección web: dioptrik.manolo-esau.workers.dev"
+  "Nueva paleta de colores azul de Dioptrik en la app, la web y el portal de pacientes",
+  "La pantalla de entrada muestra el logo de Dioptrik"
  ]
 }

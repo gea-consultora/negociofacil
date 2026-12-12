@@ -20,7 +20,7 @@ jobs:
           grep -n 'CAMERA\|BIOMETRIC' $M
       - name: Ícono y color
         run: |
-          sed -i 's/#3F51B5/#0f6b4f/;s/#303F9F/#0f6b4f/' android/app/src/main/res/values/colors.xml || true
+          sed -i 's/#3F51B5/#0b4f9c/;s/#303F9F/#0b4f9c/' android/app/src/main/res/values/colors.xml || true
       - name: Icono de la app
         run: |
           rm -rf android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/drawable-v24 android/app/src/main/res/drawable/ic_launcher_background.xml
