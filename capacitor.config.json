@@ -1,1 +1,1 @@
-{"appId": "com.gea.negociofacil", "appName": "Optometrix", "webDir": "www", "android": {"allowMixedContent": false}, "server": {"androidScheme": "https"}, "plugins": {"LocalNotifications": {"smallIcon": "ic_stat_cake", "iconColor": "#0f6b4f"}}}
+{"appId": "com.gea.negociofacil", "appName": "Dioptrik", "webDir": "www", "android": {"allowMixedContent": false}, "server": {"androidScheme": "https"}, "plugins": {"LocalNotifications": {"smallIcon": "ic_stat_cake", "iconColor": "#0f6b4f"}}}

@@ -135,6 +135,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest
-          name: Optometrix APK
+          name: Dioptrik APK
           files: android/app/build/outputs/apk/debug/app-debug.apk
           make_latest: true

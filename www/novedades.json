@@ -1,7 +1,8 @@
 {
- "version": "2.39.0.0",
+ "version": "2.40.0.0",
  "fecha": "2026-12-12",
  "cambios": [
-  "El ícono de Optometrix se adapta a la forma de cada teléfono sin deformarse"
+  "La aplicación ahora se llama Dioptrik",
+  "El manual de usuario se descarga como Manual-Dioptrik.pdf"
  ]
 }
