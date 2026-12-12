@@ -1,8 +1,8 @@
 {
- "version": "2.42.0.0",
+ "version": "2.43.0.0",
  "fecha": "2026-12-12",
  "cambios": [
-  "Nueva paleta de colores azul de Dioptrik en la app, la web y el portal de pacientes",
-  "La pantalla de entrada muestra el logo de Dioptrik"
+  "20 plantillas para su sitio web y portal de pacientes: elija la suya en Más → Portal y vitrina",
+  "La plantilla Estándar conserva el diseño y sus colores de siempre"
  ]
 }
