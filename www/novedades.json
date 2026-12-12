@@ -1,10 +1,7 @@
 {
- "version": "2.30.0.0",
+ "version": "2.31.0.0",
  "fecha": "2026-12-12",
  "cambios": [
-  "Precios y paquetes actualizados: Óptica Plus pasa a Q649 al mes, con 1,200 WhatsApp automáticos y 3 sucursales",
-  "Óptica Total y Óptica Plus ahora incluyen usuarios ilimitados",
-  "Los avisos automáticos de WhatsApp empiezan en Óptica Clínica; en Óptica Esencial siguen siendo manuales",
-  "Paquete extra de WhatsApp o interacciones de IA: Q50 al mes"
+  "Sitio web y portal: el botón de WhatsApp ahora usa el logo oficial de WhatsApp, en verde, en el encabezado y en el botón flotante"
  ]
 }
