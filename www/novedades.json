@@ -1,7 +1,7 @@
 {
- "version": "2.37.0.0",
+ "version": "2.38.0.0",
  "fecha": "2026-12-12",
  "cambios": [
-  "Optometrix ahora es exclusivo para ópticas: el registro de cuentas nuevas ya no pide el tipo de negocio"
+  "El manual de usuario ahora se descarga como Manual-Optometrix.pdf"
  ]
 }
