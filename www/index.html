@@ -191,7 +191,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.40.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.41.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -310,7 +310,7 @@ if(k==='products'&&PREM()&&!isStaff()){save(stkDoc())}
 clearTimeout(pend[k]);pend[k]=setTimeout(()=>{pend[k]=0;flush(k)},250);refreshSync()}
 async function api(path,opt){
 opt=opt||{};const h={'content-type':'application/json'};if(TOKEN)h.authorization='Bearer '+TOKEN;if(VT&&VT.exp>Date.now())h['x-verif']=VT.t;
-const r=await fetch('https://negociofacil.manolo-esau.workers.dev'+path,{method:opt.method||'GET',headers:h,body:opt.body});
+const r=await fetch('https://dioptrik.manolo-esau.workers.dev'+path,{method:opt.method||'GET',headers:h,body:opt.body});
 let j={};try{j=await r.json()}catch(e){}
 if(r.status===401&&TOKEN){logout();throw new Error('Sesión vencida')}
 if(r.status===403&&TOKEN&&/Premium|desactivado/.test(j.error||'')&&path!=='/api/me'){logout();toast(j.error);throw new Error(j.error)}
@@ -1982,7 +1982,7 @@ async function pdfRecetaRx(c,r){
  return entregarPdf(p.build(),BL?'Receta en blanco':'Receta '+(c.name||'')+' '+r.date);
 }
 /* ===== Portal del paciente: app aparte para los pacientes de cada óptica ===== */
-var PORTAL_BASE='https://negociofacil.manolo-esau.workers.dev/p/';
+var PORTAL_BASE='https://dioptrik.manolo-esau.workers.dev/p/';
 var PREQ={t:0,L:[],busy:false};
 function preqLoad(force){if(typeof TOKEN==='undefined'||!TOKEN||PREQ.busy||(!force&&Date.now()-PREQ.t<45000))return;PREQ.busy=true;api('/api/portal/req').then(j=>{PREQ.L=j.reqs||[];PREQ.t=Date.now();PREQ.busy=false;if(UI.view==='opt')render()}).catch(()=>{PREQ.busy=false;PREQ.t=Date.now()})}
 function preqPend(){return PREQ.L.filter(r=>r.st==='pend')}
@@ -3045,7 +3045,7 @@ setInterval(()=>{if(PREM()&&TOKEN&&!document.hidden&&!Object.values(pend).some(B
 
 
 
-const WEB_URL='https://negociofacil.manolo-esau.workers.dev';
+const WEB_URL='https://dioptrik.manolo-esau.workers.dev';
 function webMsg(){return '💻 Tu negocio en la computadora\n\nEntra a Dioptrik desde cualquier navegador:\n'+WEB_URL+'\n\nInicia sesión con tu mismo correo ('+(EMAIL||'')+') y tu contraseña. Tus datos son los mismos que en el teléfono.'}
 Object.assign(A,{
 webenl(){const b=S.biz||{};sheet(`<h2>💻 Enlace para la computadora</h2><p class="sub">Se envía por WhatsApp al número que elijas (por defecto, el de tu negocio). El enlace no incluye tu contraseña: al abrirlo inicias sesión con tu correo y contraseña.</p><label>Número de WhatsApp</label><input id="we_tel" inputmode="tel" value="${esc(b.wa||b.tel||'')}" placeholder="Ej. 5555 1234"><div class="card" style="margin:10px 0"><div class="sub" style="white-space:pre-wrap;font-size:12.5px">${esc(webMsg())}</div></div><button class="btn" data-a="webenl2">Enviar por WhatsApp</button><div style="height:8px"></div><div class="row"><button class="btn sec sp" data-a="copytxt" data-t="${esc(webMsg())}">Copiar mensaje</button><button class="btn ghost sp" data-a="close">Cerrar</button></div>`)},
@@ -3432,7 +3432,7 @@ emppdf(el){toast('Generando reporte…');pdfEmpresa(el.dataset.v).catch(e=>{cons
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='em_sn'){const d=$('#em_id');if(d)d.style.display=e.target.value==='1'?'':'none'}});
 
 /* ===== Catálogo de ventas (global + personalizable) ===== */
-const CATB='https://negociofacil.manolo-esau.workers.dev/catalogo/';
+const CATB='https://dioptrik.manolo-esau.workers.dev/catalogo/';
 let CATIDX=null,CATERR=false;
 const cpGet=()=>S.cp||(S.cp={hide:{},price:{},pp:{},prods:[]});
 async function catLoad(){if(CATIDX||CATERR==='load')return;CATERR='load';

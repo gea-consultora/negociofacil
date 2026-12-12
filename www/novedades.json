@@ -1,8 +1,7 @@
 {
- "version": "2.40.0.0",
+ "version": "2.41.0.0",
  "fecha": "2026-12-12",
  "cambios": [
-  "La aplicación ahora se llama Dioptrik",
-  "El manual de usuario se descarga como Manual-Dioptrik.pdf"
+  "Nueva dirección web: dioptrik.manolo-esau.workers.dev"
  ]
 }
