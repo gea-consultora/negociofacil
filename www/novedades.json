@@ -1,12 +1,12 @@
 {
- "version": "2.22.0.0",
+ "version": "2.23.0.0",
  "fecha": "2026-12-10",
  "cambios": [
+  "Soporte técnico desde la app: Ayuda → Reportar un problema, y la respuesta le llega ahí mismo",
+  "Correo de soporte: geaconsultora.contacto@gmail.com · WhatsApp solo para reportar pagos",
   "Nueva sección Ayuda: preguntas frecuentes con buscador y manual de usuario en PDF para descargar",
   "Íconos de Imprimir, Compartir y demás con el mismo estilo de toda la app",
   "Cotizaciones: se guardan desde el carrito, salen en PDF con su número, se envían por WhatsApp y se convierten en venta con un toque",
-  "Permisos por módulo: el dueño elige qué secciones puede usar cada usuario",
-  "Exportar a Excel: resumen, ventas, detalle, compras y gastos, abonos, libro de ventas y cotizaciones para su contador",
-  "Ticket para impresora térmica de 58 u 80 mm"
+  "Permisos por módulo: el dueño elige qué secciones puede usar cada usuario"
  ]
 }
