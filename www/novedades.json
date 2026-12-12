@@ -1,11 +1,7 @@
 {
- "version": "2.45.0.0",
+ "version": "2.45.0.1",
  "fecha": "2026-12-12",
  "cambios": [
-  "La pantalla Vender ahora se llama POS",
-  "En el POS puede crear productos y paquetes con el botón «+ Agregar» (en computadora: «+ Producto» y «+ Paquete»)",
-  "Los paquetes con precio aparecen en el POS, en la categoría Paquetes: al venderlos se descuentan del inventario los productos que incluyen y, si llevan lentes graduados, se crea la orden de laboratorio",
-  "Inicio tiene accesos directos a Saldos y Libros contables",
-  "Incluye todo lo de la versión 2.44: escáner, anticipos y saldos, orden automática, corte de caja, ticket con su logo y libros contables"
+  "Corregimos la ayuda: la orden de laboratorio que crea el POS nace en «Por enviar»"
  ]
 }
