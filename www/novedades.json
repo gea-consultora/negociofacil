@@ -1,8 +1,7 @@
 {
- "version": "2.35.0.0",
+ "version": "2.36.0.0",
  "fecha": "2026-12-12",
  "cambios": [
-  "La aplicación ahora se llama Optometrix",
-  "Nuevo ícono de la aplicación: un ojo con retícula de medición, en azul profundo"
+  "Nuevo ícono de Optometrix: la letra E de las tablas de agudeza visual"
  ]
 }
