@@ -1,7 +1,7 @@
 {
- "version": "2.38.0.0",
+ "version": "2.39.0.0",
  "fecha": "2026-12-12",
  "cambios": [
-  "El manual de usuario ahora se descarga como Manual-Optometrix.pdf"
+  "El ícono de Optometrix se adapta a la forma de cada teléfono sin deformarse"
  ]
 }
