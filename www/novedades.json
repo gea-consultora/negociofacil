@@ -1,10 +1,10 @@
 {
- "version": "2.29.0.0",
- "fecha": "2026-12-11",
+ "version": "2.30.0.0",
+ "fecha": "2026-12-12",
  "cambios": [
-  "Nuevo paquete Óptica Plus (Q549 al mes): todo lo de Óptica Total más los asistentes de IA, con 1,000 interacciones al mes",
-  "Asistente administrativo con IA: botón ✨ IA para preguntar por ventas, inventario, cobros, citas, laboratorio y controles, y redactar promociones",
-  "Asesor de ventas con IA en su sitio web: atiende a sus clientes con su catálogo, promociones y horarios, y deja solicitudes de cita",
-  "En Más → Asistentes IA puede encender o apagar cada asistente, ver su consumo y pedir una recarga"
+  "Precios y paquetes actualizados: Óptica Plus pasa a Q649 al mes, con 1,200 WhatsApp automáticos y 3 sucursales",
+  "Óptica Total y Óptica Plus ahora incluyen usuarios ilimitados",
+  "Los avisos automáticos de WhatsApp empiezan en Óptica Clínica; en Óptica Esencial siguen siendo manuales",
+  "Paquete extra de WhatsApp o interacciones de IA: Q50 al mes"
  ]
 }
