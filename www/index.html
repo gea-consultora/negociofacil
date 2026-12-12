@@ -191,7 +191,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.36.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.37.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -498,13 +498,11 @@ ${reg?'':authDevBtns()}<div class="card"><label style="margin-top:0">Correo elec
 <div style="height:10px"></div><button class="btn ghost" data-a="authmode">${reg?'Ya tengo cuenta':'Crear una cuenta nueva'}</button>
 ${reg?'':'<div style="height:10px"></div><button class="btn sm ghost" data-a="authmode" data-v="reset" style="width:100%;border:0;color:var(--pri)">Olvidé mi contraseña</button>'}</div>`;
 }
-let OB={type:'tienda'};
+let OB={type:'optica'};
 function vOnboard(){
 return`<div class="top"><h1>👋 Bienvenido a Optometrix</h1></div>
-<p class="pad sub">Controla ventas, gastos, inventario y cuentas por cobrar desde el celular. Configúralo en 1 minuto.</p>
-<div class="card"><label>Nombre de tu negocio</label><input id="ob_name" placeholder="Ej. Comedor Doña Rosa">
-<label>¿Qué tipo de negocio es?</label>
-<div id="ob_types">${Object.entries(TYPES).map(([k,t])=>`<button class="li" data-a="obtype" data-v="${k}" style="border:1px solid ${OB.type===k?'var(--pri)':'var(--line)'};border-radius:12px;margin-bottom:6px;background:${OB.type===k?'var(--pri2)':'var(--card)'}"><div class="ic">${t.ic}</div><div class="sp"><b>${t.n}</b><div class="sub">${t.mods.map(m=>MODN[m]).filter(Boolean).join(' · ')}</div></div></button>`).join('')}</div>
+<p class="pad sub">Pacientes, historia clínica, recetas, citas, ventas y laboratorio de su óptica en un solo lugar. Configúrelo en 1 minuto.</p>
+<div class="card"><label>Nombre de tu óptica</label><input id="ob_name" placeholder="Ej. Óptica Visión Clara">
 <div class="row"><div class="sp"><label>Símbolo de moneda</label><input id="ob_cur" value="Q" maxlength="4"></div><div class="sp"><label>Código de país (WhatsApp)</label><input id="ob_cc" value="502" inputmode="numeric"></div></div>
 <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="ob_sample" checked style="width:auto"> Cargar productos de ejemplo</label>
 <div style="height:12px"></div><button class="btn" data-a="obgo">Empezar</button></div>`;
@@ -912,7 +910,7 @@ function vAjustes(){
 const b=S.biz;
 return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>Ajustes</h1></div>
 <div class="card"><label style="margin-top:0">Nombre del negocio</label><input id="s_name" value="${esc(b.name)}">
-<label>Tipo de negocio</label><select id="s_type">${Object.entries(TYPES).map(([k,t])=>`<option value="${k}" ${b.type===k?'selected':''}>${t.n}</option>`).join('')}</select>
+<label>Tipo de negocio</label><select id="s_type">${Object.entries(TYPES).filter(([k])=>k==='optica'||k===b.type).map(([k,t])=>`<option value="${k}" ${b.type===k?'selected':''}>${t.n}</option>`).join('')}</select>
 <div class="row"><div class="sp"><label>Moneda</label><input id="s_cur" value="${esc(b.cur)}" maxlength="4"></div><div class="sp"><label>Código país</label><input id="s_cc" value="${esc(b.cc||'502')}"></div></div>
 ${has('optica')&&!PREM()?`<label>Sucursal de este teléfono</label><select id="s_branch">${BRANCHES.map(x=>`<option ${b.branch===x?'selected':''}>${x}</option>`).join('')}</select>`:''}
 <label>Mensaje al pie de los recibos</label><input id="s_foot" value="${esc(b.foot||'')}" placeholder="¡Gracias por su compra!">
