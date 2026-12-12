@@ -1,12 +1,12 @@
 {
- "version": "2.24.0.0",
- "fecha": "2026-12-10",
+ "version": "2.25.0.0",
+ "fecha": "2026-12-11",
  "cambios": [
-  "Nuevo «Portal y vitrina digital»: su página pública con portada, promociones, paquetes, servicios, horario, redes y citas en línea",
-  "Paquetes promocionales con imagen, productos incluidos, precio especial y ahorro; se publican solos y se pueden vender desde el carrito",
-  "Enlace personalizado con el nombre de su negocio y vista previa al compartir en WhatsApp",
-  "Soporte técnico desde la app: Ayuda → Reportar un problema, y la respuesta le llega ahí mismo",
-  "Correo de soporte: geaconsultora.contacto@gmail.com · WhatsApp solo para reportar pagos",
-  "Nueva sección Ayuda: preguntas frecuentes con buscador y manual de usuario en PDF para descargar"
+  "Sitio web completo para su negocio con el estilo de las grandes ópticas: barra de anuncios, carrusel con su portada y promociones, marcas y accesos rápidos",
+  "Páginas propias de Promociones, Colección, Servicios, Siga su pedido, Citas, Tiendas, Nosotros y Contacto, cada una con su enlace para compartir",
+  "Colección de monturas del catálogo con filtro por marca y botón «Me interesa este modelo» por WhatsApp; productos destacados con foto y precios opcionales",
+  "Tiendas y sucursales con dirección, horario, teléfono y botón «Cómo llegar»",
+  "Sus clientes consultan su pedido, piden acceso a su portal y le envían mensajes desde el sitio; los pacientes ven sus compras y su saldo",
+  "Preparado para Google: título, descripción y datos del negocio en cada página, más el mapa del sitio"
  ]
 }
