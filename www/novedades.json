@@ -1,8 +1,11 @@
 {
- "version": "2.46.0.0",
+ "version": "2.45.0.0",
  "fecha": "2026-12-12",
  "cambios": [
-  "El ticket térmico de 58 u 80 mm con el logo de su óptica ahora viene en todos los paquetes, junto con el POS",
-  "Desde Óptica Clínica, el ticket lleva además un código QR al portal del paciente para rastrear sus lentes"
+  "La pantalla Vender ahora se llama POS",
+  "En el POS puede crear productos y paquetes con el botón «+ Agregar» (en computadora: «+ Producto» y «+ Paquete»)",
+  "Los paquetes con precio aparecen en el POS, en la categoría Paquetes: al venderlos se descuentan del inventario los productos que incluyen y, si llevan lentes graduados, se crea la orden de laboratorio",
+  "Inicio tiene accesos directos a Saldos y Libros contables",
+  "Incluye todo lo de la versión 2.44: escáner, anticipos y saldos, orden automática, corte de caja, ticket con su logo y libros contables"
  ]
 }
