@@ -220,6 +220,23 @@ body.sitemode{background:#fff}
 .redes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .redes a{flex:1;min-width:110px}
 @media print{body>*:not(#print){display:none!important}#print{display:block;font:13px/1.4 Arial,sans-serif;color:#111;padding:10px}#print table{width:100%;border-collapse:collapse;margin:12px 0}#print th,#print td{border:1px solid #999;padding:8px;text-align:center}#print th{background:#eee}}
+#iafab{position:fixed;right:88px;bottom:24px;z-index:16;display:flex;align-items:center;gap:8px;border:0;border-radius:28px;padding:12px 16px;background:var(--pri);color:#fff;font:inherit;font-weight:600;font-size:15px;line-height:1;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+#iafab.solo{right:18px}
+#iaw{position:fixed;right:12px;bottom:92px;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 120px));z-index:60;background:#fff;border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden;font-size:15px}
+#iaw .iah{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--pri);color:#fff}#iaw .iah>div{flex:1}#iaw .iah .sub{color:rgba(255,255,255,.85)}
+#iaw .iax{background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer;padding:4px 8px}
+#iaw .iam{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+#iaw .iab{max-width:86%;padding:10px 12px;border-radius:14px;line-height:1.45}
+#iaw .iab.a{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+#iaw .iab.u{align-self:flex-end;background:var(--pri);color:#fff;border-bottom-right-radius:4px}
+#iaw .iaok{align-self:flex-start;font-size:13px;color:var(--ok);font-weight:600}
+#iaw .iasg{display:flex;flex-wrap:wrap;gap:6px}#iaw .iasg button{border:1px solid var(--pri);color:var(--pri);background:#fff;border-radius:16px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+#iaw .iai{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);margin:0}#iaw .iai input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;margin:0}
+#iaw .iai .btn{width:auto;padding:10px 14px;margin:0}
+#iaw .iawa{display:block;text-align:center;font-size:13px;padding:0 10px 10px;color:var(--mut)}
+#iaw .iadots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--mut);animation:iad 1s infinite}#iaw .iadots i:nth-child(2){animation-delay:.15s}#iaw .iadots i:nth-child(3){animation-delay:.3s}
+@keyframes iad{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media(max-width:560px){#iaw{right:8px;left:8px;width:auto;bottom:86px;height:calc(100vh - 110px)}}
 </style>
 </head>
 <body>
@@ -421,13 +438,34 @@ function footer(){var b=D.biz,V=vit(),S2=V.servicios||[],R=redes(),T=stores(),pa
  '<details><summary>Sobre nosotros</summary><p>'+esc(V.about||b.name)+'</p></details>'+(sc?'<details><summary>Servicio al cliente</summary><p>'+esc(sc)+'</p></details>':'')+
  '<details><summary>Aviso de privacidad</summary><p>Los datos que nos envía por este sitio (nombre, teléfono y mensaje) se usan solo para atender su solicitud y comunicarnos con usted. No los compartimos con terceros. Si desea que los eliminemos, escríbanos.</p></details>'+
  (pays.length?'<div class="pays">'+ic('card',20)+pays.map(function(x){return'<span>'+esc(x)+'</span>'}).join('')+'</div>':'')+'<div class="cp">© '+new Date().getFullYear()+' '+esc(b.name)+' · Hecho con NegocioFácil</div></div></footer>'}
+var IA={open:false,wait:false,m:[]};
+function iaKey(){return'nf_ia_'+TK}
+function iaInit(){if(!D||!D.ia||D.pac||$('#iafab'))return;try{IA.m=JSON.parse(sessionStorage.getItem(iaKey())||'[]')||[]}catch(e){IA.m=[]}
+ var b=document.createElement('button');b.id='iafab';if(!D.biz.wa)b.className='solo';b.setAttribute('data-a','iaopen');b.setAttribute('aria-label','Asesor virtual');b.innerHTML=ic('chat',22)+'<span>¿Le ayudamos?</span>';document.body.appendChild(b)}
+function iaSave(){try{sessionStorage.setItem(iaKey(),JSON.stringify(IA.m.slice(-20)))}catch(e){}}
+function iaFmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\s*[-*•]\s+/gm,'• ').replace(/\n/g,'<br>')}
+function iaDraw(){var w=$('#iaw');if(!IA.open){if(w)w.remove();return}
+ if(!w){w=document.createElement('div');w.id='iaw';w.setAttribute('role','dialog');w.setAttribute('aria-label','Asesor virtual');document.body.appendChild(w)}
+ var b=D.biz,h='<div class="iah"><div><b>Asesor virtual</b><div class="sub">'+esc(b.name)+'</div></div><button class="iax" data-a="iaclose" aria-label="Cerrar">✕</button></div><div class="iam" id="iam">';
+ h+='<div class="iab a">¡Hola! Soy el asesor virtual de '+esc(b.name)+'. Le ayudo con promociones, precios, horarios o a agendar su cita. ¿En qué le puedo servir?</div>';
+ h+=IA.m.map(function(m){return'<div class="iab '+(m.role==='user'?'u':'a')+'">'+iaFmt(m.content)+'</div>'+(m.cita?'<div class="iaok">✅ Solicitud de cita enviada: '+esc(fl(m.cita.fecha))+(m.cita.hora?', '+esc(m.cita.hora):'')+'</div>':'')}).join('');
+ if(!IA.m.length)h+='<div class="iasg">'+['Promociones','Horarios y ubicación','Agendar una cita','Precios de lentes'].map(function(x){return'<button data-a="iasug" data-t="'+esc(x)+'">'+esc(x)+'</button>'}).join('')+'</div>';
+ if(IA.wait)h+='<div class="iab a iadots"><i></i><i></i><i></i></div>';
+ h+='</div><form class="iai" id="iaf"><input id="iain" maxlength="500" placeholder="Escriba su pregunta…" autocomplete="off"><button class="btn" data-a="iasend">Enviar</button></form>'+(b.wa?'<a class="iawa" target="_blank" rel="noopener" href="'+esc(waL(b.wa,'Hola '+b.name+', '))+'">Prefiero escribir por WhatsApp</a>':'');
+ w.innerHTML=h;var m=$('#iam');m.scrollTop=m.scrollHeight;$('#iaf').onsubmit=function(e){e.preventDefault();iaSend()};if(!IA.wait&&window.innerWidth>700)$('#iain').focus()}
+function iaSend(t){var i=$('#iain'),q=String(t||(i&&i.value)||'').trim();if(!q||IA.wait)return;IA.m.push({role:'user',content:q.slice(0,500)});IA.wait=true;iaSave();iaDraw();
+ var hist=IA.m.filter(function(m){return!m.err}).slice(-10).map(function(m){return{role:m.role,content:m.content}});
+ fetch('/api/pub/'+TK+'/ia',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({msgs:hist})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'No disponible');return j})})
+ .then(function(j){IA.m.push({role:'assistant',content:j.reply,cita:j.cita||null})},function(e){IA.m.push({role:'assistant',content:e.message==='Failed to fetch'?'No hay conexión a internet. Intente de nuevo.':e.message,err:1})})
+ .then(function(){IA.wait=false;iaSave();iaDraw()})}
+function iaAct(a,el,e){if(a==='iaopen'){IA.open=true;iaDraw();return true}if(a==='iaclose'){IA.open=false;iaDraw();return true}if(a==='iasend'){e.preventDefault();iaSend();return true}if(a==='iasug'){iaSend(el.dataset.t);return true}return false}
 function fab(){var b=D.biz;return b.wa?'<a class="fwa" target="_blank" rel="noopener" href="'+esc(waL(b.wa,'Hola '+b.name+', '))+'" aria-label="Escribir por WhatsApp">'+ic('chat',30)+'</a>':''}
 function stopT(){if(CART){clearInterval(CART);CART=null}if(ANNT){clearInterval(ANNT);ANNT=null}}
 function renderSite(){
  document.body.classList.add('sitemode');$('#app').className='';stopT();
  if(PG&&pages().indexOf(PG)<0)PG='';
  var b=D.biz,V=vit(),m={promociones:pgPromos,coleccion:pgCole,servicios:pgServ,pedido:pgPedido,citas:pgCitas,tiendas:pgTiendas,nosotros:pgNos,contacto:pgCont}[PG]||pgHome;
- $('#app').innerHTML=annBar()+hdr()+'<main id="main">'+m()+'</main>'+footer()+fab();
+ $('#app').innerHTML=annBar()+hdr()+'<main id="main">'+m()+'</main>'+footer()+fab();iaInit();
  document.title=PG?secName(PG)+' · '+b.name:b.name+(V.titulo?' · '+V.titulo:'');
  colRender();
  var n=slides().length;if(!PG&&n>1)CART=setInterval(function(){slideTo(CARI+1)},6000);
@@ -482,7 +520,7 @@ function printRx(i){
 }
 document.addEventListener('click',function(e){
  if(e.target.id==='ov'){closeSheet();return}
- var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a;
+ var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a;if(a.indexOf('ia')===0&&iaAct(a,el,e))return;
  if(a==='go'){if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();go(el.dataset.v||'',el.dataset.h||'');return}
  if(a==='reload'){e.preventDefault();load();toast('Actualizando…')}
  else if(a==='book'){sheet('<h3>Agendar una cita</h3><div class="sub">Elija el día y la hora que le convienen. La óptica le confirmará.</div>'+bookFields(el.dataset.m||'')+'<div class="gap"></div><button class="btn" data-a="send">Enviar solicitud</button><button class="btn ghost" data-a="close">Cancelar</button>')}
