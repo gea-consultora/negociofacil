@@ -1,7 +1,8 @@
 {
- "version": "2.58.4.0",
+ "version": "2.58.5.0",
  "fecha": "2026-12-14",
  "cambios": [
+  "Nuevo prospecto: registre la óptica que va a visitar con su nombre y su logo, y la demo se arma sola; si no compra, bórrela con un botón",
   "Preparar la demo es ahora un solo paso desde el panel: escribe el nombre de la óptica y se abre el sistema listo para mostrar",
   "La cuenta demo ya no aparece en el menú: se crea y se administra solo desde el panel de administración",
   "Nuevo diseño del sistema con el estilo de dioptrikgt.com"
