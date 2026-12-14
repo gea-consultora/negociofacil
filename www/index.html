@@ -339,7 +339,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.58.7.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.58.8.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -628,6 +628,7 @@ sheet(`<h2>🔑 ${esc(title)}</h2><p class="sub">Si olvida su contraseña, este 
 <button class="btn" data-a="recok">Ya lo guardé</button>`);
 }
 var CMD=/^\/admin\/?$/.test(location.pathname),CM={tab:'res',d:null,t:0,busy:false,q:'',sf:'pend'};
+try{const d=JSON.parse(localStorage.getItem('nf_dm_draft')||'{}');CM.dmn=d.n||'';CM.dmLogo=d.l||'';CM.dmImg=d.i||''}catch(e){}
 let AU={mode:/[?&]registro/.test(location.search)?'register':'login',busy:false};
 function vAuth(){
 const reg=AU.mode==='register',rst=AU.mode==='reset';
@@ -3634,12 +3635,12 @@ if(T==='sop'){const F=CM.sf,L=(d.soporte||[]).filter(x=>F==='all'||x.st===F);
 ${L.length?L.map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.asunto||'Sin asunto')}</b>${cmChip(x.st==='pend'?['Pendiente','#b45309','#fff3dc']:['Respondida','#0f7a43','#dcf3e6'])}</div><div class="sub">${esc(x.email||'')}${x.biz?' · '+esc(x.biz):''} · ${fdt(x.t)}${x.ver?' · v'+esc(x.ver):''}</div><p style="white-space:pre-wrap;margin:8px 0">${esc(x.msg||'')}</p>${x.resp?`<div class="sub" style="background:var(--bg);padding:8px;border-radius:8px;white-space:pre-wrap"><b>Respuesta:</b> ${esc(x.resp)}</div>`:''}<button class="btn sm sec" data-a="cmresp" data-v="${x.id}">${x.resp?'Responder de nuevo':'Responder'}</button></div>`).join(''):'<p class="pad sub">No hay solicitudes aquí.</p>'}`}
 if(T==='dem'){const DM='consultora.armas@gmail.com',o=S2.O.find(x=>String(x.email).toLowerCase()===DM),dm={existe:!!o,email:DM};
  if(!dm.existe)return hd('Cuenta demo','Su cuenta de demostración para las visitas')+`<div class="card"><b>Todavía no hay cuenta demo</b><p class="sub">Se crea con el paquete Plus, sin vencimiento. No lleva contraseña: solo se entra desde este panel.</p><button class="btn" data-a="demomk">🎬 Crear cuenta demo</button></div>`;
- return hd('Cuenta demo','Su cuenta de demostración para las visitas')+`<div class="card"><div class="row"><b class="sp">${esc(dm.email)}</b>${o?cmChip(cmEst(o,now)):''}</div><div class="sub" style="margin-top:4px">${o?(TIERNOM[o.tier||'total']||'Plus')+' · '+(o.until>=4e12?'sin vencimiento':'hasta '+fdateL(o.until))+' · '+(o.last?'último uso '+fdateL(o.last):'sin uso'):'Paquete Plus'}</div></div>
+ return hd('Cuenta demo','Su cuenta de demostración · versión '+VERSION_APP)+`<div class="card"><div class="row"><b class="sp">${esc(dm.email)}</b>${o?cmChip(cmEst(o,now)):''}</div><div class="sub" style="margin-top:4px">${o?(TIERNOM[o.tier||'total']||'Plus')+' · '+(o.until>=4e12?'sin vencimiento':'hasta '+fdateL(o.until))+' · '+(o.last?'último uso '+fdateL(o.last):'sin uso'):'Paquete Plus'}</div></div>
 <div class="card"><b>Nuevo prospecto</b><p class="sub">Registre la óptica que va a visitar como si fuera un cliente nuevo. Se carga todo de ejemplo con su nombre y su logo, y se abre el sistema listo para mostrar. Si no compra, bórrelo y siga con el siguiente.</p>
 <label>Nombre de la óptica</label><input id="dm_go" placeholder="Óptica Visión Clara" value="${esc(CM.dmn||'')}" data-i="dmn">
-<label>Logo o foto de perfil (de sus redes)</label><label class="btn sm sec" style="cursor:pointer;display:block;text-align:center">${CM.dmLogo?'✅ Logo cargado · cambiar':'📷 Subir logo'}<input type="file" accept="image/*" id="dm_logo" onchange="dmFile(this)" style="display:none"></label>${CM.dmLogo?`<img src="${CM.dmLogo}" alt="" style="height:64px;margin-top:8px;border-radius:10px;background:#fff;border:1px solid var(--line)">`:''}
-<label>Imagen de una publicación (opcional)</label><label class="btn sm sec" style="cursor:pointer;display:block;text-align:center">${CM.dmImg?'✅ Imagen cargada · cambiar':'🖼️ Subir imagen'}<input type="file" accept="image/*" id="dm_img" onchange="dmFile(this)" style="display:none"></label>${CM.dmImg?`<img src="${CM.dmImg}" alt="" style="height:64px;margin-top:8px;border-radius:10px">`:''}
-<details style="margin-top:10px"><summary class="sub">Más datos (opcional)</summary><label>Lema</label><input id="dm_lm" placeholder="Cuidamos su visión"><label>Dirección</label><input id="dm_ad" placeholder="3a. Avenida 4-10 zona 1"><label>Teléfono</label><input id="dm_tl" inputmode="tel" placeholder="7777 0000"></details>
+<label>Logo o foto de perfil (de sus redes)</label><label class="btn sm sec" style="cursor:pointer;display:block;text-align:center;position:relative;overflow:hidden">${CM.dmLogo?'✅ Logo cargado · cambiar':'📷 Subir logo'}<input type="file" accept="image/*" id="dm_logo" onclick="dmDbg('dm_logo','abrió')" onchange="dmFile(this)" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer"></label>${CM.dmLogo?`<img src="${CM.dmLogo}" alt="" style="height:64px;margin-top:8px;border-radius:10px;background:#fff;border:1px solid var(--line)">`:''}
+<label>Imagen de una publicación (opcional)</label><label class="btn sm sec" style="cursor:pointer;display:block;text-align:center;position:relative;overflow:hidden">${CM.dmImg?'✅ Imagen cargada · cambiar':'🖼️ Subir imagen'}<input type="file" accept="image/*" id="dm_img" onclick="dmDbg('dm_img','abrió')" onchange="dmFile(this)" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer"></label>${CM.dmImg?`<img src="${CM.dmImg}" alt="" style="height:64px;margin-top:8px;border-radius:10px">`:''}
+${dmStatus()}<details style="margin-top:10px"><summary class="sub">Más datos (opcional)</summary><label>Lema</label><input id="dm_lm" placeholder="Cuidamos su visión"><label>Dirección</label><input id="dm_ad" placeholder="3a. Avenida 4-10 zona 1"><label>Teléfono</label><input id="dm_tl" inputmode="tel" placeholder="7777 0000"></details>
 <div style="height:12px"></div><button class="btn" data-a="demogo">🎬 Preparar demo y abrir</button><div style="height:8px"></div><div class="row"><button class="btn ghost sp" data-a="demoenter">Solo entrar</button><button class="btn red sp" data-a="demoborrar">🗑 Borrar datos</button></div></div>
 ${o?`<div class="card"><b>Plan y acceso</b><p class="sub">Cambiar el paquete, el tiempo o los usuarios de la cuenta demo.</p><button class="btn sec" data-a="admopen" data-v="${o.id}">Administrar cuenta</button></div>`:''}
 <div class="card"><b>Si el cliente decide comprar</b><p class="sub">No se convierte esta cuenta. Se crea una cuenta real y exclusiva para ese cliente, y la demo queda libre para la siguiente visita.</p></div>`}
@@ -3654,7 +3655,7 @@ cmref(){cmdLoad(true)},
 cmapp(){location.href='/app'},
 async demomk(){if(!(await seguro('Confirme para crear la cuenta demo')))return;api('/api/admin/demo',{method:'POST',body:JSON.stringify({crear:1})}).then(r=>{CM.t=0;toast('Cuenta demo creada');cmdLoad(true)}).catch(e=>toast(e.message))},
 async demogo(){const nm=(($('#dm_go')||{}).value||'').trim();if(!nm)return toast('Escriba el nombre de la óptica');CM.dmn=nm;const lm=($('#dm_lm')||{}).value||'',ad=($('#dm_ad')||{}).value||'',tl=($('#dm_tl')||{}).value||'';if(!(await seguro('Confirme para preparar la demo')))return;
- api('/api/admin/demo',{method:'POST',body:JSON.stringify({entrar:1})}).then(r=>{if(!r.token)return toast('La cuenta demo no existe');try{localStorage.setItem('nf_demo_go',JSON.stringify({name:nm,lema:lm,addr:ad,tel:tl,logo:CM.dmLogo||'',img:CM.dmImg||''}));localStorage.setItem('nf_admin_tok',TOKEN);localStorage.setItem('nf_admin_email',EMAIL);localStorage.setItem('nf_token',r.token);localStorage.setItem('nf_email',r.email)}catch(e){return toast('No se pudo cambiar de cuenta')}location.href='/admin'}).catch(e=>toast(e.message))},
+ api('/api/admin/demo',{method:'POST',body:JSON.stringify({entrar:1})}).then(r=>{if(!r.token)return toast('La cuenta demo no existe');try{localStorage.removeItem('nf_dm_draft');localStorage.setItem('nf_demo_go',JSON.stringify({name:nm,lema:lm,addr:ad,tel:tl,logo:CM.dmLogo||'',img:CM.dmImg||''}));localStorage.setItem('nf_admin_tok',TOKEN);localStorage.setItem('nf_admin_email',EMAIL);localStorage.setItem('nf_token',r.token);localStorage.setItem('nf_email',r.email)}catch(e){return toast('No se pudo cambiar de cuenta')}location.href='/admin'}).catch(e=>toast(e.message))},
 async demoborrar(){if(!confirm('Esto borra todos los datos de la cuenta demo (pacientes, ventas, inventario, logo). ¿Continuar?'))return;if(!(await seguro('Confirme para borrar la demo')))return;
  api('/api/admin/demo',{method:'POST',body:JSON.stringify({entrar:1})}).then(r=>{if(!r.token)return toast('La cuenta demo no existe');try{localStorage.setItem('nf_demo_go',JSON.stringify({clear:true}));localStorage.setItem('nf_admin_tok',TOKEN);localStorage.setItem('nf_admin_email',EMAIL);localStorage.setItem('nf_token',r.token);localStorage.setItem('nf_email',r.email)}catch(e){return toast('No se pudo cambiar de cuenta')}location.href='/admin'}).catch(e=>toast(e.message))},
 async demoenter(){if(!(await seguro('Confirme para entrar a la cuenta demo')))return;api('/api/admin/demo',{method:'POST',body:JSON.stringify({entrar:1})}).then(r=>{if(!r.token)return toast('La cuenta demo no existe');try{localStorage.setItem('nf_admin_tok',TOKEN);localStorage.setItem('nf_admin_email',EMAIL);localStorage.setItem('nf_token',r.token);localStorage.setItem('nf_email',r.email)}catch(e){return toast('No se pudo cambiar de cuenta')}location.href='/admin'}).catch(e=>toast(e.message))},
@@ -3664,7 +3665,7 @@ cmsf(el){CM.sf=el.dataset.v;render()},
 cmresp(el){const x=(CM.d.soporte||[]).find(x=>x.id===el.dataset.v);if(!x)return;sheet(`<h2>Responder a ${esc(x.email||'')}</h2><div class="sub" style="white-space:pre-wrap;margin-bottom:8px">${esc(x.msg||'')}</div><label>Respuesta (el cliente la ve en Ayuda y soporte)</label><textarea id="cm_r" rows="6">${esc(x.resp||'')}</textarea><div style="height:10px"></div><button class="btn" data-a="cmrsend" data-v="${x.id}">Enviar respuesta</button>`)},
 async cmrsend(el){const r=($('#cm_r')||{}).value||'';if(r.trim().length<2)return toast('Escriba la respuesta');try{await api('/api/admin/soporte',{method:'POST',body:JSON.stringify({id:el.dataset.v,resp:r})});closeSheet();toast('Respuesta enviada');cmdLoad(true)}catch(e){toast(e.message)}}
 });
-Object.assign(I,{dmn(el){CM.dmn=el.value},cmq(el){CM.q=el.value;const p=el.selectionStart;render();const n=$('[data-i="cmq"]');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}}});
+Object.assign(I,{dmn(el){CM.dmn=el.value;dmSaveDraft()},cmq(el){CM.q=el.value;const p=el.selectionStart;render();const n=$('[data-i="cmq"]');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}}});
 Object.assign(A,{
 codesheet(){codeSheet()},
 salir2(){logout()},
@@ -5415,13 +5416,26 @@ function demoMsgHtml(){
  if(UI.dgoDone)return`<div class="top"><h1>✅ ${UI.dgoName?'Demo lista':'Listo'}</h1></div><div class="card"><p class="sub">${UI.dgoName?esc(UI.dgoName)+' · '+(UI.dgoLogo?'logo cargado ✅':'sin logo')+' · '+(UI.dgoImg?'imagen de publicación cargada ✅':'sin imagen de publicación'):'Cuenta demo vaciada.'}</p><p class="sub">Abriendo…</p></div>`;
  return`<div class="top"><h1>🎬 Preparando la demo…</h1></div><div class="card"><p class="sub">${esc(UI.dgoMsg||'')}</p>${UI.dgoName?`<p class="sub">${esc(UI.dgoName)} · ${UI.dgoLogo?'logo recibido ✅':'sin logo'} · ${UI.dgoImg?'imagen recibida ✅':'sin imagen de publicación'}</p>`:''}</div>`;
 }
+function dmDbg(id,st,extra){try{const o=JSON.parse(localStorage.getItem('nf_dm_dbg')||'{}');localStorage.setItem('nf_dm_dbg',JSON.stringify({id:id||o.id,st,t:Date.now(),x:extra||''}))}catch(e){}}
+function dmSaveDraft(){try{localStorage.setItem('nf_dm_draft',JSON.stringify({n:CM.dmn||'',l:CM.dmLogo||'',i:CM.dmImg||''}))}catch(e){}}
+function dmStatus(){let o={};try{o=JSON.parse(localStorage.getItem('nf_dm_dbg')||'{}')}catch(e){}
+ const nom=o.id==='dm_logo'?'logo':'imagen';let m='';
+ if(o.st==='abrió'&&Date.now()-o.t>4000&&!CM.dmPicking)m=`<div class="sub" style="color:var(--amb);margin-top:6px">⚠️ Se abrió la galería pero no llegó la foto (el teléfono recargó la página). Cierre otras pestañas de Chrome e intente de nuevo.</div>`;
+ else if(o.st==='recibido')m=`<div class="sub" style="margin-top:6px">⏳ Procesando ${nom}…</div>`;
+ else if(o.st==='error')m=`<div class="sub" style="color:var(--red);margin-top:6px">❌ No se pudo leer el ${nom}: ${esc(o.x||'')}. Pruebe con otra foto.</div>`;
+ else if(o.st==='ok')m=`<div class="sub" style="color:var(--pri);margin-top:6px">✅ ${nom==='logo'?'Logo':'Imagen'} cargado (${esc(o.x||'')})</div>`;
+ return m}
+function dmRead(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result||''));r.onerror=()=>no(new Error('no se pudo abrir el archivo'));r.readAsDataURL(f)})}
 async function dmFile(el){
- const f=el.files&&el.files[0];if(!f)return;const id=el.id;
- try{toast('Cargando imagen…');const d=await logoFromFile(f);if(!d||d.length<100)throw new Error('vacía');
+ const f=el.files&&el.files[0];if(!f)return;const id=el.id;CM.dmPicking=1;
+ dmDbg(id,'recibido');toast('Cargando imagen…');try{render()}catch(e){}
+ try{let d='';try{d=await logoFromFile(f)}catch(e){d=''}
+  if(!d||d.length<100){if(f.size>1500000)throw new Error('la foto es muy grande');d=await dmRead(f)}
+  if(!d||d.length<100)throw new Error('archivo vacío');
   if(id==='dm_logo')CM.dmLogo=d;else CM.dmImg=d;
-  const nm=document.getElementById('dm_go');if(nm)CM.dmn=nm.value;
-  toast(id==='dm_logo'?'✅ Logo cargado':'✅ Imagen cargada');render()}
- catch(x){toast('No se pudo leer la imagen: '+(x&&x.message||'intente con otra'))}
+  const nm=document.getElementById('dm_go');if(nm)CM.dmn=nm.value;dmSaveDraft();
+  dmDbg(id,'ok',Math.round(d.length/1024)+' KB');CM.dmPicking=0;toast(id==='dm_logo'?'✅ Logo cargado':'✅ Imagen cargada');render()}
+ catch(x){CM.dmPicking=0;dmDbg(id,'error',x&&x.message||'');toast('No se pudo leer la imagen');try{render()}catch(e){}}
 }
 const DEMBK=()=>CMD?'data-a="demoback"':'data-a="go" data-v="mas"';
 function vDemo(){
