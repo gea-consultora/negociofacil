@@ -339,7 +339,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.58.9.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.58.10.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -475,7 +475,7 @@ if(TOKEN&&!LOADOK)return;
 if(busy[k]){save(k);return}
 busy[k]=true;
 try{if(PREM()&&['products','contacts','orders','tables','cotiz'].includes(k))await mergeRemote(k);await api('/api/docs/'+k,{method:'PUT',body:JSON.stringify(ser(k))});if(SNAP[k]!==undefined)snap(k);writeFail=false;delete FAILK[k]}
-catch(e){writeFail=true;FAILK[k]=1;toast('No se pudo guardar: '+e.message);if(/Verifica tu identidad/.test(e.message)){busy[k]=false;writeFail=false;try{await loadAll()}catch(x){}}}
+catch(e){writeFail=true;FAILK[k]=e.message||'error';toast('No se pudo guardar: '+e.message);if(/Verifica tu identidad/.test(e.message)){busy[k]=false;writeFail=false;try{await loadAll()}catch(x){}}}
 busy[k]=false;refreshSync();
 }
 function listRef(k){return k==='products'?'products':k==='contacts'?'contacts':k==='orders'?'orders':k==='cotiz'?'cotiz':'tables'}
@@ -5408,11 +5408,15 @@ function demoAuto(){
  else return false;
  UI.dgoMsg='Guardando en la nube…';
  const w=()=>{if(Object.values(pend).some(x=>x)||Object.values(busy).some(x=>x))return setTimeout(w,400);
-  setTimeout(()=>{if(!ok||Object.keys(FAILK).length){UI.dgoErr=1;try{render()}catch(e){}return}UI.dgoDone=1;try{render()}catch(e){}setTimeout(()=>{if(dest==='back')A.demoback();else location.href='/app'},1500)},1200)};
+  setTimeout(async()=>{
+   let good=ok;
+   try{const r=await api('/api/docs/biz');const d=r&&r.doc||{};good=good&&(g.clear?true:(d.name===g.name&&(!g.logo||!!d.logo)))}catch(e){good=false;FAILK.verificar=e.message||'no se pudo comprobar'}
+   if(!good){UI.dgoErr=Object.entries(FAILK).map(([k,v])=>k+': '+v).join(' · ')||'los datos no coinciden';try{render()}catch(e){}return}
+   UI.dgoDone=1;try{render()}catch(e){}setTimeout(()=>{if(dest==='back')A.demoback();else location.href='/app'},1500)},1000)};
  setTimeout(w,300);return true;
 }
 function demoMsgHtml(){
- if(UI.dgoErr)return`<div class="top"><h1>⚠️ No se pudo guardar</h1></div><div class="card"><p class="sub">La demo no quedó guardada completa (revise su internet). Vuelva al centro de mando e inténtelo de nuevo.</p><button class="btn" data-a="demoback">‹ Volver al centro de mando</button></div>`;
+ if(UI.dgoErr)return`<div class="top"><h1>⚠️ No se pudo guardar</h1></div><div class="card"><p class="sub">La demo no se guardó completa. Detalle: ${esc(String(UI.dgoErr))}</p><button class="btn" data-a="demoback">‹ Volver al centro de mando</button></div>`;
  if(UI.dgoDone)return`<div class="top"><h1>✅ ${UI.dgoName?'Demo lista':'Listo'}</h1></div><div class="card"><p class="sub">${UI.dgoName?esc(UI.dgoName)+' · '+(UI.dgoLogo?'logo cargado ✅':'sin logo')+' · '+(UI.dgoImg?'imagen de publicación cargada ✅':'sin imagen de publicación'):'Cuenta demo vaciada.'}</p><p class="sub">Abriendo…</p></div>`;
  return`<div class="top"><h1>🎬 Preparando la demo…</h1></div><div class="card"><p class="sub">${esc(UI.dgoMsg||'')}</p>${UI.dgoName?`<p class="sub">${esc(UI.dgoName)} · ${UI.dgoLogo?'logo recibido ✅':'sin logo'} · ${UI.dgoImg?'imagen recibida ✅':'sin imagen de publicación'}</p>`:''}</div>`;
 }
