@@ -304,7 +304,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.51.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.52.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1058,7 +1058,7 @@ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">�
 <div class="row"><div class="sp"><label>Moneda</label><input id="s_cur" value="${esc(b.cur)}" maxlength="4"></div><div class="sp"><label>Código país</label><input id="s_cc" value="${esc(b.cc||'502')}"></div></div>
 ${has('optica')&&!PREM()?`<label>Sucursal de este teléfono</label><select id="s_branch">${BRANCHES.map(x=>`<option ${b.branch===x?'selected':''}>${x}</option>`).join('')}</select>`:''}
 <label>Mensaje al pie de los recibos</label><input id="s_foot" value="${esc(b.foot||'')}" placeholder="¡Gracias por su compra!">
-<label>Al terminar una venta o un pago</label><select id="s_fin"><option value="tk" ${b.fin==='rc'||b.fin==='auto'?'':'selected'}>Mostrar la venta registrada con el ticket</option><option value="auto" ${b.fin==='auto'?'selected':''}>Generar el recibo automáticamente con los datos del paciente</option><option value="rc" ${b.fin==='rc'?'selected':''}>Abrir el recibo con formato para revisarlo y editarlo</option></select>
+<label>Al terminar una venta o un pago</label><select id="s_fin"><option value="smart" ${!b.fin||b.fin==='smart'?'selected':''}>Automático si hay paciente; editable si no (recomendado)</option><option value="tk" ${b.fin==='tk'?'selected':''}>Mostrar la venta registrada con el ticket</option><option value="auto" ${b.fin==='auto'?'selected':''}>Generar el recibo automáticamente con los datos del paciente</option><option value="rc" ${b.fin==='rc'?'selected':''}>Abrir el recibo con formato para revisarlo y editarlo</option></select>
 <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="s_una1" ${b.una1?'checked':''} style="width:auto"> Imprimir en una sola hoja los formatos de varias páginas (letra más pequeña)</label><div style="height:8px"></div><button class="btn sec" data-a="tkdesign">🎨 Diseño del ticket</button>
 <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="s_bdnotif" ${b.bdnotif===false?'':'checked'} style="width:auto"> Avisarme de los cumpleaños de mis pacientes</label>
 <label>Obsequio de cumpleaños (para los mensajes)</label><input id="s_bdreg" value="${esc(b.bdreg||'')}" placeholder="una limpieza y ajuste gratis de tus lentes">
@@ -1407,7 +1407,16 @@ ${opt?`<div class="row"><div class="sp"><label>Marca de la armazón</label><inpu
 <label>Fecha prometida</label><input id="rc_fp" type="date" value="${v('fp')}">
 <div style="height:14px"></div><button class="btn" data-a="rcgo" data-v="${x.id}">Generar recibo en PDF</button><div style="height:8px"></div>${FREE?`<button class="btn ghost" data-a="close">Cerrar</button>`:`<button class="btn sec" data-a="facnf2" data-v="${x.id}">🧾 Comprobante tipo factura (no fiscal)</button><div style="height:8px"></div><button class="btn sec" data-a="tkt" data-v="${x.id}">🧾 Ticket para impresora térmica</button><div style="height:8px"></div><div class="row"><button class="btn sec sp" data-a="rcpt" data-v="${x.id}">Comprobante / WhatsApp</button><button class="btn ghost sp" data-a="close">Cerrar</button></div>`}`);
 }
-function showRecibo(x){const f=S.biz&&S.biz.fin;if(f==='rc')reciboForm(x.id);else if(f==='auto')rcAuto(x);else ventaOk(x)}
+/* Al terminar una venta o un pago (por defecto «inteligente»):
+   con paciente → el recibo se genera solo, ya lleno; sin paciente → se abre el formulario editable. */
+function showRecibo(x){
+ const f=(S.biz&&S.biz.fin)||'smart';
+ if(f==='rc')reciboForm(x.id);
+ else if(f==='auto')rcAuto(x);
+ else if(f==='tk')ventaOk(x);
+ else if(x.cust&&S.contacts.some(c=>c.id===x.cust))rcAuto(x);
+ else reciboForm(x.id);
+}
 function rcLeer(x){
 const g=i=>{const e=$('#'+i);return e?e.value.trim():''};
 if(x.type==='payment'&&!x.rnum){x.rnum=nextN()}

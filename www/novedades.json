@@ -1,9 +1,8 @@
 {
- "version": "2.51.0.0",
+ "version": "2.52.0.0",
  "fecha": "2026-12-14",
  "cambios": [
-  "Botón «Recibo» en el POS: abre un recibo libre y editable, sin ligarlo a un paciente ni a una venta",
-  "Toma los productos del carrito como punto de partida y permite llenar con los datos de un paciente si se desea",
-  "Los recibos libres llevan su propia numeración"
+  "Al terminar una venta con paciente, el recibo se genera solo con sus datos; sin paciente se abre el formulario editable",
+  "Se puede cambiar este comportamiento en Ajustes → Al terminar una venta o un pago"
  ]
 }

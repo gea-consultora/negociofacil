@@ -156,7 +156,7 @@ async function entregarPdf(bytes,nombre,opts){
   if(typeof sheet!=='function')return guardarPdf(bytes,nombre);
   sheet('<h2>📄 PDF listo</h2><div class="sub" style="word-break:break-all">'+nombre+'</div><div style="height:10px"></div>'+
    '<button class="btn" data-a="pdfprint">🖨️ Imprimir</button><div style="height:8px"></div>'+
-   (PDFQ.edit?'<button class="btn sec" data-a="rcform" data-v="'+PDFQ.edit+'">✏️ Editar datos del recibo</button><div style="height:8px"></div>':'')+'<button class="btn sec" data-a="pdfsave">'+(nat?'📤 Compartir o guardar PDF':'⬇️ Descargar PDF')+'</button><div style="height:8px"></div>'+
+   (PDFQ.edit&&PDFQ.edit!=='rclibre'&&typeof feat==='function'&&feat('ticket')?'<button class="btn sec" data-a="tkt" data-v="'+PDFQ.edit+'">🧾 Ticket para impresora térmica</button><div style="height:8px"></div>':'')+(PDFQ.edit?'<button class="btn sec" data-a="rcform" data-v="'+PDFQ.edit+'">✏️ Editar datos del recibo</button><div style="height:8px"></div>':'')+'<button class="btn sec" data-a="pdfsave">'+(nat?'📤 Compartir o guardar PDF':'⬇️ Descargar PDF')+'</button><div style="height:8px"></div>'+
    '<button class="btn ghost" data-a="close">Cerrar</button>');
   return true;
 }
