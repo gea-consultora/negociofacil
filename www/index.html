@@ -304,7 +304,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.53.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.54.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -606,7 +606,7 @@ ${reg?'':authDevBtns()}<div class="card"><label style="margin-top:0">Correo elec
 <label>Contraseña ${reg?'(mínimo 8 caracteres)':''}</label><input id="au_pass" type="password" autocomplete="${reg?'new-password':'current-password'}">
 <div style="height:14px"></div><button class="btn" data-a="authgo">${reg?'Crear cuenta':'Entrar'}</button>
 <div style="height:10px"></div><button class="btn ghost" data-a="authmode">${reg?'Ya tengo cuenta':'Crear una cuenta nueva'}</button>
-${reg?'':'<div style="height:10px"></div><button class="btn sm ghost" data-a="authmode" data-v="reset" style="width:100%;border:0;color:var(--pri)">Olvidé mi contraseña</button>'}</div>`;
+${reg?'':'<div style="height:10px"></div><button class="btn sm ghost" data-a="authmode" data-v="reset" style="width:100%;border:0;color:var(--pri)">Olvidé mi contraseña</button>'}<div class="sub" style="margin-top:14px;text-align:center;font-size:12px">${reg?'Al crear su cuenta acepta los ':''}<a href="https://dioptrikgt.com/terminos" target="_blank" rel="noopener">Términos del servicio</a> · <a href="https://dioptrikgt.com/privacidad" target="_blank" rel="noopener">Política de privacidad</a></div></div>`;
 }
 function vLoadFail(){return UI.loadFail?`<div class="top"><h1>No se pudieron cargar sus datos</h1></div><div class="card"><p class="sub">Sus pacientes, fichas y ventas están guardados y seguros. La aplicación no logró conectarse al servidor. No cree una cuenta nueva: revise su conexión a internet y reintente.</p><button class="btn" data-a="reload">Reintentar</button><div style="height:8px"></div><button class="btn ghost" data-a="logout">Cerrar sesión</button></div>`:`<div class="top"><h1>Cargando sus datos…</h1></div>`}
 let OB={type:'optica'};
@@ -1032,6 +1032,7 @@ ${(!NATIVE&&!PWA_STANDALONE&&/^https?:/.test(location.protocol))?'<div class="ca
 ${segCard()}
 <div class="card"><b>🛠 Soporte técnico</b><p class="sub">¿Dudas o problemas? Repórtelo desde la app y la respuesta le llega en Ayuda.</p><button class="btn" data-a="go" data-v="ayuda">Ir a Ayuda y soporte</button><div class="sub" style="margin-top:6px">Correo: geaconsultora.contacto@gmail.com</div></div>
 <div class="card"><b>💳 Pagos de la suscripción</b><p class="sub">Para renovar, transfiera y envíe su comprobante por correo. Su código de suscripción le llega a su correo.</p><button class="btn sec" data-a="paysheet">Reportar pago</button><div class="sub" style="margin-top:6px">Atención personalizada: WhatsApp +502 4279-4894</div></div>
+<div class="sub" style="text-align:center;font-size:12px;margin:6px 0"><a href="https://dioptrikgt.com/terminos" target="_blank" rel="noopener">Términos del servicio</a> · <a href="https://dioptrikgt.com/privacidad" target="_blank" rel="noopener">Política de privacidad</a></div>
 <div class="pad"><button class="btn ghost" data-a="go" data-v="salir">Cerrar sesión</button></div>
 <div class="sub" style="text-align:center;padding:6px">Dioptrik · versión ${VERSION_APP}</div>`;
 }
