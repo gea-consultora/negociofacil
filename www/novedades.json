@@ -1,8 +1,7 @@
 {
- "version": "2.52.0.0",
+ "version": "2.53.0.0",
  "fecha": "2026-12-14",
  "cambios": [
-  "Al terminar una venta con paciente, el recibo se genera solo con sus datos; sin paciente se abre el formulario editable",
-  "Se puede cambiar este comportamiento en Ajustes → Al terminar una venta o un pago"
+  "Más protección de sus datos: el servidor guarda copias anteriores y bloquea guardados vacíos accidentales"
  ]
 }

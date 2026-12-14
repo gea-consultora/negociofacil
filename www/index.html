@@ -304,7 +304,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.52.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.53.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -422,8 +422,9 @@ if(k==='cash'&&isStaff())k='cash_'+ME.uk;
 if(k==='products'&&PREM()&&!isStaff()){save(stkDoc())}
 if(k.startsWith('stk_'))RAWSTK[k]=ser(k);
 clearTimeout(pend[k]);pend[k]=setTimeout(()=>{pend[k]=0;flush(k)},250);refreshSync()}
+let VAC=0;
 async function api(path,opt){
-opt=opt||{};const h={'content-type':'application/json'};if(TOKEN)h.authorization='Bearer '+TOKEN;if(VT&&VT.exp>Date.now())h['x-verif']=VT.t;
+opt=opt||{};const h={'content-type':'application/json'};if(TOKEN)h.authorization='Bearer '+TOKEN;if(VT&&VT.exp>Date.now())h['x-verif']=VT.t;if(Date.now()<VAC)h['x-confirm']='vaciar';
 const r=await fetch('https://dioptrik.manolo-esau.workers.dev'+path,{method:opt.method||'GET',headers:h,body:opt.body});
 let j={};try{j=await r.json()}catch(e){}
 if(r.status===401&&TOKEN){logout();throw new Error('Sesión vencida')}
@@ -3210,6 +3211,7 @@ save('biz');render();toast('Ajustes guardados');
 },
 bkcopy(){copy(JSON.stringify({v:1,biz:S.biz,products:S.products,contacts:S.contacts,cash:S.cash,tables:S.tables,orders:S.orders,tx:S.tx}))},
 bkrestore(){
+VAC=Date.now()+60000;
 try{
 const d=JSON.parse($('#s_bk').value);if(!d||!d.biz)throw 0;
 S.biz=d.biz;S.products=d.products||[];S.contacts=d.contacts||[];S.cash=d.cash||{open:null,history:[]};S.tables=d.tables||[];S.orders=d.orders||[];S.tx=d.tx||{};
@@ -5261,7 +5263,7 @@ Object.assign(A,{
    S.biz.n=D.nS;S.biz.ol=D.nJ;S.biz.ncc=0;S.vit=Object.assign({},S.vit||{},{promos:D.promos});save('vitrina');save('products');save('contacts');save('biz');
    try{const dc=S.contacts.find(c=>(c.fichas||[]).length);if(dc)olAuto(dc,dc.fichas[0])}catch(e){console.error(e)}
    toast('Demo lista: '+nm);UI.view='home';render()}catch(e){console.error(e);toast('No se pudo preparar la demo: '+e.message)}},
- democlear(){if(!isDemo())return toast('Esta no es la cuenta de demostración');const nm=($('#dm_n')||{}).value.trim()||(S.biz&&S.biz.name)||'Demo';
+ democlear(){if(!isDemo())return toast('Esta no es la cuenta de demostración');VAC=Date.now()+60000;const nm=($('#dm_n')||{}).value.trim()||(S.biz&&S.biz.name)||'Demo';
   if(!confirm('Esto borra TODO lo que hay en esta cuenta y la deja vacía, con el nombre «'+nm+'». ¿Continuar?'))return;
   try{demoWipe();demoBiz({name:nm});S.products=[];S.contacts=[];S.biz.n=0;S.biz.ol=0;S.biz.ncc=0;S.vit=Object.assign({},S.vit||{},{promos:[]});save('vitrina');save('products');save('contacts');save('biz');toast('Cuenta vaciada');render()}catch(e){toast('No se pudo vaciar: '+e.message)}}
 });
