@@ -338,7 +338,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.58.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.58.2.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -3631,9 +3631,7 @@ if(T==='pag'){const P=d.pagos||[];
 if(T==='sop'){const F=CM.sf,L=(d.soporte||[]).filter(x=>F==='all'||x.st===F);
  return hd('Soporte','Solicitudes enviadas desde la app')+`<div class="pad row" style="gap:6px"><button class="btn sm ${F==='pend'?'':'sec'}" data-a="cmsf" data-v="pend">Pendientes</button><button class="btn sm ${F==='resp'?'':'sec'}" data-a="cmsf" data-v="resp">Respondidas</button><button class="btn sm ${F==='all'?'':'sec'}" data-a="cmsf" data-v="all">Todas</button></div>
 ${L.length?L.map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.asunto||'Sin asunto')}</b>${cmChip(x.st==='pend'?['Pendiente','#b45309','#fff3dc']:['Respondida','#0f7a43','#dcf3e6'])}</div><div class="sub">${esc(x.email||'')}${x.biz?' · '+esc(x.biz):''} · ${fdt(x.t)}${x.ver?' · v'+esc(x.ver):''}</div><p style="white-space:pre-wrap;margin:8px 0">${esc(x.msg||'')}</p>${x.resp?`<div class="sub" style="background:var(--bg);padding:8px;border-radius:8px;white-space:pre-wrap"><b>Respuesta:</b> ${esc(x.resp)}</div>`:''}<button class="btn sm sec" data-a="cmresp" data-v="${x.id}">${x.resp?'Responder de nuevo':'Responder'}</button></div>`).join(''):'<p class="pad sub">No hay solicitudes aquí.</p>'}`}
-if(T==='dem'){if(CM.dm===undefined&&!CM.dml){CM.dml=1;api('/api/admin/demo',{method:'POST',body:'{}'}).then(r=>{CM.dm=r;CM.dml=0;render()}).catch(e=>{CM.dml=0;CM.dm={existe:false,err:e.message};render()})}
- const dm=CM.dm,o=dm&&dm.existe?S2.O.find(x=>String(x.email).toLowerCase()===dm.email):null;
- if(!dm)return hd('Cuenta demo','Su cuenta de demostración para las visitas')+'<p class="pad sub">⏳</p>';
+if(T==='dem'){const DM='consultora.armas@gmail.com',o=S2.O.find(x=>String(x.email).toLowerCase()===DM),dm={existe:!!o,email:DM};
  if(!dm.existe)return hd('Cuenta demo','Su cuenta de demostración para las visitas')+`<div class="card"><b>Todavía no hay cuenta demo</b><p class="sub">Se crea con el paquete Plus, sin vencimiento. No lleva contraseña: solo se entra desde este panel.</p><button class="btn" data-a="demomk">🎬 Crear cuenta demo</button></div>`;
  return hd('Cuenta demo','Su cuenta de demostración para las visitas')+`<div class="card"><div class="row"><b class="sp">${esc(dm.email)}</b>${o?cmChip(cmEst(o,now)):''}</div><div class="sub" style="margin-top:4px">${o?(TIERNOM[o.tier||'total']||'Plus')+' · '+(o.until>=4e12?'sin vencimiento':'hasta '+fdateL(o.until))+' · '+(o.last?'último uso '+fdateL(o.last):'sin uso'):'Paquete Plus'}</div></div>
 <div class="card"><b>Preparar la demo para una óptica</b><p class="sub">Entra a la cuenta demo, donde escribe el nombre de la óptica que va a visitar y el sistema carga pacientes, ventas, laboratorio y citas de ejemplo. Luego regresa aquí con un toque.</p><button class="btn" data-a="demoenter">🎬 Entrar a la cuenta demo</button></div>
@@ -3648,8 +3646,8 @@ Object.assign(A,{
 cmtab(el){CM.tab=el.dataset.v;window.scrollTo(0,0);render()},
 cmref(){cmdLoad(true)},
 cmapp(){location.href='/app'},
-demomk(){api('/api/admin/demo',{method:'POST',body:JSON.stringify({crear:1})}).then(r=>{CM.dm=r;CM.t=0;toast('Cuenta demo creada');cmdLoad(true)}).catch(e=>toast(e.message))},
-demoenter(){api('/api/admin/demo',{method:'POST',body:JSON.stringify({entrar:1})}).then(r=>{if(!r.token)return toast('La cuenta demo no existe');try{localStorage.setItem('nf_admin_tok',TOKEN);localStorage.setItem('nf_admin_email',EMAIL);localStorage.setItem('nf_token',r.token);localStorage.setItem('nf_email',r.email)}catch(e){return toast('No se pudo cambiar de cuenta')}location.href='/admin'}).catch(e=>toast(e.message))},
+async demomk(){if(!(await seguro('Confirme para crear la cuenta demo')))return;api('/api/admin/demo',{method:'POST',body:JSON.stringify({crear:1})}).then(r=>{CM.t=0;toast('Cuenta demo creada');cmdLoad(true)}).catch(e=>toast(e.message))},
+async demoenter(){if(!(await seguro('Confirme para entrar a la cuenta demo')))return;api('/api/admin/demo',{method:'POST',body:JSON.stringify({entrar:1})}).then(r=>{if(!r.token)return toast('La cuenta demo no existe');try{localStorage.setItem('nf_admin_tok',TOKEN);localStorage.setItem('nf_admin_email',EMAIL);localStorage.setItem('nf_token',r.token);localStorage.setItem('nf_email',r.email)}catch(e){return toast('No se pudo cambiar de cuenta')}location.href='/admin'}).catch(e=>toast(e.message))},
 demoback(){let t=null,e='';try{t=localStorage.getItem('nf_admin_tok');e=localStorage.getItem('nf_admin_email')||''}catch(x){}if(!t){toast('Cierre sesión y entre con su cuenta de administrador');return}try{localStorage.setItem('nf_token',t);localStorage.setItem('nf_email',e);localStorage.removeItem('nf_admin_tok');localStorage.removeItem('nf_admin_email')}catch(x){}location.href='/admin'},
 cmcf(el){CM.cf=el.dataset.v;render()},
 cmsf(el){CM.sf=el.dataset.v;render()},
