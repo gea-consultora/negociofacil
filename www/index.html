@@ -304,7 +304,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.50.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.51.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1355,6 +1355,14 @@ if(re){r+=(r?' ':'')+menos1000(re)}t=r}
 return t.charAt(0).toUpperCase()+t.slice(1)+' quetzales'+(cen?' con '+String(cen).padStart(2,'0')+'/100':' exactos');
 }
 /* Datos del recibo llenados solos con lo del paciente y la venta (el usuario puede editarlos después) */
+const rcTx=id=>id==='rclibre'?UI.rcf:allTx().find(x=>x.id===id);
+/* Recibo libre: no depende de una venta ni de un paciente; todos los datos se escriben o se corrigen a mano.
+   Si hay productos en el carrito del POS, los toma como punto de partida. */
+function reciboLibre(){
+ const L=(typeof lines==='function'?lines():[]).filter(l=>l&&l.name),ls=L.map(l=>({name:l.name,qty:l.qty||1,price:l.price||0})),total=ls.reduce((a,l)=>a+l.qty*l.price,0);
+ UI.rcf={id:'rclibre',free:true,type:'sale',t:Date.now(),method:'cash',serie:mySerie(),lines:ls,total,cust:null,subtotal:total,rev:total,disc:0,tip:0};
+ reciboForm('rclibre');
+}
 function rcDefaults(x){
  const c=S.contacts.find(c=>c.id===x.cust)||{},isP=x.type==='payment',balNow=balances()[x.cust]||0;
  const tot=isP?x.total+balNow:x.total,ab=isP?x.total:(x.method==='credit'?0:(x.paid!=null?x.paid:x.total)),m=x.method;
@@ -1368,7 +1376,7 @@ function rcAuto(x){
  return pdfReciboFormato(x).catch(e=>{console.error(e);toast('No se pudo generar el recibo')});
 }
 function reciboForm(id){
-const x=allTx().find(x=>x.id===id);if(!x)return;
+const x=rcTx(id);if(!x)return;const FREE=!!x.free;
 const c=S.contacts.find(c=>c.id===x.cust)||{},r=x.rc||{},opt=has('optica');
 const v=(k,d)=>esc(r[k]!==undefined?r[k]:(d||''));
 const desc=(x.lines||[]).map(l=>l.qty+' '+l.name).join(', ');
@@ -1378,8 +1386,8 @@ const cmOk=cm.length&&cm.every(m=>m.it),cmSum=cmOk?cm.reduce((a,m)=>a+catPrice(m
 const useCat=cmOk&&(x.lines||[]).every(l=>!l.price);
 const dTot0=isP?x.total+balNow:x.total,dTot=useCat?cmSum:dTot0,dAb=isP?x.total:(x.method==='credit'?0:(x.paid!=null?x.paid:x.total)),dMeth=r.m||x.method;
 const catOpts=S.cat&&S.cat.items.length?S.cat.items:[];
-const chg=x.type==='sale'&&x.method==='cash'&&x.recv>txDue(x)+0.004?`<div class="card" style="margin:6px 0;text-align:center">✅ Venta registrada · Cambio a entregar<div class="big pos">${money(x.recv-txDue(x))}</div></div>`:'';
-sheet(`<h2>Recibo</h2>${chg}${x.type==='sale'?jobNote(x):''}<div class="sub">Revisa y corrige los datos si hace falta; luego genera el PDF con el formato de tu negocio.</div>
+const chg=!FREE&&x.type==='sale'&&x.method==='cash'&&x.recv>txDue(x)+0.004?`<div class="card" style="margin:6px 0;text-align:center">✅ Venta registrada · Cambio a entregar<div class="big pos">${money(x.recv-txDue(x))}</div></div>`:'';
+sheet(`<h2>${FREE?'🧾 Recibo':'Recibo'}</h2>${chg}${x.type==='sale'&&!FREE?jobNote(x):''}<div class="sub">${FREE?'Recibo libre: no está ligado a ningún paciente ni a una venta. Escriba o corrija cualquier dato y genere el PDF.':'Revisa y corrige los datos si hace falta; luego genera el PDF con el formato de tu negocio.'}</div>${FREE?`<div class="card" style="margin:6px 0"><b>👤 ¿Llenar con los datos de un paciente? (opcional)</b><select id="rc_pac" style="margin-top:6px"><option value="">No, escribirlos a mano</option>${S.contacts.filter(c=>c.kind!=='proveedor').sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}" ${x.cust===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>`:''}
 ${catOpts.length?`<div class="card" style="margin:6px 0"><b>📑 Precios del inventario</b>${useCat?`<div class="sub">Los artículos de la venta se encontraron en tu registro: total calculado ${money(cmSum)}.</div>`:''}<div class="row" style="margin-top:6px"><select id="rc_cs" class="sp"><option value="">Agregar artículo…</option>${catOpts.map(i=>`<option value="${i.id}">${esc(i.art)}${i.mod?' · '+esc(i.mod):''} — ${qn(i.pub)}${i.esp!==i.pub?' / '+qn(i.esp)+' '+esc(S.cat.esp):''}</option>`).join('')}</select></div><div class="row" style="gap:6px;margin-top:6px"><button class="btn sm sec sp" data-a="rccat" data-v="0">+ Precio público</button><button class="btn sm sec sp" data-a="rccat" data-v="1">+ Precio ${esc(S.cat.esp)}</button></div></div>`:''}
 ${x.cust?empBlock(x.cust):''}
 <label>Recibí de</label><input id="rc_de" value="${v('de',c.name||'')}">
@@ -1397,14 +1405,15 @@ ${opt?`<div class="row"><div class="sp"><label>Marca de la armazón</label><inpu
 <label>Condiciones en que se recibe</label><input id="rc_cd" value="${v('cd')}">`:''}
 <div class="row"><div class="sp"><label>Nombre para factura</label><input id="rc_nf" value="${v('nf',c.name||'')}"></div><div class="sp"><label>NIT</label><input id="rc_nit" value="${v('nit',c.nit||'')}"></div></div>
 <label>Fecha prometida</label><input id="rc_fp" type="date" value="${v('fp')}">
-<div style="height:14px"></div><button class="btn" data-a="rcgo" data-v="${x.id}">Generar recibo en PDF</button><div style="height:8px"></div><button class="btn sec" data-a="facnf2" data-v="${x.id}">🧾 Comprobante tipo factura (no fiscal)</button><div style="height:8px"></div><button class="btn sec" data-a="tkt" data-v="${x.id}">🧾 Ticket para impresora térmica</button><div style="height:8px"></div><div class="row"><button class="btn sec sp" data-a="rcpt" data-v="${x.id}">Comprobante / WhatsApp</button><button class="btn ghost sp" data-a="close">Cerrar</button></div>`);
+<div style="height:14px"></div><button class="btn" data-a="rcgo" data-v="${x.id}">Generar recibo en PDF</button><div style="height:8px"></div>${FREE?`<button class="btn ghost" data-a="close">Cerrar</button>`:`<button class="btn sec" data-a="facnf2" data-v="${x.id}">🧾 Comprobante tipo factura (no fiscal)</button><div style="height:8px"></div><button class="btn sec" data-a="tkt" data-v="${x.id}">🧾 Ticket para impresora térmica</button><div style="height:8px"></div><div class="row"><button class="btn sec sp" data-a="rcpt" data-v="${x.id}">Comprobante / WhatsApp</button><button class="btn ghost sp" data-a="close">Cerrar</button></div>`}`);
 }
 function showRecibo(x){const f=S.biz&&S.biz.fin;if(f==='rc')reciboForm(x.id);else if(f==='auto')rcAuto(x);else ventaOk(x)}
 function rcLeer(x){
 const g=i=>{const e=$('#'+i);return e?e.value.trim():''};
 if(x.type==='payment'&&!x.rnum){x.rnum=nextN()}
+if(x.free&&!x.rnum)x.rnum=corr('rcl');
 x.rc={sal:g('rc_sal')===''?null:num(g('rc_sal')),ef:g('rc_ef'),tj:g('rc_tj'),chq:g('rc_chq'),bco:g('rc_bco'),mm:g('rc_mm'),mc:g('rc_mc'),de:g('rc_de'),tel:g('rc_tel'),dir:g('rc_dir'),tot:num(g('rc_tot')),ab:num(g('rc_ab')),m:g('rc_m'),au:g('rc_au'),desc:g('rc_desc'),ma:g('rc_ma'),mo:g('rc_mo'),co:g('rc_co'),mt:g('rc_mt'),dc:g('rc_dc'),cd:g('rc_cd'),nf:g('rc_nf'),nit:g('rc_nit'),fp:g('rc_fp')};
-save(txKey(x));
+if(!x.free)save(txKey(x));
 }
 
 /* ===== Estilo "Deluxe": franja de encabezado, barras y marcos redondeados ===== */
@@ -3282,7 +3291,12 @@ blancopdf(){pdfFicha(null,null).catch(e=>{console.error(e);toast('No se pudo gen
 rcform(el){reciboForm(el.dataset.v)},
 facnf2(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;if(x.cust)empSave(x.cust);rcLeer(x);const r=x.rc||{};x.fx=Object.assign({},x.fx||{},{nf:r.nf||r.de||(x.fx||{}).nf,nit:r.nit||(x.fx||{}).nit,tel:r.tel||(x.fx||{}).tel,dir:r.dir||(x.fx||{}).dir});toast('Generando comprobante…');pdfFacturaNF(x).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 rcauto(el){const x=allTx().find(x=>x.id===el.dataset.v);if(x)rcAuto(x)},
-rcgo(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;if(x.cust)empSave(x.cust);rcLeer(x);toast('Generando recibo…');pdfReciboFormato(x).catch(e=>{console.error(e);toast('No se pudo generar el recibo')})},
+rclibre(){reciboLibre()},
+rcgo(el){const x=rcTx(el.dataset.v);if(!x)return;
+/* híbrido: el recibo libre puede quedar ligado a un paciente (queda anotado en su ficha) o ir sin paciente */
+if(x.free)x.cust=($('#rc_pac')||{}).value||null;
+if(x.cust)empSave(x.cust);rcLeer(x);
+if(x.free&&x.cust){const c=S.contacts.find(c=>c.id===x.cust);if(c){const L=c.recibos||(c.recibos=[]),r=x.rc||{},e={n:x.rnum,t:x.t,tot:r.tot,desc:r.desc||''},i=L.findIndex(q=>q.n===x.rnum);if(i>=0)L[i]=e;else L.push(e);if(L.length>60)L.splice(0,L.length-60);save('contacts')}}toast('Generando recibo…');pdfReciboFormato(x).catch(e=>{console.error(e);toast('No se pudo generar el recibo')})},
 facnf(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;toast('Generando PDF…');pdfFacturaNF(x).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 recpdf(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;toast('Generando PDF…');pdfRecibo(x).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 ciedit(el){citaForm(el.dataset.v,el.dataset.i)},
@@ -3941,6 +3955,7 @@ empdel(el){if(!confirm('¿Eliminar la empresa? Los pacientes quedarán sin empre
  let ch=0;S.contacts.forEach(c=>{if(c.emp===id){delete c.emp;ch=1}});save('empresas');if(ch)save('contacts');closeSheet();UI.view='emp';render()},
 emppdf(el){toast('Generando reporte…');pdfEmpresa(el.dataset.v).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})}
 });
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='rc_pac'){const c=S.contacts.find(c=>c.id===e.target.value),set=(i,v)=>{const f=$('#'+i);if(f)f.value=v||''};if(c){set('rc_de',c.name);set('rc_tel',c.phone);set('rc_dir',c.addr);set('rc_nf',c.name);set('rc_nit',c.nit)}}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='em_sn'){const d=$('#em_id');if(d)d.style.display=e.target.value==='1'?'':'none'}});
 
 /* ===== Catálogo de ventas (global + personalizable) ===== */
@@ -5366,8 +5381,9 @@ document.addEventListener('change',e=>{const el=e.target.closest&&e.target.close
 /* --- Paquetes en la pantalla de venta --- */
 function posCanEdit(){return!isStaff()||(ME&&ME.role==='admin')}
 function posBtns(){
- if(!posCanEdit())return'<button class="btn sm sec" data-a="free">+ Venta libre</button>';
- return DESK.matches?'<button class="btn sm sec" data-a="pnew">+ Producto</button><button class="btn sm sec" data-a="pknew">+ Paquete</button><button class="btn sm sec" data-a="free">+ Venta libre</button>':'<button class="btn sm sec" data-a="posadd">+ Agregar</button>';
+ const RB='<button class="btn sm sec" data-a="rclibre">🧾 Recibo</button>';
+ if(!posCanEdit())return RB+'<button class="btn sm sec" data-a="free">+ Venta libre</button>';
+ return RB+(DESK.matches?'<button class="btn sm sec" data-a="pnew">+ Producto</button><button class="btn sm sec" data-a="pknew">+ Paquete</button><button class="btn sm sec" data-a="free">+ Venta libre</button>':'<button class="btn sm sec" data-a="posadd">+ Agregar</button>');
 }
 function posPkgs(){const t=today(),L=S.vit&&Array.isArray(S.vit.promos)?S.vit.promos:[];return L.filter(p=>p&&p.activo!==false&&num(p.precio)>0&&(!p.hasta||p.hasta>=t))}
 function pkComps(p){return(p.prods||[]).filter(id=>S.products.some(x=>x.id===id))}

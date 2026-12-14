@@ -1,9 +1,9 @@
 {
- "version": "2.50.0.0",
+ "version": "2.51.0.0",
  "fecha": "2026-12-14",
  "cambios": [
-  "Recibo automático: un toque genera el recibo con los datos del paciente y de la venta ya llenos",
-  "Editar recibo: si lo desea, el usuario corrige cualquier dato antes de generar el PDF, también desde «PDF listo»",
-  "En Ajustes puede elegir que el recibo se genere solo al terminar cada venta"
+  "Botón «Recibo» en el POS: abre un recibo libre y editable, sin ligarlo a un paciente ni a una venta",
+  "Toma los productos del carrito como punto de partida y permite llenar con los datos de un paciente si se desea",
+  "Los recibos libres llevan su propia numeración"
  ]
 }
