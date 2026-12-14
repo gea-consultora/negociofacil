@@ -1,8 +1,8 @@
 {
- "version": "2.58.0.0",
+ "version": "2.58.1.0",
  "fecha": "2026-12-14",
  "cambios": [
-  "Nuevo diseño del sistema: el mismo estilo de la página dioptrikgt.com (colores, tarjetas y menú lateral)",
-  "Inicio renovado: resumen del día con ventas, citas y lentes listos, citas de hoy y accesos rápidos"
+  "La cuenta demo ya no aparece en el menú: se crea y se administra solo desde el panel de administración",
+  "Nuevo diseño del sistema con el estilo de dioptrikgt.com"
  ]
 }

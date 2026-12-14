@@ -338,7 +338,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.58.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.58.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -526,7 +526,7 @@ if(PREM()){applyStk();if(isMulti())S.biz.branch=curBr().name;else if(isStaff()&&
 }
 function logout(){
 IAS.d=null;IAS.msgs=[];IAS.adm=null;iaBubble();
-LOADOK=false;UI.loadFail=false;ME=null;TOKEN=null;EMAIL='';try{localStorage.removeItem('nf_token');localStorage.removeItem('nf_email')}catch(e){}
+LOADOK=false;UI.loadFail=false;ME=null;TOKEN=null;EMAIL='';try{localStorage.removeItem('nf_token');localStorage.removeItem('nf_email');localStorage.removeItem('nf_admin_tok');localStorage.removeItem('nf_admin_email')}catch(e){}
 S=emptyState();UI.cart={lines:[],cust:null,tableId:null,orderId:null};UI.auth=true;UI.view='home';closeSheet();render();
 }
 document.addEventListener('visibilitychange',()=>{
@@ -602,7 +602,7 @@ if(UI.view==='hcform'&&UI.hcLive&&S.biz&&!UI.auth)return;
 applyBrand();document.body.dataset.tema=(S.biz&&S.biz.type)||'';
 if(!UI.loaded){$('#app').innerHTML='<div class="empty"><div class="e">⏳</div><p>Cargando tu negocio…</p></div>';$('#nav').innerHTML='';return}
 if(UI.auth){$('#nav').innerHTML='';$('#app').innerHTML=vAuth();return}
-if(CMD){if(!(ME&&ME.admin)){$('#nav').innerHTML='';$('#app').innerHTML=vCmdNo();return}$('#nav').innerHTML=cmdNav();$('#app').innerHTML=vCmd();return}
+if(CMD){if(!(ME&&ME.admin)){$('#nav').innerHTML='';$('#app').innerHTML=(isDemo()||demoMail())?vDemo():vCmdNo();return}$('#nav').innerHTML=cmdNav();if(!DESK.matches)$('#nav').style.cssText='justify-content:flex-start;overflow-x:auto';$('#app').innerHTML=vCmd();return}
 if(UI.gate){$('#nav').innerHTML='';$('#app').innerHTML=vGate();return}
 if(TOKEN&&!LOADOK){$('#nav').innerHTML='';$('#app').innerHTML=vLoadFail();return}
 if(!S.biz){$('#nav').innerHTML='';$('#app').innerHTML=vOnboard();return}
@@ -1085,7 +1085,7 @@ ${segCard()}
 <div class="sub" style="text-align:center;padding:6px">Dioptrik · versión ${VERSION_APP}</div>`;
 }
 function masItems(){
-const it=[['cuenta','👤','Mi cuenta','Suscripción, tiempo restante y soporte'],['vitrina','🌐','Portal y vitrina digital','Su página con promociones, paquetes, servicios y citas en línea'],['ayuda','❓','Ayuda y preguntas frecuentes','Manual de usuario en PDF y respuestas rápidas'],['vdia','🧾','Ventas del día','Por efectivo, POS y en línea, con detalle y total'],['cotiz','🧮','Cotizaciones','Presupuestos en PDF que se convierten en venta'],['xls','📊','Exportar a Excel','Ventas, compras, gastos y libro de ventas para su contador'],['libros','📒','Libros contables','Ventas, compras y servicios, y caja, listos para su contador'],['blank','📄','Formatos en blanco','Imprime o descarga cada formato vacío para llenarlo a mano'],['catl','📖','Catálogo de ventas','Monturas y accesorios para mostrar al paciente'],['emp','🏢','Empresas asociadas','Convenios y jornadas: examinados, compras y saldos'],['cat','📑','Registro de inventario','Lista de artículos y precios, con formato PDF'],...(isMulti()?[['invg','🌐','Inventario global','Existencias de todas las sucursales y solicitud de traslados'],['trf','🚚','Traslados','Solicitudes enviadas y recibidas']]:[]),['mov','🧾','Movimientos','Ventas, gastos, compras y abonos'],['caja','💵','Caja','Abrir y cerrar turno']];if(!(isStaff()&&ME.role!=='admin'))it.push(['rep','📊','Reportes','Ventas, utilidad y más vendidos']);if(demoOk())it.push(['demo','🎬','Cuenta demo','Prepare la demo con los datos de la óptica que visita']);if(has('optica')&&(olStk().taller||micaTipos().length)&&!(isStaff()&&ME.role!=='admin'))it.push(['micas','🔍','Micas terminadas','Existencias por graduación para su taller']);
+const it=[['cuenta','👤','Mi cuenta','Suscripción, tiempo restante y soporte'],['vitrina','🌐','Portal y vitrina digital','Su página con promociones, paquetes, servicios y citas en línea'],['ayuda','❓','Ayuda y preguntas frecuentes','Manual de usuario en PDF y respuestas rápidas'],['vdia','🧾','Ventas del día','Por efectivo, POS y en línea, con detalle y total'],['cotiz','🧮','Cotizaciones','Presupuestos en PDF que se convierten en venta'],['xls','📊','Exportar a Excel','Ventas, compras, gastos y libro de ventas para su contador'],['libros','📒','Libros contables','Ventas, compras y servicios, y caja, listos para su contador'],['blank','📄','Formatos en blanco','Imprime o descarga cada formato vacío para llenarlo a mano'],['catl','📖','Catálogo de ventas','Monturas y accesorios para mostrar al paciente'],['emp','🏢','Empresas asociadas','Convenios y jornadas: examinados, compras y saldos'],['cat','📑','Registro de inventario','Lista de artículos y precios, con formato PDF'],...(isMulti()?[['invg','🌐','Inventario global','Existencias de todas las sucursales y solicitud de traslados'],['trf','🚚','Traslados','Solicitudes enviadas y recibidas']]:[]),['mov','🧾','Movimientos','Ventas, gastos, compras y abonos'],['caja','💵','Caja','Abrir y cerrar turno']];if(!(isStaff()&&ME.role!=='admin'))it.push(['rep','📊','Reportes','Ventas, utilidad y más vendidos']);if(has('optica')&&(olStk().taller||micaTipos().length)&&!(isStaff()&&ME.role!=='admin'))it.push(['micas','🔍','Micas terminadas','Existencias por graduación para su taller']);
 if(has('optica')){it.unshift(['opt','👓','Clínica óptica','Pacientes, citas y controles']);it.unshift(['hc','🗂️','Historial clínico','Ficha de examen visual (2 caras) y PDF']);it.splice(2,0,['wauto','📲','WhatsApp automático','Recordatorios de citas, controles y lentes listos que salen solos']);}else if(ME&&ME.admin)it.push(['wauto','📲','WhatsApp automático','Conexión con Meta y uso por óptica']);
 if(!NATIVE&&!PWA_STANDALONE&&/^https?:/.test(location.protocol))it.push(['instalar','⬇️','Instalar como programa','Icono en el escritorio; se abre en su propia ventana']);
 if(has('optica'))it.push(['bday','🎂','Cumpleaños','Pacientes que cumplen años y mensajes para felicitarlos']);
@@ -3592,11 +3592,11 @@ ${o.plan==='premium'?`<div style="height:10px"></div><button class="btn red" dat
 var TPRE={esencial:199,clinica:299,total:449,plus:649,negocio:99};
 function cmdLoad(f){if(!TOKEN||CM.busy||(!f&&Date.now()-CM.t<30000))return;CM.busy=true;
 Promise.all([api('/api/admin/overview'),api('/api/admin/cmd').catch(()=>({pagos:[],soporte:[]}))]).then(([o,c])=>{CM.d=Object.assign({},o,c);CM.t=Date.now();CM.busy=false;UI.adm=o;render()}).catch(e=>{CM.busy=false;toast(e.message)})}
-function cmdNav(){const T=[['res','📊','Resumen'],['cli','🏪','Clientes'],['pag','💳','Pagos'],['sop','🛠','Soporte'],['con','🔌','Conexiones'],['her','🧰','Herramientas']];
+function cmdNav(){const T=[['res','📊','Resumen'],['cli','🏪','Clientes'],['pag','💳','Pagos'],['sop','🛠','Soporte'],['dem','🎬','Cuenta demo'],['con','🔌','Conexiones'],['her','🧰','Herramientas']];
 const ns=CM.d?(CM.d.soporte||[]).filter(x=>x.st==='pend').length:0,np=CM.d?(CM.d.pagos||[]).filter(x=>x.st==='revisar').length:0;
 const badge=k=>k==='sop'&&ns?` <span class="cmb">${ns}</span>`:k==='pag'&&np?` <span class="cmb">${np}</span>`:'';
 if(DESK.matches)return`<div class="sbrand"><b>Dioptrik</b><span class="sub">Centro de mando · ${esc(EMAIL||'')}</span></div>`+T.map(t=>`<button class="${CM.tab===t[0]?'on':''}" data-a="cmtab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}${badge(t[0])}</button>`).join('')+`<button data-a="cmapp"><span>👓</span>Ir a mi óptica</button><button data-a="salir2"><span>🚪</span>Salir</button>`;
-return T.slice(0,5).map(t=>`<button class="${CM.tab===t[0]?'on':''}" data-a="cmtab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}${badge(t[0])}</button>`).join('')}
+return T.map(t=>`<button style="flex:0 0 auto;min-width:72px" class="${CM.tab===t[0]?'on':''}" data-a="cmtab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}${badge(t[0])}</button>`).join('')}
 function vCmdNo(){return`<div class="top"><h1>Centro de mando</h1></div><div class="card"><b>Esta sección es solo para el administrador de Dioptrik.</b><p class="sub">La cuenta ${esc(EMAIL||'')} no tiene acceso.</p><div style="height:10px"></div><a class="btn" href="/app">Ir a mi óptica</a><div style="height:8px"></div><button class="btn ghost" data-a="salir2">Salir</button></div>`}
 function cmdStats(){const d=CM.d,now=d.now,O=d.owners,cort=o=>o.until>=4e12;
 const act=O.filter(o=>(o.plan==='premium'||o.plan==='trial')&&o.until>now),pag=act.filter(o=>o.plan==='premium'&&!cort(o)),tri=act.filter(o=>o.plan==='trial');
@@ -3631,16 +3631,26 @@ if(T==='pag'){const P=d.pagos||[];
 if(T==='sop'){const F=CM.sf,L=(d.soporte||[]).filter(x=>F==='all'||x.st===F);
  return hd('Soporte','Solicitudes enviadas desde la app')+`<div class="pad row" style="gap:6px"><button class="btn sm ${F==='pend'?'':'sec'}" data-a="cmsf" data-v="pend">Pendientes</button><button class="btn sm ${F==='resp'?'':'sec'}" data-a="cmsf" data-v="resp">Respondidas</button><button class="btn sm ${F==='all'?'':'sec'}" data-a="cmsf" data-v="all">Todas</button></div>
 ${L.length?L.map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.asunto||'Sin asunto')}</b>${cmChip(x.st==='pend'?['Pendiente','#b45309','#fff3dc']:['Respondida','#0f7a43','#dcf3e6'])}</div><div class="sub">${esc(x.email||'')}${x.biz?' · '+esc(x.biz):''} · ${fdt(x.t)}${x.ver?' · v'+esc(x.ver):''}</div><p style="white-space:pre-wrap;margin:8px 0">${esc(x.msg||'')}</p>${x.resp?`<div class="sub" style="background:var(--bg);padding:8px;border-radius:8px;white-space:pre-wrap"><b>Respuesta:</b> ${esc(x.resp)}</div>`:''}<button class="btn sm sec" data-a="cmresp" data-v="${x.id}">${x.resp?'Responder de nuevo':'Responder'}</button></div>`).join(''):'<p class="pad sub">No hay solicitudes aquí.</p>'}`}
+if(T==='dem'){if(CM.dm===undefined&&!CM.dml){CM.dml=1;api('/api/admin/demo',{method:'POST',body:'{}'}).then(r=>{CM.dm=r;CM.dml=0;render()}).catch(e=>{CM.dml=0;CM.dm={existe:false,err:e.message};render()})}
+ const dm=CM.dm,o=dm&&dm.existe?S2.O.find(x=>String(x.email).toLowerCase()===dm.email):null;
+ if(!dm)return hd('Cuenta demo','Su cuenta de demostración para las visitas')+'<p class="pad sub">⏳</p>';
+ if(!dm.existe)return hd('Cuenta demo','Su cuenta de demostración para las visitas')+`<div class="card"><b>Todavía no hay cuenta demo</b><p class="sub">Se crea con el paquete Plus, sin vencimiento. No lleva contraseña: solo se entra desde este panel.</p><button class="btn" data-a="demomk">🎬 Crear cuenta demo</button></div>`;
+ return hd('Cuenta demo','Su cuenta de demostración para las visitas')+`<div class="card"><div class="row"><b class="sp">${esc(dm.email)}</b>${o?cmChip(cmEst(o,now)):''}</div><div class="sub" style="margin-top:4px">${o?(TIERNOM[o.tier||'total']||'Plus')+' · '+(o.until>=4e12?'sin vencimiento':'hasta '+fdateL(o.until))+' · '+(o.last?'último uso '+fdateL(o.last):'sin uso'):'Paquete Plus'}</div></div>
+<div class="card"><b>Preparar la demo para una óptica</b><p class="sub">Entra a la cuenta demo, donde escribe el nombre de la óptica que va a visitar y el sistema carga pacientes, ventas, laboratorio y citas de ejemplo. Luego regresa aquí con un toque.</p><button class="btn" data-a="demoenter">🎬 Entrar a la cuenta demo</button></div>
+${o?`<div class="card"><b>Plan y acceso</b><p class="sub">Cambiar el paquete, el tiempo o los usuarios de la cuenta demo.</p><button class="btn sec" data-a="admopen" data-v="${o.id}">Administrar cuenta</button></div>`:''}
+<div class="card"><b>Si el cliente decide comprar</b><p class="sub">No se convierte esta cuenta. Se crea una cuenta real y exclusiva para ese cliente, y la demo queda libre para la siguiente visita.</p></div>`}
 if(T==='con'){if(!WAS.adm)A.waadm&&!CM.wl&&(CM.wl=1,A.waadm());if(!IAS.adm&&!CM.il&&(CM.il=1))A.iaadm();
  return hd('Conexiones','WhatsApp con Meta e inteligencia artificial')+waAdmHtml()+iaAdmHtml()}
-return hd('Herramientas','')+`<div class="card"><b>🎬 Cuenta demo</b><p class="sub">Prepare la demostración con los datos de la óptica que va a visitar. Se abre en su cuenta de demostración.</p><a class="btn sec" href="/app">Abrir el sistema</a></div>
-<div class="card"><b>💾 Respaldo</b><p class="sub">Se hace solo cada noche y se guarda 30 días. Puede hacer uno ahora antes de un cambio importante.</p><button class="btn sec" data-a="admbackup">Respaldar ahora</button></div>
+return hd('Herramientas','')+`<div class="card"><b>💾 Respaldo</b><p class="sub">Se hace solo cada noche y se guarda 30 días. Puede hacer uno ahora antes de un cambio importante.</p><button class="btn sec" data-a="admbackup">Respaldar ahora</button></div>
 <div class="card"><b>🌐 Enlaces</b><div class="sub" style="line-height:2">Página pública: <a href="/" target="_blank">dioptrikgt.com</a><br>Sistema de las ópticas: <a href="/app" target="_blank">dioptrikgt.com/app</a><br>Privacidad: <a href="/privacidad" target="_blank">/privacidad</a> · Términos: <a href="/terminos" target="_blank">/terminos</a></div></div>
 <div class="pad"><button class="btn ghost" data-a="salir2">Cerrar sesión</button></div>`}
 Object.assign(A,{
 cmtab(el){CM.tab=el.dataset.v;window.scrollTo(0,0);render()},
 cmref(){cmdLoad(true)},
 cmapp(){location.href='/app'},
+demomk(){api('/api/admin/demo',{method:'POST',body:JSON.stringify({crear:1})}).then(r=>{CM.dm=r;CM.t=0;toast('Cuenta demo creada');cmdLoad(true)}).catch(e=>toast(e.message))},
+demoenter(){api('/api/admin/demo',{method:'POST',body:JSON.stringify({entrar:1})}).then(r=>{if(!r.token)return toast('La cuenta demo no existe');try{localStorage.setItem('nf_admin_tok',TOKEN);localStorage.setItem('nf_admin_email',EMAIL);localStorage.setItem('nf_token',r.token);localStorage.setItem('nf_email',r.email)}catch(e){return toast('No se pudo cambiar de cuenta')}location.href='/admin'}).catch(e=>toast(e.message))},
+demoback(){let t=null,e='';try{t=localStorage.getItem('nf_admin_tok');e=localStorage.getItem('nf_admin_email')||''}catch(x){}if(!t){toast('Cierre sesión y entre con su cuenta de administrador');return}try{localStorage.setItem('nf_token',t);localStorage.setItem('nf_email',e);localStorage.removeItem('nf_admin_tok');localStorage.removeItem('nf_admin_email')}catch(x){}location.href='/admin'},
 cmcf(el){CM.cf=el.dataset.v;render()},
 cmsf(el){CM.sf=el.dataset.v;render()},
 cmresp(el){const x=(CM.d.soporte||[]).find(x=>x.id===el.dataset.v);if(!x)return;sheet(`<h2>Responder a ${esc(x.email||'')}</h2><div class="sub" style="white-space:pre-wrap;margin-bottom:8px">${esc(x.msg||'')}</div><label>Respuesta (el cliente la ve en Ayuda y soporte)</label><textarea id="cm_r" rows="6">${esc(x.resp||'')}</textarea><div style="height:10px"></div><button class="btn" data-a="cmrsend" data-v="${x.id}">Enviar respuesta</button>`)},
@@ -5377,13 +5387,14 @@ Object.assign(A,{
   if(!confirm('Esto borra TODO lo que hay en esta cuenta y la deja vacía, con el nombre «'+nm+'». ¿Continuar?'))return;
   try{demoWipe();demoBiz({name:nm});S.products=[];S.contacts=[];S.biz.n=0;S.biz.ol=0;S.biz.ncc=0;S.vit=Object.assign({},S.vit||{},{promos:[]});save('vitrina');save('products');save('contacts');save('biz');toast('Cuenta vaciada');render()}catch(e){toast('No se pudo vaciar: '+e.message)}}
 });
+const DEMBK=()=>CMD?'data-a="demoback"':'data-a="go" data-v="mas"';
 function vDemo(){
  const b=S.biz||{};
- if(!demoOk())return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>Cuenta demo</h1></div><div class="card"><p class="sub">Esta función no está disponible en su cuenta.</p></div>`;
- if(!isDemo()){const top=`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>🎬 Cuenta demo</h1></div>`;
+ if(!demoOk())return`<div class="top"><button class="btn sm ghost" ${DEMBK()}>${CMD?'‹ Centro de mando':'‹'}</button><h1>Cuenta demo</h1></div><div class="card"><p class="sub">Esta función no está disponible en su cuenta.</p></div>`;
+ if(!isDemo()){const top=`<div class="top"><button class="btn sm ghost" ${DEMBK()}>${CMD?'‹ Centro de mando':'‹'}</button><h1>🎬 Cuenta demo</h1></div>`;
   if(demoEmpty())return top+`<div class="card"><p class="sub">Esta cuenta está vacía. Conviértala en la cuenta de demostración: desde aquí podrá cargar datos de ejemplo con el nombre de cada óptica que visite.</p><button class="btn" data-a="demoon">🎬 Convertir en cuenta demo</button></div>`;
   return top+`<div class="card"><p class="sub">Esta cuenta tiene datos reales y por seguridad no se puede convertir en demo. Para la demostración, registre una cuenta nueva con otro correo.</p></div>`}
- return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><div class="sp"><h1>🎬 Preparar demo</h1><div class="sub">Cuenta de demostración con el paquete Plus</div></div></div>
+ return`<div class="top"><button class="btn sm ghost" ${DEMBK()}>${CMD?'‹ Centro de mando':'‹'}</button><div class="sp"><h1>🎬 Preparar demo</h1><div class="sub">Cuenta de demostración con el paquete Plus</div></div></div>
  <div class="card"><b>Para la óptica que va a visitar</b><p class="sub">Escriba los datos de la óptica. El sistema borra lo de la visita anterior y carga pacientes, inventario, ventas, laboratorio, citas, paquetes y libros contables de ejemplo, con el nombre de esa óptica.</p>
  <label>Nombre de la óptica</label><input id="dm_n" placeholder="Óptica Visión Clara" value="${esc(b.demoFor||'')}">
  <label>Lema (opcional)</label><input id="dm_l" placeholder="Cuidamos su visión">
