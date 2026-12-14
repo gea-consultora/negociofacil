@@ -1,7 +1,8 @@
 {
- "version": "2.58.5.0",
+ "version": "2.58.6.0",
  "fecha": "2026-12-14",
  "cambios": [
+  "Demo: ahora avisa si el logo y la imagen se cargaron y confirma cuando la demo quedó guardada o si falló",
   "Nuevo prospecto: registre la óptica que va a visitar con su nombre y su logo, y la demo se arma sola; si no compra, bórrela con un botón",
   "Preparar la demo es ahora un solo paso desde el panel: escribe el nombre de la óptica y se abre el sistema listo para mostrar",
   "La cuenta demo ya no aparece en el menú: se crea y se administra solo desde el panel de administración",
