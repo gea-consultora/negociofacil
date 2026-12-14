@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dioptrik</title>
 <style>
-:root{--bg:#f3f6fa;--card:#fff;--ink:#132033;--mut:#5f6f82;--line:#dfe6ee;--pri:#0b4f9c;--pri2:#e4eef9;--red:#c0392b;--red2:#fdecea;--amb:#b7791f;--amb2:#fdf3dc;--blue:#1f5fbf;--sh:0 1px 3px rgba(0,0,0,.08)}
-@media(prefers-color-scheme:dark){:root{--bg:#0d131b;--card:#162130;--ink:#e6eef7;--mut:#8ea0b4;--line:#243245;--pri:#3fb6e0;--pri2:#13304a;--red:#ff7b6b;--red2:#3a1d1a;--amb:#f0b64a;--amb2:#34290f;--blue:#7aa8ff;--sh:none}}
+:root{--bg:#f3f7fb;--card:#fff;--ink:#16202c;--os:#08305e;--ci:#16b3c8;--mut:#5b6b7d;--line:#e6edf4;--pri:#0b4f9c;--pri2:#eaf2fb;--red:#c0392b;--red2:#fdecea;--amb:#b7791f;--amb2:#fdf3dc;--blue:#1f5fbf;--sh:0 2px 10px #08305e0d}
+@media(prefers-color-scheme:dark){:root{--os:#e6eef7;--ci:#3fb6e0;--bg:#0d131b;--card:#162130;--ink:#e6eef7;--mut:#8ea0b4;--line:#243245;--pri:#3fb6e0;--pri2:#13304a;--red:#ff7b6b;--red2:#3a1d1a;--amb:#f0b64a;--amb2:#34290f;--blue:#7aa8ff;--sh:none}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #shell{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -294,7 +294,41 @@ input,select,textarea{font-size:15px}
 #iaw .iamsg.a{align-self:flex-start;background:#f1f4f8;color:#16201b;border-bottom-left-radius:4px}#iaw .iamsg.e{background:#fdecea;color:#8a2a20}
 #iaw .iasg{display:flex;flex-wrap:wrap;gap:6px}#iaw .iai{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line,#e5e7eb)}#iaw .iai input{flex:1;margin:0}
 @media(min-width:900px){#iab{left:256px;bottom:24px}#iaw{left:256px;right:auto;bottom:24px;width:420px;height:min(78vh,680px)}}
-.cmb{background:#dc2626;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-left:4px;font-weight:700}</style>
+.cmb{background:#dc2626;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-left:4px;font-weight:700}
+/* ===== Estética Dioptrik (la misma de dioptrikgt.com) ===== */
+body{background:radial-gradient(900px 420px at 100% -6%,#dff4f8 0,transparent 60%),radial-gradient(700px 380px at -8% 4%,#e3ecfb 0,transparent 60%),var(--bg);background-attachment:fixed}
+.top h1,h2{color:var(--os);letter-spacing:-.4px}
+.card{border-radius:18px}
+@media(max-width:899px){#app>button.card{width:calc(100% - 32px)!important}}
+.btn{border-radius:14px;box-shadow:0 6px 18px #0b4f9c33}.btn.sm,.btn.sec,.btn.red,.btn.ghost{box-shadow:none}
+.chip{background:var(--card);box-shadow:var(--sh)}
+.ic{background:linear-gradient(135deg,#e3ecfb,#d8f4f8);color:var(--pri)}
+.tag{background:var(--pri2)}
+input,select,textarea{border-radius:12px}
+.hh{margin:8px 16px 4px;padding:18px 14px 14px;border-radius:24px;border:1px solid var(--line);box-shadow:0 18px 40px #08305e14;background:radial-gradient(520px 240px at 95% -25%,#d8f4f8 0,transparent 62%),radial-gradient(420px 240px at -12% -10%,#e3ecfb 0,transparent 62%),#fff}
+.hh h2{margin:0 0 12px;font-size:21px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:900px){.kp{grid-template-columns:repeat(5,1fr)}}
+.kp button{background:#fff;border:0;border-radius:12px;padding:10px 11px;text-align:left;box-shadow:0 1px 3px #0001;min-width:0}
+.kp small{display:block;font-size:11px;color:var(--mut)}.kp b{display:block;font-size:19px;color:var(--os);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hhf{margin-top:10px;font-size:12.5px;color:var(--mut)}
+.rws{padding:0 16px}
+.rw{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:0;border-radius:14px;padding:10px 12px;margin:0 0 7px;box-shadow:var(--sh);text-align:left}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+.rw .tg{font-size:12px;font-weight:700;color:var(--pri);background:var(--pri2);border-radius:99px;padding:4px 10px;white-space:nowrap}
+.tl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 4px 10px;text-align:center;box-shadow:var(--sh);margin:0;transition:.15s}
+.tl:hover{transform:translateY(-2px);box-shadow:0 12px 26px #08305e14}
+.tl .tc{width:42px;height:42px;border-radius:13px;margin:0 auto 6px;display:grid;place-items:center;font-size:22px;background:#eaf2fb;color:#0b4f9c}
+.tl:nth-child(4n+2) .tc{background:#e0f6f9;color:#0e8ea0}.tl:nth-child(4n+3) .tc{background:#efeafd;color:#6d4fd6}.tl:nth-child(4n+4) .tc{background:#fdf1dc;color:#b7791f}
+.tl .tn{font-size:12px;color:var(--ink)}
+@media(min-width:900px){.hh{margin-left:0;margin-right:0}.rws{padding:0}.grid2.ac{grid-template-columns:repeat(6,1fr)!important}nav .sbrand{flex:none}}
+nav .sbrand .sbl{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+nav .sbrand .sbl img{width:38px;height:38px;border-radius:11px;margin:0;max-height:none}
+nav .sbrand .sbl b{font-size:20px;color:var(--os);letter-spacing:-.4px}
+nav .sbrand .sbn{font-size:13px}
+@media(min-width:900px){nav button{border-radius:12px}nav button.on{background:var(--pri2);color:var(--pri);font-weight:700}}
+@media(prefers-color-scheme:dark){body{background:var(--bg)}.hh{background:var(--card)}.kp button{background:var(--bg)}.ic{background:var(--pri2)}.tl .tc{background:var(--pri2);color:var(--pri)}}
+</style>
 </head>
 <body>
 <div id="shell"><div id="app"></div></div>
@@ -304,7 +338,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.57.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.58.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -582,7 +616,7 @@ if(DESK.matches){
 const ex=masItems().filter(i=>!['equipo'].includes(i[0])||i[2]==='Sucursales'||i[2]==='Multiusuario');
 const side=items.slice(0,4).concat(ex);
 const B=S.biz||{};
-$('#nav').innerHTML=`<div class="sbrand">${B.logo?`<img src="${B.logo}" alt="">`:''}<b>${esc(B.name||'Dioptrik')}</b><span class="sub">${esc(EMAIL||'')}</span></div>`+side.map(i=>{const act=i[0]==='gasto'||i[0]==='compra'?i[0]:'go';const on=UI.view===i[0]&&!(i[0]==='equipo'&&i[2]==='Multiusuario'&&false);return`<button class="${on?'on':''}" data-a="${act}" data-v="${i[0]}"><span>${i[1]}</span>${i[2]}</button>`}).join('')+`<button data-a="logout" style="margin-top:auto"><span>↩</span>Cerrar sesión</button>`;
+$('#nav').innerHTML=`<div class="sbrand"><div class="sbl"><img src="/icon-192.png" alt=""><b>Dioptrik</b></div><b class="sbn">${esc(B.name||'Mi óptica')}</b><span class="sub">${esc(EMAIL||'')}</span></div>`+side.map(i=>{const act=i[0]==='gasto'||i[0]==='compra'?i[0]:'go';const on=UI.view===i[0]&&!(i[0]==='equipo'&&i[2]==='Multiusuario'&&false);return`<button class="${on?'on':''}" data-a="${act}" data-v="${i[0]}"><span>${i[1]}</span>${i[2]}</button>`}).join('')+`<button data-a="logout" style="margin-top:auto"><span>↩</span>Cerrar sesión</button>`;
 }else $('#nav').innerHTML=items.map(i=>`<button class="${UI.view===i[0]?'on':''}" data-a="go" data-v="${i[0]}"><span>${i[1]}</span>${i[2]}</button>`).join('');
 if(UI.view==='pos')posAfter();
 }
@@ -638,15 +672,26 @@ if(!isStaff()||ME.role==='admin')acts.push(['libros','📒','Libros']);
 if(has('compras'))acts.push(['compra','🚛','Compra']);
 if(has('optica')){acts.push(['bday','🎂','Cumpleaños']);acts.push(['catl','📖','Catálogo']);acts.push(['emp','🏢','Empresas']);acts.push(['qrect','🔄','Rectificación']);acts.push(['qorden','🧪','Orden lab.']);acts.push(['qaro','👓','Aro propio']);acts.push(['qrecibo','🧾','Recibo']);}
 for(let i=acts.length-1;i>=0;i--)if(!permOk(acts[i][0]))acts.splice(i,1);
-return`<div class="top">${S.biz.logo?`<img src="${S.biz.logo}" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:10px;background:#fff;border:1px solid var(--line)">`:''}<div class="sp"><h1>${esc(S.biz.name)}</h1><div class="sub">${new Date().toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long'})}</div></div><span class="sub" id="syncchip">${syncText()}</span></div>${brBar()}${subBar()}${trfBanner()}${bdCard()}
-<button class="card" style="width:100%;text-align:left" data-a="go" data-v="vdia"><div class="sub">Ventas de hoy · toca para ver el detalle</div><div class="big">${money(s.ventas)}</div>
-<div class="row" style="margin-top:6px"><span class="sub sp">${s.n} venta${s.n===1?'':'s'}</span><span class="sub">Utilidad aprox. <b class="${s.util>=0?'pos':'neg'}">${money(s.util)}</b></span></div></button>
+const opt=has('optica'),citasH=[];
+if(opt)optPac().forEach(c=>(c.citas||[]).forEach(ci=>{if(ci.st==='pendiente'&&ci.date===t)citasH.push({c,ci})}));
+citasH.sort((x,y)=>(x.ci.time||'').localeCompare(y.ci.time||''));
+const nListos=opt?allJobs().filter(x=>x.j.st==='listo').length:0;
+const kp=[['Ventas',money(s.ventas),'vdia']];
+if(opt){kp.push(['Citas',citasH.length,'opt']);kp.push(['Lentes listos',nListos,'opt'])}
+kp.push(['Por cobrar',money(porCobrar),'cuentas']);kp.push(['Gastos hoy',money(s.gastos+s.compras),'mov']);
+const AVC=['#0b4f9c','#7c3aed','#c2410c','#0e8ea0','#15803d','#be185d'];
+const avc=n=>AVC[[...String(n||'')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%AVC.length];
+const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+const fh=new Date().toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long'});
+return`<div class="top">${S.biz.logo?`<img src="${S.biz.logo}" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:12px;background:#fff;border:1px solid var(--line)">`:`<img src="/icon-192.png" alt="" style="width:42px;height:42px;border-radius:12px">`}<div class="sp"><h1>${esc(S.biz.name)}</h1><div class="sub">Dioptrik</div></div><span class="sub" id="syncchip">${syncText()}</span></div>${brBar()}${subBar()}${trfBanner()}${bdCard()}
+<div class="hh"><h2>Hoy, ${esc(fh)}</h2><div class="kp">${kp.map(k=>`<button data-a="go" data-v="${k[2]}"><small>${k[0]}</small><b class="${k[0]==='Por cobrar'&&porCobrar>0?'warn':''}">${k[1]}</b></button>`).join('')}</div>
+<div class="hhf">${s.n} venta${s.n===1?'':'s'} hoy · Utilidad aprox. <b class="${s.util>=0?'pos':'neg'}">${money(s.util)}</b></div></div>
 ${bannerUpdate()}
 ${(()=>{let ok=1;try{ok=localStorage.getItem('nf_rec_'+EMAIL)}catch(e){}return ok?'':`<button class="card" style="width:100%;text-align:left;border-color:var(--amb)" data-a="recnew"><b>🔑 Genere su código de recuperación</b><div class="sub">Sin él no podrá recuperar la cuenta si olvida la contraseña. Toque aquí.</div></button>`})()}
-<div class="grid2"><div class="card kpi"><div class="l">Por cobrar (fiado)</div><div class="v ${porCobrar>0?'warn':''}">${money(porCobrar)}</div></div>
-<div class="card kpi"><div class="l">Gastos de hoy</div><div class="v">${money(s.gastos+s.compras)}</div></div></div>
 ${(low||pedP)?`<div class="card" style="padding:4px">${low?`<button class="li" data-a="go" data-v="inv"><div class="ic">⚠️</div><div class="sp"><b>${low} producto${low>1?'s':''} con stock bajo</b></div>›</button>`:''}${pedP?`<button class="li" data-a="go" data-v="pedidos"><div class="ic">📋</div><div class="sp"><b>${pedP} pedido${pedP>1?'s':''} por entregar</b></div>›</button>`:''}</div>`:''}
-<div class="grid2" style="grid-template-columns:repeat(4,1fr)">${acts.map(a=>`<button class="card" style="text-align:center;padding:12px 4px;margin:0" data-a="${['gasto','compra','qorden','qaro','qrecibo','qrect','saldos'].includes(a[0])?a[0]:'go'}" data-v="${a[0]}"><div style="font-size:24px">${a[1]}</div><div style="font-size:12px">${a[2]}</div></button>`).join('')}</div>
+${citasH.length?`<div class="top" style="padding-top:12px"><h1 style="font-size:16px">Citas de hoy</h1><button class="btn sm sec" data-a="go" data-v="opt">Ver todas</button></div><div class="rws">${citasH.slice(0,5).map(({c,ci})=>`<button class="rw" data-a="go" data-v="opt"><span class="av" style="background:${avc(c.name)}">${esc(ini(c.name))}</span><div class="sp"><b>${esc(c.name)}</b><div class="sub">${esc(ci.mot||'Cita')}</div></div><span class="tg">${esc(ci.time||'Hoy')}</span></button>`).join('')}</div>`:''}
+<div class="top" style="padding-top:12px"><h1 style="font-size:16px">Accesos rápidos</h1></div>
+<div class="grid2 ac" style="grid-template-columns:repeat(4,1fr)">${acts.map(a=>`<button class="tl" data-a="${['gasto','compra','qorden','qaro','qrecibo','qrect','saldos'].includes(a[0])?a[0]:'go'}" data-v="${a[0]}"><div class="tc">${a[1]}</div><div class="tn">${a[2]}</div></button>`).join('')}</div>
 <div class="top" style="padding-top:12px"><h1 style="font-size:16px">Últimos movimientos</h1><button class="btn sm sec" data-a="go" data-v="mov">Ver todo</button></div>
 ${mv.length?`<div class="card pad0">${mv.map(movRow).join('')}</div>`:empty('🧾','Aún no hay movimientos. Registra tu primera venta.','<button class="btn sm" data-a="go" data-v="pos" style="width:auto">Abrir el POS</button>')}`;
 }

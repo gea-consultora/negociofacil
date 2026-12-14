@@ -1,8 +1,8 @@
 {
- "version": "2.57.1.0",
+ "version": "2.58.0.0",
  "fecha": "2026-12-14",
  "cambios": [
-  "Nueva página web en dioptrikgt.com con la opción de comenzar o entrar con su cuenta",
-  "El sistema funciona directamente desde dioptrikgt.com/app"
+  "Nuevo diseño del sistema: el mismo estilo de la página dioptrikgt.com (colores, tarjetas y menú lateral)",
+  "Inicio renovado: resumen del día con ventas, citas y lentes listos, citas de hoy y accesos rápidos"
  ]
 }
