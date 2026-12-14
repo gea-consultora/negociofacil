@@ -294,7 +294,7 @@ input,select,textarea{font-size:15px}
 #iaw .iamsg.a{align-self:flex-start;background:#f1f4f8;color:#16201b;border-bottom-left-radius:4px}#iaw .iamsg.e{background:#fdecea;color:#8a2a20}
 #iaw .iasg{display:flex;flex-wrap:wrap;gap:6px}#iaw .iai{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line,#e5e7eb)}#iaw .iai input{flex:1;margin:0}
 @media(min-width:900px){#iab{left:256px;bottom:24px}#iaw{left:256px;right:auto;bottom:24px;width:420px;height:min(78vh,680px)}}
-</style>
+.cmb{background:#dc2626;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-left:4px;font-weight:700}</style>
 </head>
 <body>
 <div id="shell"><div id="app"></div></div>
@@ -304,7 +304,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.55.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.57.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -423,9 +423,10 @@ if(k==='products'&&PREM()&&!isStaff()){save(stkDoc())}
 if(k.startsWith('stk_'))RAWSTK[k]=ser(k);
 clearTimeout(pend[k]);pend[k]=setTimeout(()=>{pend[k]=0;flush(k)},250);refreshSync()}
 let VAC=0;
+const API_BASE=(/^https?:$/.test(location.protocol)&&/(^|\.)dioptrikgt\.com$|\.workers\.dev$/.test(location.hostname))?'':'https://dioptrik.manolo-esau.workers.dev';
 async function api(path,opt){
 opt=opt||{};const h={'content-type':'application/json'};if(TOKEN)h.authorization='Bearer '+TOKEN;if(VT&&VT.exp>Date.now())h['x-verif']=VT.t;if(Date.now()<VAC)h['x-confirm']='vaciar';
-const r=await fetch('https://dioptrik.manolo-esau.workers.dev'+path,{method:opt.method||'GET',headers:h,body:opt.body});
+const r=await fetch(API_BASE+path,{method:opt.method||'GET',headers:h,body:opt.body});
 let j={};try{j=await r.json()}catch(e){}
 if(r.status===401&&TOKEN){logout();throw new Error('Sesión vencida')}
 if(r.status===403&&TOKEN&&/Premium|desactivado/.test(j.error||'')&&path!=='/api/me'){logout();toast(j.error);throw new Error(j.error)}
@@ -567,6 +568,7 @@ if(UI.view==='hcform'&&UI.hcLive&&S.biz&&!UI.auth)return;
 applyBrand();document.body.dataset.tema=(S.biz&&S.biz.type)||'';
 if(!UI.loaded){$('#app').innerHTML='<div class="empty"><div class="e">⏳</div><p>Cargando tu negocio…</p></div>';$('#nav').innerHTML='';return}
 if(UI.auth){$('#nav').innerHTML='';$('#app').innerHTML=vAuth();return}
+if(CMD){if(!(ME&&ME.admin)){$('#nav').innerHTML='';$('#app').innerHTML=vCmdNo();return}$('#nav').innerHTML=cmdNav();$('#app').innerHTML=vCmd();return}
 if(UI.gate){$('#nav').innerHTML='';$('#app').innerHTML=vGate();return}
 if(TOKEN&&!LOADOK){$('#nav').innerHTML='';$('#app').innerHTML=vLoadFail();return}
 if(!S.biz){$('#nav').innerHTML='';$('#app').innerHTML=vOnboard();return}
@@ -590,7 +592,8 @@ sheet(`<h2>🔑 ${esc(title)}</h2><p class="sub">Si olvida su contraseña, este 
 <div class="row"><button class="btn sec sp" data-a="copytxt" data-t="${esc(code)}">Copiar</button><a class="btn sec sp" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Código de recuperación de Dioptrik: '+code)}">Enviarme por WhatsApp</a></div><div style="height:8px"></div>
 <button class="btn" data-a="recok">Ya lo guardé</button>`);
 }
-let AU={mode:'login',busy:false};
+var CMD=/^\/admin\/?$/.test(location.pathname),CM={tab:'res',d:null,t:0,busy:false,q:'',sf:'pend'};
+let AU={mode:/[?&]registro/.test(location.search)?'register':'login',busy:false};
 function vAuth(){
 const reg=AU.mode==='register',rst=AU.mode==='reset';
 if(rst)return`<div class="top"><button class="btn sm ghost" data-a="authmode" data-v="login">‹</button><h1>Recuperar cuenta</h1></div>
@@ -2509,7 +2512,7 @@ async function pdfRecetaRx(c,r){
  return entregarPdf(p.build(),BL?'Receta en blanco':'Receta '+(c.name||'')+' '+r.date);
 }
 /* ===== Portal del paciente: app aparte para los pacientes de cada óptica ===== */
-var PORTAL_BASE='https://dioptrik.manolo-esau.workers.dev/p/';
+var PORTAL_BASE='https://dioptrikgt.com/p/';
 var PREQ={t:0,L:[],busy:false};
 function preqLoad(force){if(typeof TOKEN==='undefined'||!TOKEN||PREQ.busy||(!force&&Date.now()-PREQ.t<45000))return;PREQ.busy=true;api('/api/portal/req').then(j=>{PREQ.L=j.reqs||[];PREQ.t=Date.now();PREQ.busy=false;if(UI.view==='opt')render()}).catch(()=>{PREQ.busy=false;PREQ.t=Date.now()})}
 function preqPend(){return PREQ.L.filter(r=>r.st==='pend')}
@@ -2922,6 +2925,7 @@ function waAdmHtml(){
 <div style="height:12px"></div><b>Uso de ${esc(a.mes)} por óptica</b>${a.rows.length?a.rows.map(r=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #eee"><div class="sp"><div>${esc(r.email||r.owner)}</div><div class="sub">${r.act?'Activo':'Apagado'} · ${r.used} de ${r.capd}${r.cap!=null?' (límite propio)':''}${r.uctrl?' · '+r.uctrl+' de control':''}${r.fails?' · '+r.fails+' fallidos':''}</div></div><button class="btn sm ghost" data-a="waadmcap" data-v="${esc(r.owner)}" data-c="${r.cap==null?'':r.cap}">Límite</button></div>`).join(''):'<div class="sub">Ninguna óptica lo ha activado todavía.</div>'}
 ${a.errs&&a.errs.length?`<div style="height:8px"></div><b>Errores de los últimos 7 días</b>${a.errs.map(e=>`<div class="sub">• ${e.c} × ${esc(e.err||'')}</div>`).join('')}`:''}
 <div class="sub" style="margin-top:10px">Meta cobra cerca de US$0.0113 por mensaje de utilidad en Guatemala, y unos US$0.074 si clasifica una plantilla como marketing.</div></div>`}
+
 
 var RQ=null;
 function rqStart(kind){
@@ -3538,6 +3542,66 @@ sheet(`<h2>${esc(o.email)}</h2>
 ${o.plan==='premium'?`<div style="height:10px"></div><button class="btn red" data-a="admfree" data-v="${id}">Quitar Premium</button>`:''}
 <div style="height:14px"></div><b>Equipo (${team.length})</b>${team.length?team.map(u=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><div class="sp"><b>${esc(u.name||u.email)}</b><div class="sub">${esc(u.email)} · ${u.role==='admin'?'Administrador':'Vendedor'}${u.branch?' · '+esc(u.branch):''}</div></div><button class="btn sm ${u.active===0?'':'ghost'}" data-a="admstaff" data-v="${u.id}" data-o="${id}" data-on="${u.active===0?1:0}">${u.active===0?'Activar':'Desactivar'}</button></div>`).join(''):'<p class="sub">Sin usuarios de equipo.</p>'}`);
 }
+/* ===== Centro de mando (dioptrikgt.com/admin) ===== */
+
+var TPRE={esencial:199,clinica:299,total:449,plus:649,negocio:99};
+function cmdLoad(f){if(!TOKEN||CM.busy||(!f&&Date.now()-CM.t<30000))return;CM.busy=true;
+Promise.all([api('/api/admin/overview'),api('/api/admin/cmd').catch(()=>({pagos:[],soporte:[]}))]).then(([o,c])=>{CM.d=Object.assign({},o,c);CM.t=Date.now();CM.busy=false;UI.adm=o;render()}).catch(e=>{CM.busy=false;toast(e.message)})}
+function cmdNav(){const T=[['res','📊','Resumen'],['cli','🏪','Clientes'],['pag','💳','Pagos'],['sop','🛠','Soporte'],['con','🔌','Conexiones'],['her','🧰','Herramientas']];
+const ns=CM.d?(CM.d.soporte||[]).filter(x=>x.st==='pend').length:0,np=CM.d?(CM.d.pagos||[]).filter(x=>x.st==='revisar').length:0;
+const badge=k=>k==='sop'&&ns?` <span class="cmb">${ns}</span>`:k==='pag'&&np?` <span class="cmb">${np}</span>`:'';
+if(DESK.matches)return`<div class="sbrand"><b>Dioptrik</b><span class="sub">Centro de mando · ${esc(EMAIL||'')}</span></div>`+T.map(t=>`<button class="${CM.tab===t[0]?'on':''}" data-a="cmtab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}${badge(t[0])}</button>`).join('')+`<button data-a="cmapp"><span>👓</span>Ir a mi óptica</button><button data-a="salir2"><span>🚪</span>Salir</button>`;
+return T.slice(0,5).map(t=>`<button class="${CM.tab===t[0]?'on':''}" data-a="cmtab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}${badge(t[0])}</button>`).join('')}
+function vCmdNo(){return`<div class="top"><h1>Centro de mando</h1></div><div class="card"><b>Esta sección es solo para el administrador de Dioptrik.</b><p class="sub">La cuenta ${esc(EMAIL||'')} no tiene acceso.</p><div style="height:10px"></div><a class="btn" href="/app">Ir a mi óptica</a><div style="height:8px"></div><button class="btn ghost" data-a="salir2">Salir</button></div>`}
+function cmdStats(){const d=CM.d,now=d.now,O=d.owners,cort=o=>o.until>=4e12;
+const act=O.filter(o=>(o.plan==='premium'||o.plan==='trial')&&o.until>now),pag=act.filter(o=>o.plan==='premium'&&!cort(o)),tri=act.filter(o=>o.plan==='trial');
+const mrr=pag.reduce((a,o)=>a+(TPRE[o.tier||'total']||0)+(o.web&&!['total','plus'].includes(o.tier)?150:0),0);
+const por=act.filter(o=>!cort(o)&&o.until-now<7*864e5),ven=O.filter(o=>o.plan&&o.plan!=='free'&&o.until<=now),nuevos=O.filter(o=>now-o.created<30*864e5);
+const mes=new Date(now-6*36e5).toISOString().slice(0,7),ing=(d.pagos||[]).filter(p=>p.st==='ok'&&new Date(p.t-6*36e5).toISOString().slice(0,7)===mes).reduce((a,p)=>a+(+p.monto||0),0);
+return{O,act,pag,tri,mrr,por,ven,nuevos,ing,cort}}
+const cmQ=n=>'Q'+Math.round(n).toLocaleString('es-GT');
+const cmEst=(o,now)=>o.until>=4e12?['Cortesía','#475569','#eef2f6']:(o.plan==='premium'||o.plan==='trial')&&o.until>now?(o.until-now<7*864e5?['Vence pronto','#b45309','#fff3dc']:[o.plan==='trial'?'Prueba':'Activo','#0f7a43','#dcf3e6']):o.plan&&o.plan!=='free'?['Vencido','#b91c1c','#fde4e4']:['Sin plan','#64748b','#eef2f6'];
+const cmChip=e=>`<span style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;color:${e[1]};background:${e[2]};white-space:nowrap">${e[0]}</span>`;
+function cmRowCli(o,now){return`<button class="li" data-a="admopen" data-v="${o.id}"><div class="ic">🏪</div><div class="sp"><b>${esc(o.email)}</b><div class="sub">${o.plan==='trial'?'Prueba gratis · ':o.plan&&o.plan!=='free'?(TIERNOM[o.tier||'total']||'')+' · ':''}${o.until&&o.until<4e12?'hasta '+fdateL(o.until)+' · ':''}${o.staff} usuario${o.staff===1?'':'s'} · ${o.last?'activo '+fdateL(o.last):'sin uso'}</div></div>${cmChip(cmEst(o,now))}</button>`}
+function vCmd(){
+cmdLoad();
+const hd=(t,s)=>`<div class="top"><div class="sp"><h1>${t}</h1>${s?`<div class="sub">${s}</div>`:''}</div><button class="btn sm ghost" data-a="cmref">↻</button></div>`;
+if(!CM.d)return hd('Centro de mando','Cargando el ecosistema…')+'<p class="pad sub">⏳</p>';
+const d=CM.d,now=d.now,S2=cmdStats(),T=CM.tab;
+const kpi=(l,v,s)=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div>${s?`<div class="sub" style="font-size:12px">${s}</div>`:''}</div>`;
+if(T==='res'){
+ const pend=(d.soporte||[]).filter(x=>x.st==='pend'),rev=(d.pagos||[]).filter(x=>x.st==='revisar');
+ const al=[];S2.por.forEach(o=>al.push(`⏰ <b>${esc(o.email)}</b> vence el ${fdateL(o.until)}`));rev.forEach(p=>al.push(`💳 Pago en revisión de <b>${esc(p.email||'')}</b>: ${esc(p.nota||'')}`));pend.forEach(x=>al.push(`🛠 Soporte pendiente de <b>${esc(x.email||'')}</b>: ${esc(x.asunto||'')}`));
+ return hd('Centro de mando','Todo el ecosistema Dioptrik')+`<div class="grid2">${kpi('Ingreso mensual recurrente',cmQ(S2.mrr),S2.pag.length+' suscripciones pagadas')+kpi('Cobrado este mes',cmQ(S2.ing),'pagos verificados')+kpi('Ópticas activas',S2.act.length,S2.tri.length+' en prueba')+kpi('Por vencer (7 días)',S2.por.length,S2.ven.length+' vencidas')+kpi('Cuentas registradas',S2.O.length,S2.nuevos.length+' nuevas en 30 días')+kpi('Soporte pendiente',pend.length,rev.length+' pagos por revisar')}</div>
+<div class="card"><b>Requiere su atención</b>${al.length?al.map(a=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:14px">${a}</div>`).join(''):'<p class="sub" style="margin-top:6px">✅ Todo en orden.</p>'}</div>
+<div class="card pad0"><div style="padding:12px 14px"><b>Últimas cuentas</b></div>${S2.O.slice(0,5).map(o=>cmRowCli(o,now)).join('')}</div>`}
+if(T==='cli'){const q=CM.q.toLowerCase(),F=CM.cf||'all';
+ const fl={all:()=>1,act:o=>cmEst(o,now)[0]==='Activo',tri:o=>o.plan==='trial'&&o.until>now,por:o=>cmEst(o,now)[0]==='Vence pronto',ven:o=>cmEst(o,now)[0]==='Vencido',sin:o=>!o.plan||o.plan==='free'};
+ const L=S2.O.filter(o=>(!q||o.email.toLowerCase().includes(q))&&fl[F](o));
+ const fb=(k,t)=>`<button class="btn sm ${F===k?'':'sec'}" data-a="cmcf" data-v="${k}">${t}</button>`;
+ return hd('Clientes',S2.O.length+' cuentas de ópticas')+`<div class="pad"><input data-i="cmq" placeholder="Buscar por correo…" value="${esc(CM.q)}"><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${fb('all','Todas')+fb('act','Activas')+fb('tri','En prueba')+fb('por','Por vencer')+fb('ven','Vencidas')+fb('sin','Sin plan')}</div></div><div class="card pad0">${L.map(o=>cmRowCli(o,now)).join('')||'<p class="pad sub">Ninguna coincide.</p>'}</div>`}
+if(T==='pag'){const P=d.pagos||[];
+ return hd('Pagos','Reportes de pago procesados por la revisión automática')+`<div class="pad"><div class="row"><button class="btn sec sp" data-a="admgen">🎟️ Generar códigos</button><button class="btn sec sp" data-a="admcodes">Ver códigos</button></div></div>
+<div class="card pad0">${P.length?P.map(p=>`<div class="li" style="cursor:default"><div class="ic">${p.st==='ok'?'✅':p.st==='revisar'?'🔎':'•'}</div><div class="sp"><b>${esc(p.email||'')}</b><div class="sub">${fdt(p.t)} · ${p.tier==='ia'?'Recarga IA':esc(TIERNOM[p.tier]||p.tier||'')}${p.meses?' · '+p.meses+' mes'+(p.meses>1?'es':''):''}${p.ref?' · ref '+esc(p.ref):''}${p.nota?' · '+esc(p.nota):''}</div></div><b>${p.monto?cmQ(p.monto):''}</b></div>`).join(''):'<p class="pad sub">Aún no hay pagos reportados. Cuando un cliente envíe su comprobante a soporte@dioptrikgt.com, aparecerá aquí.</p>'}</div>`}
+if(T==='sop'){const F=CM.sf,L=(d.soporte||[]).filter(x=>F==='all'||x.st===F);
+ return hd('Soporte','Solicitudes enviadas desde la app')+`<div class="pad row" style="gap:6px"><button class="btn sm ${F==='pend'?'':'sec'}" data-a="cmsf" data-v="pend">Pendientes</button><button class="btn sm ${F==='resp'?'':'sec'}" data-a="cmsf" data-v="resp">Respondidas</button><button class="btn sm ${F==='all'?'':'sec'}" data-a="cmsf" data-v="all">Todas</button></div>
+${L.length?L.map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.asunto||'Sin asunto')}</b>${cmChip(x.st==='pend'?['Pendiente','#b45309','#fff3dc']:['Respondida','#0f7a43','#dcf3e6'])}</div><div class="sub">${esc(x.email||'')}${x.biz?' · '+esc(x.biz):''} · ${fdt(x.t)}${x.ver?' · v'+esc(x.ver):''}</div><p style="white-space:pre-wrap;margin:8px 0">${esc(x.msg||'')}</p>${x.resp?`<div class="sub" style="background:var(--bg);padding:8px;border-radius:8px;white-space:pre-wrap"><b>Respuesta:</b> ${esc(x.resp)}</div>`:''}<button class="btn sm sec" data-a="cmresp" data-v="${x.id}">${x.resp?'Responder de nuevo':'Responder'}</button></div>`).join(''):'<p class="pad sub">No hay solicitudes aquí.</p>'}`}
+if(T==='con'){if(!WAS.adm)A.waadm&&!CM.wl&&(CM.wl=1,A.waadm());if(!IAS.adm&&!CM.il&&(CM.il=1))A.iaadm();
+ return hd('Conexiones','WhatsApp con Meta e inteligencia artificial')+waAdmHtml()+iaAdmHtml()}
+return hd('Herramientas','')+`<div class="card"><b>🎬 Cuenta demo</b><p class="sub">Prepare la demostración con los datos de la óptica que va a visitar. Se abre en su cuenta de demostración.</p><a class="btn sec" href="/app">Abrir el sistema</a></div>
+<div class="card"><b>💾 Respaldo</b><p class="sub">Se hace solo cada noche y se guarda 30 días. Puede hacer uno ahora antes de un cambio importante.</p><button class="btn sec" data-a="admbackup">Respaldar ahora</button></div>
+<div class="card"><b>🌐 Enlaces</b><div class="sub" style="line-height:2">Página pública: <a href="/" target="_blank">dioptrikgt.com</a><br>Sistema de las ópticas: <a href="/app" target="_blank">dioptrikgt.com/app</a><br>Privacidad: <a href="/privacidad" target="_blank">/privacidad</a> · Términos: <a href="/terminos" target="_blank">/terminos</a></div></div>
+<div class="pad"><button class="btn ghost" data-a="salir2">Cerrar sesión</button></div>`}
+Object.assign(A,{
+cmtab(el){CM.tab=el.dataset.v;window.scrollTo(0,0);render()},
+cmref(){cmdLoad(true)},
+cmapp(){location.href='/app'},
+cmcf(el){CM.cf=el.dataset.v;render()},
+cmsf(el){CM.sf=el.dataset.v;render()},
+cmresp(el){const x=(CM.d.soporte||[]).find(x=>x.id===el.dataset.v);if(!x)return;sheet(`<h2>Responder a ${esc(x.email||'')}</h2><div class="sub" style="white-space:pre-wrap;margin-bottom:8px">${esc(x.msg||'')}</div><label>Respuesta (el cliente la ve en Ayuda y soporte)</label><textarea id="cm_r" rows="6">${esc(x.resp||'')}</textarea><div style="height:10px"></div><button class="btn" data-a="cmrsend" data-v="${x.id}">Enviar respuesta</button>`)},
+async cmrsend(el){const r=($('#cm_r')||{}).value||'';if(r.trim().length<2)return toast('Escriba la respuesta');try{await api('/api/admin/soporte',{method:'POST',body:JSON.stringify({id:el.dataset.v,resp:r})});closeSheet();toast('Respuesta enviada');cmdLoad(true)}catch(e){toast(e.message)}}
+});
+Object.assign(I,{cmq(el){CM.q=el.value;const p=el.selectionStart;render();const n=$('[data-i="cmq"]');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}}});
 Object.assign(A,{
 codesheet(){codeSheet()},
 salir2(){logout()},

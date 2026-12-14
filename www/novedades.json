@@ -1,7 +1,8 @@
 {
- "version": "2.55.0.0",
+ "version": "2.57.0.0",
  "fecha": "2026-12-14",
  "cambios": [
-  "WhatsApp: hoy los avisos se envían con un toque; los automáticos estarán disponibles muy pronto"
+  "Nueva página web en dioptrikgt.com con la opción de comenzar o entrar con su cuenta",
+  "El sistema funciona directamente desde dioptrikgt.com/app"
  ]
 }
