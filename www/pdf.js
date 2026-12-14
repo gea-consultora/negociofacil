@@ -149,14 +149,14 @@ function jpegFromDataUrl(u){
 }
 /* Cada PDF generado ofrece: compartir/descargar o imprimir */
 let PDFQ=null;
-async function entregarPdf(bytes,nombre){
+async function entregarPdf(bytes,nombre,opts){
   nombre=nombre.replace(/[^\w\-. ]+/g,'').replace(/\s+/g,'_');if(!/\.pdf$/i.test(nombre))nombre+='.pdf';
-  PDFQ={bytes,nombre};
+  PDFQ={bytes,nombre,edit:opts&&opts.edit};
   const nat=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
   if(typeof sheet!=='function')return guardarPdf(bytes,nombre);
   sheet('<h2>📄 PDF listo</h2><div class="sub" style="word-break:break-all">'+nombre+'</div><div style="height:10px"></div>'+
    '<button class="btn" data-a="pdfprint">🖨️ Imprimir</button><div style="height:8px"></div>'+
-   '<button class="btn sec" data-a="pdfsave">'+(nat?'📤 Compartir o guardar PDF':'⬇️ Descargar PDF')+'</button><div style="height:8px"></div>'+
+   (PDFQ.edit?'<button class="btn sec" data-a="rcform" data-v="'+PDFQ.edit+'">✏️ Editar datos del recibo</button><div style="height:8px"></div>':'')+'<button class="btn sec" data-a="pdfsave">'+(nat?'📤 Compartir o guardar PDF':'⬇️ Descargar PDF')+'</button><div style="height:8px"></div>'+
    '<button class="btn ghost" data-a="close">Cerrar</button>');
   return true;
 }

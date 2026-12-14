@@ -304,7 +304,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.49.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.50.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -802,7 +802,7 @@ function receiptSheet(x){
 const txt=receiptText(x),c=S.contacts.find(c=>c.id===x.cust);
 const ch=x.method==='cash'&&x.recv>txDue(x)+0.004?`<div class="card" style="margin:6px 0;text-align:center">Cambio a entregar<div class="big pos">${money(x.recv-txDue(x))}</div></div>`:'';
 sheet(`${S.biz.logo?`<div style="text-align:center"><img src="${S.biz.logo}" alt="" style="height:54px;max-width:60%;object-fit:contain;border-radius:8px"></div>`:''}<h2>✅ ${x.type==='payment'?'Abono registrado':'Venta registrada'}</h2>${ch}${x.type==='sale'?jobNote(x):''}<pre class="rc">${esc(txt.replace(/\*/g,''))}</pre>
-<button class="btn" data-a="rcform" data-v="${x.id}">🧾 Generar recibo (formato)</button><div style="height:8px"></div><button class="btn sec" data-a="recpdf" data-v="${x.id}">📄 Comprobante simple en PDF</button><div style="height:8px"></div><button class="btn sec" data-a="tkt" data-v="${x.id}">🧾 Ticket para impresora térmica</button><div style="height:8px"></div><button class="btn sec" data-a="facnf" data-v="${x.id}">🧾 Comprobante tipo factura (no fiscal)</button><div style="height:8px"></div><a class="btn sec" target="_blank" rel="noopener" href="${phoneLink(c&&c.phone,txt)}">Enviar por WhatsApp</a><div style="height:8px"></div>
+<button class="btn" data-a="rcauto" data-v="${x.id}">⚡ Recibo automático (con los datos del paciente)</button><div style="height:8px"></div><button class="btn sec" data-a="rcform" data-v="${x.id}">✏️ Editar los datos del recibo</button><div style="height:8px"></div><button class="btn sec" data-a="recpdf" data-v="${x.id}">📄 Comprobante simple en PDF</button><div style="height:8px"></div><button class="btn sec" data-a="tkt" data-v="${x.id}">🧾 Ticket para impresora térmica</button><div style="height:8px"></div><button class="btn sec" data-a="facnf" data-v="${x.id}">🧾 Comprobante tipo factura (no fiscal)</button><div style="height:8px"></div><a class="btn sec" target="_blank" rel="noopener" href="${phoneLink(c&&c.phone,txt)}">Enviar por WhatsApp</a><div style="height:8px"></div>
 <div class="row"><button class="btn sec" data-a="copytxt" data-t="${esc(txt)}">Copiar</button><button class="btn ghost" data-a="close">Listo</button></div>`);
 }
 function vInv(){
@@ -934,7 +934,7 @@ const det=(x.lines||[]).map(l=>`<div class="row"><span class="sp">${l.qty} × ${
 sheet(`<h2>${m.ic} ${esc(m.t)}</h2><div class="sub">${new Date(x.t).toLocaleString('es-GT',{dateStyle:'medium',timeStyle:'short'})} · ${m.s}</div>
 <div class="card" style="margin:10px 0">${det||''}${x.disc>0?`<div class="row"><span class="sp">Descuento</span><span>−${money(x.disc)}</span></div>`:''}${x.tip>0?`<div class="row"><span class="sp">Propina</span><span>${money(x.tip)}</span></div>`:''}${x.note?`<div class="sub">${esc(x.note)}</div>`:''}
 <div class="row" style="margin-top:6px"><b class="sp">Total</b><b>${money(x.total)}</b></div></div>
-${x.type==='sale'||x.type==='payment'?`<button class="btn sec" data-a="rcform" data-v="${x.id}">Recibo en formato (PDF)</button><div style="height:8px"></div><button class="btn sec" data-a="rcpt" data-v="${x.id}">Ver / enviar recibo</button><div style="height:8px"></div>`:''}
+${x.type==='sale'||x.type==='payment'?`<button class="btn sec" data-a="rcauto" data-v="${x.id}">⚡ Recibo automático (PDF)</button><div style="height:8px"></div><button class="btn sec" data-a="rcform" data-v="${x.id}">✏️ Editar los datos del recibo</button><div style="height:8px"></div><button class="btn sec" data-a="rcpt" data-v="${x.id}">Ver / enviar recibo</button><div style="height:8px"></div>`:''}
 ${x.type==='purchase'||x.type==='expense'?`<button class="btn sec" data-a="fisedit" data-v="${x.id}">🧾 Datos fiscales (SAT)${x.fis&&x.fis.on?' · en el Libro de Compras':''}</button><div style="height:8px"></div>`:''}<button class="btn sec" data-a="mvedit" data-v="${x.id}">Editar</button><div style="height:8px"></div><button class="btn red" data-a="void" data-v="${x.id}">Anular movimiento</button>`);
 }
 function voidTx(id){
@@ -1058,7 +1058,7 @@ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">�
 <div class="row"><div class="sp"><label>Moneda</label><input id="s_cur" value="${esc(b.cur)}" maxlength="4"></div><div class="sp"><label>Código país</label><input id="s_cc" value="${esc(b.cc||'502')}"></div></div>
 ${has('optica')&&!PREM()?`<label>Sucursal de este teléfono</label><select id="s_branch">${BRANCHES.map(x=>`<option ${b.branch===x?'selected':''}>${x}</option>`).join('')}</select>`:''}
 <label>Mensaje al pie de los recibos</label><input id="s_foot" value="${esc(b.foot||'')}" placeholder="¡Gracias por su compra!">
-<label>Al terminar una venta o un pago</label><select id="s_fin"><option value="tk" ${b.fin==='rc'?'':'selected'}>Mostrar la venta registrada con el ticket</option><option value="rc" ${b.fin==='rc'?'selected':''}>Abrir el recibo con formato para revisarlo</option></select>
+<label>Al terminar una venta o un pago</label><select id="s_fin"><option value="tk" ${b.fin==='rc'||b.fin==='auto'?'':'selected'}>Mostrar la venta registrada con el ticket</option><option value="auto" ${b.fin==='auto'?'selected':''}>Generar el recibo automáticamente con los datos del paciente</option><option value="rc" ${b.fin==='rc'?'selected':''}>Abrir el recibo con formato para revisarlo y editarlo</option></select>
 <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="s_una1" ${b.una1?'checked':''} style="width:auto"> Imprimir en una sola hoja los formatos de varias páginas (letra más pequeña)</label><div style="height:8px"></div><button class="btn sec" data-a="tkdesign">🎨 Diseño del ticket</button>
 <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="s_bdnotif" ${b.bdnotif===false?'':'checked'} style="width:auto"> Avisarme de los cumpleaños de mis pacientes</label>
 <label>Obsequio de cumpleaños (para los mensajes)</label><input id="s_bdreg" value="${esc(b.bdreg||'')}" placeholder="una limpieza y ajuste gratis de tus lentes">
@@ -1354,6 +1354,19 @@ if(mi){r=mi===1?'mil':menos1000(mi).replace(/uno$/,'un')+' mil'}
 if(re){r+=(r?' ':'')+menos1000(re)}t=r}
 return t.charAt(0).toUpperCase()+t.slice(1)+' quetzales'+(cen?' con '+String(cen).padStart(2,'0')+'/100':' exactos');
 }
+/* Datos del recibo llenados solos con lo del paciente y la venta (el usuario puede editarlos después) */
+function rcDefaults(x){
+ const c=S.contacts.find(c=>c.id===x.cust)||{},isP=x.type==='payment',balNow=balances()[x.cust]||0;
+ const tot=isP?x.total+balNow:x.total,ab=isP?x.total:(x.method==='credit'?0:(x.paid!=null?x.paid:x.total)),m=x.method;
+ return{de:c.name||'',tel:c.phone||'',dir:c.addr||'',tot,ab,sal:Math.max(tot-ab,0),m,ef:m==='cash'?ab:'',tj:m==='card'?ab:'',au:'',chq:'',bco:'',desc:(x.lines||[]).map(l=>l.qty+' '+l.name).join(', '),nf:c.name||'',nit:c.nit||'',fp:''};
+}
+function rcAuto(x){
+ if(x.cust)empSave(x.cust);
+ x.rc=Object.assign(rcDefaults(x),x.rc||{});
+ if(x.type==='payment'&&!x.rnum)x.rnum=nextN();
+ save(txKey(x));toast('Generando recibo…');
+ return pdfReciboFormato(x).catch(e=>{console.error(e);toast('No se pudo generar el recibo')});
+}
 function reciboForm(id){
 const x=allTx().find(x=>x.id===id);if(!x)return;
 const c=S.contacts.find(c=>c.id===x.cust)||{},r=x.rc||{},opt=has('optica');
@@ -1386,7 +1399,7 @@ ${opt?`<div class="row"><div class="sp"><label>Marca de la armazón</label><inpu
 <label>Fecha prometida</label><input id="rc_fp" type="date" value="${v('fp')}">
 <div style="height:14px"></div><button class="btn" data-a="rcgo" data-v="${x.id}">Generar recibo en PDF</button><div style="height:8px"></div><button class="btn sec" data-a="facnf2" data-v="${x.id}">🧾 Comprobante tipo factura (no fiscal)</button><div style="height:8px"></div><button class="btn sec" data-a="tkt" data-v="${x.id}">🧾 Ticket para impresora térmica</button><div style="height:8px"></div><div class="row"><button class="btn sec sp" data-a="rcpt" data-v="${x.id}">Comprobante / WhatsApp</button><button class="btn ghost sp" data-a="close">Cerrar</button></div>`);
 }
-function showRecibo(x){if(S.biz&&S.biz.fin==='rc')reciboForm(x.id);else ventaOk(x)}
+function showRecibo(x){const f=S.biz&&S.biz.fin;if(f==='rc')reciboForm(x.id);else if(f==='auto')rcAuto(x);else ventaOk(x)}
 function rcLeer(x){
 const g=i=>{const e=$('#'+i);return e?e.value.trim():''};
 if(x.type==='payment'&&!x.rnum){x.rnum=nextN()}
@@ -1488,7 +1501,7 @@ const copia=(y0,etq)=>{
 const e1=copia(26,'ORIGINAL · CLIENTE');
 p.line(X,e1+8,X+W,e1+8,'#999999',.6);
 copia(e1+14,'COPIA · '+(b.name||'NEGOCIO').toUpperCase());
-return entregarPdf(p.build(),BL?'Recibo en blanco':'Recibo '+String(nro).padStart(6,'0'));
+return entregarPdf(p.build(),BL?'Recibo en blanco':'Recibo '+String(nro).padStart(6,'0'),BL?null:{edit:x.id});
 }
 async function pdfFacturaNF(x){
 const b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo),c=x.cust?S.contacts.find(k=>k.id===x.cust):null,fx=x.fx||{};
@@ -3268,6 +3281,7 @@ hcpdf(el){toast('Generando PDF…');pdfHistoria(el.dataset.v).catch(e=>{console.
 blancopdf(){pdfFicha(null,null).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 rcform(el){reciboForm(el.dataset.v)},
 facnf2(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;if(x.cust)empSave(x.cust);rcLeer(x);const r=x.rc||{};x.fx=Object.assign({},x.fx||{},{nf:r.nf||r.de||(x.fx||{}).nf,nit:r.nit||(x.fx||{}).nit,tel:r.tel||(x.fx||{}).tel,dir:r.dir||(x.fx||{}).dir});toast('Generando comprobante…');pdfFacturaNF(x).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
+rcauto(el){const x=allTx().find(x=>x.id===el.dataset.v);if(x)rcAuto(x)},
 rcgo(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;if(x.cust)empSave(x.cust);rcLeer(x);toast('Generando recibo…');pdfReciboFormato(x).catch(e=>{console.error(e);toast('No se pudo generar el recibo')})},
 facnf(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;toast('Generando PDF…');pdfFacturaNF(x).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
 recpdf(el){const x=allTx().find(x=>x.id===el.dataset.v);if(!x)return;toast('Generando PDF…');pdfRecibo(x).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
@@ -5045,7 +5059,7 @@ async function ventaOk(x){
 ${ch?`<div class="card" style="margin:6px 0;text-align:center"><div class="sub">Cambio a entregar</div><div class="big pos">${money(ch)}</div></div>`:''}
 ${isP?'':jobNote(x)}
 ${tk?`<div class="tkwrap" id="tk_prev">${tkPrevHtml(tkModel(x,cfg),mm)}</div>`:`<pre class="rc">${esc(txt.replace(/\*/g,''))}</pre>`}
-<div class="row" style="gap:8px;margin-top:12px">${tk?`<button class="btn sp" data-a="tkprint" data-v="${x.id}">🖨 Imprimir ticket</button>`:''}<button class="btn ${tk?'sec ':''}sp" data-a="rcform" data-v="${x.id}">📄 Recibo con formato</button></div>
+<div class="row" style="gap:8px;margin-top:12px">${tk?`<button class="btn sp" data-a="tkprint" data-v="${x.id}">🖨 Imprimir ticket</button>`:''}<button class="btn ${tk?'sec ':''}sp" data-a="rcauto" data-v="${x.id}">⚡ Recibo automático</button><button class="btn sec sp" data-a="rcform" data-v="${x.id}">✏️ Editar recibo</button></div>
 <div class="row" style="gap:8px;margin-top:8px"><a class="btn sec sp" target="_blank" rel="noopener" href="${phoneLink(c&&c.phone,txt)}">📲 WhatsApp</a>${tk?'<button class="btn sec sp" data-a="tkdesign">🎨 Diseño</button>':'<button class="btn sec sp" data-a="facnf" data-v="'+x.id+'">🧾 Comprobante</button>'}</div>
 ${tk?'':'<div class="sub" style="margin-top:8px;text-align:center">🧾 El ticket para impresora térmica viene en Óptica Clínica.</div>'}
 <div style="height:8px"></div><button class="btn ghost" data-a="close">${UI.view==='pos'&&!isP?'Nueva venta':'Listo'}</button>`);

@@ -1,9 +1,9 @@
 {
- "version": "2.49.0.0",
+ "version": "2.50.0.0",
  "fecha": "2026-12-14",
  "cambios": [
-  "Imprimir en una sola hoja: en Ajustes puede activar que los formatos de varias páginas (ficha clínica, historial, recibos largos) salgan reducidos en una sola hoja",
-  "La ficha clínica ahora cabe en 2 caras de una hoja (antes la firma caía en una tercera página)",
-  "Si la app no logra cargar sus datos, muestra «Reintentar» y no guarda nada hasta cargarlos"
+  "Recibo automático: un toque genera el recibo con los datos del paciente y de la venta ya llenos",
+  "Editar recibo: si lo desea, el usuario corrige cualquier dato antes de generar el PDF, también desde «PDF listo»",
+  "En Ajustes puede elegir que el recibo se genere solo al terminar cada venta"
  ]
 }
