@@ -304,7 +304,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.48.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.49.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1058,7 +1058,8 @@ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">�
 <div class="row"><div class="sp"><label>Moneda</label><input id="s_cur" value="${esc(b.cur)}" maxlength="4"></div><div class="sp"><label>Código país</label><input id="s_cc" value="${esc(b.cc||'502')}"></div></div>
 ${has('optica')&&!PREM()?`<label>Sucursal de este teléfono</label><select id="s_branch">${BRANCHES.map(x=>`<option ${b.branch===x?'selected':''}>${x}</option>`).join('')}</select>`:''}
 <label>Mensaje al pie de los recibos</label><input id="s_foot" value="${esc(b.foot||'')}" placeholder="¡Gracias por su compra!">
-<label>Al terminar una venta o un pago</label><select id="s_fin"><option value="tk" ${b.fin==='rc'?'':'selected'}>Mostrar la venta registrada con el ticket</option><option value="rc" ${b.fin==='rc'?'selected':''}>Abrir el recibo con formato para revisarlo</option></select><div style="height:8px"></div><button class="btn sec" data-a="tkdesign">🎨 Diseño del ticket</button>
+<label>Al terminar una venta o un pago</label><select id="s_fin"><option value="tk" ${b.fin==='rc'?'':'selected'}>Mostrar la venta registrada con el ticket</option><option value="rc" ${b.fin==='rc'?'selected':''}>Abrir el recibo con formato para revisarlo</option></select>
+<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="s_una1" ${b.una1?'checked':''} style="width:auto"> Imprimir en una sola hoja los formatos de varias páginas (letra más pequeña)</label><div style="height:8px"></div><button class="btn sec" data-a="tkdesign">🎨 Diseño del ticket</button>
 <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="s_bdnotif" ${b.bdnotif===false?'':'checked'} style="width:auto"> Avisarme de los cumpleaños de mis pacientes</label>
 <label>Obsequio de cumpleaños (para los mensajes)</label><input id="s_bdreg" value="${esc(b.bdreg||'')}" placeholder="una limpieza y ajuste gratis de tus lentes">
 <div style="height:12px"></div><button class="btn" data-a="ssave">Guardar cambios</button></div>
@@ -2314,7 +2315,7 @@ RL('obs','Observaciones');
  ls.forEach((l,i)=>p.text(l,p.M+8,y+8+i*10,{size:8,color:'#444444'}));y+=ls.length*10+8;
  p.line(p.M+W-230,y+10,p.M+W-8,y+10,'#555555',.6);p.text('FIRMA DEL PACIENTE (acepta condiciones)',p.M+W-119,y+19,{size:6.5,bold:1,color:GR,align:'center'});
  p.y=y0+hh+6}
-p.need(70);p.gap(18);p.line(p.M,p.y,p.M+W,p.y,'#bbbbbb',.5);p.text('ESTE ES UN DOCUMENTO LEGAL · FAVOR LLENAR TODOS LOS ESPACIOS',p.W/2,p.y+11,{size:6.5,bold:1,color:'#999999',align:'center'});p.gap(36);
+p.need(58);p.gap(14);p.line(p.M,p.y,p.M+W,p.y,'#bbbbbb',.5);p.text('ESTE ES UN DOCUMENTO LEGAL · FAVOR LLENAR TODOS LOS ESPACIOS',p.W/2,p.y+11,{size:6.5,bold:1,color:'#999999',align:'center'});p.gap(26);
 {const w=(W-40)/3;[['NOMBRE DEL OPTÓMETRA',d.optometra||''],['FIRMA DEL OPTÓMETRA',''],['FIRMA PACIENTE (PX)','']].forEach((t,i)=>{const x=p.M+i*(w+20);if(t[1])p.text(pfit(t[1],w,9.5,1),x+w/2,p.y-3,{size:9.5,bold:1,align:'center'});p.line(x,p.y,x+w,p.y,'#444444',.6);p.text(t[0],x+w/2,p.y+10,{size:7,bold:1,color:GR,align:'center'})});p.y+=16}
 // pie de marca en cada cara
 p.pages.forEach((ops,i)=>{p.ops=ops;p.rect(0,p.H-26,p.W,26,C.c1);if(b.lema)p.text(b.lema,p.M,p.H-10,{size:9,bold:1,color:'#ffffff'});p.text((b.redes||b.name)+'   ·   Cara '+(i+1)+' de '+p.pages.length,p.W-p.M,p.H-10,{size:8.5,bold:1,color:'#ffffff',align:'right'})});
@@ -3172,7 +3173,7 @@ ostat(el){const o=S.orders.find(o=>o.id===el.dataset.v);o.status=el.dataset.s;sa
 ocancel(el){S.orders=S.orders.filter(o=>o.id!==el.dataset.v);save('orders');render();toast('Pedido cancelado')},
 odeliver(el){const o=S.orders.find(o=>o.id===el.dataset.v);UI.cart={lines:o.lines.map(l=>Object.assign({},l)),cust:o.cust,tableId:null,orderId:o.id};UI.ck={method:'cash',disc:'',tip:'',tipMode:'pct',tipPct:0,recv:'',note:'',paid:'',name:null,fx:{}};ckSheet()},
 ssave(){
-const b=S.biz;if($('#s_fin'))b.fin=$('#s_fin').value;b.bdnotif=$('#s_bdnotif').checked;b.bdreg=$('#s_bdreg').value.trim();b.name=$('#s_name').value.trim()||b.name;b.type=$('#s_type').value;b.cur=$('#s_cur').value.trim()||'Q';b.cc=$('#s_cc').value.replace(/\D/g,'')||'502';b.foot=$('#s_foot').value.trim();if($('#s_branch'))b.branch=$('#s_branch').value;
+const b=S.biz;if($('#s_fin'))b.fin=$('#s_fin').value;b.una1=!!($('#s_una1')&&$('#s_una1').checked);b.bdnotif=$('#s_bdnotif').checked;b.bdreg=$('#s_bdreg').value.trim();b.name=$('#s_name').value.trim()||b.name;b.type=$('#s_type').value;b.cur=$('#s_cur').value.trim()||'Q';b.cc=$('#s_cc').value.replace(/\D/g,'')||'502';b.foot=$('#s_foot').value.trim();if($('#s_branch'))b.branch=$('#s_branch').value;
 if(has('mesas')&&!S.tables.length){S.tables=[1,2,3,4,5,6].map(n=>({id:uid(),name:'Mesa '+n,order:[]}));save('tables')}
 save('biz');render();toast('Ajustes guardados');
 },

@@ -1,7 +1,9 @@
 {
- "version": "2.48.1.0",
+ "version": "2.49.0.0",
  "fecha": "2026-12-14",
  "cambios": [
-  "La cuenta demo queda reservada al administrador de Dioptrik: ninguna óptica cliente puede verla ni usar sus botones de borrado"
+  "Imprimir en una sola hoja: en Ajustes puede activar que los formatos de varias páginas (ficha clínica, historial, recibos largos) salgan reducidos en una sola hoja",
+  "La ficha clínica ahora cabe en 2 caras de una hoja (antes la firma caía en una tercera página)",
+  "Si la app no logra cargar sus datos, muestra «Reintentar» y no guarda nada hasta cargarlos"
  ]
 }

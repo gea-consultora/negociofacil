@@ -24,7 +24,7 @@ class Pdf{
     this.logo=this.opt.logo||null; // {bytes,w,h}
     this.newPage();
   }
-  newPage(){this.ops=[];this.pages.push(this.ops);this.y=this.M;if(this.opt.header)this.opt.header(this,this.pages.length)}
+  newPage(){this.ops=[];this.pages.push(this.ops);this.y=this.M;if(this.opt.header)this.opt.header(this,this.pages.length);(this.hdrN||(this.hdrN=[])).push(this.ops.length)}
   col(h,st){const c=hexRgb(h);return c.map(v=>v.toFixed(3)).join(' ')+(st?' RG':' rg')}
   rect(x,y,w,h,fill){this.ops.push('q '+this.col(fill)+' '+x.toFixed(1)+' '+(this.H-y-h).toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re f Q')}
   box(x,y,w,h,color,wd){this.ops.push('q '+this.col(color||'#555555',1)+' '+(wd||.7)+' w '+x.toFixed(1)+' '+(this.H-y-h).toFixed(1)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re S Q')}
@@ -65,7 +65,29 @@ class Pdf{
     let i=this.imgs.indexOf(img);if(i<0){this.imgs.push(img);i=this.imgs.length-1}
     this.ops.push('q '+w.toFixed(1)+' 0 0 '+h.toFixed(1)+' '+x.toFixed(1)+' '+(this.H-y-h).toFixed(1)+' cm /Im'+i+' Do Q');
   }
+  /* Opción «Imprimir en una sola hoja»: apila las páginas una tras otra y reduce todo para que quepa en una sola.
+     La altura útil de cada página se mide sobre su propio contenido (sin el pie de marca ni los márgenes vacíos). */
+  _extent(ops){
+    // altura (desde arriba) hasta donde llega el contenido; lo que queda en la franja inferior (pie de marca) no cuenta
+    let mn=this.H;const N='(-?[\\d.]+)';
+    const R=[[new RegExp(N+' '+N+' Td'),2,-3],[new RegExp(N+' '+N+' '+N+' '+N+' re'),2,0],[new RegExp(N+' '+N+' '+N+' '+N+' '+N+' '+N+' cm'),6,0],[new RegExp(N+' '+N+' l S'),2,0]];
+    for(const o of ops){for(const [rx,g,d] of R){const m=o.match(rx);if(m){const y=+m[g]+d;if(y>=30)mn=Math.min(mn,y);break}}}
+    return this.H-mn;
+  }
+  _fold(){
+    const N=this.pages.length;if(N<2)return;
+    const H=this.H,W=this.W,M=this.M;
+    const ext=this.pages.map(o=>this._extent(o));
+    let acc=0;const off=[];
+    for(let i=0;i<N;i++){const t=i===0?0:M;off.push(acc-t);acc+=ext[i]-t+(i<N-1?4:0)}
+    const sc=Math.min(1,(H-M/2)/(acc+8));
+    if(sc<0.5)return;   // quedaría ilegible: se deja en varias páginas
+    const keep=o=>{const m=o.match(/(-?[\d.]+) (-?[\d.]+) Td/);if(m&&+m[2]<30)return false;return !/ 0\.0 0\.0 \d+\.0 26\.0 re f Q$/.test(o)};
+    const out=this.pages.map((ops,i)=>'q '+sc.toFixed(4)+' 0 0 '+sc.toFixed(4)+' '+((W-W*sc)/2).toFixed(2)+' '+(H-H*sc-off[i]*sc).toFixed(2)+' cm\n'+(i===0?ops:ops.slice(this.hdrN[i]||0)).filter(keep).join('\n')+'\nQ');
+    this.pages=[out];this.ops=out;this._folded=sc;
+  }
   build(){
+    try{if(!this._folded&&this.pages.length>1&&typeof S!=='undefined'&&S&&S.biz&&S.biz.una1&&!this.opt.noFold)this._fold()}catch(e){console.error(e)}
     const enc=new TextEncoder(),chunks=[],offs=[];let len=0;
     const raw=s=>{const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)&255;return b};
     const push=b=>{chunks.push(b);len+=b.length};
