@@ -1,7 +1,7 @@
 {
- "version": "2.45.0.1",
- "fecha": "2026-12-12",
+ "version": "2.46.0.0",
+ "fecha": "2026-12-14",
  "cambios": [
-  "Corregimos la ayuda: la orden de laboratorio que crea el POS nace en «Por enviar»"
+  "Nueva cuenta demo: prepare en un toque la demostración con el nombre y datos de ejemplo de la óptica que visita"
  ]
 }

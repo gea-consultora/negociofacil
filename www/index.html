@@ -302,7 +302,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.45.0.1';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.46.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -565,7 +565,7 @@ if(!S.biz){$('#nav').innerHTML='';$('#app').innerHTML=vOnboard();return}
 const FORB=isStaff()?(ME.role==='admin'?['ajustes','equipo','admin']:['ajustes','equipo','admin','rep','compra','libros']):(ME&&ME.admin?[]:['admin']);
 if(FORB.includes(UI.view))UI.view='home';
 if(!permOk(UI.view))UI.view='home';
-const V={libros:vLibros,blank:vBlank,catl:vCatl,emp:vEmp,empd:vEmpD,cat:vCat,invg:vInvG,trf:vTrf,vdia:vVdia,bday:vBday,cuenta:vCuenta,equipo:vEquipo,admin:vAdmin,wauto:vWa,ia:vIa,home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,mesas:vMesas,pedidos:vPedidos,cotiz:vCotiz,ayuda:vAyuda,vitrina:vVitrina,ajustes:vAjustes};
+const V={demo:vDemo,libros:vLibros,blank:vBlank,catl:vCatl,emp:vEmp,empd:vEmpD,cat:vCat,invg:vInvG,trf:vTrf,vdia:vVdia,bday:vBday,cuenta:vCuenta,equipo:vEquipo,admin:vAdmin,wauto:vWa,ia:vIa,home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,mesas:vMesas,pedidos:vPedidos,cotiz:vCotiz,ayuda:vAyuda,vitrina:vVitrina,ajustes:vAjustes};
 const LKV={cotiz:1,catl:1,vitrina:1,ia:1};$('#app').innerHTML=(LKV[UI.view]&&!feat(UI.view)?()=>vLock(UI.view):(V[UI.view]||vHome))();
 const items=[['home','🏠','Inicio'],['pos','🛒','POS'],['inv','📦','Productos'],['cuentas','👥','Cuentas'],['mas','☰','Más']].filter(i=>permOk(i[0]));
 if(DESK.matches){
@@ -1022,7 +1022,7 @@ ${segCard()}
 <div class="sub" style="text-align:center;padding:6px">Dioptrik · versión ${VERSION_APP}</div>`;
 }
 function masItems(){
-const it=[['cuenta','👤','Mi cuenta','Suscripción, tiempo restante y soporte'],['vitrina','🌐','Portal y vitrina digital','Su página con promociones, paquetes, servicios y citas en línea'],['ayuda','❓','Ayuda y preguntas frecuentes','Manual de usuario en PDF y respuestas rápidas'],['vdia','🧾','Ventas del día','Por efectivo, POS y en línea, con detalle y total'],['cotiz','🧮','Cotizaciones','Presupuestos en PDF que se convierten en venta'],['xls','📊','Exportar a Excel','Ventas, compras, gastos y libro de ventas para su contador'],['libros','📒','Libros contables','Ventas, compras y servicios, y caja, listos para su contador'],['blank','📄','Formatos en blanco','Imprime o descarga cada formato vacío para llenarlo a mano'],['catl','📖','Catálogo de ventas','Monturas y accesorios para mostrar al paciente'],['emp','🏢','Empresas asociadas','Convenios y jornadas: examinados, compras y saldos'],['cat','📑','Registro de inventario','Lista de artículos y precios, con formato PDF'],...(isMulti()?[['invg','🌐','Inventario global','Existencias de todas las sucursales y solicitud de traslados'],['trf','🚚','Traslados','Solicitudes enviadas y recibidas']]:[]),['mov','🧾','Movimientos','Ventas, gastos, compras y abonos'],['caja','💵','Caja','Abrir y cerrar turno']];if(!(isStaff()&&ME.role!=='admin'))it.push(['rep','📊','Reportes','Ventas, utilidad y más vendidos']);
+const it=[['cuenta','👤','Mi cuenta','Suscripción, tiempo restante y soporte'],['vitrina','🌐','Portal y vitrina digital','Su página con promociones, paquetes, servicios y citas en línea'],['ayuda','❓','Ayuda y preguntas frecuentes','Manual de usuario en PDF y respuestas rápidas'],['vdia','🧾','Ventas del día','Por efectivo, POS y en línea, con detalle y total'],['cotiz','🧮','Cotizaciones','Presupuestos en PDF que se convierten en venta'],['xls','📊','Exportar a Excel','Ventas, compras, gastos y libro de ventas para su contador'],['libros','📒','Libros contables','Ventas, compras y servicios, y caja, listos para su contador'],['blank','📄','Formatos en blanco','Imprime o descarga cada formato vacío para llenarlo a mano'],['catl','📖','Catálogo de ventas','Monturas y accesorios para mostrar al paciente'],['emp','🏢','Empresas asociadas','Convenios y jornadas: examinados, compras y saldos'],['cat','📑','Registro de inventario','Lista de artículos y precios, con formato PDF'],...(isMulti()?[['invg','🌐','Inventario global','Existencias de todas las sucursales y solicitud de traslados'],['trf','🚚','Traslados','Solicitudes enviadas y recibidas']]:[]),['mov','🧾','Movimientos','Ventas, gastos, compras y abonos'],['caja','💵','Caja','Abrir y cerrar turno']];if(!(isStaff()&&ME.role!=='admin'))it.push(['rep','📊','Reportes','Ventas, utilidad y más vendidos']);if(isDemo()||(ME&&ME.admin))it.push(['demo','🎬','Cuenta demo','Prepare la demo con los datos de la óptica que visita']);
 if(has('optica')){it.unshift(['opt','👓','Clínica óptica','Pacientes, citas y controles']);it.unshift(['hc','🗂️','Historial clínico','Ficha de examen visual (2 caras) y PDF']);it.splice(2,0,['wauto','📲','WhatsApp automático','Recordatorios de citas, controles y lentes listos que salen solos']);}else if(ME&&ME.admin)it.push(['wauto','📲','WhatsApp automático','Conexión con Meta y uso por óptica']);
 if(!NATIVE&&!PWA_STANDALONE&&/^https?:/.test(location.protocol))it.push(['instalar','⬇️','Instalar como programa','Icono en el escritorio; se abre en su propia ventana']);
 if(has('optica'))it.push(['bday','🎂','Cumpleaños','Pacientes que cumplen años y mensajes para felicitarlos']);
@@ -3112,6 +3112,7 @@ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">�
 <div class="grid2"><div class="card kpi"><div class="l">Negocios</div><div class="v">${O.length}</div></div><div class="card kpi"><div class="l">Premium activos</div><div class="v">${act.length}</div></div>
 <div class="card kpi"><div class="l">Por vencer (7 días)</div><div class="v">${por.length}</div></div><div class="card kpi"><div class="l">Vencidos</div><div class="v">${ven.length}</div></div></div>
 <div class="pad"><div class="row"><button class="btn sec sp" data-a="admgen">🎟️ Generar códigos</button><button class="btn sec sp" data-a="admcodes">Ver códigos</button></div></div>
+<div class="pad"><button class="btn sec" data-a="go" data-v="demo">🎬 Cuenta demo para visitas</button><div class="sub" style="margin-top:4px">Prepara la cuenta de demostración con los datos de la óptica que va a visitar.</div></div>
 <div class="pad"><button class="btn sec" data-a="admbackup">💾 Respaldar ahora (copia en R2)</button><div class="sub" style="margin-top:4px">Se hace sola cada noche y se guardan 30 días.</div></div>
 <div class="pad"><input id="aq" data-i="admq" placeholder="Buscar por correo…" value="${esc(UI.admq||'')}"></div>
 <div class="card pad0">${L.map(o=>{const t=st(o);return`<button class="li" data-a="admopen" data-v="${o.id}"><div class="ic">🏪</div><div class="sp"><b>${esc(o.email)}</b><div class="sub">Desde ${fdateL(o.created)} · ${o.staff} usuario${o.staff===1?'':'s'} del equipo${o.last?' · activo '+fdateL(o.last):''}${o.plan==='premium'?' · vence '+fdateL(o.until):''}</div></div><span class="tag ${t[1]}">${t[0]}</span></button>`}).join('')||'<p class="pad sub">Sin resultados</p>'}</div>`;
@@ -4758,6 +4759,77 @@ function libCaja(f,t,k){
 }
 
 /* --- Pantalla --- */
+/* ===== Cuenta de demostración: una sola cuenta Plus que se prepara para cada óptica visitada ===== */
+const isDemo=()=>!!(S.biz&&S.biz.demo===true);
+const demoEmpty=()=>!(S.contacts||[]).length&&!(S.products||[]).length&&!Object.keys(S.tx||{}).some(k=>(S.tx[k]||[]).length);
+function demoRnd(seed){let s=seed;return()=>{s=(s*1664525+1013904223)%4294967296;return s/4294967296}}
+function demoData(){
+ const R=demoRnd(20261214),t0=today(),dd=n=>addDays(t0,n),at=(d,h)=>new Date(d+'T'+String(h).padStart(2,'0')+':'+String(Math.floor(R()*50)+5).padStart(2,'0')+':00').getTime();
+ const P=[],mk=(name,cat,price,cost,stock,min,extra)=>{const p=Object.assign({id:uid(),name,cat,price,cost,track:stock!=null,stock:stock||0,min:min||0,code:'7400'+String(P.length+1).padStart(9,'0')},extra||{});if(stock==null){p.track=false;p.code=''}P.push(p);return p};
+ const m1=mk('Montura acetato Clásica','Monturas',450,190,12,4),m2=mk('Montura metal Ejecutiva','Monturas',550,230,9,3),m3=mk('Montura infantil Flex','Monturas',380,150,8,3),m4=mk('Montura deportiva Sport','Monturas',520,210,2,3),m5=mk('Montura titanio Premium','Monturas',950,420,5,2);
+ const l1=mk('Lente monofocal CR-39','Lentes',250,90,null,0,{rx:true}),l2=mk('Lente progresivo digital','Lentes',1200,520,null,0,{rx:true}),l3=mk('Lente fotocromático','Lentes',650,260,null,0,{rx:true}),l4=mk('Filtro antirreflejo','Tratamientos',200,70,null,0);
+ const a1=mk('Estuche rígido','Accesorios',35,12,40,10),a2=mk('Paño de microfibra','Accesorios',15,5,60,15),a3=mk('Limpiador de lentes 60 ml','Accesorios',30,11,25,8),a4=mk('Gotas lubricantes','Accesorios',55,24,6,8);
+ const s1=mk('Examen de la vista','Servicios',100,0,null,0),s2=mk('Ajuste y mantenimiento','Servicios',25,0,null,0);
+ const nm=[['Ana María López','55510001'],['Carlos Méndez','55510002'],['Lucía Hernández','55510003'],['José Pérez','55510004'],['Sofía Ramírez','55510005'],['Roberto Castillo','55510006'],['María Fernanda Cruz','55510007'],['Diego Morales','55510008']];
+ const rxs=[['-1.00','-0.50','180','','-0.75','','','' ,'Monofocal'],['+0.50','','','+1.75','+0.75','','','+1.75','Progresivo'],['-2.25','-0.75','90','','-2.00','-0.50','85','','Monofocal'],['-0.50','','','','-0.50','','','','Fotocromático'],['+1.00','-0.25','170','+2.00','+1.25','','','+2.00','Progresivo'],['-3.50','-1.00','10','','-3.25','-0.75','175','','Monofocal'],['-1.75','','','','-1.50','-0.25','5','','Monofocal'],['-0.75','-0.50','95','','-1.00','','','','Fotocromático']];
+ const C=nm.map((n,i)=>{const r=rxs[i],d=dd(-(20+i*37)),over=i===1||i===4;const nxd=over?dd(-(5+i)):addDays(d,365);return{id:uid(),kind:'cliente',name:n[0],phone:n[1],tier:'detalle',branch:S.biz.branch||null,nac:(1960+i*5)+'-0'+(i%9+1)+'-1'+(i%9),exams:[{id:uid(),t:at(d,10),date:d,od:{esf:r[0],cil:r[1],eje:r[2],add:r[3]},oi:{esf:r[4],cil:r[5],eje:r[6],add:r[7]},avod:'20/30',avoi:'20/30',dp:String(60+i%5),lente:r[8],nxd,dr:'Dr. Demostración'}],jobs:[],citas:[]}});
+ const TX=[];let nS=0,nJ=0;const SALE=(day,h,cust,items,method,paid,job)=>{const L=items.map(([p,q])=>({pid:p.id,name:p.name,qty:q||1,price:p.price,cost:p.cost||0,track:p.track,...(p.rx?{rx:1}:{})}));const sub=L.reduce((a,l)=>a+l.qty*l.price,0),cost=L.reduce((a,l)=>a+l.qty*l.cost,0);const x={id:uid(),t:at(day,h),type:'sale',n:++nS,method,cust:cust?cust.id:null,lines:L,subtotal:sub,disc:0,tip:0,rev:sub,total:sub,cost,note:'',table:null,recv:method==='cash'?sub:0,branch:S.biz.branch||null,fx:{},serie:'A'};if(paid!=null&&paid<sub)x.paid=paid;if(job){const c=cust,rx=c.exams[0],j={id:uid(),t:x.t,n:++nJ,fid:null,st:job.st,lab:'Laboratorio Visión',desc:L.filter(l=>l.rx).map(l=>l.name).join(' + ')+' · Aro: '+L.filter(l=>/Montura/.test(l.name)).map(l=>l.name).join(', '),costo:'',precio:String(L.filter(l=>l.rx||/Montura/.test(l.name)).reduce((a,l)=>a+l.qty*l.price,0)),prom:job.prom,branch:S.biz.branch||null,sale:x.id,rx:{date:rx.date,od:rx.od,oi:rx.oi,dp:rx.dp,src:'ex',id:rx.id},hist:[{st:'nuevo',t:x.t,by:''}]};if(job.st!=='nuevo')j.hist.push({st:job.st,t:x.t+864e5,by:''});if(job.st==='entregado')j.ent=x.t+3*864e5;c.jobs.push(j);x.job=j.id}TX.push(x);return x};
+ const meth=()=>['cash','cash','card','transfer'][Math.floor(R()*4)];
+ const small=[[a1],[a2,2],[a3],[a4],[a1,2],[s1],[s2],[s1,1,a2]];
+ for(let d=-29;d<=0;d++){const day=dd(d),dow=new Date(day+'T12:00:00').getDay();if(dow===0)continue;const n=1+Math.floor(R()*3);for(let k=0;k<n;k++){const r=R();let items;if(r<.30)items=[[s1,1]];else if(r<.5)items=[[a1,1],[a3,1]];else if(r<.65)items=[[a4,1]];else if(r<.8)items=[[s2,1],[a2,1]];else items=[[[m1,m2,m3][Math.floor(R()*3)],1],[l1,1],[s1,1]];SALE(day,9+Math.floor(R()*8),null,items,meth())}}
+ const jobs=[[0,-26,[[m1,1],[l1,1],[l4,1]],'entregado',null,-21],[2,-19,[[m2,1],[l3,1]],'entregado',null,-14],[5,-9,[[m3,1],[l1,1]],'entregado',null,-4],[1,-6,[[m5,1],[l2,1]],'listo',900,-1],[3,-3,[[m4,1],[l3,1]],'proceso',500,2],[6,-1,[[m1,1],[l1,1],[l4,1]],'nuevo',450,4],[7,0,[[m2,1],[l2,1]],'nuevo',1000,5]];
+ jobs.forEach(([ci,d,items,st,paid,prom])=>{const c=C[ci];const x=SALE(dd(d),10+ci%6,c,items,paid!=null?'cash':'card',paid==null?null:paid,{st,prom:dd(prom)});if(paid!=null){const rest=x.total-paid;if(st==='listo'){/* saldo pendiente */}}});
+ const e1=(day,amt,cat,note)=>TX.push({id:uid(),t:at(day,8),type:'expense',total:amt,cat,note,method:'cash',serie:'A'});
+ e1(dd(-25),1800,'Alquiler','Alquiler del local');e1(dd(-18),250,'Servicios','Luz y agua');e1(dd(-11),75,'Otros','Caja chica: limpieza');e1(dd(-4),120,'Transporte','Envíos al laboratorio');
+ const fis=(prov,nit,serie,num,day,cls)=>({on:true,doc:'FACT',nit,prov,serie,num,fecha:day,cls});
+ TX.push({id:uid(),t:at(dd(-22),9),type:'purchase',total:2400,sup:null,lines:[{pid:m1.id,name:m1.name,qty:6,cost:190,price:190},{pid:m2.id,name:m2.name,qty:5,cost:230,price:230}],method:'transfer',serie:'A',fis:fis('Distribuidora Óptica Centroamericana, S.A.','1234567-8','A','10452',dd(-22),'b')});
+ TX.push({id:uid(),t:at(dd(-8),9),type:'purchase',total:870,sup:null,lines:[{pid:a1.id,name:a1.name,qty:30,cost:12,price:12},{pid:a3.id,name:a3.name,qty:20,cost:11,price:11},{pid:a2.id,name:a2.name,qty:50,cost:5,price:5}],method:'cash',serie:'A',fis:fis('Accesorios Ópticos GT, S.A.','9876543-2','B','7781',dd(-8),'b')});
+ TX.push({id:uid(),t:at(dd(-14),9),type:'expense',total:350,cat:'Servicios',note:'Internet y teléfono',method:'transfer',serie:'A',fis:fis('Telecomunicaciones Demo, S.A.','5550123-4','C','2210',dd(-14),'s')});
+ const sal=TX.filter(x=>x.type==='sale'&&x.paid!=null&&x.paid<x.total-.004);
+ if(sal[0])TX.push({id:uid(),t:at(dd(-1),16),type:'payment',total:300,method:'cash',cust:sal[0].cust,sale:sal[0].id,serie:'A',lines:[]});
+ TX.sort((a,b)=>a.t-b.t);
+ const hoy=dd(0),mn=dd(1);const cit=(c,d,tm,mot)=>c.citas.push({id:uid(),date:d,time:tm,mot,branch:S.biz.branch||null,note:'',st:'pendiente'});
+ cit(C[3],hoy,'09:00','Examen de la vista');cit(C[1],hoy,'11:30','Control anual');cit(C[4],mn,'10:00','Control anual');cit(C[6],mn,'15:30','Examen de la vista');cit(C[2],dd(3),'09:30','Entrega de lentes');
+ const promos=[{id:uid(),titulo:'Paquete Visión Completa',desc:'Examen de la vista + montura + lentes monofocales',precio:699,prods:[m1.id,l1.id],activo:true,hasta:''},{id:uid(),titulo:'Paquete Familiar',desc:'Montura infantil + lentes + estuche',precio:499,prods:[m3.id,l1.id,a1.id],activo:true,hasta:''}];
+ return{P,C,TX,promos,nS,nJ};
+}
+function demoWipe(){
+ Object.keys(S.tx).forEach(k=>{S.tx[k]=[];save('tx_'+k)});
+ S.tx={};S.cotiz=[];save('cotiz');S.orders=[];save('orders');S.cash={open:null,history:[]};save('cash');
+}
+function demoBiz(f){
+ const b=S.biz;b.name=f.name;b.lema=f.lema||'';b.addr=f.addr||'';b.tel=f.tel||'';b.logo='';b.nit='';b.branch='';b.branches=[];b.demo=true;b.demoAt=Date.now();b.demoFor=f.name;b.reg='general';
+ const nit=document.querySelector('x-none');
+}
+Object.assign(A,{
+ demoon(){if(!demoEmpty())return toast('La cuenta tiene datos');S.biz.demo=true;save('biz');render()},
+ demoload(){const nm=($('#dm_n')||{}).value.trim();if(!nm)return toast('Escriba el nombre de la óptica');
+  if(!confirm('Esto borra TODO lo que hay en esta cuenta (pacientes, ventas, inventario y caja) y carga datos de ejemplo para «'+nm+'». ¿Continuar?'))return;
+  const f={name:nm,lema:($('#dm_l')||{}).value.trim(),addr:($('#dm_a')||{}).value.trim(),tel:($('#dm_t')||{}).value.trim()};
+  try{demoWipe();demoBiz(f);const D=demoData();S.products=D.P;S.contacts=D.C;D.TX.forEach(x=>{const d=ymd(x.t);(S.tx[d]||(S.tx[d]=[])).push(x)});Object.keys(S.tx).forEach(k=>save('tx_'+k));
+   S.biz.n=D.nS;S.biz.ol=D.nJ;S.biz.ncc=0;S.vit=Object.assign({},S.vit||{},{promos:D.promos});save('vitrina');save('products');save('contacts');save('biz');
+   toast('Demo lista: '+nm);UI.view='home';render()}catch(e){console.error(e);toast('No se pudo preparar la demo: '+e.message)}},
+ democlear(){const nm=($('#dm_n')||{}).value.trim()||(S.biz&&S.biz.name)||'Demo';
+  if(!confirm('Esto borra TODO lo que hay en esta cuenta y la deja vacía, con el nombre «'+nm+'». ¿Continuar?'))return;
+  try{demoWipe();demoBiz({name:nm});S.products=[];S.contacts=[];S.biz.n=0;S.biz.ol=0;S.biz.ncc=0;S.vit=Object.assign({},S.vit||{},{promos:[]});save('vitrina');save('products');save('contacts');save('biz');toast('Cuenta vaciada');render()}catch(e){toast('No se pudo vaciar: '+e.message)}}
+});
+function vDemo(){
+ const b=S.biz||{};
+ if(!isDemo()){const top=`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>🎬 Cuenta demo</h1></div>`;
+  if(demoEmpty())return top+`<div class="card"><p class="sub">Esta cuenta está vacía. Conviértala en la cuenta de demostración: desde aquí podrá cargar datos de ejemplo con el nombre de cada óptica que visite.</p><button class="btn" data-a="demoon">🎬 Convertir en cuenta demo</button></div>`;
+  return top+`<div class="card"><p class="sub">Esta cuenta tiene datos reales y por seguridad no se puede convertir en demo. Para la demostración, registre una cuenta nueva con otro correo.</p></div>`}
+ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><div class="sp"><h1>🎬 Preparar demo</h1><div class="sub">Cuenta de demostración con el paquete Plus</div></div></div>
+ <div class="card"><b>Para la óptica que va a visitar</b><p class="sub">Escriba los datos de la óptica. El sistema borra lo de la visita anterior y carga pacientes, inventario, ventas, laboratorio, citas, paquetes y libros contables de ejemplo, con el nombre de esa óptica.</p>
+ <label>Nombre de la óptica</label><input id="dm_n" placeholder="Óptica Visión Clara" value="${esc(b.demoFor||'')}">
+ <label>Lema (opcional)</label><input id="dm_l" placeholder="Cuidamos su visión">
+ <label>Dirección (opcional)</label><input id="dm_a" placeholder="3a. Avenida 4-10 zona 1">
+ <label>Teléfono (opcional)</label><input id="dm_t" inputmode="tel" placeholder="7777 0000">
+ <div style="height:12px"></div><button class="btn" data-a="demoload">🎬 Cargar demo con estos datos</button>
+ <div style="height:8px"></div><button class="btn ghost" data-a="democlear">Vaciar la cuenta (empezar en limpio)</button></div>
+ <div class="card"><b>Última preparación</b><p class="sub">${b.demoAt?esc(b.demoFor||'')+' · '+new Date(b.demoAt).toLocaleString('es-GT',{dateStyle:'medium',timeStyle:'short'}):'Todavía no se ha preparado.'}</p></div>
+ <div class="card"><b>Si el cliente decide comprar</b><p class="sub">No se convierte esta cuenta. Se crea una cuenta real y exclusiva para ese cliente, y la demo queda libre para la siguiente visita.</p></div>`;
+}
+
 function vLibros(){
  const M=libMes(),tab=UI.libt||'v',reg=libReg(),bk=`<button class="btn sm ghost" data-a="go" data-v="mas">‹</button>`;
  const head=`<div class="top">${bk}<div class="sp"><h1>📒 Libros contables</h1><div class="sub">Listos para su contador · ${esc(S.biz.name)}${S.biz.nit?' · NIT '+esc(S.biz.nit):''}</div></div></div>`;
