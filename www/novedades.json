@@ -1,12 +1,7 @@
 {
- "version": "2.48.0.0",
+ "version": "2.48.1.0",
  "fecha": "2026-12-14",
  "cambios": [
-  "Tarifario de lentes: la orden calcula sola el precio del par con su desglose, costo y margen",
-  "Botón «Cobrar» en la orden: los lentes pasan a la venta con su precio y la venta queda unida a la orden",
-  "Inventario de micas terminadas por graduación para ópticas con taller: la orden de taller dice cuántas quedan y las descuenta",
-  "La ficha clínica arma sola la orden de laboratorio y el optómetra la verifica en «Por revisar»",
-  "Receta en cilindro negativo, diámetro mínimo de mica, ruta mica terminada o tallado y días hábiles",
-  "Opción de taller propio con orden de taller, y mensaje de WhatsApp para el laboratorio"
+  "La cuenta demo queda reservada al administrador de Dioptrik: ninguna óptica cliente puede verla ni usar sus botones de borrado"
  ]
 }
