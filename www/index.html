@@ -338,7 +338,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.58.2.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.58.3.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -5324,7 +5324,7 @@ function libCaja(f,t,k){
 
 /* --- Pantalla --- */
 /* ===== Cuenta de demostración: una sola cuenta Plus que se prepara para cada óptica visitada ===== */
-const isDemo=()=>!!(S.biz&&S.biz.demo===true);
+const isDemo=()=>!!(S.biz&&S.biz.demo===true)||demoMail();
 /* La demo es solo del dueño de Dioptrik: administrador o la cuenta ya marcada como demo. Una óptica cliente nunca la ve ni la ejecuta. */
 const DEMO_MAIL='consultora.armas@gmail.com';
 const demoMail=()=>String((typeof EMAIL!=='undefined'&&EMAIL)||(ME&&ME.email)||'').toLowerCase()===DEMO_MAIL;
