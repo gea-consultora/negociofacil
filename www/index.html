@@ -304,7 +304,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.57.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.57.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -4035,7 +4035,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='rc_pac'){cons
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='em_sn'){const d=$('#em_id');if(d)d.style.display=e.target.value==='1'?'':'none'}});
 
 /* ===== Catálogo de ventas (global + personalizable) ===== */
-const CATB='https://dioptrik.manolo-esau.workers.dev/catalogo/';
+const CATB=API_BASE+'/catalogo/';
 let CATIDX=null,CATERR=false;
 const cpGet=()=>S.cp||(S.cp={hide:{},price:{},pp:{},prods:[]});
 async function catLoad(){if(CATIDX||CATERR==='load')return;CATERR='load';
