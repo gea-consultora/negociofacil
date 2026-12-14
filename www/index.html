@@ -64,7 +64,8 @@ nav button span{font-size:20px}
 nav button span .ii svg{width:23px;height:23px}
 .empty .e{color:var(--mut)}.empty .e .ii svg{width:44px;height:44px;stroke-width:1.5}
 .big .ii svg,.top h1 .ii svg{width:1.1em;height:1.1em}
-table.rxt{border-collapse:collapse;width:100%;min-width:400px}.rxt th{font-size:11px;color:var(--mut);font-weight:700;padding:2px}.rxt td{padding:2px}.rxt input{padding:7px 3px;font-size:13px;text-align:center;width:100%}
+table.rxt{border-collapse:collapse;width:100%;min-width:400px}
+.olft{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));background:var(--bg);padding:10px 0 14px;margin-top:8px;border-top:1px solid var(--line);z-index:3}.rxt th{font-size:11px;color:var(--mut);font-weight:700;padding:2px}.rxt td{padding:2px}.rxt input{padding:7px 3px;font-size:13px;text-align:center;width:100%}
 .pgt{font-weight:800;color:var(--pri);padding:4px 16px 0;text-transform:uppercase;font-size:12px;letter-spacing:1px}
 .ckl{display:flex;align-items:center;gap:6px;font-size:14px;margin:4px 12px 4px 0}.ckl input{width:auto}
 body[data-tema=distribuidora] .ii svg{stroke-width:2.25}
@@ -302,7 +303,7 @@ input,select,textarea{font-size:15px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.46.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.47.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -824,7 +825,11 @@ sheet(`<h2>${p.id?'Editar':'Nuevo'} producto</h2>
 ${has('mayoreo')?`<label>Precio mayorista</label><input id="f_price2" inputmode="decimal" value="${esc(p.price2||'')}">`:''}
 <label>Categoría</label><input id="f_cat" list="cats" value="${esc(p.cat||'')}" placeholder="Ej. Bebidas"><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
 <label>Código de barras / SKU (opcional)</label><div class="srow"><input id="f_code" value="${esc(p.code||'')}" autocomplete="off" placeholder="Escanee o escriba el código"><button class="bcb" data-a="scanf" aria-label="Escanear con la cámara">📟</button></div>
-${has('optica')?`<label class="tkck"><input type="checkbox" id="f_rx" ${isRxProd(p)?'checked':''}> 👓 Lente graduado: al venderlo se crea la orden de laboratorio</label>`:''}
+${has('optica')?`<label class="tkck"><input type="checkbox" id="f_rx" ${isRxProd(p)?'checked':''}> 👓 Lente graduado: al venderlo se crea la orden de laboratorio</label>
+<details ${p.fh||p.fd||p.fp||p.fm?'open':''} style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">🕶️ Medidas del aro (solo monturas)</summary><div class="sub">Pasan solas a la orden de laboratorio cuando se cobra el aro.</div>
+<div class="row"><div class="sp"><label>Calibre (mm)</label><input id="f_fh" inputmode="decimal" value="${esc(p.fh||'')}" placeholder="52"></div><div class="sp"><label>Puente (mm)</label><input id="f_fp" inputmode="decimal" value="${esc(p.fp||'')}" placeholder="18"></div></div>
+<div class="row"><div class="sp"><label>Diagonal (mm)</label><input id="f_fd" inputmode="decimal" value="${esc(p.fd||'')}" placeholder="56"></div><div class="sp"><label>Vertical (mm)</label><input id="f_fv" inputmode="decimal" value="${esc(p.fv||'')}" placeholder="38"></div></div>
+<label>Tipo de montura</label><select id="f_fm"><option value="">—</option>${Object.entries(ARO_M).map(([k,t])=>`<option value="${k}" ${p.fm===k?'selected':''}>${t}</option>`).join('')}</select></details>`:''}
 <label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" id="f_track" ${p.track!==false?'checked':''} style="width:auto"> Controlar inventario (desmarca para servicios o platos)</label>
 <div class="row"><div class="sp"><label>Existencias</label><input id="f_stock" inputmode="decimal" value="${esc(p.stock)}"></div><div class="sp"><label>Alerta de stock bajo en</label><input id="f_min" inputmode="decimal" value="${esc(p.min)}"></div></div>
 <div style="height:14px"></div><button class="btn" data-a="psave" data-v="${p.id||''}">Guardar</button>
@@ -1049,6 +1054,7 @@ ${has('optica')&&!PREM()?`<label>Sucursal de este teléfono</label><select id="s
 <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="s_bdnotif" ${b.bdnotif===false?'':'checked'} style="width:auto"> Avisarme de los cumpleaños de mis pacientes</label>
 <label>Obsequio de cumpleaños (para los mensajes)</label><input id="s_bdreg" value="${esc(b.bdreg||'')}" placeholder="una limpieza y ajuste gratis de tus lentes">
 <div style="height:12px"></div><button class="btn" data-a="ssave">Guardar cambios</button></div>
+${has('optica')?`<div class="card"><div class="row"><div class="sp"><b>🧪 Laboratorio y micas terminadas</b><div class="sub">Su laboratorio y su WhatsApp, los rangos de mica terminada y los días de entrega que usa la orden automática.</div></div><button class="btn sm sec" data-a="stkedit">Editar</button></div></div>`:''}
 <div class="card"><div class="row"><div class="sp"><b>🌐 Portal y vitrina digital</b><div class="sub">Promociones, paquetes, portada, servicios y redes de su página pública.</div></div><button class="btn sm sec" data-a="go" data-v="vitrina">Editar</button></div></div>
 <div class="card"><b>Identidad del negocio</b><p class="sub">Su logo y colores aparecen en la app y en todos los documentos (recibos, recetas, historia clínica).</p>
 <div class="row" style="align-items:center">${b.logo?`<img src="${b.logo}" alt="" style="width:64px;height:64px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff">`:'<div style="width:64px;height:64px;border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px">🖼️</div>'}
@@ -1553,26 +1559,31 @@ const HC=[
 {k:'f',title:'Datos del paciente',rows:[[['fecha','Fecha','date'],['sucursal','Sucursal']],[['nombre','Nombre']],[['tel','Teléfono'],['cel','Celular']],[['edad','Edad'],['nac','Fecha de nacimiento','date']],[['ocu','Ocupación']],[['esfv','Esfuerzo visual']],[['ult','Último control ocular']],[['mot','Motivo de la consulta']]]},
 {k:'yn',items:[['m40','Mayor de 40 años','c'],['hta','Hipertenso','s'],['dia','Diabético','s']]},
 {k:'f',rows:[[['ant','ANT (antecedentes)']]]},
+{k:'chk',bar:'SÍNTOMAS',groups:[['',[['sx_cef','Dolor de cabeza'],['sx_ard','Ardor u ojo rojo'],['sx_dip','Visión doble'],['sx_fat','Fatiga con pantallas'],['sx_lej','Borroso de lejos'],['sx_cer','Borroso de cerca']]]]},
+{k:'chk',bar:'NECESIDADES VISUALES Y ESTILO DE VIDA',groups:[['',[['nv_noc','Conduce de noche'],['nv_lec','Lectura prolongada'],['nv_pan','Muchas horas en pantallas'],['nv_ext','Trabajo al aire libre'],['nv_dep','Deporte o trabajo de riesgo']]]]},
 {k:'av',title:'Agudeza visual',id:'av'},
 {k:'rx',title:'RX en uso',id:'ru'},
 {k:'f',rows:[[['tlu','Tipo de lente']]]},
 {k:'f',bar:'OFTALMOSCOPÍA',rows:[[['oft_od','OD'],['oft_oi','OI']],[['oft_exc_od','Exc.'],['oft_exc_oi','Exc.']],[['oft_bor_od','Bordes'],['oft_bor_oi','Bordes']],[['oft_pap_od','Papila'],['oft_pap_oi','Papila']],[['oft_rav_od','RA/V'],['oft_rav_oi','RA/V']],[['oft_mac_od','Mácula'],['oft_mac_oi','Mácula']],[['oft_obs','Observaciones']]]},
 {k:'f',bar:'BIOMICROSCOPÍA',rows:[[['bio_od','OD'],['bio_oi','OI']],[['cv6','Convertest 6 MP'],['cv40','40 CM']],[['ppc_or','PPC OR'],['ppc_luz','LUZ']],[['vcolor','Visión de color'],['estereo','Estereopsis']]]},
+{k:'chk',bar:'SALUD OCULAR (lámpara de hendidura y fondo de ojo)',groups:[['',[['so_ok','Sin hallazgos'],['so_cat','Catarata'],['so_glau','Sospecha de glaucoma'],['so_ret','Alteración de retina'],['so_otro','Otro hallazgo']]]]},
 {pg:2},
 {k:'rx',title:'Retinoscopía',id:'rt',extra:['rt_tipo','Tipo']},
 {k:'rx',title:'Subjetivo y afinación',id:'su'},
 {k:'rx',title:'RX final',id:'rf'},
 {k:'f',rows:[[['dp','DP'],['dnp_od','DNP OD'],['dnp_oi','DNP OI']],[['af','AF'],['aro','Código de aro']],[['dtrab','Distancia de trabajo']]]},
+{k:'f',rows:[[['prisma_od','Prisma OD (Δ)'],['dir_od','Base OD (BI, BE, BS, BInf)']],[['prisma_oi','Prisma OI (Δ)'],['dir_oi','Base OI']]]},
 {k:'chk',bar:'ARO DE FORMATO PROPIO',groups:[['Cuando el paciente trae su propio aro o una receta de otro lugar',[['aro_propio','Aro propio del paciente'],['rx_ext','Receta externa']]]]},
 {k:'f',rows:[[['aro_desc','Cómo viene el aro (marca, color, tipo, estado)']]]},
 {k:'note',text:'AROPROP'},
-{k:'f',bar:'ORDEN DE LABORATORIO (datos para el taller)',rows:[[['alt_od','Altura OD'],['alt_oi','Altura OI']],[['prog_marca','Progresivo: marca (AO, 3P…)'],['bif_tipo','Bifocal: Flat-top / Invisible']],[['montaje','Montaje: Completo / Ranurado / 3 piezas'],['aro_marca','Marca del aro']],[['lab','Laboratorio'],['lab_obs','Indicaciones al laboratorio']],[['fo_linea','Fotocromático: línea (Transition / Magic)']],[['m_h','Medida horizontal'],['m_v','Vertical'],['m_d','Diagonal'],['m_p','Puente']]]},
+{k:'f',bar:'ORDEN DE LABORATORIO (datos para el taller)',rows:[[['alt_od','Altura OD'],['alt_oi','Altura OI']],[['dv','Distancia al vértice (mm)'],['pant','Ángulo pantoscópico (°)']],[['prog_marca','Progresivo: marca (AO, 3P…)'],['bif_tipo','Bifocal: Flat-top / Invisible']],[['montaje','Montaje: Completo / Ranurado / 3 piezas'],['aro_marca','Marca del aro']],[['lab','Laboratorio'],['lab_obs','Indicaciones al laboratorio']],[['fo_linea','Fotocromático: línea (Transition / Magic)']],[['m_h','Medida horizontal'],['m_v','Vertical'],['m_d','Diagonal'],['m_p','Puente']]]},
 {k:'chk',bar:'ARO Y TRATAMIENTOS DEL TALLER',groups:[['Tipo de aro',[['aro_metal','Metal'],['aro_carey','Carey'],['aro_aereo','Aéreo'],['aro_semi','Semi-aéreo']]],['Tratamientos',[['tr_arev','AR aplicado (EV)'],['tr_sold','Soldadura'],['tr_uv','UV / Antiscratch'],['tr_facet','Facetado'],['tr_endur','Endurecido']]]]},
 {k:'chk',bar:'TIPO DE LENTE',groups:[['',[['tl_vs','VS'],['tl_vsd','VS Digital'],['tl_prog','Progresivo'],['tl_bif','Bifocal']]]]},
 {k:'chk',bar:'MATERIAL',groups:[['',[['mat_pol','Policarbonato'],['mat_tl','Thin & Lite'],['mat_cr','CR39'],['mat_vi','Vidrio']]]]},
 {k:'chk',bar:'TRATAMIENTO / PELÍCULA',groups:[['Antirreflejo',[['ar_clear','Clear'],['ar_plus','Clear Plus']]],['Spektra',[['sp_luz','Luz azul']]],['Fotocromático',[['fo_br','BR'],['fo_gray','Gray'],['fo_green','Green']]],['Polarizado',[['po_br','BR'],['po_gray','Gray'],['po_green','Green']]]]},
 {k:'f',rows:[[['tinte','Tinte (color)']]]},
 {k:'chk',bar:'PRÓXIMO CONTROL OCULAR',groups:[['',[['pc6','6 meses'],['pc12','1 año']]]]},
+{k:'chk',bar:'CONDUCTA DEL PROFESIONAL',groups:[['Con «Lentes nuevos» (o sin marcar) la app prepara sola la orden de laboratorio para que usted la revise',[['cd_len','Lentes nuevos'],['cd_con','Conserva sus lentes actuales'],['cd_ref','Referir al oftalmólogo']]]]},
 {k:'f',rows:[[['remi','Remisión oftalmológica'],['dx','DX']],[['obs','Observaciones']],[['optometra','Nombre del optómetra']]]}
 ];
 const HC_REQ=[['fecha','Fecha'],['nombre','Nombre'],['mot','Motivo de la consulta'],['rf_od_esf','RX final OD (ESF)'],['rf_oi_esf','RX final OI (ESF)'],['optometra','Nombre del optómetra']];
@@ -1581,7 +1592,7 @@ function aroPropTxt(){return 'Declaro que traje mi propio aro o montura y/o una 
 function hcFormHtml(d){
 const v=k=>esc(d[k]==null?'':d[k]);
 const inp=(f)=>`<div class="sp"><label>${f[1]}</label><input data-h="${f[0]}" ${f[2]==='date'?'type="date"':''} value="${v(f[0])}"></div>`;
-const rxT=(id,extra)=>`<div style="overflow-x:auto"><table class="rxt"><tr><th></th>${RXC.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${['od','oi'].map(o=>`<tr><td><b>${o.toUpperCase()}</b></td>${RXC.map(c=>`<td><input data-h="${id}_${o}_${c[0]}" value="${v(id+'_'+o+'_'+c[0])}"></td>`).join('')}</tr>`).join('')}</table></div>`+(extra?`<label>${extra[1]}</label><input data-h="${extra[0]}" value="${v(extra[0])}">`:'');
+const rxT=(id,extra)=>`<div style="text-align:right"><button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 0" data-a="hccopy" data-v="${id}">Copiar OD → OI</button></div><div style="overflow-x:auto"><table class="rxt"><tr><th></th>${RXC.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${['od','oi'].map(o=>`<tr><td><b>${o.toUpperCase()}</b></td>${RXC.map(c=>`<td><input data-h="${id}_${o}_${c[0]}" value="${v(id+'_'+o+'_'+c[0])}"></td>`).join('')}</tr>`).join('')}</table></div>`+(extra?`<label>${extra[1]}</label><input data-h="${extra[0]}" value="${v(extra[0])}">`:'');
 const ck=(id,l)=>`<label class="ckl"><input type="checkbox" data-h="${id}" ${d[id]?'checked':''}> ${l}</label>`;
 let out='<div class="pgt">Cara 1</div>';
 for(const b of HC){
@@ -1633,34 +1644,282 @@ let ED=null;
 function edHtml(groups,v){
 const inp=f=>{const k=f[0],l=f[1],t=f[2]||'t',val=v[k];
  if(t==='c')return`<label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px"><input type="checkbox" data-e="${k}" ${val?'checked':''} style="width:auto"> ${l}</label>`;
- if(t==='d')return`<div class="sp"><label>${l}</label><input type="date" data-e="${k}" value="${esc(val||'')}"></div>`;
+ if(t==='d')return`<div class="sp" style="min-width:130px"><label>${l}</label><input type="date" data-e="${k}" value="${esc(val||'')}"></div>`;
  if(t==='a')return`<div class="sp" style="flex-basis:100%"><label>${l}</label><textarea data-e="${k}" rows="2">${esc(val||'')}</textarea></div>`;
- return`<div class="sp"><label>${l}</label><input data-e="${k}" value="${esc(val==null?'':val)}"></div>`};
-return groups.map(g=>`<div class="card" style="margin:8px 0"><b>${g[0]}</b><div class="row" style="flex-wrap:wrap;gap:0 8px">${g[1].map(inp).join('')}</div></div>`).join('');
+ return`<div class="sp" style="min-width:84px"><label>${l}</label><input data-e="${k}" value="${esc(val==null?'':val)}"></div>`};
+const rxg=g=>{const H=g[3],n=H.length;return`<div class="card" style="margin:8px 0"><b>${g[0]}</b><div style="overflow-x:auto"><table class="rxt" style="min-width:300px;table-layout:fixed"><tr><th style="width:28px"></th>${H.map(h=>`<th>${h}</th>`).join('')}</tr>${['OD','OI'].map((o,r)=>`<tr><td><b>${o}</b></td>${g[1].slice(r*n,(r+1)*n).map(f=>`<td><input data-e="${f[0]}" aria-label="${esc(f[1])}" value="${esc(v[f[0]]==null?'':v[f[0]])}"></td>`).join('')}</tr>`).join('')}</table></div></div>`};
+return groups.map(g=>g[2]==='rx'?rxg(g):`<div class="card" style="margin:8px 0"><b>${g[0]}</b><div class="row" style="flex-wrap:wrap;gap:0 8px">${g[1].map(inp).join('')}</div></div>`).join('');
 }
-function edSheet(title,sub,groups,v,btn,cb,cid){
+function edSheet(title,sub,groups,v,btn,cb,cid,pre){
 ED={groups,cb,cid};
-sheet(`<h2>${title}</h2><div class="sub">${sub}</div>${cid?empBlock(cid):''}${edHtml(groups,v)}<div style="height:10px"></div><button class="btn" data-a="edgo">${btn}</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Cancelar</button>`);
+sheet(`<h2>${title}</h2><div class="sub">${sub}</div>${pre||''}${cid?empBlock(cid):''}${edHtml(groups,v)}<div style="height:10px"></div><button class="btn" data-a="edgo">${btn}</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Cancelar</button>`);
 }
 function edCollect(){const o={};document.querySelectorAll('#sheet [data-e]').forEach(e=>{o[e.dataset.e]=e.type==='checkbox'?e.checked:e.value.trim()});return o}
+/* ===== Orden de laboratorio automática desde la ficha clínica =====
+   El profesional registra el examen; la app arma la orden (diseño, material y tratamientos sugeridos
+   solo donde el profesional no marcó nada), la deja en «Por revisar» y el optómetra la verifica y aprueba. */
+const SX=[['sx_cef','dolor de cabeza'],['sx_ard','ardor u ojo rojo'],['sx_dip','visión doble'],['sx_fat','fatiga con pantallas'],['sx_lej','borroso de lejos'],['sx_cer','borroso de cerca']];
+const NV=[['nv_noc','conduce de noche'],['nv_lec','lectura prolongada'],['nv_pan','muchas horas en pantallas'],['nv_ext','trabajo al aire libre'],['nv_dep','deporte o trabajo de riesgo']];
+const SO=[['so_ok','sin hallazgos'],['so_cat','catarata'],['so_glau','sospecha de glaucoma'],['so_ret','alteración de retina'],['so_otro','otro hallazgo']];
+const OL_TL=['tl_vs','tl_vsd','tl_bif','tl_prog'],OL_MAT=['mat_pol','mat_cr','mat_tl','mat_vi'],OL_TR=['ar_clear','ar_plus','sp_luz','fo_gray','fo_br','fo_green','po_gray','po_br','po_green'];
+const OL_N={tl_vs:'Monofocal',tl_vsd:'Monofocal digital',tl_bif:'Bifocal',tl_prog:'Progresivo',mat_pol:'Policarbonato',mat_cr:'CR-39',mat_tl:'Alto índice',mat_vi:'Vidrio',ar_clear:'Antirreflejo',ar_plus:'Antirreflejo Plus',sp_luz:'Filtro de luz azul',fo_gray:'Fotocromático gris',fo_br:'Fotocromático café',fo_green:'Fotocromático verde',po_gray:'Polarizado gris',po_br:'Polarizado café',po_green:'Polarizado verde'};
+const olList=(d,L)=>L.filter(x=>d[x[0]]).map(x=>x[1]);
+const olS=v=>String(v==null?'':v).trim();
+const rxv=(d,o,k)=>olS(d['rf_'+o+'_'+k]);
+const rxN=v=>{const n=parseFloat(olS(v).replace(',','.').replace(/[^0-9.+-]/g,''));return isFinite(n)?n:null};
+function olHasRx(d){return['od','oi'].some(o=>['esf','cyl','add'].some(k=>rxv(d,o,k)))}
+function olMaxPow(d){let m=0;['od','oi'].forEach(o=>{const e=rxN(rxv(d,o,'esf'))||0,c=rxN(rxv(d,o,'cyl'))||0;m=Math.max(m,Math.abs(e),Math.abs(e+c))});return m}
+function olAdd(d){return['od','oi'].some(o=>(rxN(rxv(d,o,'add'))||0)>0)}
+function olAge(d){const e=parseInt(d.edad,10);if(e>0)return e;if(d.nac){const a=Math.floor((Date.now()-new Date(d.nac+'T12:00:00'))/31557600000);if(a>0)return a}return null}
+function olSug(d){ // solo sugiere en los grupos que el profesional dejó sin marcar
+ const set={},why={},age=olAge(d),pw=olMaxPow(d);
+ if(!OL_TL.some(k=>d[k])){if(olAdd(d)){set.tl_prog=true;why.tl_prog='tiene adición'}else{set.tl_vs=true;why.tl_vs='no tiene adición'}}
+ if(!OL_MAT.some(k=>d[k])){
+  if((age&&age<16)||d.nv_dep){set.mat_pol=true;why.mat_pol=age&&age<16?'paciente menor de 16 años':'deporte o trabajo de riesgo'}
+  else if(pw>=6){set.mat_tl=true;why.mat_tl='graduación de 6.00 o más ('+pw.toFixed(2)+')'}
+  else if(pw>=3.25){set.mat_pol=true;why.mat_pol='graduación de '+pw.toFixed(2)+': lente más delgado'}
+  else{set.mat_cr=true;why.mat_cr='graduación hasta 3.00'}
+ }
+ if(!OL_TR.some(k=>d[k])){
+  if(d.nv_noc||d.nv_pan||d.sx_fat){set.ar_clear=true;why.ar_clear=d.nv_noc?'conduce de noche':'uso de pantallas'}
+  if(d.nv_pan||d.sx_fat){set.sp_luz=true;why.sp_luz='uso de pantallas'}
+  if(d.nv_ext){set.fo_gray=true;why.fo_gray='trabajo al aire libre'}
+ }
+ return{set,why};
+}
+function olCheck(d){
+ const B=[],W=[],E={od:'OD',oi:'OI'},NM={esf:'Esfera',cyl:'Cilindro',add:'Adición'};
+ if(!olHasRx(d))B.push('Falta la RX final.');
+ ['od','oi'].forEach(o=>{
+  const cn=rxN(rxv(d,o,'cyl')),ej=rxv(d,o,'eje'),en=rxN(ej);
+  if(cn&&!ej)B.push('Cilindro '+E[o]+' sin eje.');
+  if(ej&&(en==null||en<0||en>180))B.push('Eje '+E[o]+' fuera de 1 a 180°.');else if(cn&&en===0)W.push('Eje '+E[o]+' en 0°: escríbalo como 180°.');
+  if(cn>0)W.push('Cilindro '+E[o]+' en positivo: puede pasarlo a negativo con el botón «Pasar a cilindro negativo».');
+  if(ej&&!cn)W.push('Eje '+E[o]+' sin cilindro.');
+  ['esf','cyl','add'].forEach(k=>{const n=rxN(rxv(d,o,k));if(n!=null&&Math.abs(Math.round(n*4)-n*4)>1e-6)W.push(NM[k]+' '+E[o]+' ('+rxv(d,o,k)+') no va en pasos de 0.25.')});
+  const pr=olS(d['prisma_'+o]),bs=olS(d['dir_'+o]);
+  if(pr&&!bs)B.push('Prisma '+E[o]+' sin base.');
+  if(bs&&!pr)W.push('Base '+E[o]+' sin prisma.');
+  const av=olS(d['rf_'+o+'_av']).match(/20\s*\/\s*(\d+)/);if(av&&+av[1]>40)W.push('Con la RX final el '+E[o]+' llega a 20/'+av[1]+': no alcanza 20/40.');
+ });
+ const tl=OL_TL.filter(k=>d[k]),mt=OL_MAT.filter(k=>d[k]),add=olAdd(d),mf=d.tl_prog||d.tl_bif;
+ if(!tl.length)B.push('Falta el tipo de lente.');else if(tl.length>1)W.push('Hay más de un tipo de lente marcado.');
+ if(!mt.length)B.push('Falta el material.');else if(mt.length>1)W.push('Hay más de un material marcado.');
+ if(mf&&!add)B.push('Progresivo o bifocal sin adición.');
+ if(add&&tl.length&&!mf)W.push('Tiene adición y se pidió monofocal: confirme que es para cerca.');
+ if(mf&&!(olS(d.alt_od)&&olS(d.alt_oi)))B.push('Falta la altura pupilar de cada ojo (progresivo o bifocal).');
+ if(mf){if(!(olS(d.dnp_od)&&olS(d.dnp_oi)))B.push('Progresivo o bifocal: falta la DNP de cada ojo.')}
+ else if(!olS(d.dp)&&!(olS(d.dnp_od)&&olS(d.dnp_oi)))B.push('Falta la DP o la DNP de cada ojo.');
+ if((d.tl_vsd||d.tl_prog)&&!(olS(d.dv)&&olS(d.pant)))W.push('Lente digital o progresivo sin distancia al vértice ni ángulo pantoscópico: el laboratorio usará valores estándar.');
+ const pw=olMaxPow(d),rimless=d.aro_aereo||/3\s*piezas|al aire/i.test(olS(d.montaje)),semi=d.aro_semi||/ranurad|nylon/i.test(olS(d.montaje)),A=rxN(d.m_h);
+ if(pw>=6&&(d.mat_cr||d.mat_pol))W.push('Graduación de 6.00 o más: considere alto índice (1.67 o 1.74).');
+ const grueso=['od','oi'].some(o=>{let e=rxN(rxv(d,o,'esf'))||0,c=rxN(rxv(d,o,'cyl'))||0;if(c>0){e+=c;c=-c}return e+c<=-4.5||e>=4});
+ if(rimless&&grueso)(d.mat_tl?W:B).push('Graduación muy gruesa para aro al aire (3 piezas): riesgo de fractura al perforar. '+(d.mat_tl?'Confirme que el alto índice sea 1.67 o mayor.':'Use aro cerrado o alto índice 1.67.'));
+ else if(rimless&&d.mat_cr)W.push('Aro al aire (3 piezas) con CR-39: puede rajarse al perforar; se recomienda policarbonato o alto índice.');
+ if(pw>=6&&semi&&!rimless)W.push('Graduación de 6.00 o más con aro ranurado: el borde grueso quedará a la vista; prefiera aro completo.');
+ const mbx=olMbs(d),kd=olStk().dia;if(mbx&&Math.max(mbx.od,mbx.oi)>kd)W.push('La mica necesita '+Math.max(mbx.od,mbx.oi)+' mm: pasa de los '+kd+' mm de stock; requiere tallado de diámetro grande.');
+ if(pw>=6&&A>=56)W.push('Graduación de 6.00 o más con aro grande (calibre '+A+' mm): el lente quedará grueso y pesado; prefiera un aro más pequeño.');
+ if(d.sx_dip&&!(olS(d.prisma_od)||olS(d.prisma_oi)))W.push('El paciente refiere visión doble y la orden no lleva prisma.');
+ const so=olList(d,SO.slice(1));if(so.length)W.push('Hallazgo de salud ocular ('+so.join(', ')+'): confirme que la graduación es válida.');
+ const rm=olS(d.remi);if(d.cd_ref||(rm&&!/^(no|ninguna?|n\/a|-|—)$/i.test(rm)))W.push('Tiene remisión al oftalmólogo: confirme antes de enviar.');
+ if(d.fecha&&addDays(d.fecha,365)<today())W.push('La receta tiene más de un año.');
+ return{B,W};
+}
+function olStk(){return Object.assign({emin:-6,emax:4,cmax:2,dia:70,mats:['mat_cr','mat_pol'],foto:true,taller:false,talla:false,dstk:2,dlab:5,lab:'',labwa:''},(S.biz&&S.biz.stk)||{})}
+function addBiz(s,n){let d=s,k=0;while(k<n){d=addDays(d,1);if(new Date(d+'T12:00:00').getDay()!==0)k++}return d} // días hábiles: no cuenta domingos
+const olSg=n=>(n>0?'+':'')+n.toFixed(2);
+function olTransp(d){return['od','oi'].map(o=>{const c=rxN(rxv(d,o,'cyl'));if(!(c>0))return'';const e=rxN(rxv(d,o,'esf'))||0,x=rxN(rxv(d,o,'eje'));return o.toUpperCase()+' '+olSg(e+c)+' '+olSg(-c)+(x!=null?' × '+(x<=90?x+90:x-90)+'°':'')}).filter(Boolean)}
+function olPdfX(d){if(!olHasRx(d))return[];const r=olRuta(d),o=[r.stock?'Mica terminada':'Tallado'];if(r.mb)o.push('Diam. min. OD '+r.mb.od+' / OI '+r.mb.oi+' mm');if(olS(d.dv))o.push('Vertice '+olS(d.dv)+' mm');if(olS(d.pant))o.push('Pantoscopico '+olS(d.pant)+' grados');return o}
+function olMbs(d){ // diámetro mínimo de mica por ojo: diagonal + 2 × descentración + 2 mm
+ const A=rxN(d.m_h),P=rxN(d.m_p),ED=rxN(d.m_d),dp=rxN(d.dp),o={};if(!(A>0&&P>0&&ED>0))return null;
+ for(const k of['od','oi']){let dn=rxN(d['dnp_'+k]);if(!(dn>0)&&dp>0)dn=dp/2;if(!(dn>0))return null;o[k]=Math.ceil(ED+2*Math.abs((A+P)/2-dn)+2)}
+ return o;
+}
+function olRuta(d){ // ¿mica terminada de stock o tallado en laboratorio?
+ const k=olStk(),why=[],E={od:'OD',oi:'OI'};
+ if(d.tl_prog)why.push('progresivo');else if(d.tl_bif)why.push('bifocal');else if(d.tl_vsd)why.push('diseño digital');
+ if(olS(d.prisma_od)||olS(d.prisma_oi))why.push('lleva prisma');
+ ['od','oi'].forEach(o=>{let e=rxN(rxv(d,o,'esf'))||0,c=rxN(rxv(d,o,'cyl'))||0;if(c>0){e+=c;c=-c} // transposición a cilindro negativo
+  if(e<k.emin||e>k.emax)why.push('esfera '+E[o]+' '+(e>0?'+':'')+e.toFixed(2)+' fuera del stock');
+  if(Math.abs(c)>k.cmax)why.push('cilindro '+E[o]+' '+c.toFixed(2)+' fuera del stock')});
+ const mt=OL_MAT.filter(x=>d[x]);if(mt.some(x=>!k.mats.includes(x)))why.push(mt.filter(x=>!k.mats.includes(x)).map(x=>OL_N[x]).join('/')+' no está en stock');
+ if(d.po_gray||d.po_br||d.po_green)why.push('polarizado');
+ if(olS(d.tinte))why.push('tinte');
+ if(!k.foto&&(d.fo_gray||d.fo_br||d.fo_green))why.push('fotocromático');
+ const mb=olMbs(d);if(mb&&Math.max(mb.od,mb.oi)>k.dia)why.push('la mica de '+k.dia+' mm no alcanza');
+ return{stock:!why.length,why,mb,k};
+}
+function olRutaHtml(r,d){
+ const tp=d?olTransp(d):[];
+ const mb=r.mb?`<div class="sub">Mica mínima: OD ${r.mb.od} mm · OI ${r.mb.oi} mm (stock: ${r.k.dia} mm)</div>`:`<div class="sub">Escriba las medidas del aro (horizontal, puente y diagonal) y la DNP para calcular el diámetro de mica.</div>`;
+ return`<div class="card" style="margin:8px 0;border-left:4px solid ${r.stock?'#059669':'#2563eb'}"><b>${r.stock?'📦 Mica terminada de stock':'🔧 Tallado en laboratorio'}</b><div class="sub">${r.stock?(r.k.taller?'Solo biselado en su taller.':'El laboratorio solo la bisela: más rápido y económico.'):'Motivo: '+esc(r.why.join(', '))+'.'} Entrega estimada: ${r.stock?r.k.dstk:r.k.dlab} días hábiles.</div>${mb}${tp.length?`<div class="sub">Transpuesta a cilindro negativo: ${esc(tp.join(' · '))}</div>${d&&d.__rev?`<button class="btn sm sec" style="margin-top:6px" data-a="oltrans">Pasar a cilindro negativo</button>`:''}`:''}<div class="sub" style="font-size:11px">Rangos y días en Ajustes → Laboratorio y micas terminadas.</div></div>`;
+}
+function olDesc(d){const a=OL_TL.filter(k=>d[k]),b=OL_MAT.filter(k=>d[k]),c=OL_TR.filter(k=>d[k]);return[a.map(k=>OL_N[k]).join('/'),b.map(k=>OL_N[k]).join('/'),c.map(k=>OL_N[k]).join(' + ')].filter(Boolean).join(' · ')||'Lentes graduados'}
+function olJob(c,f){return(c.jobs||[]).find(x=>x.fid===f.id&&x.st!=='anulado')||null}
+function olRx(c,f){const r=rxList(c).find(x=>x.src==='fi'&&x.id===f.id);return r?{date:r.date,od:r.od,oi:r.oi,dp:r.dp||'',src:'fi',id:f.id}:null}
+function olAuto(c,f){ // crea o actualiza el borrador; devuelve la orden de esta ficha (o null)
+ const d=f.d||{};if(!olHasRx(d))return null;
+ if((d.cd_con||d.cd_ref)&&!d.cd_len){const j0=olJob(c,f);if(j0&&j0.st==='rev'&&!j0.sale){j0.st='anulado';(j0.hist||(j0.hist=[])).push({st:'anulado',t:Date.now(),by:(typeof ME!=='undefined'&&ME&&ME.name)||''});save('contacts');return null}return j0}
+ c.jobs=c.jobs||[];let j=olJob(c,f);
+ if(j&&j.st!=='rev')return j; // ya aprobada: no se toca
+ const t=Date.now(),by=(typeof ME!=='undefined'&&ME&&ME.name)||'';
+ if(!j){ // ¿hay una orden del POS sin enviar y sin ficha? se une a esta ficha para no duplicar
+  const p=c.jobs.filter(x=>!x.fid&&x.sale&&x.st==='nuevo'&&x.t>t-30*864e5).sort((a,b)=>b.t-a.t)[0];
+  if(p){j=p;j.fid=f.id;j.st='rev';(j.hist||(j.hist=[])).push({st:'rev',t,by});f.ol=j.n}
+ }
+ // la orden va en cilindro negativo (estándar de laboratorio); la ficha conserva lo que escribió el profesional
+ if(!(f.olo&&f.olo._ok)){const o0=Object.assign({},f.olo||{}),trx=[];
+  ['od','oi'].forEach(o=>{['esf','cyl','eje'].forEach(k=>delete o0['rf_'+o+'_'+k]);const c0=rxN(rxv(d,o,'cyl'));if(c0>0){const e0=rxN(rxv(d,o,'esf'))||0,x0=rxN(rxv(d,o,'eje'));o0['rf_'+o+'_esf']=olSg(e0+c0);o0['rf_'+o+'_cyl']=olSg(-c0);if(x0!=null)o0['rf_'+o+'_eje']=String(x0<=90?x0+90:x0-90);trx.push(o.toUpperCase()+' '+(rxv(d,o,'esf')||'0.00')+' '+rxv(d,o,'cyl')+(rxv(d,o,'eje')?' × '+rxv(d,o,'eje')+'°':''))}});
+  if(trx.length)o0._trx=trx;else delete o0._trx;f.olo=o0}
+ const v=Object.assign({},d,f.olo||{}),m=Object.assign({},v,(f.olo&&f.olo._ok)?{}:olSug(v).set);
+ if(!f.ol)f.ol=corr('ol');
+ if(!j){j={id:uid(),t,n:f.ol,fid:f.id,st:'rev',lab:olS(d.lab)||olStk().lab||'',desc:olDesc(m),costo:'',precio:'',prom:addDays(today(),7),branch:S.biz.branch||null,hist:[{st:'rev',t,by}],auto:1};c.jobs.push(j)}
+ else{const ar=j.sale&&/ · Aro: .*/.exec(j.desc||'');j.desc=olDesc(m)+(ar?ar[0]:'');j.n=f.ol;if(d.lab)j.lab=d.lab}
+ j.rx=olRx(c,f);const rt=olRuta(m);j.ruta=rt.stock?'stock':'lab';j.mb=rt.mb||null;if(!j.sale)j.prom=addBiz(today(),rt.stock?rt.k.dstk:rt.k.dlab);save('contacts');return j;
+}
+function olMsg(c,j,f){
+ const d=Object.assign({},(f&&f.d)||{},(f&&f.olo)||{}),B=S.biz,ln=[];
+ const ey=o=>{const p=[],e=rxv(d,o,'esf'),cy=rxv(d,o,'cyl'),x=rxv(d,o,'eje'),a=rxv(d,o,'add'),pr=olS(d['prisma_'+o]),bs=olS(d['dir_'+o]);p.push('ESF '+(e||'0.00'));if(cy)p.push('CIL '+cy+(x?' × '+x+'°':''));if(a)p.push('ADD '+a);if(pr)p.push('Prisma '+pr+(bs?' base '+bs:''));return o.toUpperCase()+': '+p.join(' · ')};
+ ln.push('Orden de laboratorio '+nroFmt(j.n)+' — '+(B.name||''));ln.push('Paciente: '+c.name);ln.push(ey('od'));ln.push(ey('oi'));
+ const dn=olS(d.dnp_od)&&olS(d.dnp_oi)?'DNP: '+olS(d.dnp_od)+' / '+olS(d.dnp_oi):(olS(d.dp)?'DP: '+olS(d.dp):''),al=olS(d.alt_od)||olS(d.alt_oi)?'Altura: '+(olS(d.alt_od)||'—')+' / '+(olS(d.alt_oi)||'—'):'';ln.push([dn,al].filter(Boolean).join(' · '));
+ ln.push('Lente: '+olDesc(d)+(olS(d.prog_marca)?' · Diseño: '+olS(d.prog_marca):'')+(olS(d.bif_tipo)?' · Bifocal: '+olS(d.bif_tipo):'')+(olS(d.fo_linea)?' · '+olS(d.fo_linea):'')+(olS(d.tinte)?' · Tinte: '+olS(d.tinte):''));
+ const r=olRuta(d);ln.push('Ruta: '+(r.stock?'mica terminada':'tallado')+(r.mb?' · Diámetro mínimo OD '+r.mb.od+' / OI '+r.mb.oi+' mm':''));
+ const aro=[olS(d.aro_marca),olS(d.m_h)&&olS(d.m_p)?olS(d.m_h)+'□'+olS(d.m_p):'',olS(d.m_v)?'vertical '+olS(d.m_v):'',olS(d.m_d)?'diagonal '+olS(d.m_d):'',olS(d.montaje)?'montaje '+olS(d.montaje):'',d.aro_propio?'aro propio del paciente':''].filter(Boolean);if(aro.length)ln.push('Aro: '+aro.join(' · '));
+ const dg=[olS(d.dv)?'vértice '+olS(d.dv)+' mm':'',olS(d.pant)?'pantoscópico '+olS(d.pant)+'°':''].filter(Boolean);if(dg.length)ln.push('Parámetros: '+dg.join(' · '));
+ if(olS(d.lab_obs))ln.push('Indicaciones: '+olS(d.lab_obs));
+ if(j.prom)ln.push('Entrega solicitada: '+fechaCorta(j.prom));
+ return ln.filter(Boolean).join('\n');
+}
+function olSend(c,j,force){
+ const f=(c.fichas||[]).find(x=>x.id===j.fid);if(!f)return jobForm(c.id,j.id);const k=olStk(),msg=olMsg(c,j,f);
+ if(k.taller&&j.ruta==='stock'&&!force)return sheet(`<h2>🛠️ Pasar al taller</h2><div class="sub">${esc(c.name)} · ${nroFmt(j.n)} · mica terminada de su stock</div>${olTallerHtml(olTaller(Object.assign({},f.d||{},f.olo||{})))}
+ <button class="btn" data-a="olpdft" data-v="${c.id}" data-i="${f.id}">📄 Orden de taller (PDF)</button><div style="height:8px"></div><button class="btn sec" data-a="oltal" data-v="${c.id}" data-i="${j.id}">✅ Pasar a En proceso (taller)</button><div style="height:8px"></div><button class="btn ghost" data-a="olsend2" data-v="${c.id}" data-i="${j.id}">Mejor enviarla al laboratorio</button>`);
+ sheet(`<h2>📲 Enviar al laboratorio</h2><div class="sub">${esc(c.name)} · ${nroFmt(j.n)}${j.lab?' · '+esc(j.lab):''}</div><pre class="rc">${esc(msg)}</pre>
+ <a class="btn" target="_blank" rel="noopener" href="${phoneLink(k.labwa,msg)}">📲 Abrir WhatsApp${k.labwa?(k.lab?' de '+esc(k.lab):''):' (elija el contacto)'}</a>
+ <div style="height:8px"></div><button class="btn sec" data-a="olpdfd" data-v="${c.id}" data-i="${f.id}">📄 PDF de la orden para adjuntar</button>
+ <div style="height:8px"></div><button class="btn sec" data-a="olsent" data-v="${c.id}" data-i="${j.id}">✅ Marcar como enviado al laboratorio</button>
+ ${k.taller?`<div style="height:8px"></div><button class="btn ghost" data-a="olpdft" data-v="${c.id}" data-i="${f.id}">🛠️ Orden de taller (para montar al recibir las micas)</button>`:''}
+ ${k.labwa?'':`<div class="sub" style="margin-top:8px">Guarde el WhatsApp de su laboratorio en Ajustes → Laboratorio y micas terminadas.</div>`}`);
+}
+const ARO_M={completo:'Completo',ranurado:'Ranurado (nylon)',aire:'Al aire (3 piezas)'};
+function olAroFill(c,j,p){ // medidas del aro del inventario → orden por revisar
+ if(!p||j.st!=='rev')return;const f=(c.fichas||[]).find(x=>x.id===j.fid);if(!f)return;
+ const m=Object.assign({},f.d||{},f.olo||{}),o=Object.assign({},f.olo||{}),put=(k,v)=>{if(olS(v)&&!olS(m[k]))o[k]=olS(v)};
+ put('m_h',p.fh);put('m_v',p.fv);put('m_d',p.fd);put('m_p',p.fp);put('aro_marca',p.name);
+ if(p.fm&&!olS(m.montaje)){o.montaje=ARO_M[p.fm]||'';if(!(m.aro_metal||m.aro_carey||m.aro_aereo||m.aro_semi)){if(p.fm==='aire')o.aro_aereo=true;if(p.fm==='ranurado')o.aro_semi=true}}
+ f.olo=o;const mm=Object.assign({},f.d||{},o),sg=olSug(mm),rt=olRuta(Object.assign({},mm,sg.set));j.ruta=rt.stock?'stock':'lab';j.mb=rt.mb||null;
+}
+const BISEL={completo:'Bisel en V (aro completo)',ranurado:'Ranura para nylon (aro ranurado)',aire:'Canto plano pulido y perforación (aro al aire, 3 piezas)'};
+function olMontaje(d){if(d.aro_aereo||/3\s*piezas|al aire/i.test(olS(d.montaje)))return'aire';if(d.aro_semi||/ranurad|nylon/i.test(olS(d.montaje)))return'ranurado';if(/complet|cerrad/i.test(olS(d.montaje))||d.aro_metal||d.aro_carey)return'completo';return''}
+function olTaller(d){ // lo que el taller de la óptica necesita para biselar y montar (y tallar, si talla)
+ const k=olStk(),r=olRuta(d),A=rxN(d.m_h),P=rxN(d.m_p),Bv=rxN(d.m_v),dp=rxN(d.dp),o={},fl=[];
+ for(const e of['od','oi']){
+  let s=rxN(rxv(d,e,'esf'))||0,c=rxN(rxv(d,e,'cyl'))||0,x=rxN(rxv(d,e,'eje'));if(c>0){s+=c;c=-c;if(x!=null)x=x<=90?x+90:x-90}
+  let dn=rxN(d['dnp_'+e]);if(!(dn>0)&&dp>0)dn=dp/2;
+  const h=A>0&&P>0&&dn>0?Math.round(((A+P)/2-dn)*10)/10:null,al=rxN(d['alt_'+e]),v=al>0&&Bv>0?Math.round((al-Bv/2)*10)/10:null;
+  const se=s+c/2;
+  o[e]={esf:s,cil:c,eje:x,add:rxN(rxv(d,e,'add')),dn,h,al,v,pr:olS(d['prisma_'+e]),bs:olS(d['dir_'+e]),bc:se>=0?se+6:se/2+6};
+ }
+ if(!(A>0))fl.push('calibre');if(!(P>0))fl.push('puente');if(!(Bv>0))fl.push('vertical');if(!(rxN(d.m_d)>0))fl.push('diagonal');
+ if(!(o.od.dn>0&&o.oi.dn>0))fl.push('DNP');
+ const mon=olMontaje(d);if(!mon)fl.push('tipo de montura');
+ const trat=[d.tr_arev&&'AR aplicado (EV)',d.tr_uv&&'UV / antiscratch',d.tr_endur&&'Endurecido',d.tr_facet&&'Facetado',d.tr_sold&&'Soldadura',olS(d.tinte)&&'Tinte: '+olS(d.tinte)].filter(Boolean);
+ return{k,r,o,mon,bisel:BISEL[mon]||'Según el aro',trat,mf:!!(d.tl_prog||d.tl_bif),fl,A,P,Bv,ED:rxN(d.m_d),mat:OL_MAT.filter(x=>d[x]).map(x=>OL_N[x]).join('/'),tr:OL_TR.filter(x=>d[x]).map(x=>OL_N[x]).join(' + ')};
+}
+function olTalLines(t){ // texto común para la revisión y el PDF
+ const f2=n=>(n>0?'+':'')+n.toFixed(2),L=[],E={od:'OD',oi:'OI'},pw=e=>{const z=t.o[e];return f2(z.esf)+(z.cil?' '+f2(z.cil)+(z.eje!=null?' x '+z.eje+'°':''):'')+(z.add>0?' ADD '+f2(z.add):'')};
+ const hz=z=>z.h==null?'falta calibre, puente o DNP':z.h===0?'sin descentración':Math.abs(z.h)+' mm hacia '+(z.h>0?'nasal':'temporal');
+ const vt=z=>z.al>0?(t.mf?'cruz de montaje a '+z.al+' mm':'centro óptico a '+z.al+' mm')+(z.v!=null?' ('+(z.v===0?'centro del aro':Math.abs(z.v)+' mm '+(z.v>0?'arriba':'abajo')+' del centro del aro')+')':''):(t.mf?'falta la altura':'centro óptico a la altura de la pupila'+(t.Bv>0?' (o al centro del aro, '+t.Bv/2+' mm)':''));
+ const mic=t.r.stock?(t.k.taller?'Mica terminada de su stock':'Mica terminada'):(t.k.talla?'Bloque semiterminado (se talla en su taller)':'Mica tallada por el laboratorio');
+ L.push(['Micas',[mic+': '+[t.mat,t.tr].filter(Boolean).join(' · ')+(t.r.mb?' · diámetro mínimo OD '+t.r.mb.od+' / OI '+t.r.mb.oi+' mm (stock '+t.k.dia+' mm)':''),'OD '+pw('od')+' · OI '+pw('oi')+' (cilindro negativo)'].concat(!t.r.stock?['Motivo de tallado: '+t.r.why.join(', ')]:[])]);
+ L.push(['Centrado',['od','oi'].map(e=>{const z=t.o[e];return E[e]+': DNP '+(z.dn>0?z.dn:'—')+' · descentrar '+hz(z)+' · '+vt(z)+(z.cil?' · eje '+z.eje+'°':'')})]);
+ const pr=['od','oi'].filter(e=>t.o[e].pr).map(e=>E[e]+' '+t.o[e].pr+' base '+(t.o[e].bs||'?'));
+ if(pr.length)L.push(['Prisma',[pr.join(' · ')+(t.k.talla?' · se talla en su taller':' · lo talla el laboratorio')]]);
+ L.push(['Aro y bisel',[[t.A>0&&t.P>0?'Calibre '+t.A+' · puente '+t.P:'',t.Bv>0?'vertical '+t.Bv:'',t.ED>0?'diagonal '+t.ED:''].filter(Boolean).join(' · ')||'Sin medidas del aro','Bisel: '+t.bisel]]);
+ if(t.trat.length)L.push(['Tratamientos del taller',[t.trat.join(' · ')]]);
+ if(t.k.talla&&!t.r.stock)L.push(['Tallado (referencia)',['Curva base sugerida (regla de Vogel, CR-39): OD '+f2(t.o.od.bc)+' · OI '+f2(t.o.oi.bc)+'. Confírmela con la tabla de su proveedor de bloques y su programa de cálculo.']]);
+ L.push(['Verificación final',['Lensómetro: potencia, eje, centro óptico y prisma de cada ojo · ajuste del aro al paciente']]);
+ return L;
+}
+function olTallerHtml(t){
+ if(!t.k.taller)return'';
+ return`<div class="card" style="margin:8px 0;border-left:4px solid #0f766e"><b>🛠️ Orden de taller</b>${olTalLines(t).map(([h,ls])=>`<div class="sub" style="margin-top:4px"><b>${esc(h)}:</b> ${ls.map(esc).join('<br>')}</div>`).join('')}${t.fl.length?`<div class="sub" style="margin-top:6px;color:#b45309">Falta para el taller: ${esc(t.fl.join(', '))}.</div>`:''}</div>`;
+}
+async function pdfOrdenTaller(cid,fid){
+ const c=S.contacts.find(x=>x.id===cid),f=c&&(c.fichas||[]).find(x=>x.id===fid);if(!f)return;
+ const j=olJob(c,f),d=Object.assign({},f.d||{},f.olo||{}),t=olTaller(d),b=S.biz,C=brandColors(),logo=await jpegFromDataUrl(b.logo);
+ const p=new Pdf({c1:C.c1,c2:C.c2,logo});
+ p.y=dlxHead(p,b,C,logo,'Orden de taller',j&&j.prom?'Entrega '+fechaCorta(j.prom):'',nroFmt(j?j.n:(f.ol||0)))+4;
+ filaCampos(p,[['Paciente',c.name,3],['Fecha',fechaCorta(today()),1.4],['Optómetra',olS(d.optometra)||b.dr||'—',2]]);
+ filaCampos(p,[['Lente',olDesc(d)+(olS(d.prog_marca)?' · '+olS(d.prog_marca):''),4],['Ruta',t.r.stock?'Mica terminada':'Tallado',1.6]]);
+ for(const [h,ls] of olTalLines(t)){seccion(p,h);ls.forEach(x=>p.para(x,{size:10}));}
+ if(t.fl.length){seccion(p,'Falta para el taller');p.para(t.fl.join(', '),{size:10,color:'#b45309'})}
+ if(olS(d.lab_obs)){seccion(p,'Indicaciones');p.para(olS(d.lab_obs),{size:10})}
+ p.gap(16);p.need(40);const hw=(p.W-2*p.M-20)/2;['Biselado por','Revisado por'].forEach((l,i)=>{const x=p.M+i*(hw+20);p.line(x,p.y+24,x+hw,p.y+24,'#888888',.6);p.text(l,x,p.y+36,{size:8,color:'#666666'})});p.y+=40;
+ return entregarPdf(p.build(),'Orden de taller '+nroFmt(j?j.n:(f.ol||0)));
+}
+function olResumen(c,d,olo){
+ const tr=olo&&olo._trx,age=olAge(d),r=(l,v)=>v?`<div class="sub"><b>${l}:</b> ${esc(v)}</div>`:'',av=(a,b)=>a||b?'OD '+(a||'—')+' · OI '+(b||'—'):'';
+ return`<div class="card" style="margin:8px 0"><b>Resumen del examen</b>${r('Paciente',c.name+(age?' · '+age+' años':''))}${r('Motivo',d.mot)}${r('Síntomas',olList(d,SX).join(', '))}${r('Necesidades',olList(d,NV).join(', '))}${r('Salud ocular',olList(d,SO).join(', '))}${r('AV sin corrección (lejos)',av(d.av_vl_od,d.av_vl_oi))}${r('AV con la RX final',av(d.rf_od_av,d.rf_oi_av))}${r('Diagnóstico',d.dx)}${r('Remisión',d.remi)}${tr&&tr.length?`<div class="sub" style="margin-top:6px">🔄 La receta venía en cilindro positivo y la orden va transpuesta a negativo. Original: ${esc(tr.join(' · '))}</div>`:''}</div>`;
+}
+function olAlertHtml(ck){
+ if(!ck.B.length&&!ck.W.length)return`<div class="card" style="margin:8px 0;border-left:4px solid #059669"><b style="color:#047857">✅ Sin alertas</b><div class="sub">Los datos de la orden están completos y son coherentes.</div></div>`;
+ return(ck.B.length?`<div class="card" style="margin:8px 0;border-left:4px solid #c0392b"><b style="color:#c0392b">⛔ Corregir antes de enviar</b>${ck.B.map(x=>`<div class="sub">• ${esc(x)}</div>`).join('')}</div>`:'')+(ck.W.length?`<div class="card" style="margin:8px 0;border-left:4px solid #d97706"><b style="color:#b45309">⚠️ Revisar</b>${ck.W.map(x=>`<div class="sub">• ${esc(x)}</div>`).join('')}</div>`:'');
+}
+function olLive(){if(!ED||!ED.ol)return;const m=Object.assign({},ED.ol.d,edCollect()),el=$('#ol_al'),rt=$('#ol_rt'),tl=$('#ol_tl');if(el)el.innerHTML=olAlertHtml(olCheck(m));if(rt)rt.innerHTML=olRutaHtml(olRuta(m),Object.assign({__rev:1},m));if(tl)tl.innerHTML=olTallerHtml(olTaller(m));olFoot(m)}
+function olFoot(m){const x=$('#ol_ftx');if(!x||!ED||!ED.ol)return;const ck=olCheck(m),r=olRuta(m),j=ED.ol.j,pr=j&&j.sale&&j.prom?j.prom:addBiz(today(),r.stock?r.k.dstk:r.k.dlab);x.innerHTML=(ck.B.length?`<b style="color:#c0392b">⛔ ${ck.B.length} por corregir</b> · `:'')+`Entrega estimada: <b>${esc(fechaCorta(pr))}</b> · ${r.stock?'mica terminada':'tallado'}`}
+document.addEventListener('input',e=>{if(ED&&ED.ol&&e.target.closest&&e.target.closest('#sheet [data-e]'))olLive()});
+document.addEventListener('keydown',e=>{ // Enter pasa al siguiente campo en la ficha clínica y en la revisión de la orden
+ if(e.key!=='Enter'||e.isComposing)return;const t=e.target;if(!t||t.tagName!=='INPUT'||t.type==='checkbox')return;
+ const sel=t.dataset.h!=null?'input[data-h]:not([type=checkbox])':(t.dataset.e!=null&&t.closest('#sheet')?'#sheet input[data-e]:not([type=checkbox])':null);if(!sel)return;
+ const L=[...document.querySelectorAll(sel)],i=L.indexOf(t);if(i>=0&&i<L.length-1){e.preventDefault();L[i+1].focus();if(L[i+1].select)L[i+1].select()}});
+document.addEventListener('change',e=>{if(ED&&ED.ol&&e.target.closest&&e.target.closest('#sheet [data-e]'))olLive()});
+function hcPdfD(d0){ // datos nuevos de la ficha dentro de los campos del formato impreso
+ const d=Object.assign({},d0||{}),jn=(a,b)=>[a,b].filter(x=>olS(x)).join(' · ');
+ const sx=olList(d,SX),nv=olList(d,NV),so=olList(d,SO);
+ if(sx.length)d.mot=jn(d.mot,'Síntomas: '+sx.join(', '));
+ if(nv.length)d.esfv=jn(d.esfv,nv.join(', '));
+ if(so.length)d.oft_obs=jn(d.oft_obs,'Salud ocular: '+so.join(', '));
+ d._pr=['od','oi'].filter(o=>olS(d['prisma_'+o])).map(o=>o.toUpperCase()+' '+olS(d['prisma_'+o])+(olS(d['dir_'+o])?' base '+olS(d['dir_'+o]):'')).join(' · ');
+ if(olS(d.dv)||olS(d.pant))d.dtrab=jn(d.dtrab,[olS(d.dv)&&'vértice '+olS(d.dv)+' mm',olS(d.pant)&&'pantoscópico '+olS(d.pant)+'°'].filter(Boolean).join(', '));
+ const cd=[d.cd_len&&'lentes nuevos',d.cd_con&&'conserva sus lentes',d.cd_ref&&'referir al oftalmólogo'].filter(Boolean);if(cd.length)d.obs=jn('Conducta: '+cd.join(', '),d.obs);
+ return d;
+}
 function ordenEdit(cid,fid,next){
 const c=S.contacts.find(c=>c.id===cid),f=c&&(c.fichas||[]).find(x=>x.id===fid);if(!f)return;
-const v=Object.assign({atendio:(ME&&ME.name)||'',nombre:c.name},f.d,f.olo||{});
-const od=(a,b)=>[['rf_'+a+'_esf','Esfera '+b],['rf_'+a+'_cyl','Cilindro '+b],['rf_'+a+'_eje','Eje '+b],['prisma_'+a,'Prisma '+b],['dir_'+a,'Dir. '+b],['rf_'+a+'_add','Adición '+b]];
+const j=olJob(c,f),rev=!!(j&&j.st==='rev'),apr=!j||rev,fd=f.d||{};
+const base=Object.assign({atendio:(ME&&ME.name)||'',nombre:c.name},fd,f.olo||{});if(!olS(base.lab)&&olStk().lab)base.lab=olStk().lab;
+const sg=rev&&!(f.olo&&f.olo._ok)?olSug(base):{set:{},why:{}};
+const v=Object.assign({},base,sg.set),L=(k,l)=>sg.why[k]?l+' — sugerido: '+sg.why[k]:l;
+const od=(a,b)=>[['rf_'+a+'_esf','Esfera '+b],['rf_'+a+'_cyl','Cilindro '+b],['rf_'+a+'_eje','Eje '+b],['prisma_'+a,'Prisma '+b],['dir_'+a,'Base '+b],['rf_'+a+'_add','Adición '+b]];
 const G=[
-['Datos del examen (RX final)',od('od','OD').concat(od('oi','OI'),[['dp','DP'],['dnp_od','DNP OD'],['dnp_oi','DNP OI'],['alt_od','Altura OD'],['alt_oi','Altura OI']])],
-['Material',[['mat_pol','Poly (policarbonato)','c'],['mat_cr','CR-39','c'],['mat_tl','Hi index / Thin & Lite','c'],['mat_vi','Vidrio','c']]],
-['Tipo de lente',[['tl_vs','Monofocal (VS)','c'],['tl_vsd','VS digital','c'],['tl_bif','Bifocal','c'],['tl_prog','Progresivo','c'],['bif_tipo','Bifocal: Flat-top / Invisible'],['prog_marca','Diseño (Active, Freedom, Primera…, Comfort, Physio)']]],
-['Tratamientos y color',[['ar_clear','AR Clear','c'],['ar_plus','AR Clear Plus','c'],['sp_luz','Luz azul','c'],['fo_gray','Fotocromático gray','c'],['fo_br','Fotocromático brown','c'],['fo_green','Fotocromático green','c'],['fo_linea','Línea fotocromática (Transition / Magic)'],['po_gray','Polarizado gray','c'],['po_br','Polarizado brown','c'],['tinte','Tinte / color']]],
+['Receta (RX final)',od('od','OD').concat(od('oi','OI')),'rx',['Esf','Cil','Eje','Prisma','Base','Add']],
+['Medidas',[['dp','DP'],['dnp_od','DNP OD'],['dnp_oi','DNP OI'],['alt_od','Altura OD'],['alt_oi','Altura OI'],['dv','Vértice (mm)'],['pant','Pantoscópico (°)']]],
+['Tipo de lente',[['tl_vs',L('tl_vs','Monofocal (VS)'),'c'],['tl_vsd',L('tl_vsd','VS digital'),'c'],['tl_bif',L('tl_bif','Bifocal'),'c'],['tl_prog',L('tl_prog','Progresivo'),'c'],['bif_tipo','Bifocal: Flat-top / Invisible'],['prog_marca','Diseño (Active, Freedom, Primera…, Comfort, Physio)']]],
+['Material',[['mat_pol',L('mat_pol','Poly (policarbonato)'),'c'],['mat_cr',L('mat_cr','CR-39'),'c'],['mat_tl',L('mat_tl','Hi index / Thin & Lite'),'c'],['mat_vi',L('mat_vi','Vidrio'),'c']]],
+['Tratamientos y color',[['ar_clear',L('ar_clear','AR Clear'),'c'],['ar_plus',L('ar_plus','AR Clear Plus'),'c'],['sp_luz',L('sp_luz','Luz azul'),'c'],['fo_gray',L('fo_gray','Fotocromático gray'),'c'],['fo_br',L('fo_br','Fotocromático brown'),'c'],['fo_green',L('fo_green','Fotocromático green'),'c'],['fo_linea','Línea fotocromática (Transition / Magic)'],['po_gray',L('po_gray','Polarizado gray'),'c'],['po_br',L('po_br','Polarizado brown'),'c'],['tinte','Tinte / color']]],
 ['Taller y aro',[['tr_arev','AR aplicado (EV)','c'],['tr_sold','Soldadura','c'],['tr_uv','UV / Antiscratch','c'],['tr_facet','Facetado','c'],['tr_endur','Endurecido','c'],['aro_metal','Aro metal','c'],['aro_carey','Aro carey','c'],['aro_aereo','Aro aéreo','c'],['aro_semi','Aro semi-aéreo','c'],['montaje','Montaje (Completo / Ranurado / 3 piezas)'],['m_h','Horizontal'],['m_v','Vertical'],['m_d','Diagonal'],['m_p','Puente']]],
 ['Datos de la orden',[['nombre','Paciente'],['lab','Laboratorio'],['atendio','Atendió'],['optometra','Médico / optómetra'],['aro_propio','Aro propio del paciente','c'],['aro_desc','Descripción del aro propio'],['lab_obs','Observaciones e instrucciones especiales','a']]]
 ];
-edSheet('🧪 Orden de laboratorio','Revisa y corrige lo que haga falta. Lo que marques aquí es lo que se resalta en el formato.',G,v,'Generar PDF',async o=>{
- f.olo=o;save('contacts');closeSheet();toast('Generando orden…');
- try{await pdfOrdenLab(cid,fid)}catch(e){console.error(e);toast('No se pudo generar la orden')}
+if(apr)G.push(['Verificación del optómetra',[['ok_ver','Verifiqué la receta, las medidas y el diseño de esta orden','c']]]);
+v.ok_ver=false;
+const sub=rev?'La app preparó esta orden con los datos del examen. Lo marcado como «sugerido» lo propuso la app: confírmelo o cámbielo. La orden pasa a «Por enviar» solo cuando usted la aprueba.':'Revise y corrija lo que haga falta. Lo que marque aquí es lo que se resalta en el formato.';
+const pre=olResumen(c,fd,f.olo)+`<div id="ol_al">${olAlertHtml(olCheck(Object.assign({},fd,v)))}</div><div id="ol_rt">${olRutaHtml(olRuta(Object.assign({},fd,v)),Object.assign({__rev:1},fd,v))}</div><div id="ol_tl">${olTallerHtml(olTaller(Object.assign({},fd,v)))}</div>`;
+edSheet(rev?'🔎 Revisar orden de laboratorio':'🧪 Orden de laboratorio',sub,G,v,apr?'Aprobar y generar orden':'Generar PDF',async o=>{
+ const m=Object.assign({},fd,o),ck=olCheck(m);
+ if(apr&&ck.B.length){const el=$('#ol_al');if(el){el.innerHTML=olAlertHtml(ck);el.scrollIntoView({behavior:'smooth',block:'center'})}return toast('Corrija lo marcado en rojo antes de aprobar')}
+ if(apr&&!o.ok_ver){const el=document.querySelector('#sheet [data-e="ok_ver"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});return toast('Marque la verificación del optómetra')}
+ const by=(ME&&ME.name)||o.optometra||'';delete o.ok_ver;if(apr||(f.olo&&f.olo._ok))o._ok=1;if(f.olo&&f.olo._trx)o._trx=f.olo._trx;f.olo=o;if(apr)f.olv={t:Date.now(),by};
+ const jj=olJob(c,f);if(jj){if(jj.st==='rev'){jj.st='nuevo';(jj.hist||(jj.hist=[])).push({st:'nuevo',t:Date.now(),by})}const ar=jj.sale&&/ · Aro: .*/.exec(jj.desc||'');jj.desc=olDesc(m)+(ar?ar[0]:'');if(o.lab)jj.lab=o.lab;const rt=olRuta(m);jj.ruta=rt.stock?'stock':'lab';jj.mb=rt.mb||null;if(!jj.sale)jj.prom=addBiz(today(),rt.stock?rt.k.dstk:rt.k.dlab)}
+ save('contacts');closeSheet();toast(apr?'Orden aprobada · Por enviar':'Generando orden…');
+ try{const kt=olStk(),jt=olJob(c,f);if(jt&&kt.taller&&jt.ruta==='stock')await pdfOrdenTaller(cid,fid);else await pdfOrdenLab(cid,fid)}catch(e){console.error(e);toast('No se pudo generar la orden')}
+ if(UI.view==='opt')render();
  if(next)setTimeout(next,600);
-},cid);
+},cid,pre);
+ED.ol={d:fd,j};
+const go=document.querySelector('#sheet [data-a=edgo]');if(go){const w=document.createElement('div');w.className='olft';w.innerHTML='<div class="sub" id="ol_ftx" style="margin-bottom:6px"></div>';go.parentNode.insertBefore(w,go);w.appendChild(go);olFoot(Object.assign({},fd,v))}
 }
+
 function aroEdit(cid,fid,next){
 const c=cid?S.contacts.find(c=>c.id===cid):null,f=c&&fid?(c.fichas||[]).find(x=>x.id===fid):null,d=f?f.d:{};
 const v=Object.assign({nombre:d.nombre||(c&&c.name)||'',tel:d.tel||(c&&c.phone)||'',tienda:S.biz.branch||'',mail:(c&&c.email)||'',aro_desc:d.aro_desc||''},(f&&f.apo)||{});
@@ -1773,7 +2032,7 @@ p.rrect(X,top-2,W,boxEnd-top+2,9,{stroke:LN,w:1.2});
 y=boxEnd+8;
 // observaciones
 const aroTxt=d.aro_propio?('Montaje en aro propio'+(d.aro_desc?': '+d.aro_desc:'')):(d.aro_marca?'Aro: '+d.aro_marca+(d.aro?' ('+d.aro+')':''):'');
-const extra=[d.po_green&&'Polarizado GREEN',d.prog_marca&&!(S1.active||S1.activeair||S1.discreet||S1.freedom||S1.freedomadv||S1.magicff||S1.primera||S1.intelens||S1.totalpro||S1.comfort||S1.physio)&&('Progresivo: '+d.prog_marca),d.dtrab&&('Dist. trabajo: '+d.dtrab),d.af&&('AF: '+d.af)].filter(Boolean);
+const extra=[d.po_green&&'Polarizado GREEN',d.prog_marca&&!(S1.active||S1.activeair||S1.discreet||S1.freedom||S1.freedomadv||S1.magicff||S1.primera||S1.intelens||S1.totalpro||S1.comfort||S1.physio)&&('Progresivo: '+d.prog_marca),d.dtrab&&('Dist. trabajo: '+d.dtrab),d.af&&('AF: '+d.af)].filter(Boolean).concat(BL?[]:olPdfX(d));
 const ob=[aroTxt,d.lab_obs].concat(extra).filter(Boolean).join('  ·  ');
 p.rrect(X,y,W,60,8,{stroke:LN,w:1});
 T('OBSERVACIONES Y/O INSTRUCCIONES ESPECIALES',X+10,y+13,{size:8,bold:1,color:C.c1});
@@ -1857,7 +2116,7 @@ p.gap(2);
 }
 function pchk(p,x,y,lab,on,size){p.box(x,y-7,8,8,'#555555',.7);if(on){p.line(x+1,y-6,x+7,y,'#111111',1);p.line(x+7,y-6,x+1,y,'#111111',1)}p.text(lab,x+12,y,{size:size||8.5})}
 async function pdfFicha(cid,fid){
-const c=cid?S.contacts.find(c=>c.id===cid):null,f=c&&fid?(c.fichas||[]).find(x=>x.id===fid):null,d=f?f.d:{};
+const c=cid?S.contacts.find(c=>c.id===cid):null,f=c&&fid?(c.fichas||[]).find(x=>x.id===fid):null,d=hcPdfD(f?f.d:{});
 if(f&&!f.fn){f.fn=corr('fc');save('contacts')}window.__fnum=f?nroFmt(f.fn):'Nº ________';
 const C=brandColors(),logo=await jpegFromDataUrl(S.biz.logo),b=S.biz,GR='#6b6b6b',INK='#111111';
 const p=new Pdf({c1:C.c1,c2:C.c2,logo,header:(p,n)=>{
@@ -1922,7 +2181,7 @@ sub('SUBJETIVO Y AFINACIÓN');rxT('su');sub('RX / FINAL');rxT('rf');
  const x3=p.M+w1+w2*0.5+38;p.text('AF:',x3,y0+17,{size:8.5,bold:1,color:GR});p.text(pfit(String(d.af||''),70,10,1),x3+22,y0+17,{size:10,bold:1});
  p.text('CÓDIGO DE ARO:',p.M+W-150,y0+17,{size:7.5,bold:1,color:GR});p.text(pfit(String(d.aro||''),70,10,1),p.M+W-80,y0+17,{size:10,bold:1});
  p.y=y0+34}
-R([['dtrab','Distancia de trabajo']]);
+R([['dtrab','Distancia de trabajo'],['_pr','Prisma y base']]);
 // tipo de lente
 {p.need(80);const y0=p.y+2;bar(p.M,y0,W,'TIPO DE LENTE');const cw=W/4;
  [['tl_vs','VS'],['tl_vsd','VS DIGITAL'],['tl_prog','PROGRESIVO'],['tl_bif','BIFOCAL']].forEach((o,i)=>{const cx=p.M+cw*i+cw/2,top=y0+30;
@@ -1973,8 +2232,8 @@ const LENTES=['Monofocal','Bifocal','Progresivo','Fotocromático','Filtro luz az
 const CITA_MOT=['Examen de la vista','Control','Entrega de lentes','Ajuste / reparación','Otro'];
 const sg=v=>{v=String(v==null?'':v).trim();if(v==='')return'';const n=parseFloat(v.replace(',','.'));if(!isFinite(n))return v;return(n>0?'+':'')+n.toFixed(2)};
 /* ===== Clínica óptica PRO: tablero, taller de laboratorio, evolución de graduación, receta y recordatorios ===== */
-var JOB_ST=[['nuevo','Por enviar','#6b7280','Nuevo'],['enviado','Enviado al lab','#2563eb','Enviar al lab'],['proceso','En proceso','#d97706','En proceso'],['listo','Listo para entregar','#059669','Marcar listo'],['entregado','Entregado','#374151','Entregar']];
-function jobSt(k){return JOB_ST.find(s=>s[0]===k)||JOB_ST[0]}
+var JOB_ST=[['rev','Por revisar','#7c3aed','Revisar'],['nuevo','Por enviar','#6b7280','Nuevo'],['enviado','Enviado al lab','#2563eb','Enviar al lab'],['proceso','En proceso','#d97706','En proceso'],['listo','Listo para entregar','#059669','Marcar listo'],['entregado','Entregado','#374151','Entregar']];
+function jobSt(k){return JOB_ST.find(s=>s[0]===k)||JOB_ST[1]}
 function fdt(t){return new Date(t).toLocaleString('es-GT',{dateStyle:'short',timeStyle:'short'})}
 function allJobs(){const o=[],fb=effFB();optPac().forEach(c=>(c.jobs||[]).forEach(j=>{if(j.st==='anulado')return;if(fb&&(j.branch||'')!==fb)return;o.push({c,j})}));return o}
 function rxNum(v){const n=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(n)?n:null}
@@ -2001,7 +2260,8 @@ function jobAviso(cid,jid){const c=S.contacts.find(x=>x.id===cid),j=c&&(c.jobs||
  sheet(`<h2>✅ Trabajo listo</h2><div class="sub">${esc(c.name)} · ${nroFmt(j.n)}</div><pre class="rc">${esc(jobMsg(c,j))}</pre><a class="btn" target="_blank" rel="noopener" data-a="jobnotif" data-v="${cid}" data-i="${jid}" href="${phoneLink(c.phone,jobMsg(c,j))}">📲 Avisar por WhatsApp</a><div style="height:8px"></div><button class="btn ghost" data-a="close">Ahora no</button>`)}
 function jobMove(cid,jid,dir){
  const c=S.contacts.find(x=>x.id===cid),j=c&&(c.jobs||[]).find(x=>x.id===jid);if(!j)return;
- const i=JOB_ST.findIndex(s=>s[0]===j.st),ni=Math.max(0,Math.min(JOB_ST.length-1,i+dir));if(ni===i)return;
+ if(j.st==='rev'){if(dir>0)olReview(c,j);return}
+ const i=JOB_ST.findIndex(s=>s[0]===j.st),ni=Math.max(1,Math.min(JOB_ST.length-1,i+dir));if(ni===i)return;
  j.st=JOB_ST[ni][0];(j.hist||(j.hist=[])).push({st:j.st,t:Date.now(),by:(typeof ME!=='undefined'&&ME&&ME.name)||''});if(j.st==='entregado')j.ent=Date.now();
  save('contacts');render();toast(jobSt(j.st)[1]);
  if(j.st==='listo'&&c.phone&&dir>0)jobListo(c,jid);
@@ -2013,11 +2273,11 @@ function jobForm(cid,jid){
  const mg=j&&j.precio?num(j.precio)-num(j.costo):null;
  sheet(`<h2>${j?'Trabajo '+nroFmt(j.n):'Nuevo trabajo de laboratorio'}</h2>
 ${c?`<div class="sub">${esc(c.name)}${j&&j.fid?' · creado desde la orden de laboratorio':''}</div>`:`<label>Paciente</label><select id="jb_c"><option value="">— elegir —</option>${pats.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>`}
-${j&&c?jobExtra(c,j):''}<label>Descripción del trabajo</label><input id="jb_desc" value="${esc(j?j.desc||'':'')}" placeholder="Ej. Progresivo policarbonato con antirreflejo">
+${j&&c&&j.st==='rev'?`<div class="card" style="margin:8px 0;border-left:4px solid #7c3aed"><b>🔎 Orden por revisar</b><div class="sub">La preparó la app desde la ficha clínica. Pasa a «Por enviar» cuando el optómetra la aprueba.</div><button class="btn sm" style="margin-top:8px" data-a="jobrev" data-v="${c.id}" data-i="${j.id}">Revisar y aprobar</button></div>`:''}${j&&c?jobExtra(c,j):''}<label>Descripción del trabajo</label><input id="jb_desc" value="${esc(j?j.desc||'':'')}" placeholder="Ej. Progresivo policarbonato con antirreflejo">
 <label>Laboratorio</label><input id="jb_lab" list="jb_labs" value="${esc(j?j.lab||'':'')}" placeholder="Nombre del laboratorio"><datalist id="jb_labs">${labs.map(l=>`<option value="${esc(l)}">`).join('')}</datalist>
 <div class="row"><div class="sp"><label>Costo del laboratorio</label><input id="jb_cos" inputmode="decimal" value="${esc(j?j.costo||'':'')}" placeholder="0.00"></div><div class="sp"><label>Precio al paciente</label><input id="jb_pre" inputmode="decimal" value="${esc(j?j.precio||'':'')}" placeholder="0.00"></div></div>
 ${mg!=null?`<div class="sub" style="margin-top:4px">Margen de este trabajo: <b class="${mg>=0?'pos':'neg'}">${money(mg)}</b></div>`:''}
-<div class="row"><div class="sp"><label>Entrega prometida</label><input id="jb_prom" type="date" value="${esc(j?j.prom||'':addDays(today(),7))}"></div><div class="sp"><label>Estado</label><select id="jb_st">${JOB_ST.map(s=>`<option value="${s[0]}" ${(j?j.st:'nuevo')===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select></div></div>
+<div class="row"><div class="sp"><label>Entrega prometida</label><input id="jb_prom" type="date" value="${esc(j?j.prom||'':addDays(today(),7))}"></div><div class="sp"><label>Estado</label>${j&&j.st==='rev'?`<select id="jb_st" disabled><option value="rev">Por revisar</option></select>`:`<select id="jb_st">${JOB_ST.filter(s=>s[0]!=='rev').map(s=>`<option value="${s[0]}" ${(j?j.st:'nuevo')===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select>`}</div></div>
 <label>Nota</label><input id="jb_note" value="${esc(j&&j.note||'')}" placeholder="Ej. paciente pide entrega el sábado">
 ${j&&j.hist&&j.hist.length?`<div class="card" style="margin:10px 0"><b>Seguimiento</b>${j.hist.map(h=>`<div class="sub">• ${esc(jobSt(h.st)[1])} · ${fdt(h.t)}${h.by?' · '+esc(h.by):''}</div>`).join('')}${j.notif?`<div class="sub">• Paciente avisado por WhatsApp · ${fdt(j.notif)}</div>`:''}</div>`:''}
 <div style="height:12px"></div><button class="btn" data-a="jobsave" data-v="${cid||''}" data-i="${jid||''}">Guardar</button>
@@ -2032,9 +2292,9 @@ function optLab(){
  const pm=payMap(),bal=balances(),TXI={};for(const k in S.tx)for(const x of S.tx[k])TXI[x.id]=x;const sal=j=>{const sx=j.sale&&TXI[j.sale];return sx?{sx,s:saleSaldo(sx,pm,bal)}:null};
  const card=({c,j})=>{const st=jobSt(j.st),sq=sal(j),i=JOB_ST.findIndex(s=>s[0]===j.st),lt=isLate(j),last=(j.hist||[]).slice(-1)[0],days=Math.floor((Date.now()-(last?last.t:j.t))/864e5),mg=num(j.precio)-num(j.costo);
   return`<div class="card" style="margin:0 0 8px;border-left:4px solid ${st[2]}"><div class="row"><b class="sp">${esc(c.name)}</b><b style="color:#b03a2e;font-size:13px">${nroFmt(j.n)}</b></div>
-<div class="sub">${esc(j.desc||'Trabajo de laboratorio')}${j.lab?' · 🏭 '+esc(j.lab):''}</div>${sq&&sq.s>0?`<div class="sub">💵 Saldo pendiente: <b class="neg">${money(sq.s)}</b></div>`:''}
+<div class="sub">${esc(j.desc||'Trabajo de laboratorio')}${j.lab?' · 🏭 '+esc(j.lab):''}${j.ruta?' · '+(j.ruta==='stock'?'📦 Mica de stock':'🔧 Tallado'):''}</div>${sq&&sq.s>0?`<div class="sub">💵 Saldo pendiente: <b class="neg">${money(sq.s)}</b></div>`:''}
 <div class="sub">${j.prom&&j.st!=='entregado'?`<span class="${lt?'neg':''}">${lt?'⚠️ Atrasado · ':''}Entrega ${esc(j.prom)}</span>`:''}${j.st!=='entregado'&&days>0?' · '+days+' día'+(days>1?'s':'')+' en este estado':''}${j.st==='entregado'&&j.ent?'Entregado '+fdateL(j.ent):''}${j.precio?' · Margen '+money(mg):''}</div>
-<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">${i>0&&j.st!=='entregado'?`<button class="btn sm ghost" data-a="jobmv" data-v="${c.id}" data-i="${j.id}" data-d="-1">◀</button>`:''}<button class="btn sm sec" data-a="jobed" data-v="${c.id}" data-i="${j.id}">Detalles</button>${j.st==='listo'?`<button class="btn sm sec" data-a="jobav" data-v="${c.id}" data-i="${j.id}">📲 ${j.notif?'Avisado ✓':'Avisar'}</button>`:''}${sq&&sq.s>0?`<button class="btn sm sec" data-a="sdopen" data-v="${sq.sx.id}">💵 Cobrar</button>`:''}${i<JOB_ST.length-1?`<button class="btn sm sp" data-a="jobmv" data-v="${c.id}" data-i="${j.id}" data-d="1">${JOB_ST[i+1][3]} ▶</button>`:''}</div></div>`};
+<div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">${i>1&&j.st!=='entregado'?`<button class="btn sm ghost" data-a="jobmv" data-v="${c.id}" data-i="${j.id}" data-d="-1">◀</button>`:''}<button class="btn sm sec" data-a="jobed" data-v="${c.id}" data-i="${j.id}">Detalles</button>${j.st==='listo'?`<button class="btn sm sec" data-a="jobav" data-v="${c.id}" data-i="${j.id}">📲 ${j.notif?'Avisado ✓':'Avisar'}</button>`:''}${sq&&sq.s>0?`<button class="btn sm sec" data-a="sdopen" data-v="${sq.sx.id}">💵 Cobrar</button>`:''}${j.st==='rev'?`<button class="btn sm sp" data-a="jobrev" data-v="${c.id}" data-i="${j.id}">🔎 Revisar y aprobar</button>`:i<JOB_ST.length-1?`<button class="btn sm sp" data-a="jobmv" data-v="${c.id}" data-i="${j.id}" data-d="1">${j.st==='nuevo'&&j.fid&&j.ruta==='stock'&&olStk().taller?'🛠️ Al taller':JOB_ST[i+1][3]} ▶</button>`:''}</div></div>`};
  return`<div class="pad"><div class="row"><div class="sub sp">${act} trabajo${act===1?'':'s'} activo${act===1?'':'s'}${late?` · <b class="neg">${late} atrasado${late>1?'s':''}</b>`:''}</div><button class="btn sm ghost" data-a="jball">${show?'Ocultar entregados':'Ver entregados'}</button></div></div>
 <div class="kb">${cols.map(s=>{const L=vis.filter(x=>x.j.st===s[0]).sort((a,b)=>(a.j.prom||'9').localeCompare(b.j.prom||'9'));return`<div class="kbc"><div class="kbh" style="border-color:${s[2]}"><b>${s[1]}</b><span class="chip" style="padding:2px 9px">${L.length}</span></div>${L.length?L.map(card).join(''):'<div class="sub" style="padding:4px 2px 12px">Sin trabajos</div>'}</div>`}).join('')}</div>
 <button class="fab" data-a="jobnew">+ Trabajo</button>`;
@@ -2054,7 +2314,8 @@ function optRes(){
  const days=[];for(let i=6;i>=0;i--){const d=addDays(t,-i);days.push({d,v:sums(d,d).ventas})}
  const mx=Math.max(1,...days.map(x=>x.v)),DL=['D','L','M','M','J','V','S'];
  const K=(l,v,a,cls)=>`<button class="card kpi" ${a?`data-a="otab" data-v="${a}"`:''} style="text-align:left;margin:0;width:100%"><div class="l">${l}</div><div class="v ${cls||''}">${v}</div></button>`;
- return preqHtml()+`<div class="kg">${K('Citas de hoy',hoy.length,'cita')}${K('Exámenes del mes',exMes.length,'pac')}${K('En laboratorio',lab.length,'lab')}${K('Listos para entregar',lis.length,'lab',lis.length?'pos':'')}${K('Trabajos atrasados',late.length,'lab',late.length?'neg':'')}${K('Controles vencidos',ctrlV,'ctrl',ctrlV?'warn':'')}${K('Saldo por cobrar',money(deuda),'',deuda>0.004?'neg':'')}${K('Compraron tras su examen',conv==null?'—':conv+'%','')}</div>
+ const rv=J.filter(x=>x.j.st==='rev');
+ return preqHtml()+(rv.length?`<div class="card" style="border-left:4px solid #7c3aed"><div class="row"><div class="sp"><b>🔎 ${rv.length} orden${rv.length>1?'es':''} de laboratorio por revisar</b><div class="sub">Las preparó la app desde la ficha clínica. Verifíquelas antes de enviarlas.</div></div><button class="btn sm" data-a="otab" data-v="lab">Revisar</button></div></div>`:'')+`<div class="kg">${K('Citas de hoy',hoy.length,'cita')}${K('Exámenes del mes',exMes.length,'pac')}${K('En laboratorio',lab.length,'lab')}${K('Listos para entregar',lis.length,'lab',lis.length?'pos':'')}${K('Trabajos atrasados',late.length,'lab',late.length?'neg':'')}${K('Controles vencidos',ctrlV,'ctrl',ctrlV?'warn':'')}${K('Saldo por cobrar',money(deuda),'',deuda>0.004?'neg':'')}${K('Compraron tras su examen',conv==null?'—':conv+'%','')}</div>
 <div class="card"><div class="row"><b class="sp">Ventas de los últimos 7 días</b><span class="sub">${money(days.reduce((s,x)=>s+x.v,0))}</span></div><div class="obars">${days.map(x=>`<div class="obc"><div class="obn">${x.v?Math.round(x.v):''}</div><div class="obv" style="height:${Math.max(2,Math.round(80*x.v/mx))}%"></div><div class="obl">${x.d===t?'Hoy':DL[new Date(x.d+'T12:00').getDay()]}</div></div>`).join('')}</div><div class="sub">Margen de laboratorio entregado este mes: <b>${money(mg)}</b></div></div>
 <div class="card"><b>Agenda de hoy</b>${hoy.length?hoy.map(({c,ci})=>`<button class="li" data-a="opac" data-v="${c.id}" style="padding-left:0"><div class="ic">🕒</div><div class="sp"><b>${esc(ci.time||'Sin hora')} · ${esc(c.name)}</b><div class="sub">${esc(ci.mot||'')}${ci.branch?' · '+esc(ci.branch):''}</div></div>›</button>`).join(''):'<div class="sub" style="padding:6px 0">No hay citas pendientes para hoy.</div>'}</div>
 ${lis.length?`<div class="card"><b>Listos para entregar</b>${lis.map(({c,j})=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="sp"><b>${esc(c.name)}</b><div class="sub">${nroFmt(j.n)} · ${esc(j.desc||'')}</div></div><button class="btn sm sec" data-a="jobav" data-v="${c.id}" data-i="${j.id}">📲 ${j.notif?'Avisado ✓':'Avisar'}</button></div>`).join('')}</div>`:''}
@@ -2315,7 +2576,7 @@ async function guardarArchivo(bytes,nombre,mime){
 async function pdfTicket(x,mm){return printTicket(x,mm)}
 /* ===== Ayuda: preguntas frecuentes y manual ===== */
 var MANUAL_URL='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/docs/Manual-Dioptrik.pdf';
-var FAQ=[["Asistentes IA", "¿Qué hace el asistente administrativo?", "Viene en el paquete Óptica Plus. Toque el botón ✨ IA, abajo a la izquierda, y pregúntele, por ejemplo: «¿Cuánto vendí esta semana?», «¿Qué productos debo reabastecer?» o «¿Quiénes me deben más?». Responde con los datos de su negocio y también le redacta mensajes y promociones."],["Asistentes IA", "¿Cómo funciona el asesor de ventas de mi sitio web?", "En su página aparece el botón «¿Le ayudamos?». El asesor atiende a sus clientes con su catálogo activo, sus promociones vigentes y sus horarios, y deja solicitudes de cita que usted ve en Clínica óptica → Citas. Se enciende o se apaga en Más → Asistentes IA."],["Asistentes IA", "¿Cuántas interacciones de IA incluye mi paquete?", "Los asistentes de IA vienen en el paquete Óptica Plus (Q649 al mes), con 1,000 interacciones al mes entre el asistente administrativo y el asesor de su sitio. Cada pregunta con su respuesta cuenta como una. Si necesita más, en Más → Asistentes IA puede pedir una recarga."],["WhatsApp", "¿Cómo funcionan los recordatorios automáticos por WhatsApp?", "En Más → WhatsApp automático active los envíos y elija cuáles quiere: recordatorio de cita (un día antes), aviso de lentes listos (al marcar el trabajo como Listo) y recordatorio de control de la vista. Salen solos desde el WhatsApp oficial de Dioptrik con el nombre de su óptica, sin que usted toque nada."],["WhatsApp", "¿Qué pasa si el paciente responde?", "Si toca «Confirmo mi cita», la cita queda marcada como confirmada. Si pide cambiarla o escribe algo, lo verá en WhatsApp automático → Respuestas de pacientes, con un botón para contestarle desde su propio WhatsApp. Si responde SALIR, ya no recibe mensajes automáticos."],["WhatsApp", "¿Cuántos mensajes automáticos incluye mi paquete?", "Óptica Clínica 300 al mes, Óptica Total 600 y Óptica Plus 1,200; la prueba gratis incluye 20. En Óptica Esencial los avisos son manuales, con un toque. Si llega al límite, puede seguir avisando a mano con un toque, como antes."],["WhatsApp", "¿Cómo evito que a un paciente le lleguen mensajes automáticos?", "Abra su ficha, toque Editar y marque «No enviar WhatsApp automáticos a este paciente». También puede apagar cada tipo de mensaje en Más → WhatsApp automático."],["Acceso", "¿Puedo usar el sistema en la computadora y en el celular?", "Sí. En Android se instala la app (APK) y en la computadora se entra por la página web con su correo y contraseña. Los datos son los mismos en ambos y se guardan en la nube."], ["Acceso", "¿Cómo instalo el sistema como un programa en la computadora?", "Abra la versión web, vaya a Más → Instalar como programa. Se crea un ícono en el escritorio y el sistema se abre en su propia ventana."], ["Acceso", "Olvidé mi contraseña, ¿qué hago?", "En la pantalla de inicio toque «Olvidé mi contraseña» e ingrese su código de recuperación. Si no lo tiene, escriba a geaconsultora.contacto@gmail.com o por WhatsApp para atención personalizada."], ["Acceso", "¿Cómo actualizo la app?", "La versión web se actualiza sola al recargar la página. En Android, cuando hay una versión nueva aparece el aviso «Hay una versión nueva»: toque Descargar e instalar."], ["Pacientes", "¿Cómo registro a un paciente nuevo?", "Clínica óptica → Pacientes → + Paciente. Escriba nombre, teléfono (WhatsApp), fecha de nacimiento y antecedentes. También se crea automáticamente al cobrar una venta con su nombre."], ["Pacientes", "¿Cuál es la diferencia entre el examen rápido y la historia clínica?", "El examen rápido guarda la graduación básica y la próxima fecha de control. La historia clínica es el formato completo de dos caras (agudeza visual, retinoscopía, subjetivo, RX final, etc.) y genera el PDF profesional."], ["Pacientes", "¿Cómo veo si la graduación de un paciente cambió?", "Abra el paciente y toque «Evolución». Verá una gráfica de la esfera de cada ojo y la diferencia entre un examen y otro."], ["Pacientes", "¿Puedo entregar la receta al paciente?", "Sí. En el paciente toque «Receta» y se genera el PDF con su número correlativo, vigencia y firma del optómetra, listo para imprimir o enviar."], ["Citas", "¿Cómo agendo una cita?", "Clínica óptica → Citas → + Cita, o desde el paciente con «Agendar cita». La franja de 14 días muestra cuántas citas hay cada día."], ["Citas", "¿Cómo recuerdo las citas por WhatsApp?", "En Citas aparece el botón «Recordar las citas de mañana». El sistema abre WhatsApp con el mensaje listo, paciente por paciente."], ["Citas", "¿Qué son los Controles?", "Son los pacientes a los que ya les toca su examen anual (o pronto les tocará). Desde ahí puede enviarles recordatorios uno por uno."], ["Laboratorio", "¿Cómo sigo un trabajo de laboratorio?", "Al generar la orden de laboratorio el trabajo aparece en Clínica óptica → Laboratorio. Muévalo por los estados: Por enviar, Enviado, En proceso, Listo y Entregado."], ["Laboratorio", "¿Cómo aviso al paciente que sus lentes están listos?", "Al marcar el trabajo como «Listo» el sistema ofrece el mensaje de WhatsApp con el número de orden, la sucursal y el saldo pendiente si lo hay."], ["Laboratorio", "¿Puedo ver cuánto gano por cada trabajo?", "Sí. Escriba el costo del laboratorio y el precio al paciente en los detalles del trabajo; el sistema calcula el margen y el Resumen muestra el margen del mes."], ["Laboratorio", "¿Se crea sola la orden de laboratorio?", "Sí, desde Óptica Clínica. Al cobrar una venta con lentes graduados (productos de la categoría Lentes o marcados como lente graduado), la orden se crea en estado Por enviar con la última receta del paciente y el aro se descuenta del inventario. Desde la venta puede enviarle la confirmación por WhatsApp."], ["Ventas", "¿Cómo hago una venta?", "Toque POS, busque o escanee los productos y toque Cobrar. En computadora, la venta queda a la derecha: F2 busca, Enter agrega y F9 cobra. Si el paciente deja un anticipo, el resto queda como saldo pendiente ligado a su orden."], ["Ventas", "¿Puedo escanear códigos de barras?", "Sí. Toque el botón del escáner junto al buscador para usar la cámara del teléfono, o conecte un lector USB o Bluetooth: escanee y el producto se agrega solo. Si el código no está registrado, puede crear el producto o asignárselo a uno que ya tenga."], ["Ventas", "¿Cómo cobro el saldo cuando el paciente recoge sus lentes?", "En el POS toque «Saldos», o en Laboratorio toque «Cobrar» en la orden. Si entrega una orden con saldo pendiente, el sistema le pide cobrarlo primero. El pago entra en la caja del día en que se cobra."], ["Ventas", "¿Cómo creo y vendo un paquete?", "En el POS toque «+ Agregar» → Nuevo paquete (en computadora, «+ Paquete»). Elija los productos que incluye y póngale precio. Aparece en el POS, en la categoría Paquetes. Al venderlo se descuentan del inventario los productos que incluye y, si lleva lentes graduados, se crea la orden de laboratorio."], ["Ventas", "¿Cómo hago el corte de caja?", "Más → Caja muestra lo que entró en efectivo, tarjeta y transferencia, los saldos cobrados y los gastos de caja chica. Toque «Hacer corte y cerrar caja», escriba el efectivo contado y comparta el corte en PDF, ticket o WhatsApp."], ["Ventas", "¿Qué documento entrego al cliente?", "Puede generar el recibo (formato de la óptica), el comprobante tipo factura (no fiscal), el comprobante simple o un ticket para impresora térmica de 58 u 80 mm con su logo, el anticipo, el saldo, la orden de laboratorio y un código QR al portal del paciente. Personalícelo en Ajustes → Diseño del ticket."], ["Ventas", "¿El sistema emite factura electrónica FEL?", "Todavía no. Los comprobantes son internos y llevan la nota de que no son factura. La facturación FEL se agregará más adelante."], ["Ventas", "¿Cómo registro un abono de un cliente con saldo?", "Cuentas → elija el cliente → Abonar. El saldo se actualiza y puede generar el comprobante de abono."], ["Libros contables", "¿Qué son los libros contables?", "Desde Óptica Clínica, Más → Libros contables arma solo el Libro de Ventas, el Libro de Compras y Servicios y el Libro de Caja de cada mes, con el cálculo de su régimen (IVA 12 % o pequeño contribuyente 5 %). Descárguelos en Excel o PDF para su contador."], ["Libros contables", "¿Cómo agrego la factura de una compra o de un gasto?", "Al registrar la compra o el gasto, abra «Datos fiscales (SAT)», marque «Incluir en el Libro de Compras» y escriba el NIT, la serie y el número. El NIT se completa solo si ya le compró antes a ese proveedor. Para uno ya registrado, ábralo en Movimientos → Datos fiscales."], ["Libros contables", "¿Qué pasa con los gastos sin factura?", "Si deja sin marcar «Tiene factura», el gasto sí descuenta dinero en el Libro de Caja, pero no entra en el Libro de Compras de la SAT."], ["Cotizaciones", "¿Cómo hago una cotización?", "Agregue los productos al carrito y toque «Guardar como cotización». Escriba el cliente, el descuento y la validez; se genera el PDF con su número."], ["Cotizaciones", "¿Cómo convierto una cotización en venta?", "Más → Cotizaciones → «Convertir en venta». Los productos pasan al carrito con el mismo precio y descuento, y la cotización queda como vendida al cobrar."], ["Portal", "¿Qué es el portal del paciente?", "Es una página personal para cada paciente donde ve el estado de sus lentes, sus recetas y sus citas, y puede pedir o cancelar una cita. Se puede instalar en su teléfono como una app."], ["Portal", "¿Cómo le envío el portal a un paciente?", "Abra el paciente y toque «Portal del paciente» → Enviar por WhatsApp. Si el enlace se comparte por error, toque «Cambiar enlace» y el anterior deja de funcionar."], ["Portal", "¿Dónde veo las citas que piden los pacientes?", "Arriba del Resumen y en Citas aparecen las «Solicitudes del portal». Toque Confirmar o No disponible y el sistema prepara el mensaje de WhatsApp."], ["Portal", "¿Qué es la vitrina digital?", "Es el sitio web de su negocio, con páginas de Promociones, Colección, Servicios, Siga su pedido, Citas, Tiendas, Nosotros y Contacto. Muestra su logo, portada, barra de anuncios, promociones, la colección de monturas del catálogo, sus tiendas con «Cómo llegar» y los formularios para agendar citas, pedir acceso al portal y enviar mensajes. Se crea sola con los datos de su negocio y usted la edita en Más → Portal y vitrina digital."], ["Portal", "¿Cómo publico una promoción o un paquete?", "Más → Portal y vitrina digital → Promociones y paquetes → + Nuevo. Agregue imagen, nombre, qué incluye, el precio del paquete y la fecha de vigencia, y toque Guardar y publicar. Aparece de inmediato en su vitrina."], ["Portal", "¿Puedo cambiar la imagen y los textos de mi vitrina?", "Sí. En Portal y vitrina digital cambie la portada, el título, la frase de bienvenida, los servicios, el texto de Sobre nosotros, el horario y sus redes sociales; luego toque Guardar y publicar."], ["Portal", "¿Puedo tener un enlace con el nombre de mi negocio?", "Sí. Toque Personalizar enlace y elija una dirección como …/p/optica-su-nombre. El enlace anterior para citas deja de funcionar; los enlaces personales de sus pacientes no cambian."], ["Portal", "¿Cómo agrego mis tiendas o sucursales al sitio?", "Más → Portal y vitrina digital → Tiendas y sucursales → + Agregar. Escriba el nombre, la dirección, el teléfono y el horario de cada tienda; si tiene el enlace de Google Maps, péguelo para que el botón «Cómo llegar» abra la ubicación exacta."], ["Portal", "¿Cómo hago que mi óptica aparezca en Google?", "Deje activado «Permitir que Google muestre mi sitio» en Portal y vitrina digital. Su sitio ya trae los datos que Google lee (nombre, dirección, teléfono, promociones). Para que aparezca más rápido, ponga el enlace de su vitrina como «Sitio web» en su perfil de Google (Google Business Profile) y en sus redes sociales. Google tarda de unos días a unas semanas en mostrarlo."], ["Portal", "¿Puedo mostrar mis monturas y precios en el sitio?", "Sí. En Portal y vitrina digital → Colección en su sitio active «Mostrar la colección de monturas» y «Productos destacados». Las colecciones que oculte en el Catálogo no aparecen. Los precios solo se muestran si activa «Mostrar precios del catálogo»."], ["Formatos", "¿Puedo imprimir formatos en blanco?", "Sí. Más → Formatos en blanco: ficha clínica, receta, orden de laboratorio, aro propio, recibo, rectificación, traslado, ventas del día, inventario y empresa."], ["Formatos", "¿Cómo pongo mi logo y mis colores en los documentos?", "Ajustes → Identidad del negocio: suba su logo (el sistema puede quitarle el fondo) y elija sus colores. Se aplican a la app y a todos los PDF."], ["Formatos", "¿Puedo imprimir directamente?", "Sí. Cada PDF ofrece «Imprimir» y «Compartir o descargar»."], ["Equipo", "¿Puedo tener varios usuarios y sucursales?", "Sí, en Más → Multiusuario y Sucursales. Cada usuario entra con su correo y contraseña y puede ver solo su sucursal."], ["Equipo", "¿Cómo limito lo que ve un vendedor?", "Más → Multiusuario → abra el usuario → Permisos por módulo. Marque solo las secciones que puede usar."], ["Reportes", "¿Cómo le paso la información a mi contador?", "Reportes → Excel. Elija el período y se descarga un archivo con resumen, ventas, detalle, compras y gastos, abonos, libro de ventas y cotizaciones."], ["Soporte", "¿Mis datos están seguros?", "Los datos se guardan en servidores en la nube con respaldo automático cada noche. Cada negocio solo ve su propia información."], ["Soporte", "¿Cómo pido soporte técnico?", "En Más → Ayuda toque «Reportar un problema», describa lo que pasa y envíelo. La respuesta le llega en esa misma sección, en «Mis solicitudes». También puede escribir a geaconsultora.contacto@gmail.com."], ["Soporte", "¿Cómo reporto el pago de mi suscripción?", "Transfiera a la cuenta que aparece en Mi cuenta y toque «Reportar pago»: elija su paquete y los meses, escriba el número de autorización y envíe el correo con la captura del comprobante a geaconsultora.contacto@gmail.com. Su código de suscripción le llega a su correo, normalmente en pocas horas. El WhatsApp +502 4279-4894 es para atención personalizada."]];
+var FAQ=[["Asistentes IA", "¿Qué hace el asistente administrativo?", "Viene en el paquete Óptica Plus. Toque el botón ✨ IA, abajo a la izquierda, y pregúntele, por ejemplo: «¿Cuánto vendí esta semana?», «¿Qué productos debo reabastecer?» o «¿Quiénes me deben más?». Responde con los datos de su negocio y también le redacta mensajes y promociones."], ["Asistentes IA", "¿Cómo funciona el asesor de ventas de mi sitio web?", "En su página aparece el botón «¿Le ayudamos?». El asesor atiende a sus clientes con su catálogo activo, sus promociones vigentes y sus horarios, y deja solicitudes de cita que usted ve en Clínica óptica → Citas. Se enciende o se apaga en Más → Asistentes IA."], ["Asistentes IA", "¿Cuántas interacciones de IA incluye mi paquete?", "Los asistentes de IA vienen en el paquete Óptica Plus (Q649 al mes), con 1,000 interacciones al mes entre el asistente administrativo y el asesor de su sitio. Cada pregunta con su respuesta cuenta como una. Si necesita más, en Más → Asistentes IA puede pedir una recarga."], ["WhatsApp", "¿Cómo funcionan los recordatorios automáticos por WhatsApp?", "En Más → WhatsApp automático active los envíos y elija cuáles quiere: recordatorio de cita (un día antes), aviso de lentes listos (al marcar el trabajo como Listo) y recordatorio de control de la vista. Salen solos desde el WhatsApp oficial de Dioptrik con el nombre de su óptica, sin que usted toque nada."], ["WhatsApp", "¿Qué pasa si el paciente responde?", "Si toca «Confirmo mi cita», la cita queda marcada como confirmada. Si pide cambiarla o escribe algo, lo verá en WhatsApp automático → Respuestas de pacientes, con un botón para contestarle desde su propio WhatsApp. Si responde SALIR, ya no recibe mensajes automáticos."], ["WhatsApp", "¿Cuántos mensajes automáticos incluye mi paquete?", "Óptica Clínica 300 al mes, Óptica Total 600 y Óptica Plus 1,200; la prueba gratis incluye 20. En Óptica Esencial los avisos son manuales, con un toque. Si llega al límite, puede seguir avisando a mano con un toque, como antes."], ["WhatsApp", "¿Cómo evito que a un paciente le lleguen mensajes automáticos?", "Abra su ficha, toque Editar y marque «No enviar WhatsApp automáticos a este paciente». También puede apagar cada tipo de mensaje en Más → WhatsApp automático."], ["Acceso", "¿Puedo usar el sistema en la computadora y en el celular?", "Sí. En Android se instala la app (APK) y en la computadora se entra por la página web con su correo y contraseña. Los datos son los mismos en ambos y se guardan en la nube."], ["Acceso", "¿Cómo instalo el sistema como un programa en la computadora?", "Abra la versión web, vaya a Más → Instalar como programa. Se crea un ícono en el escritorio y el sistema se abre en su propia ventana."], ["Acceso", "Olvidé mi contraseña, ¿qué hago?", "En la pantalla de inicio toque «Olvidé mi contraseña» e ingrese su código de recuperación. Si no lo tiene, escriba a geaconsultora.contacto@gmail.com o por WhatsApp para atención personalizada."], ["Acceso", "¿Cómo actualizo la app?", "La versión web se actualiza sola al recargar la página. En Android, cuando hay una versión nueva aparece el aviso «Hay una versión nueva»: toque Descargar e instalar."], ["Pacientes", "¿Cómo registro a un paciente nuevo?", "Clínica óptica → Pacientes → + Paciente. Escriba nombre, teléfono (WhatsApp), fecha de nacimiento y antecedentes. También se crea automáticamente al cobrar una venta con su nombre."], ["Pacientes", "¿Cuál es la diferencia entre el examen rápido y la historia clínica?", "El examen rápido guarda la graduación básica y la próxima fecha de control. La historia clínica es el formato completo de dos caras (agudeza visual, retinoscopía, subjetivo, RX final, etc.) y genera el PDF profesional."], ["Pacientes", "¿Cómo veo si la graduación de un paciente cambió?", "Abra el paciente y toque «Evolución». Verá una gráfica de la esfera de cada ojo y la diferencia entre un examen y otro."], ["Pacientes", "¿Puedo entregar la receta al paciente?", "Sí. En el paciente toque «Receta» y se genera el PDF con su número correlativo, vigencia y firma del optómetra, listo para imprimir o enviar."], ["Citas", "¿Cómo agendo una cita?", "Clínica óptica → Citas → + Cita, o desde el paciente con «Agendar cita». La franja de 14 días muestra cuántas citas hay cada día."], ["Citas", "¿Cómo recuerdo las citas por WhatsApp?", "En Citas aparece el botón «Recordar las citas de mañana». El sistema abre WhatsApp con el mensaje listo, paciente por paciente."], ["Citas", "¿Qué son los Controles?", "Son los pacientes a los que ya les toca su examen anual (o pronto les tocará). Desde ahí puede enviarles recordatorios uno por uno."], ["Laboratorio", "¿Cómo sigo un trabajo de laboratorio?", "Al generar la orden de laboratorio el trabajo aparece en Clínica óptica → Laboratorio. Muévalo por los estados: Por revisar (cuando la app la preparó desde la ficha), Por enviar, Enviado, En proceso, Listo y Entregado."], ["Laboratorio", "¿Cómo aviso al paciente que sus lentes están listos?", "Al marcar el trabajo como «Listo» el sistema ofrece el mensaje de WhatsApp con el número de orden, la sucursal y el saldo pendiente si lo hay."], ["Laboratorio", "¿Puedo ver cuánto gano por cada trabajo?", "Sí. Escriba el costo del laboratorio y el precio al paciente en los detalles del trabajo; el sistema calcula el margen y el Resumen muestra el margen del mes."], ["Laboratorio", "¿Se crea sola la orden de laboratorio?", "Sí, de dos formas. Desde la ficha clínica: al guardar el examen con la RX final, la app arma la orden con el diseño, el material y los tratamientos sugeridos y la deja en «Por revisar»; pasa a «Por enviar» cuando el optómetra la verifica y la aprueba. Desde el POS: al cobrar lentes graduados se crea en «Por enviar» con la última receta; si el paciente ya tiene una orden de su ficha, la venta se une a esa orden y no se duplica."], ["Laboratorio", "¿Qué revisa la app antes de enviar una orden?", "Que la RX final esté completa, que el cilindro tenga eje entre 0 y 180°, que el progresivo o bifocal tenga adición y altura de cada ojo, que haya DP o DNP, que el prisma tenga base y que estén el tipo de lente y el material. También avisa si hay hallazgos de salud ocular, remisión al oftalmólogo, visión doble sin prisma, agudeza con la RX final peor que 20/40 o receta de más de un año. Lo rojo se corrige antes de aprobar; lo amarillo es para revisar."], ["Laboratorio", "¿Cómo decide la app qué lente sugerir?", "Solo sugiere lo que el profesional dejó sin marcar en la ficha: progresivo si hay adición (si no, monofocal); policarbonato para menores de 16 años o deporte, alto índice desde 4.00 de graduación y CR-39 en lo demás; antirreflejo si conduce de noche o usa pantallas, filtro de luz azul con pantallas y fotocromático si trabaja al aire libre. El optómetra lo confirma o lo cambia al revisar la orden."], ["Laboratorio", "¿Cómo evito que la app prepare una orden?", "En la ficha clínica, en «Conducta del profesional», marque «Conserva sus lentes actuales» o «Referir al oftalmólogo». Si ya había una orden por revisar sin venta, se anula sola."], ["Laboratorio", "¿La app pasa la receta a cilindro negativo?", "Sí. Si la receta viene en cilindro positivo, la orden va transpuesta: esfera más cilindro, el cilindro con signo contrario y el eje más 90° (o menos 90° si pasa de 180). La ficha conserva lo que escribió el profesional y la revisión muestra la receta original. También hay un botón «Pasar a cilindro negativo»."], ["Laboratorio", "¿Cómo sabe la app si va mica terminada o tallado?", "Compara la receta con los rangos de Ajustes → Laboratorio y micas terminadas (por defecto esfera de -6.00 a +4.00 y cilindro hasta -2.00). Si lleva adición, prisma, diseño digital, polarizado, tinte o un material que no está en stock, o si la mica de 70 mm no alcanza para el aro, sugiere tallado. La fecha de entrega se calcula en días hábiles según la ruta."], ["Laboratorio", "¿Qué es el diámetro mínimo de mica?", "Es el tamaño de mica que cubre todo el aro: diagonal del aro más el doble de la descentración más 2 mm. Se calcula con la DNP y las medidas del aro (calibre, puente y diagonal). Si pasa de 70 mm, la app avisa que hace falta tallado de diámetro grande."], ["Laboratorio", "Tengo taller propio: ¿qué me da la app?", "Marque «Tengo taller propio» en Ajustes → Laboratorio y micas terminadas. La revisión de cada orden muestra la orden de taller: mica a usar con su potencia en cilindro negativo y diámetro mínimo, descentración de cada ojo hacia nasal o temporal, altura del centro óptico o de la cruz de montaje, tipo de bisel según el aro y tratamientos del taller. Si la mica es de su stock, «Al taller» genera el PDF de la orden de taller. Si su taller también talla, muestra la curva base de referencia."], ["Laboratorio", "¿Cómo envío la orden al laboratorio por WhatsApp?", "En Laboratorio, toque «Enviar al lab» en la orden. Se arma el mensaje con la receta, las medidas, el diseño, la ruta y el aro. Guarde el WhatsApp de su laboratorio en Ajustes para que se abra directo; luego márquela como enviada."], ["Ventas", "¿Cómo hago una venta?", "Toque POS, busque o escanee los productos y toque Cobrar. En computadora, la venta queda a la derecha: F2 busca, Enter agrega y F9 cobra. Si el paciente deja un anticipo, el resto queda como saldo pendiente ligado a su orden."], ["Ventas", "¿Puedo escanear códigos de barras?", "Sí. Toque el botón del escáner junto al buscador para usar la cámara del teléfono, o conecte un lector USB o Bluetooth: escanee y el producto se agrega solo. Si el código no está registrado, puede crear el producto o asignárselo a uno que ya tenga."], ["Ventas", "¿Cómo cobro el saldo cuando el paciente recoge sus lentes?", "En el POS toque «Saldos», o en Laboratorio toque «Cobrar» en la orden. Si entrega una orden con saldo pendiente, el sistema le pide cobrarlo primero. El pago entra en la caja del día en que se cobra."], ["Ventas", "¿Cómo creo y vendo un paquete?", "En el POS toque «+ Agregar» → Nuevo paquete (en computadora, «+ Paquete»). Elija los productos que incluye y póngale precio. Aparece en el POS, en la categoría Paquetes. Al venderlo se descuentan del inventario los productos que incluye y, si lleva lentes graduados, se crea la orden de laboratorio."], ["Ventas", "¿Cómo hago el corte de caja?", "Más → Caja muestra lo que entró en efectivo, tarjeta y transferencia, los saldos cobrados y los gastos de caja chica. Toque «Hacer corte y cerrar caja», escriba el efectivo contado y comparta el corte en PDF, ticket o WhatsApp."], ["Ventas", "¿Qué documento entrego al cliente?", "Puede generar el recibo (formato de la óptica), el comprobante tipo factura (no fiscal), el comprobante simple o un ticket para impresora térmica de 58 u 80 mm con su logo, el anticipo, el saldo, la orden de laboratorio y un código QR al portal del paciente. Personalícelo en Ajustes → Diseño del ticket."], ["Ventas", "¿El sistema emite factura electrónica FEL?", "Todavía no. Los comprobantes son internos y llevan la nota de que no son factura. La facturación FEL se agregará más adelante."], ["Ventas", "¿Cómo registro un abono de un cliente con saldo?", "Cuentas → elija el cliente → Abonar. El saldo se actualiza y puede generar el comprobante de abono."], ["Libros contables", "¿Qué son los libros contables?", "Desde Óptica Clínica, Más → Libros contables arma solo el Libro de Ventas, el Libro de Compras y Servicios y el Libro de Caja de cada mes, con el cálculo de su régimen (IVA 12 % o pequeño contribuyente 5 %). Descárguelos en Excel o PDF para su contador."], ["Libros contables", "¿Cómo agrego la factura de una compra o de un gasto?", "Al registrar la compra o el gasto, abra «Datos fiscales (SAT)», marque «Incluir en el Libro de Compras» y escriba el NIT, la serie y el número. El NIT se completa solo si ya le compró antes a ese proveedor. Para uno ya registrado, ábralo en Movimientos → Datos fiscales."], ["Libros contables", "¿Qué pasa con los gastos sin factura?", "Si deja sin marcar «Tiene factura», el gasto sí descuenta dinero en el Libro de Caja, pero no entra en el Libro de Compras de la SAT."], ["Cotizaciones", "¿Cómo hago una cotización?", "Agregue los productos al carrito y toque «Guardar como cotización». Escriba el cliente, el descuento y la validez; se genera el PDF con su número."], ["Cotizaciones", "¿Cómo convierto una cotización en venta?", "Más → Cotizaciones → «Convertir en venta». Los productos pasan al carrito con el mismo precio y descuento, y la cotización queda como vendida al cobrar."], ["Portal", "¿Qué es el portal del paciente?", "Es una página personal para cada paciente donde ve el estado de sus lentes, sus recetas y sus citas, y puede pedir o cancelar una cita. Se puede instalar en su teléfono como una app."], ["Portal", "¿Cómo le envío el portal a un paciente?", "Abra el paciente y toque «Portal del paciente» → Enviar por WhatsApp. Si el enlace se comparte por error, toque «Cambiar enlace» y el anterior deja de funcionar."], ["Portal", "¿Dónde veo las citas que piden los pacientes?", "Arriba del Resumen y en Citas aparecen las «Solicitudes del portal». Toque Confirmar o No disponible y el sistema prepara el mensaje de WhatsApp."], ["Portal", "¿Qué es la vitrina digital?", "Es el sitio web de su negocio, con páginas de Promociones, Colección, Servicios, Siga su pedido, Citas, Tiendas, Nosotros y Contacto. Muestra su logo, portada, barra de anuncios, promociones, la colección de monturas del catálogo, sus tiendas con «Cómo llegar» y los formularios para agendar citas, pedir acceso al portal y enviar mensajes. Se crea sola con los datos de su negocio y usted la edita en Más → Portal y vitrina digital."], ["Portal", "¿Cómo publico una promoción o un paquete?", "Más → Portal y vitrina digital → Promociones y paquetes → + Nuevo. Agregue imagen, nombre, qué incluye, el precio del paquete y la fecha de vigencia, y toque Guardar y publicar. Aparece de inmediato en su vitrina."], ["Portal", "¿Puedo cambiar la imagen y los textos de mi vitrina?", "Sí. En Portal y vitrina digital cambie la portada, el título, la frase de bienvenida, los servicios, el texto de Sobre nosotros, el horario y sus redes sociales; luego toque Guardar y publicar."], ["Portal", "¿Puedo tener un enlace con el nombre de mi negocio?", "Sí. Toque Personalizar enlace y elija una dirección como …/p/optica-su-nombre. El enlace anterior para citas deja de funcionar; los enlaces personales de sus pacientes no cambian."], ["Portal", "¿Cómo agrego mis tiendas o sucursales al sitio?", "Más → Portal y vitrina digital → Tiendas y sucursales → + Agregar. Escriba el nombre, la dirección, el teléfono y el horario de cada tienda; si tiene el enlace de Google Maps, péguelo para que el botón «Cómo llegar» abra la ubicación exacta."], ["Portal", "¿Cómo hago que mi óptica aparezca en Google?", "Deje activado «Permitir que Google muestre mi sitio» en Portal y vitrina digital. Su sitio ya trae los datos que Google lee (nombre, dirección, teléfono, promociones). Para que aparezca más rápido, ponga el enlace de su vitrina como «Sitio web» en su perfil de Google (Google Business Profile) y en sus redes sociales. Google tarda de unos días a unas semanas en mostrarlo."], ["Portal", "¿Puedo mostrar mis monturas y precios en el sitio?", "Sí. En Portal y vitrina digital → Colección en su sitio active «Mostrar la colección de monturas» y «Productos destacados». Las colecciones que oculte en el Catálogo no aparecen. Los precios solo se muestran si activa «Mostrar precios del catálogo»."], ["Formatos", "¿Puedo imprimir formatos en blanco?", "Sí. Más → Formatos en blanco: ficha clínica, receta, orden de laboratorio, aro propio, recibo, rectificación, traslado, ventas del día, inventario y empresa."], ["Formatos", "¿Cómo pongo mi logo y mis colores en los documentos?", "Ajustes → Identidad del negocio: suba su logo (el sistema puede quitarle el fondo) y elija sus colores. Se aplican a la app y a todos los PDF."], ["Formatos", "¿Puedo imprimir directamente?", "Sí. Cada PDF ofrece «Imprimir» y «Compartir o descargar»."], ["Equipo", "¿Puedo tener varios usuarios y sucursales?", "Sí, en Más → Multiusuario y Sucursales. Cada usuario entra con su correo y contraseña y puede ver solo su sucursal."], ["Equipo", "¿Cómo limito lo que ve un vendedor?", "Más → Multiusuario → abra el usuario → Permisos por módulo. Marque solo las secciones que puede usar."], ["Reportes", "¿Cómo le paso la información a mi contador?", "Reportes → Excel. Elija el período y se descarga un archivo con resumen, ventas, detalle, compras y gastos, abonos, libro de ventas y cotizaciones."], ["Soporte", "¿Mis datos están seguros?", "Los datos se guardan en servidores en la nube con respaldo automático cada noche. Cada negocio solo ve su propia información."], ["Soporte", "¿Cómo pido soporte técnico?", "En Más → Ayuda toque «Reportar un problema», describa lo que pasa y envíelo. La respuesta le llega en esa misma sección, en «Mis solicitudes». También puede escribir a geaconsultora.contacto@gmail.com."], ["Soporte", "¿Cómo reporto el pago de mi suscripción?", "Transfiera a la cuenta que aparece en Mi cuenta y toque «Reportar pago»: elija su paquete y los meses, escriba el número de autorización y envíe el correo con la captura del comprobante a geaconsultora.contacto@gmail.com. Su código de suscripción le llega a su correo, normalmente en pocas horas. El WhatsApp +502 4279-4894 es para atención personalizada."]];
 function vAyuda(){
  const q=(UI.faqq||'').trim().toLowerCase(),L=FAQ.filter(f=>!q||(f[1]+' '+f[2]+' '+f[0]).toLowerCase().includes(q));let cat=null,h='';
  L.forEach(f=>{if(f[0]!==cat){if(cat!==null)h+='</div>';cat=f[0];h+=`<div class="top" style="padding:12px 0 4px"><h1 style="font-size:15px">${esc(cat)}</h1></div><div class="card pad0" style="margin:0">`}
@@ -2719,6 +2980,7 @@ const id=el.dataset.v,track=$('#f_track').checked;
 const d={name,price:num($('#f_price').value),cost:num($('#f_cost').value),cat:$('#f_cat').value.trim(),code:$('#f_code').value.trim(),track,stock:track?num($('#f_stock').value):0,min:track?num($('#f_min').value):0};
 if($('#f_price2'))d.price2=num($('#f_price2').value);
 if($('#f_rx'))d.rx=$('#f_rx').checked;
+if($('#f_fh')){d.fh=$('#f_fh').value.trim();d.fp=$('#f_fp').value.trim();d.fd=$('#f_fd').value.trim();d.fv=$('#f_fv').value.trim();d.fm=$('#f_fm').value}
 if(d.code){const dup=S.products.find(o=>o.id!==id&&codeNorm(o.code)===codeNorm(d.code));if(dup)return toast('Ese código ya lo usa «'+dup.name+'»')}
 let np=null;if(id)Object.assign(S.products.find(p=>p.id===id),d);else{np=Object.assign({id:uid()},d);S.products.push(np)}
 save('products');closeSheet();
@@ -2945,7 +3207,7 @@ const fs=c.fichas||(c.fichas=[]);let f=UI.hcf.fid?fs.find(x=>x.id===UI.hcf.fid):
 if(f)f.d=d;else{f={id:uid(),t:Date.now(),d};fs.push(f)}
 UI.hcf={cid:c.id,fid:f.id,d};
 save('contacts');save('biz');
-const listo=olListo(d);
+const oj=olAuto(c,f);
 const faltaOL=()=>{const f=[];if(!(String(d.rf_od_esf||'').trim()||String(d.rf_oi_esf||'').trim()))f.push('RX final');if(!['tl_vs','tl_vsd','tl_prog','tl_bif','mat_pol','mat_tl','mat_cr','mat_vi'].some(k=>d[k]))f.push('tipo de lente o material');return f};
 (async()=>{
 try{
@@ -2955,9 +3217,9 @@ if(el.dataset.pdf==='1'){
  else{toast('Generando PDF…');await pdfFicha(c.id,f.id)}
 }
 // la orden de laboratorio se genera sola con los datos de la ficha
-if(listo){toast('Ficha guardada · revisa la orden de laboratorio');ordenEdit(c.id,f.id,d.aro_propio?()=>aroEdit(c.id,f.id):null)}
+if(oj&&(oj.st==='rev'||el.dataset.pdf==='2')){toast(oj.st==='rev'?'Ficha guardada · orden de laboratorio lista para revisar':'Ficha guardada');ordenEdit(c.id,f.id,d.aro_propio?()=>aroEdit(c.id,f.id):null)}
 else if(d.aro_propio&&el.dataset.pdf!=='2'){toast('Ficha guardada · revisa el formato de aro propio');aroEdit(c.id,f.id)}
-else if(el.dataset.pdf==='2')toast('Para la orden de laboratorio falta: '+faltaOL().join(' y '));
+else if(el.dataset.pdf==='2'){if(olHasRx(d))ordenEdit(c.id,f.id);else toast('Para la orden de laboratorio falta la RX final')}
 else if(el.dataset.pdf!=='1')toast('Ficha guardada');
 }catch(e){console.error(e);toast('No se pudo generar el documento')}
 })();
@@ -4006,9 +4268,32 @@ A[n]=async function(el){if(!(await seguro(m)))return;return f.call(this,el)};
 Object.assign(A,{
 jobnew(el){if(!optPac().length)return toast('Primero registra un paciente');jobForm(el.dataset.v||null,null)},
 jobed(el){jobForm(el.dataset.v,el.dataset.i)},
-jobmv(el){const cid=el.dataset.v,jid=el.dataset.i,d=+el.dataset.d,c=S.contacts.find(x=>x.id===cid),j=c&&(c.jobs||[]).find(x=>x.id===jid);if(j&&d>0&&j.sale){const nx=JOB_ST[JOB_ST.findIndex(s=>s[0]===j.st)+1];if(nx&&nx[0]==='entregado'){const sx=txById(j.sale);if(sx&&saleSaldo(sx)>0)return saldoSheet(sx.id,{cid,jid})}}jobMove(cid,jid,d)},
+oltrans(){const g=k=>document.querySelector('#sheet [data-e="'+k+'"]');let n=0;['od','oi'].forEach(o=>{const E=g('rf_'+o+'_esf'),C=g('rf_'+o+'_cyl'),X=g('rf_'+o+'_eje');if(!E||!C||!X)return;const c=rxN(C.value);if(!(c>0))return;const e=rxN(E.value)||0,x=rxN(X.value);E.value=olSg(e+c);C.value=olSg(-c);if(x!=null)X.value=String(x<=90?x+90:x-90);n++;[E,C,X].forEach(el=>el.dispatchEvent(new Event('input',{bubbles:true})))});toast(n?'Receta pasada a cilindro negativo':'No hay cilindro en positivo')},
+olpdfd(el){toast('Generando orden…');pdfOrdenLab(el.dataset.v,el.dataset.i).catch(e=>{console.error(e);toast('No se pudo generar la orden')})},
+olsent(el){jobMoveTo(el.dataset.v,el.dataset.i,'enviado');closeSheet();render();toast('Enviado al laboratorio')},
+olpdft(el){toast('Generando orden de taller…');pdfOrdenTaller(el.dataset.v,el.dataset.i).catch(e=>{console.error(e);toast('No se pudo generar la orden de taller')})},
+oltal(el){jobMoveTo(el.dataset.v,el.dataset.i,'proceso');closeSheet();render();toast('En proceso en el taller')},
+olsend2(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(j)olSend(c,j,true)},
+hccopy(el){const id=el.dataset.v;let n=0;['esf','cyl','eje','add'].forEach(k=>{const a=document.querySelector('[data-h="'+id+'_od_'+k+'"]'),b=document.querySelector('[data-h="'+id+'_oi_'+k+'"]');if(a&&b){b.value=a.value;n++}});hcUpdPct();toast('OD copiado a OI')},
+stkedit(){const k=olStk(),ck=(id,l,v)=>`<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="${id}" ${v?'checked':''} style="width:auto"> ${l}</label>`;
+ sheet(`<h2>🧪 Laboratorio y micas terminadas</h2>
+ <div class="row"><div class="sp"><label>Laboratorio principal</label><input id="sk_lab" value="${esc(k.lab)}" placeholder="Nombre del laboratorio"></div><div class="sp"><label>WhatsApp del laboratorio</label><input id="sk_labwa" inputmode="tel" value="${esc(k.labwa)}" placeholder="5555 5555"></div></div>
+ <p class="sub" style="margin-top:10px">Si la receta cae dentro de estos rangos y no lleva adición, prisma ni diseño digital, la orden sugiere mica terminada (solo biselado). Si no, sugiere tallado. Si no tiene taller, ponga los rangos de mica terminada de su laboratorio.</p>
+ ${ck('sk_tal','Tengo taller propio: biselo y monto las micas aquí',k.taller)}${ck('sk_talla','Mi taller también talla superficies (bloques semiterminados)',k.talla)}<div class="sub">Con taller propio, la revisión de cada orden muestra la orden de taller: mica a usar, descentración, altura, bisel y tratamientos.</div>
+ <div class="row"><div class="sp"><label>Esfera desde</label><input id="sk_emin" inputmode="decimal" value="${k.emin.toFixed(2)}"></div><div class="sp"><label>Esfera hasta</label><input id="sk_emax" inputmode="decimal" value="+${k.emax.toFixed(2)}"></div></div>
+ <div class="row"><div class="sp"><label>Cilindro hasta (−)</label><input id="sk_cmax" inputmode="decimal" value="-${k.cmax.toFixed(2)}"></div><div class="sp"><label>Diámetro de la mica (mm)</label><input id="sk_dia" inputmode="numeric" value="${k.dia}"></div></div>
+ <div class="sub" style="margin-top:8px">Materiales disponibles como mica terminada</div>${ck('sk_cr','CR-39',k.mats.includes('mat_cr'))}${ck('sk_pol','Policarbonato',k.mats.includes('mat_pol'))}${ck('sk_tl','Alto índice',k.mats.includes('mat_tl'))}${ck('sk_vi','Vidrio',k.mats.includes('mat_vi'))}
+ ${ck('sk_fo','Fotocromático disponible como mica terminada',k.foto)}
+ <div class="sub" style="margin-top:8px">Días hábiles de entrega (sin contar domingos)</div><div class="row"><div class="sp"><label>Mica terminada</label><input id="sk_ds" inputmode="numeric" value="${k.dstk}"></div><div class="sp"><label>Tallado</label><input id="sk_dl" inputmode="numeric" value="${k.dlab}"></div></div>
+ <div style="height:12px"></div><button class="btn" data-a="stksave">Guardar</button>`)},
+stksave(){const n=id=>rxN($('#'+id).value),c=id=>$('#'+id).checked,e1=n('sk_emin'),e2=n('sk_emax'),cm=n('sk_cmax'),dia=n('sk_dia'),ds=n('sk_ds'),dl=n('sk_dl');if(!(ds>=0&&ds<=60&&dl>=0&&dl<=60))return toast('Revise los días de entrega');
+ if(e1==null||e2==null||e1>=e2)return toast('Revise el rango de la esfera');if(cm==null||!(dia>=40&&dia<=90))return toast('Revise el cilindro y el diámetro');
+ S.biz.stk={emin:e1,emax:e2,cmax:Math.abs(cm),dia:Math.round(dia),mats:[['sk_cr','mat_cr'],['sk_pol','mat_pol'],['sk_tl','mat_tl'],['sk_vi','mat_vi']].filter(x=>c(x[0])).map(x=>x[1]),foto:c('sk_fo'),taller:c('sk_tal'),talla:c('sk_talla')&&c('sk_tal'),dstk:Math.round(ds),dlab:Math.round(dl),lab:$('#sk_lab').value.trim(),labwa:$('#sk_labwa').value.trim()};save('biz');closeSheet();toast('Datos guardados')},
+jobrev(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(j)olReview(c,j)},
+jobmv(el){const cid=el.dataset.v,jid=el.dataset.i,d=+el.dataset.d,c=S.contacts.find(x=>x.id===cid),j=c&&(c.jobs||[]).find(x=>x.id===jid);if(j&&d>0&&j.st==='nuevo'&&j.fid)return olSend(c,j);if(j&&d>0&&j.sale){const nx=JOB_ST[JOB_ST.findIndex(s=>s[0]===j.st)+1];if(nx&&nx[0]==='entregado'){const sx=txById(j.sale);if(sx&&saleSaldo(sx)>0)return saldoSheet(sx.id,{cid,jid})}}jobMove(cid,jid,d)},
 joborden(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(!j||!j.rx)return;const f=(c.fichas||[]).find(f=>f.id===j.rx.id);if(!f)return toast('No se encontró la ficha del examen');if(!f.ol){f.ol=j.n}j.fid=f.id;save('contacts');closeSheet();ordenEdit(c.id,f.id)},
 jobav(el){jobAviso(el.dataset.v,el.dataset.i)},
+jobwa(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(j)olSend(c,j)},
 jobnotif(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(j){j.notif=Date.now();save('contacts')}setTimeout(()=>{closeSheet();render()},400)},
 jball(){UI.jbAll=!UI.jbAll;render()},
 jobsave(el){
@@ -4374,6 +4659,8 @@ function jobFromSale(x,L,prom){
  const rx=lastRx(c),t=Date.now(),by=(ME&&ME.name)||'';
  const lens=L.filter(isRxLine),aro=L.filter(l=>!isRxLine(l)&&isFrameLine(l)),inc=l=>l.comps&&l.comps.length?' ('+l.comps.map(id=>(S.products.find(p=>p.id===id)||{}).name).filter(Boolean).join(', ')+')':'';
  const pre=lens.concat(aro).reduce((a,l)=>a+l.qty*l.price,0);
+ const pend=(c.jobs||[]).filter(j=>j.fid&&!j.sale&&(j.st==='rev'||j.st==='nuevo')&&j.t>t-60*864e5).sort((a,b)=>b.t-a.t)[0];
+ if(pend){pend.sale=x.id;pend.precio=String(Math.round(pre*100)/100);if(prom)pend.prom=prom;try{olAroFill(c,pend,aro.length?S.products.find(p=>p.id===aro[0].pid):null)}catch(e){console.error(e)}if(aro.length&&!/ · Aro: /.test(pend.desc||''))pend.desc=(pend.desc||'Lentes graduados')+' · Aro: '+aro.map(l=>l.name).join(', ');save('contacts');return pend}
  const j={id:uid(),t,n:corr('ol'),fid:null,st:'nuevo',lab:'',desc:lens.map(l=>(l.qty>1?l.qty+' × ':'')+l.name+inc(l)).join(' + ')+(aro.length?' · Aro: '+aro.map(l=>l.name).join(', '):''),costo:'',precio:String(Math.round(pre*100)/100),prom:prom||addDays(today(),5),branch:S.biz.branch||null,sale:x.id,rx:rx?{date:rx.date,od:rx.od,oi:rx.oi,dp:rx.dp||'',src:rx.src,id:rx.id}:null,hist:[{st:'nuevo',t,by}]};
  (c.jobs||(c.jobs=[])).push(j);save('contacts');return j;
 }
@@ -4383,10 +4670,11 @@ function jobConf(x){
 }
 function jobNote(x){
  const j=jobOf(x);if(!j)return'';const c=S.contacts.find(c=>c.id===x.cust);
- return`<div class="ckbox lab" style="margin:6px 0 10px"><b>👓 Orden de laboratorio ${nroFmt(j.n)} creada</b><div class="sub">Pendiente${j.prom?' · entrega '+esc(fechaCorta(j.prom)):''}${j.rx?' · receta del '+esc(fechaCorta(j.rx.date)):' · sin receta registrada'}</div>${c&&c.phone?`<a class="btn sm sec" style="margin-top:8px;display:inline-block;width:auto" target="_blank" rel="noopener" href="${phoneLink(c.phone,jobConf(x))}">📲 Enviar confirmación por WhatsApp</a>`:'<div class="sub">Agregue el teléfono del paciente para avisarle por WhatsApp.</div>'}</div>`;
+ return`<div class="ckbox lab" style="margin:6px 0 10px"><b>👓 Orden de laboratorio ${nroFmt(j.n)} ${j.fid?'unida a esta venta':'creada'}</b><div class="sub">${esc(jobSt(j.st)[1])}${j.prom?' · entrega '+esc(fechaCorta(j.prom)):''}${j.rx?' · receta del '+esc(fechaCorta(j.rx.date)):' · sin receta registrada'}</div>${c&&c.phone?`<a class="btn sm sec" style="margin-top:8px;display:inline-block;width:auto" target="_blank" rel="noopener" href="${phoneLink(c.phone,jobConf(x))}">📲 Enviar confirmación por WhatsApp</a>`:'<div class="sub">Agregue el teléfono del paciente para avisarle por WhatsApp.</div>'}</div>`;
 }
 
 /* --- Saldos: se cobran con un clic y entran en la caja del día en que se pagan --- */
+function olReview(c,j){closeSheet();if(j.fid&&(c.fichas||[]).some(f=>f.id===j.fid))return ordenEdit(c.id,j.fid);jobForm(c.id,j.id);toast('Esta orden no tiene ficha clínica: revísela y cambie el estado a mano')}
 function jobMoveTo(cid,jid,st){const c=S.contacts.find(x=>x.id===cid),j=c&&(c.jobs||[]).find(x=>x.id===jid);if(!j||j.st===st)return;j.st=st;(j.hist||(j.hist=[])).push({st,t:Date.now(),by:(ME&&ME.name)||''});if(st==='entregado')j.ent=Date.now();save('contacts')}
 function saldoSheet(sid,ent){
  const x=txById(sid);if(!x)return toast('No se encontró la venta');
@@ -4689,7 +4977,7 @@ tkt(el){if(UI.tkc){UI.tkc[el.dataset.k]=el.value;tkPrevUpd()}}
 
 function jobExtra(c,j){
  let h='';
- if(j.rx)h+=`<div class="card" style="margin:8px 0"><div class="sub">Receta de la orden (del ${esc(fechaCorta(j.rx.date))})</div><div style="font-size:14px;line-height:1.55">OD: ${esc(rxEye(j.rx.od))}<br>OI: ${esc(rxEye(j.rx.oi))}${j.rx.dp?'<br>DP: '+esc(String(j.rx.dp)):''}</div>${j.rx.src==='fi'?`<button class="btn sm sec" style="margin-top:8px" data-a="joborden" data-v="${c.id}" data-i="${j.id}">📄 Orden para el laboratorio (PDF)</button>`:''}</div>`;
+ if(j.rx)h+=`<div class="card" style="margin:8px 0"><div class="sub">Receta de la orden (del ${esc(fechaCorta(j.rx.date))})</div><div style="font-size:14px;line-height:1.55">OD: ${esc(rxEye(j.rx.od))}<br>OI: ${esc(rxEye(j.rx.oi))}${j.rx.dp?'<br>DP: '+esc(String(j.rx.dp)):''}</div>${j.rx.src==='fi'?`<button class="btn sm sec" style="margin-top:8px" data-a="joborden" data-v="${c.id}" data-i="${j.id}">📄 Orden para el laboratorio (PDF)</button>`:''}${j.fid&&j.st!=='rev'?` <button class="btn sm sec" style="margin-top:8px" data-a="jobwa" data-v="${c.id}" data-i="${j.id}">📲 Mensaje al laboratorio</button>`:''}${j.fid&&j.st!=='rev'&&olStk().taller?` <button class="btn sm sec" style="margin-top:8px" data-a="olpdft" data-v="${c.id}" data-i="${j.fid}">🛠️ Orden de taller</button>`:''}</div>`;
  else if(j.sale)h+=`<div class="card" style="margin:8px 0;border-color:var(--amb)"><div class="sub">⚠️ La orden se creó sin receta registrada. Registre el examen del paciente para completar la graduación.</div></div>`;
  const sx=j.sale?txById(j.sale):null;
  if(sx){const s=saleSaldo(sx);h+=`<div class="card" style="margin:8px 0"><div class="sdl"><span>Venta ${esc(nroT(sx))}</span><b>${money(sx.total)}</b></div><div class="sdl"><span>Anticipo</span><b>${money(txDue(sx))}</b></div><div class="sdl"><b>Saldo pendiente</b><b class="${s>0?'neg':'pos'}">${money(s)}</b></div>${s>0?`<button class="btn sm" style="margin-top:8px" data-a="sdopen" data-v="${sx.id}">💵 Cobrar saldo</button>`:''}</div>`}
@@ -4766,7 +5054,7 @@ function demoRnd(seed){let s=seed;return()=>{s=(s*1664525+1013904223)%4294967296
 function demoData(){
  const R=demoRnd(20261214),t0=today(),dd=n=>addDays(t0,n),at=(d,h)=>new Date(d+'T'+String(h).padStart(2,'0')+':'+String(Math.floor(R()*50)+5).padStart(2,'0')+':00').getTime();
  const P=[],mk=(name,cat,price,cost,stock,min,extra)=>{const p=Object.assign({id:uid(),name,cat,price,cost,track:stock!=null,stock:stock||0,min:min||0,code:'7400'+String(P.length+1).padStart(9,'0')},extra||{});if(stock==null){p.track=false;p.code=''}P.push(p);return p};
- const m1=mk('Montura acetato Clásica','Monturas',450,190,12,4),m2=mk('Montura metal Ejecutiva','Monturas',550,230,9,3),m3=mk('Montura infantil Flex','Monturas',380,150,8,3),m4=mk('Montura deportiva Sport','Monturas',520,210,2,3),m5=mk('Montura titanio Premium','Monturas',950,420,5,2);
+ const m1=mk('Montura acetato Clásica','Monturas',450,190,12,4,{fh:'52',fp:'18',fd:'56',fv:'40',fm:'completo'}),m2=mk('Montura metal Ejecutiva','Monturas',550,230,9,3,{fh:'54',fp:'17',fd:'57',fv:'38',fm:'completo'}),m3=mk('Montura infantil Flex','Monturas',380,150,8,3,{fh:'46',fp:'16',fd:'50',fv:'34',fm:'completo'}),m4=mk('Montura deportiva Sport','Monturas',520,210,2,3,{fh:'58',fp:'16',fd:'62',fv:'40',fm:'completo'}),m5=mk('Montura titanio Premium','Monturas',950,420,5,2,{fh:'52',fp:'18',fd:'55',fv:'36',fm:'aire'});
  const l1=mk('Lente monofocal CR-39','Lentes',250,90,null,0,{rx:true}),l2=mk('Lente progresivo digital','Lentes',1200,520,null,0,{rx:true}),l3=mk('Lente fotocromático','Lentes',650,260,null,0,{rx:true}),l4=mk('Filtro antirreflejo','Tratamientos',200,70,null,0);
  const a1=mk('Estuche rígido','Accesorios',35,12,40,10),a2=mk('Paño de microfibra','Accesorios',15,5,60,15),a3=mk('Limpiador de lentes 60 ml','Accesorios',30,11,25,8),a4=mk('Gotas lubricantes','Accesorios',55,24,6,8);
  const s1=mk('Examen de la vista','Servicios',100,0,null,0),s2=mk('Ajuste y mantenimiento','Servicios',25,0,null,0);
@@ -4791,6 +5079,7 @@ function demoData(){
  const hoy=dd(0),mn=dd(1);const cit=(c,d,tm,mot)=>c.citas.push({id:uid(),date:d,time:tm,mot,branch:S.biz.branch||null,note:'',st:'pendiente'});
  cit(C[3],hoy,'09:00','Examen de la vista');cit(C[1],hoy,'11:30','Control anual');cit(C[4],mn,'10:00','Control anual');cit(C[6],mn,'15:30','Examen de la vista');cit(C[2],dd(3),'09:30','Entrega de lentes');
  const promos=[{id:uid(),titulo:'Paquete Visión Completa',desc:'Examen de la vista + montura + lentes monofocales',precio:699,prods:[m1.id,l1.id],activo:true,hasta:''},{id:uid(),titulo:'Paquete Familiar',desc:'Montura infantil + lentes + estuche',precio:499,prods:[m3.id,l1.id,a1.id],activo:true,hasta:''}];
+ const sf=C[4];sf.fichas=[{id:uid(),t:at(dd(0),9),d:{fecha:dd(0),nombre:sf.name,tel:sf.phone,edad:'46',nac:sf.nac,ocu:'Contadora',esfv:'Computadora 8 horas al día',mot:'Visión borrosa de cerca y cansancio al final del día',m40:true,hta:'No',dia:'No',sx_cef:true,sx_fat:true,sx_cer:true,nv_noc:true,nv_pan:true,av_vl_od:'20/30',av_vl_oi:'20/30',av_vp_od:'20/80',av_vp_oi:'20/80',oft_od:'Normal',oft_oi:'Normal',bio_od:'Normal',bio_oi:'Normal',so_ok:true,rf_od_esf:'+1.00',rf_od_cyl:'-0.25',rf_od_eje:'170',rf_od_av:'20/20',rf_od_add:'+2.00',rf_oi_esf:'+1.25',rf_oi_av:'20/20',rf_oi_add:'+2.00',dp:'62',dnp_od:'31',dnp_oi:'31',cd_len:true,dx:'Hipermetropía y presbicia',optometra:'Dr. Demostración'}}];
  return{P,C,TX,promos,nS,nJ};
 }
 function demoWipe(){
@@ -4808,6 +5097,7 @@ Object.assign(A,{
   const f={name:nm,lema:($('#dm_l')||{}).value.trim(),addr:($('#dm_a')||{}).value.trim(),tel:($('#dm_t')||{}).value.trim()};
   try{demoWipe();demoBiz(f);const D=demoData();S.products=D.P;S.contacts=D.C;D.TX.forEach(x=>{const d=ymd(x.t);(S.tx[d]||(S.tx[d]=[])).push(x)});Object.keys(S.tx).forEach(k=>save('tx_'+k));
    S.biz.n=D.nS;S.biz.ol=D.nJ;S.biz.ncc=0;S.vit=Object.assign({},S.vit||{},{promos:D.promos});save('vitrina');save('products');save('contacts');save('biz');
+   try{const dc=S.contacts.find(c=>(c.fichas||[]).length);if(dc)olAuto(dc,dc.fichas[0])}catch(e){console.error(e)}
    toast('Demo lista: '+nm);UI.view='home';render()}catch(e){console.error(e);toast('No se pudo preparar la demo: '+e.message)}},
  democlear(){const nm=($('#dm_n')||{}).value.trim()||(S.biz&&S.biz.name)||'Demo';
   if(!confirm('Esto borra TODO lo que hay en esta cuenta y la deja vacía, con el nombre «'+nm+'». ¿Continuar?'))return;

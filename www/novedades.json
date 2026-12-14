@@ -1,7 +1,12 @@
 {
- "version": "2.46.0.0",
+ "version": "2.47.0.0",
  "fecha": "2026-12-14",
  "cambios": [
-  "Nueva cuenta demo: prepare en un toque la demostración con el nombre y datos de ejemplo de la óptica que visita"
+  "La ficha clínica arma sola la orden de laboratorio: sugiere diseño, material y tratamientos según la receta, la edad, los síntomas y el estilo de vida",
+  "Nuevo estado «Por revisar»: la orden pasa a «Por enviar» solo cuando el optómetra la verifica, con alertas de datos incompletos o incoherentes",
+  "La receta de la orden va en cilindro negativo, con el cálculo del diámetro mínimo de mica y la ruta: mica terminada o tallado",
+  "Medidas del aro en el inventario que pasan solas a la orden, mensaje de WhatsApp para el laboratorio y fecha de entrega en días hábiles",
+  "Opción de taller propio con orden de taller: descentración, altura, bisel y tratamientos",
+  "Al cobrar en el POS, la venta se une a la orden de la ficha y no se duplica"
  ]
 }

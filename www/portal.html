@@ -371,7 +371,7 @@ function rxCard(){
  return h+'</div>';
 }
 function jobsCard(){
- var J=D.pac.jobs||[],act=J.filter(function(j){return j.st!=='entregado'});
+ var J=(D.pac.jobs||[]).filter(function(j){return j.st!=='rev'}),act=J.filter(function(j){return j.st!=='entregado'});
  var show=act.length?act:J.filter(function(j){return j.st==='entregado'&&j.ent>Date.now()-45*864e5}).slice(0,1);
  if(!show.length)return'';
  return'<div class="card"><h2>👓 Mis lentes</h2>'+show.map(jobHtml).join('')+'</div>';
