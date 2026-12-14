@@ -339,7 +339,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.58.8.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.58.9.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -3653,12 +3653,12 @@ Object.assign(A,{
 cmtab(el){CM.tab=el.dataset.v;window.scrollTo(0,0);render()},
 cmref(){cmdLoad(true)},
 cmapp(){location.href='/app'},
-async demomk(){if(!(await seguro('Confirme para crear la cuenta demo')))return;api('/api/admin/demo',{method:'POST',body:JSON.stringify({crear:1})}).then(r=>{CM.t=0;toast('Cuenta demo creada');cmdLoad(true)}).catch(e=>toast(e.message))},
-async demogo(){const nm=(($('#dm_go')||{}).value||'').trim();if(!nm)return toast('Escriba el nombre de la óptica');CM.dmn=nm;const lm=($('#dm_lm')||{}).value||'',ad=($('#dm_ad')||{}).value||'',tl=($('#dm_tl')||{}).value||'';if(!(await seguro('Confirme para preparar la demo')))return;
+async demomk(){api('/api/admin/demo',{method:'POST',body:JSON.stringify({crear:1})}).then(r=>{CM.t=0;toast('Cuenta demo creada');cmdLoad(true)}).catch(e=>toast(e.message))},
+async demogo(){const nm=(($('#dm_go')||{}).value||'').trim();if(!nm)return toast('Escriba el nombre de la óptica');CM.dmn=nm;const lm=($('#dm_lm')||{}).value||'',ad=($('#dm_ad')||{}).value||'',tl=($('#dm_tl')||{}).value||'';
  api('/api/admin/demo',{method:'POST',body:JSON.stringify({entrar:1})}).then(r=>{if(!r.token)return toast('La cuenta demo no existe');try{localStorage.removeItem('nf_dm_draft');localStorage.setItem('nf_demo_go',JSON.stringify({name:nm,lema:lm,addr:ad,tel:tl,logo:CM.dmLogo||'',img:CM.dmImg||''}));localStorage.setItem('nf_admin_tok',TOKEN);localStorage.setItem('nf_admin_email',EMAIL);localStorage.setItem('nf_token',r.token);localStorage.setItem('nf_email',r.email)}catch(e){return toast('No se pudo cambiar de cuenta')}location.href='/admin'}).catch(e=>toast(e.message))},
-async demoborrar(){if(!confirm('Esto borra todos los datos de la cuenta demo (pacientes, ventas, inventario, logo). ¿Continuar?'))return;if(!(await seguro('Confirme para borrar la demo')))return;
+async demoborrar(){if(!confirm('Esto borra todos los datos de la cuenta demo (pacientes, ventas, inventario, logo). ¿Continuar?'))return;
  api('/api/admin/demo',{method:'POST',body:JSON.stringify({entrar:1})}).then(r=>{if(!r.token)return toast('La cuenta demo no existe');try{localStorage.setItem('nf_demo_go',JSON.stringify({clear:true}));localStorage.setItem('nf_admin_tok',TOKEN);localStorage.setItem('nf_admin_email',EMAIL);localStorage.setItem('nf_token',r.token);localStorage.setItem('nf_email',r.email)}catch(e){return toast('No se pudo cambiar de cuenta')}location.href='/admin'}).catch(e=>toast(e.message))},
-async demoenter(){if(!(await seguro('Confirme para entrar a la cuenta demo')))return;api('/api/admin/demo',{method:'POST',body:JSON.stringify({entrar:1})}).then(r=>{if(!r.token)return toast('La cuenta demo no existe');try{localStorage.setItem('nf_admin_tok',TOKEN);localStorage.setItem('nf_admin_email',EMAIL);localStorage.setItem('nf_token',r.token);localStorage.setItem('nf_email',r.email)}catch(e){return toast('No se pudo cambiar de cuenta')}location.href='/admin'}).catch(e=>toast(e.message))},
+async demoenter(){api('/api/admin/demo',{method:'POST',body:JSON.stringify({entrar:1})}).then(r=>{if(!r.token)return toast('La cuenta demo no existe');try{localStorage.setItem('nf_admin_tok',TOKEN);localStorage.setItem('nf_admin_email',EMAIL);localStorage.setItem('nf_token',r.token);localStorage.setItem('nf_email',r.email)}catch(e){return toast('No se pudo cambiar de cuenta')}location.href='/admin'}).catch(e=>toast(e.message))},
 demoback(){let t=null,e='';try{t=localStorage.getItem('nf_admin_tok');e=localStorage.getItem('nf_admin_email')||''}catch(x){}if(!t){toast('Cierre sesión y entre con su cuenta de administrador');return}try{localStorage.setItem('nf_token',t);localStorage.setItem('nf_email',e);localStorage.removeItem('nf_admin_tok');localStorage.removeItem('nf_admin_email')}catch(x){}location.href='/admin'},
 cmcf(el){CM.cf=el.dataset.v;render()},
 cmsf(el){CM.sf=el.dataset.v;render()},
