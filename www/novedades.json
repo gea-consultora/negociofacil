@@ -1,7 +1,8 @@
 {
- "version": "2.58.11.0",
+ "version": "2.58.12.0",
  "fecha": "2026-12-14",
  "cambios": [
+  "Dioptrik tiene nueva dirección: dioptrikgt.com. Los enlaces anteriores ya no funcionan y muestran un aviso que lleva a la nueva dirección",
   "Se pueden subir fotos de cualquier tamaño para el prospecto: el sistema las reduce solo",
   "Preparar, entrar y borrar la demo ya no piden contraseña",
   "Corregido: al subir el logo o la imagen del prospecto, ahora sí se marca como cargado",
