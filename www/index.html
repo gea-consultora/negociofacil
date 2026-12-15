@@ -339,7 +339,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.58.12.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.58.13.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1078,6 +1078,7 @@ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">�
 <div class="card"><div class="sub">Correo</div><b>${esc(EMAIL||(ME&&ME.email)||'')}</b>${S.biz?`<div class="sub" style="margin-top:8px">Negocio</div><b>${esc(S.biz.name||'')}</b>`:''}${isStaff()?`<div class="sub" style="margin-top:8px">Usuario</div><b>${ME.role==='admin'?'Administrador':'Vendedor'}${ME.branch?' · '+esc(ME.branch):''}</b>`:''}</div>
 ${sub}
 ${(!NATIVE&&!PWA_STANDALONE&&/^https?:/.test(location.protocol))?'<div class="card"><b>⬇️ Instalar como programa</b><p class="sub">Crea un icono de Dioptrik en tu escritorio y ábrelo en su propia ventana, como un programa instalado.</p><button class="btn" data-a="go" data-v="instalar">Instalar en esta computadora</button></div>':''}
+${!NATIVE&&/^https?:/.test(location.protocol)?'<div class="card"><b>🤖 App para Android</b><p class="sub">Descarga el programa de Dioptrik para tu celular Android. Ábrelo desde el celular para instalarlo y entra con tu mismo correo y contraseña.</p><button class="btn" data-a="apk">Descargar app para Android</button></div>':''}
 <div class="card"><b>💻 Usar en computadora</b><p class="sub">Entra a tu negocio desde cualquier computadora con tu mismo correo y contraseña. Envíate el enlace por WhatsApp.</p><button class="btn" data-a="webenl">Enviar enlace por WhatsApp</button></div>
 ${segCard()}
 <div class="card"><b>🛠 Soporte técnico</b><p class="sub">¿Dudas o problemas? Repórtelo desde la app y la respuesta le llega en Ayuda.</p><button class="btn" data-a="go" data-v="ayuda">Ir a Ayuda y soporte</button><div class="sub" style="margin-top:6px">Correo: soporte@dioptrikgt.com</div></div>
@@ -1090,6 +1091,7 @@ function masItems(){
 const it=[['cuenta','👤','Mi cuenta','Suscripción, tiempo restante y soporte'],['vitrina','🌐','Portal y vitrina digital','Su página con promociones, paquetes, servicios y citas en línea'],['ayuda','❓','Ayuda y preguntas frecuentes','Manual de usuario en PDF y respuestas rápidas'],['vdia','🧾','Ventas del día','Por efectivo, POS y en línea, con detalle y total'],['cotiz','🧮','Cotizaciones','Presupuestos en PDF que se convierten en venta'],['xls','📊','Exportar a Excel','Ventas, compras, gastos y libro de ventas para su contador'],['libros','📒','Libros contables','Ventas, compras y servicios, y caja, listos para su contador'],['blank','📄','Formatos en blanco','Imprime o descarga cada formato vacío para llenarlo a mano'],['catl','📖','Catálogo de ventas','Monturas y accesorios para mostrar al paciente'],['emp','🏢','Empresas asociadas','Convenios y jornadas: examinados, compras y saldos'],['cat','📑','Registro de inventario','Lista de artículos y precios, con formato PDF'],...(isMulti()?[['invg','🌐','Inventario global','Existencias de todas las sucursales y solicitud de traslados'],['trf','🚚','Traslados','Solicitudes enviadas y recibidas']]:[]),['mov','🧾','Movimientos','Ventas, gastos, compras y abonos'],['caja','💵','Caja','Abrir y cerrar turno']];if(!(isStaff()&&ME.role!=='admin'))it.push(['rep','📊','Reportes','Ventas, utilidad y más vendidos']);if(has('optica')&&(olStk().taller||micaTipos().length)&&!(isStaff()&&ME.role!=='admin'))it.push(['micas','🔍','Micas terminadas','Existencias por graduación para su taller']);
 if(has('optica')){it.unshift(['opt','👓','Clínica óptica','Pacientes, citas y controles']);it.unshift(['hc','🗂️','Historial clínico','Ficha de examen visual (2 caras) y PDF']);it.splice(2,0,['wauto','📲','WhatsApp automático','Recordatorios de citas, controles y lentes listos que salen solos']);}else if(ME&&ME.admin)it.push(['wauto','📲','WhatsApp automático','Conexión con Meta y uso por óptica']);
 if(!NATIVE&&!PWA_STANDALONE&&/^https?:/.test(location.protocol))it.push(['instalar','⬇️','Instalar como programa','Icono en el escritorio; se abre en su propia ventana']);
+if(!NATIVE&&/^https?:/.test(location.protocol))it.push(['apk','🤖','App para Android','Descarga el programa de Dioptrik para tu celular Android']);
 if(has('optica'))it.push(['bday','🎂','Cumpleaños','Pacientes que cumplen años y mensajes para felicitarlos']);
 if(!isStaff()||(ME&&ME.role==='admin'))it.push(['ia','✨','Asistentes IA','Asistente administrativo y asesor de ventas en su sitio web']);
 if(has('mesas'))it.push(['mesas','🪑','Mesas y comandas','Órdenes por mesa']);
@@ -1100,7 +1102,7 @@ if(!isStaff()){it.push(['equipo','🏬','Sucursales','Varias tiendas, cada una c
 return it.filter(i=>permOk(i[0]))}
 function vMas(){
 const it=masItems();
-return`<div class="top"><h1>Más</h1></div><div class="card pad0">${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}${FEAT[i[0]]&&!feat(i[0])?' 🔒':''}</b><div class="sub">${i[3]}</div></div>›</button>`).join('')}</div>`;
+return`<div class="top"><h1>Más</h1></div><div class="card pad0">${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls','apk'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}${FEAT[i[0]]&&!feat(i[0])?' 🔒':''}</b><div class="sub">${i[3]}</div></div>›</button>`).join('')}</div>`;
 }
 function vAjustes(){
 const b=S.biz;
@@ -4631,6 +4633,7 @@ cotsell(el){const q=(S.cotiz||[]).find(x=>x.id===el.dataset.v);if(!q)return;
 cotno(el){const q=(S.cotiz||[]).find(x=>x.id===el.dataset.v);if(!q)return;q.st='rechazada';save('cotiz');render()},
 cotdel(el){const q=(S.cotiz||[]).find(x=>x.id===el.dataset.v);if(!q||!confirm('¿Eliminar la cotización '+nroFmt(q.n)+'?'))return;S.cotiz=S.cotiz.filter(x=>x.id!==q.id);save('cotiz');render()},
 xls(){xlsSheet()},
+apk(){toast('Preparando la descarga…');api('/api/apk').then(j=>{location.href=j.url;toast('Descargando… al terminar, ábrelo para instalar')}).catch(e=>toast(e.message||'No se pudo preparar la descarga'))},
 xlsper(el){const t=today(),v=el.dataset.v;let f=t.slice(0,8)+'01',e=t;if(v==='pm'){e=addDays(f,-1);f=e.slice(0,8)+'01'}else if(v==='y')f=t.slice(0,4)+'-01-01';$('#xls_f').value=f;$('#xls_t').value=e;document.querySelectorAll('[data-a=xlsper]').forEach(b=>b.classList.toggle('on',b===el))},
 xlsgo(){const f=$('#xls_f').value,t=$('#xls_t').value;if(!f||!t||f>t)return toast('Revise las fechas');toast('Preparando Excel…');
  try{const bytes=xlsxBuild(xlsData(f,t),brandColors().c1);closeSheet();guardarArchivo(bytes,('Dioptrik '+(S.biz.name||'')+' '+f+' a '+t).replace(/[^\p{L}\p{N}\- ]+/gu,'').replace(/\s+/g,' ').trim()+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}catch(e){console.error(e);toast('No se pudo crear el Excel')}},
