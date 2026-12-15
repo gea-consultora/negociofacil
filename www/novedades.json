@@ -1,7 +1,8 @@
 {
- "version": "2.59.1.3",
+ "version": "2.59.2.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "La pantalla clara es ahora la oficial. El modo oscuro es opcional: se activa y se quita desde Más → Modo oscuro",
   "Los prospectos preparados pueden traer un catálogo de productos con foto (por ejemplo estuches) que se muestra en el portal",
   "Nuevo Modo simple para ópticas pequeñas: solo Caja de hoy, Pacientes, Cobrar, Aros y Citas. Se activa desde las demos preparadas y se puede cambiar desde Más",
   "Pantalla de inicio con el cierre del día: cuánto entró hoy en efectivo, tarjeta y transferencia",

@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dioptrik</title>
+<script>try{if(localStorage.getItem('nf_tema')==='oscuro')document.documentElement.setAttribute('data-dark','')}catch(e){}</script>
 <style>
 :root{--bg:#f3f7fb;--card:#fff;--ink:#16202c;--os:#08305e;--ci:#16b3c8;--mut:#5b6b7d;--line:#e6edf4;--pri:#0b4f9c;--pri2:#eaf2fb;--red:#c0392b;--red2:#fdecea;--amb:#b7791f;--amb2:#fdf3dc;--blue:#1f5fbf;--sh:0 2px 10px #08305e0d}
-@media(prefers-color-scheme:dark){:root{--os:#e6eef7;--ci:#3fb6e0;--bg:#0d131b;--card:#162130;--ink:#e6eef7;--mut:#8ea0b4;--line:#243245;--pri:#3fb6e0;--pri2:#13304a;--red:#ff7b6b;--red2:#3a1d1a;--amb:#f0b64a;--amb2:#34290f;--blue:#7aa8ff;--sh:none}}
+:root[data-dark]{--os:#e6eef7;--ci:#3fb6e0;--bg:#0d131b;--card:#162130;--ink:#e6eef7;--mut:#8ea0b4;--line:#243245;--pri:#3fb6e0;--pri2:#13304a;--red:#ff7b6b;--red2:#3a1d1a;--amb:#f0b64a;--amb2:#34290f;--blue:#7aa8ff;--sh:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 #shell{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -327,7 +328,7 @@ nav .sbrand .sbl img{width:38px;height:38px;border-radius:11px;margin:0;max-heig
 nav .sbrand .sbl b{font-size:20px;color:var(--os);letter-spacing:-.4px}
 nav .sbrand .sbn{font-size:13px}
 @media(min-width:900px){nav button{border-radius:12px}nav button.on{background:var(--pri2);color:var(--pri);font-weight:700}}
-@media(prefers-color-scheme:dark){body{background:var(--bg)}.hh{background:var(--card)}.kp button{background:var(--bg)}.ic{background:var(--pri2)}.tl .tc{background:var(--pri2);color:var(--pri)}}
+:root[data-dark] body{background:var(--bg)}:root[data-dark] .hh{background:var(--card)}:root[data-dark] .kp button{background:var(--bg)}:root[data-dark] .ic{background:var(--pri2)}:root[data-dark] .tl .tc{background:var(--pri2);color:var(--pri)}
 #dmback{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:var(--os);color:#fff;border:0;border-radius:99px;padding:9px 14px;font-size:13px;font-weight:700;box-shadow:0 6px 18px #08305e55}@media(min-width:900px){#dmback{left:256px;bottom:20px}}
 </style>
 </head>
@@ -339,7 +340,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.59.1.3';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.59.2.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -624,10 +625,10 @@ const LKV={cotiz:1,catl:1,vitrina:1,ia:1};$('#app').innerHTML=(LKV[UI.view]&&!fe
 const SM=simple(),items=(SM?[['home','🏠','Caja hoy'],['opt','👥','Pacientes','pac'],['pos','🛒','Cobrar'],['inv','📦','Aros'],['opt','📅','Citas','cita']]:[['home','🏠','Inicio'],['pos','🛒','POS'],['inv','📦','Productos'],['cuentas','👥','Cuentas'],['mas','☰','Más']]).filter(i=>permOk(i[0]));
 const onI=i=>UI.view===i[0]&&(!i[3]||(UI.otab||'pac')===i[3]);
 if(DESK.matches){
-const ex=SM?masItems().filter(i=>['cuenta','ayuda','vdia','gasto','simpleoff'].includes(i[0])):masItems().filter(i=>!['equipo'].includes(i[0])||i[2]==='Sucursales'||i[2]==='Multiusuario');
+const ex=SM?masItems().filter(i=>['cuenta','ayuda','vdia','gasto','simpleoff','tema'].includes(i[0])):masItems().filter(i=>!['equipo'].includes(i[0])||i[2]==='Sucursales'||i[2]==='Multiusuario');
 const side=(SM?items:items.slice(0,4)).concat(ex);
 const B=S.biz||{};
-$('#nav').innerHTML=`<div class="sbrand"><div class="sbl"><img src="/icon-192.png" alt=""><b>Dioptrik</b></div><b class="sbn">${esc(B.name||'Mi óptica')}</b><span class="sub">${esc(EMAIL||'')}</span></div>`+side.map(i=>{const act=i[0]==='gasto'||i[0]==='compra'?i[0]:'go';const on=i[3]?onI(i):(UI.view===i[0]&&!(i[0]==='equipo'&&i[2]==='Multiusuario'&&false));return`<button class="${on?'on':''}" data-a="${['simpleon','simpleoff'].includes(i[0])?i[0]:act}" data-v="${i[0]}" data-o="${i[3]||''}"><span>${i[1]}</span>${i[2]}</button>`}).join('')+`<button data-a="logout" style="margin-top:auto"><span>↩</span>Cerrar sesión</button>`;
+$('#nav').innerHTML=`<div class="sbrand"><div class="sbl"><img src="/icon-192.png" alt=""><b>Dioptrik</b></div><b class="sbn">${esc(B.name||'Mi óptica')}</b><span class="sub">${esc(EMAIL||'')}</span></div>`+side.map(i=>{const act=i[0]==='gasto'||i[0]==='compra'?i[0]:'go';const on=i[3]?onI(i):(UI.view===i[0]&&!(i[0]==='equipo'&&i[2]==='Multiusuario'&&false));return`<button class="${on?'on':''}" data-a="${['simpleon','simpleoff','tema'].includes(i[0])?i[0]:act}" data-v="${i[0]}" data-o="${i[3]||''}"><span>${i[1]}</span>${i[2]}</button>`}).join('')+`<button data-a="logout" style="margin-top:auto"><span>↩</span>Cerrar sesión</button>`;
 }else $('#nav').innerHTML=items.map(i=>`<button class="${(i[3]?onI(i):UI.view===i[0])?'on':''}" data-a="go" data-v="${i[0]}" data-o="${i[3]||''}"><span>${i[1]}</span>${i[2]}</button>`).join('');
 if(UI.view==='pos')posAfter();
 }
@@ -1113,12 +1114,13 @@ if(has('mesas'))it.push(['mesas','🪑','Mesas y comandas','Órdenes por mesa'])
 if(has('pedidos'))it.push(['pedidos','📋','Pedidos','Domicilios, preventas y encargos']);
 if(has('compras')&&!(isStaff()&&ME.role!=='admin'))it.push(['compra','🚛','Registrar compra','Abastece tu inventario']);
 it.push(['gasto','💸','Registrar gasto','Alquiler, luz, sueldos…']);
+it.push(['tema',document.documentElement.hasAttribute('data-dark')?'☀️':'🌙',document.documentElement.hasAttribute('data-dark')?'Modo claro':'Modo oscuro',document.documentElement.hasAttribute('data-dark')?'Volver a la pantalla clara (la oficial)':'Pantalla oscura, opcional']);
 if(has('optica')&&!simple()&&!isStaff())it.push(['simpleon','✨','Modo simple','Solo lo esencial: caja de hoy, pacientes, cobrar, aros y citas']);
 if(!isStaff()){it.push(['equipo','🏬','Sucursales','Varias tiendas, cada una con su inventario']);it.push(['equipo','🧑‍🤝‍🧑','Multiusuario','Vendedores y administradores con su acceso']);if(ME&&ME.admin)it.push(['admin','🛡️','Panel administrativo','Negocios, usuarios y suscripciones']);it.push(['ajustes','⚙️','Ajustes','Negocio, respaldo y datos'])}else it.push(['salir','🚪','Cerrar sesión',esc(ME.name||EMAIL)]);
 return it.filter(i=>permOk(i[0]))}
 function vMas(){
-let it=masItems();if(simple())it=it.filter(i=>['hc','cuenta','vdia','gasto','ayuda'].includes(i[0])).map(x=>x[0]==='hc'?['hc','📝','Receta rápida e historial','Ficha de examen visual y receta en PDF']:x).concat([['cuentas','🤝','Saldos por cobrar','Quién debe y cuánto'],['simpleoff','🔓','Ver todas las opciones','Muestra todos los módulos del sistema']]);
-return`<div class="top"><h1>Más</h1></div><div class="card pad0">${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls','apk','simpleon','simpleoff'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}${FEAT[i[0]]&&!feat(i[0])?' 🔒':''}</b><div class="sub">${i[3]}</div></div>›</button>`).join('')}</div>`;
+let it=masItems();if(simple())it=it.filter(i=>['hc','cuenta','vdia','gasto','ayuda','tema'].includes(i[0])).map(x=>x[0]==='hc'?['hc','📝','Receta rápida e historial','Ficha de examen visual y receta en PDF']:x).concat([['cuentas','🤝','Saldos por cobrar','Quién debe y cuánto'],['simpleoff','🔓','Ver todas las opciones','Muestra todos los módulos del sistema']]);
+return`<div class="top"><h1>Más</h1></div><div class="card pad0">${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls','apk','simpleon','simpleoff','tema'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}${FEAT[i[0]]&&!feat(i[0])?' 🔒':''}</b><div class="sub">${i[3]}</div></div>›</button>`).join('')}</div>`;
 }
 function vAjustes(){
 const b=S.biz;
@@ -1290,7 +1292,7 @@ function brandColors(){const b=(S.biz&&S.biz.brand)||{};let c1=b.p||'#0b4f9c',n=
 function applyBrand(){
 const r=document.documentElement.style,b=S.biz&&S.biz.brand;
 if(!b||!b.p){r.removeProperty('--pri');r.removeProperty('--pri2');return}
-const dark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
+const dark=document.documentElement.hasAttribute('data-dark');
 let p=b.p,n=0;
 if(dark){while(lumc(p)<.25&&n++<10)p=mixc(p,'#ffffff',.2)}else{while(lumc(p)>.3&&n++<10)p=mixc(p,'#000000',.15)}
 r.setProperty('--pri',p);r.setProperty('--pri2',dark?mixc(p,'#000000',.75):mixc(p,'#ffffff',.88));
@@ -3145,6 +3147,7 @@ const pw=$('#rc_pw').value;if(!pw)return toast('Escriba su contraseña');
 try{const j=await api('/api/recovery/new',{method:'POST',body:JSON.stringify({password:pw})});recoverySheet(j.recovery,'Su nuevo código de recuperación')}catch(e){toast(e.message)}
 },
 recok(){try{localStorage.setItem('nf_rec_'+EMAIL,'1')}catch(e){}closeSheet();render()},
+tema(){const d=document.documentElement,on=!d.hasAttribute('data-dark');if(on)d.setAttribute('data-dark','');else d.removeAttribute('data-dark');try{localStorage.setItem('nf_tema',on?'oscuro':'claro')}catch(e){}try{applyBrand()}catch(e){}render();toast(on?'Modo oscuro activado':'Modo claro activado')},
 simpleon(){S.biz.simple=true;save('biz');UI.view='home';render();toast('Modo simple activado')},
 simpleoff(){S.biz.simple=false;save('biz');UI.view='home';render();toast('Ahora ve todas las opciones')},
 go(el){if(el.dataset.o)UI.otab=el.dataset.o;if(el.dataset.v==='instalar')return pwaInstall();if(el.dataset.v==='wauto'){go('wauto');waLoad(true);return}if(el.dataset.v==='ia'){go('ia');iaLoad(true);return}if(el.dataset.v==='xls')return xlsSheet();if(el.dataset.v==='salir'){if(confirm('¿Cerrar sesión?'))logout();return}
