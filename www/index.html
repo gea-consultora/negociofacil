@@ -339,7 +339,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.58.15.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.58.15.1';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -576,7 +576,7 @@ return[t.slice(0,8)+'01',t,'Este mes'];
 function cashSince(){const r=cajaRes();if(!r)return null;return{expected:r.expected,ve:r.ve.cash,ab:r.ab.cash,ga:r.ga.cash,co:r.co.cash}}
 function phoneLink(ph,txt){
 let d=String(ph||'').replace(/\D/g,'');
-if(d.length===8)d=(S.biz.cc||'502')+d;
+{let cc=String(S.biz.cc||'').replace(/\D/g,'');if(cc.length<2||cc.length>3)cc='502';if(d.length===8)d=cc+d}
 return'https://wa.me/'+(d||'')+'?text='+encodeURIComponent(txt);
 }
 function tierPrice(p,cust){
@@ -5422,7 +5422,7 @@ async function demoPerfil(slug){
  return P;
 }
 function demoPerfilApply(P){
- const b=S.biz;if(P.wa)b.wa=P.wa;if(P.hor)b.hor=P.hor;if(P.tpl)b.tpl=P.tpl;
+ const b=S.biz;b.cc='502';if(P.wa)b.wa=P.wa;if(P.hor)b.hor=P.hor;if(P.tpl)b.tpl=P.tpl;
  if(P.p)b.brand={p:P.p,s:mixc(P.p,'#ffffff',.88)};
  (P.extra||[]).forEach(x=>S.products.push({id:uid(),name:x[0],cat:x[1],price:x[2],cost:x[3],track:true,stock:x[4],min:x[5],code:'7401'+String(S.products.length+1).padStart(9,'0')}));
  const v=S.vit,V=P.vit||{};['titulo','sub','about','hor','servicios','redes'].forEach(k=>{if(V[k]!=null)v[k]=V[k]});v.citas=true;if(V.cole===false)v.cole=false;if(P.coverD)v.portada=P.coverD;

@@ -1,7 +1,9 @@
 {
- "version": "2.58.15.0",
- "fecha": "2026-12-14",
+ "version": "2.58.15.1",
+ "fecha": "2026-12-15",
  "cambios": [
+  "Portal web: ahora muestra un mapa con la ubicación de la óptica",
+  "Corregido: el botón de WhatsApp usaba mal el código de país y no abría el chat",
   "Centro de mando: prospectos preparados con logo, colores y portal web, listos para mostrar con un toque",
   "La opción de descargar la app Android se oculta sola cuando ya la instalaste y abriste en tu celular",
   "Nuevo: descarga de la app para Android desde Más y Mi cuenta (solo con suscripción activa)",
