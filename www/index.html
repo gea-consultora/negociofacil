@@ -339,7 +339,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.59.0.2';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.59.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -5397,6 +5397,7 @@ function demoData(){
 }
 function demoWipe(){
  Object.keys(S.tx).forEach(k=>{S.tx[k]=[];save('tx_'+k)});
+ S.cp={hide:{},price:{},pp:{},prods:[]};save('catpers');
  S.tx={};S.cotiz=[];save('cotiz');S.orders=[];save('orders');S.cash={open:null,history:[]};save('cash');
 }
 const DEMO_TAR={mono_t:{p:250,c:90},mono_x:{p:450,c:180},mono_d:{p:650,c:280},bif:{p:700,c:300},prog:{p:1200,c:520},mat_pol:{p:150,c:60},mat_tl:{p:350,c:150},mat_vi:{p:100,c:40},ar_clear:{p:200,c:70},ar_plus:{p:300,c:110},sp_luz:{p:250,c:90},foto:{p:450,c:180},polar:{p:500,c:220},tinte:{p:100,c:30},prisma:{p:150,c:60},alta:{p:200,c:80},diam:{p:150,c:60}};
@@ -5427,6 +5428,7 @@ async function demoPerfil(slug){
  const img=async n=>{if(!n)return'';const x=await fetch(base+n);if(!x.ok)throw new Error('Falta la imagen '+n);const b=await x.blob();return await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>ko(new Error('No se pudo leer '+n));fr.readAsDataURL(b)})};
  P.coverD=await img(P.cover);P.keepD=await img(P.keepImg);
  for(const p of P.promos||[])p.imgD=await img(p.img);
+ for(const p of P.catprods||[])p.imgD=await img(p.img);
  return P;
 }
 function demoPerfilApply(P){
@@ -5436,6 +5438,7 @@ function demoPerfilApply(P){
  const v=S.vit,V=P.vit||{};['titulo','sub','about','hor','servicios','redes'].forEach(k=>{if(V[k]!=null)v[k]=V[k]});v.citas=true;if(V.cole!=null)v.cole=!!V.cole;if(Array.isArray(V.tiendas)&&V.tiendas.length)v.tiendas=V.tiendas.map((t,n)=>({id:'t'+(n+1),n:t.n||'',dir:t.dir||'',tel:t.tel||'',hor:t.hor||V.hor||'',map:''}));if(P.coverD)v.portada=P.coverD;
  const keep=(v.promos||[]).filter(p=>/Completa/.test(p.titulo)).map(p=>{if(P.keepD)p.img=P.keepD;else delete p.img;return p});
  v.promos=(P.promos||[]).map(p=>{const o={id:uid(),titulo:p.t,desc:p.d,precio:p.p||0,prods:[],activo:true,hasta:''};if(p.imgD)o.img=p.imgD;return o}).concat(keep);
+ if(P.catprods&&P.catprods.length){const cp=cpGet();cp.prods=P.catprods.map(x=>({id:uid(),name:x.name,desc:x.desc||'',price:x.price||'',img:x.imgD||''}));v.dest=true;v.cprec=true;save('catpers')}
  save('biz');save('products');save('vitrina');try{applyBrand()}catch(e){}
 }
 /* Preparación automática: el panel deja el nombre de la óptica y al entrar a la cuenta demo se carga solo, luego abre el sistema */
