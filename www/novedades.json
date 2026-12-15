@@ -1,7 +1,8 @@
 {
- "version": "2.58.15.1",
+ "version": "2.58.15.2",
  "fecha": "2026-12-15",
  "cambios": [
+  "Prospectos preparados: ahora cargan también sucursales y correo",
   "Portal web: ahora muestra un mapa con la ubicación de la óptica",
   "Corregido: el botón de WhatsApp usaba mal el código de país y no abría el chat",
   "Centro de mando: prospectos preparados con logo, colores y portal web, listos para mostrar con un toque",
