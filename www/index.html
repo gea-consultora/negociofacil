@@ -310,7 +310,7 @@ input,select,textarea{border-radius:12px}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 @media(min-width:900px){.kp{grid-template-columns:repeat(5,1fr)}}
 .kp button{background:#fff;border:0;border-radius:12px;padding:10px 11px;text-align:left;box-shadow:0 1px 3px #0001;min-width:0}
-.kp small{display:block;font-size:11px;color:var(--mut)}.kp b{display:block;font-size:19px;color:var(--os);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp small{display:block;font-size:11px;color:var(--mut)}.kp b{display:block;font-size:clamp(14px,4.4vw,19px);color:var(--os);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hhf{margin-top:10px;font-size:12.5px;color:var(--mut)}
 .rws{padding:0 16px}
 .rw{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:0;border-radius:14px;padding:10px 12px;margin:0 0 7px;box-shadow:var(--sh);text-align:left}
@@ -339,7 +339,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.58.14.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.58.15.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -3646,7 +3646,7 @@ ${L.length?L.map(x=>`<div class="card"><div class="row"><b class="sp">${esc(x.as
 if(T==='dem'){const DM='consultora.armas@gmail.com',o=S2.O.find(x=>String(x.email).toLowerCase()===DM),dm={existe:!!o,email:DM};
  if(!dm.existe)return hd('Cuenta demo','Su cuenta de demostración para las visitas')+`<div class="card"><b>Todavía no hay cuenta demo</b><p class="sub">Se crea con el paquete Plus, sin vencimiento. No lleva contraseña: solo se entra desde este panel.</p><button class="btn" data-a="demomk">🎬 Crear cuenta demo</button></div>`;
  return hd('Cuenta demo','Su cuenta de demostración · versión '+VERSION_APP)+`<div class="card"><div class="row"><b class="sp">${esc(dm.email)}</b>${o?cmChip(cmEst(o,now)):''}</div><div class="sub" style="margin-top:4px">${o?(TIERNOM[o.tier||'total']||'Plus')+' · '+(o.until>=4e12?'sin vencimiento':'hasta '+fdateL(o.until))+' · '+(o.last?'último uso '+fdateL(o.last):'sin uso'):'Paquete Plus'}</div></div>
-<div class="card"><b>Nuevo prospecto</b><p class="sub">Registre la óptica que va a visitar como si fuera un cliente nuevo. Se carga todo de ejemplo con su nombre y su logo, y se abre el sistema listo para mostrar. Si no compra, bórrelo y siga con el siguiente.</p>
+${dplCard()}<div class="card"><b>Nuevo prospecto</b><p class="sub">Registre la óptica que va a visitar como si fuera un cliente nuevo. Se carga todo de ejemplo con su nombre y su logo, y se abre el sistema listo para mostrar. Si no compra, bórrelo y siga con el siguiente.</p>
 <label>Nombre de la óptica</label><input id="dm_go" placeholder="Óptica Visión Clara" value="${esc(CM.dmn||'')}" data-i="dmn">
 <label>Logo o foto de perfil (de sus redes)</label><label class="btn sm sec" style="cursor:pointer;display:block;text-align:center;position:relative;overflow:hidden">${CM.dmLogo?'✅ Logo cargado · cambiar':'📷 Subir logo'}<input type="file" accept="image/*" id="dm_logo" onclick="dmDbg('dm_logo','abrió')" onchange="dmFile(this)" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer"></label>${CM.dmLogo?`<img src="${CM.dmLogo}" alt="" style="height:64px;margin-top:8px;border-radius:10px;background:#fff;border:1px solid var(--line)">`:''}
 <label>Imagen de una publicación (opcional)</label><label class="btn sm sec" style="cursor:pointer;display:block;text-align:center;position:relative;overflow:hidden">${CM.dmImg?'✅ Imagen cargada · cambiar':'🖼️ Subir imagen'}<input type="file" accept="image/*" id="dm_img" onclick="dmDbg('dm_img','abrió')" onchange="dmFile(this)" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer"></label>${CM.dmImg?`<img src="${CM.dmImg}" alt="" style="height:64px;margin-top:8px;border-radius:10px">`:''}
@@ -3664,6 +3664,8 @@ cmtab(el){CM.tab=el.dataset.v;window.scrollTo(0,0);render()},
 cmref(){cmdLoad(true)},
 cmapp(){location.href='/app'},
 async demomk(){api('/api/admin/demo',{method:'POST',body:JSON.stringify({crear:1})}).then(r=>{CM.t=0;toast('Cuenta demo creada');cmdLoad(true)}).catch(e=>toast(e.message))},
+async demoperfil(el){const sl=el.dataset.v,it=(CM.dpl||[]).find(x=>x.slug===sl);if(!it)return toast('No se encontró el prospecto');
+ api('/api/admin/demo',{method:'POST',body:JSON.stringify({entrar:1})}).then(r=>{if(!r.token)return toast('La cuenta demo no existe');try{localStorage.removeItem('nf_dm_draft');localStorage.setItem('nf_demo_go',JSON.stringify({perfil:sl,name:it.name}));localStorage.setItem('nf_admin_tok',TOKEN);localStorage.setItem('nf_admin_email',EMAIL);localStorage.setItem('nf_token',r.token);localStorage.setItem('nf_email',r.email)}catch(e){return toast('No se pudo cambiar de cuenta')}location.href='/admin'}).catch(e=>toast(e.message))},
 async demogo(){const nm=(($('#dm_go')||{}).value||'').trim();if(!nm)return toast('Escriba el nombre de la óptica');CM.dmn=nm;const lm=($('#dm_lm')||{}).value||'',ad=($('#dm_ad')||{}).value||'',tl=($('#dm_tl')||{}).value||'';
  api('/api/admin/demo',{method:'POST',body:JSON.stringify({entrar:1})}).then(r=>{if(!r.token)return toast('La cuenta demo no existe');try{localStorage.removeItem('nf_dm_draft');localStorage.setItem('nf_demo_go',JSON.stringify({name:nm,lema:lm,addr:ad,tel:tl,logo:CM.dmLogo||'',img:CM.dmImg||''}));localStorage.setItem('nf_admin_tok',TOKEN);localStorage.setItem('nf_admin_email',EMAIL);localStorage.setItem('nf_token',r.token);localStorage.setItem('nf_email',r.email)}catch(e){return toast('No se pudo cambiar de cuenta')}location.href='/admin'}).catch(e=>toast(e.message))},
 async demoborrar(){if(!confirm('Esto borra todos los datos de la cuenta demo (pacientes, ventas, inventario, logo). ¿Continuar?'))return;
@@ -5409,22 +5411,52 @@ function demoRun(f){
   try{const dc=S.contacts.find(c=>(c.fichas||[]).length);if(dc)olAuto(dc,dc.fichas[0])}catch(e){console.error(e)}
   toast('Demo lista: '+f.name);return true}catch(e){console.error(e);toast('No se pudo preparar la demo: '+e.message);return false}
 }
+/* Prospectos preparados: perfil (logo, colores, portal, publicaciones) guardado en catalogo/demo/<slug>/ */
+async function demoPerfil(slug){
+ const base=API_BASE+'/catalogo/demo/'+slug+'/';
+ const r=await fetch(base+'perfil.json?'+Date.now());if(!r.ok)throw new Error('No se encontró el prospecto «'+slug+'»');
+ const P=await r.json();
+ const img=async n=>{if(!n)return'';const x=await fetch(base+n);if(!x.ok)throw new Error('Falta la imagen '+n);const b=await x.blob();return await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=()=>ko(new Error('No se pudo leer '+n));fr.readAsDataURL(b)})};
+ P.coverD=await img(P.cover);P.keepD=await img(P.keepImg);
+ for(const p of P.promos||[])p.imgD=await img(p.img);
+ return P;
+}
+function demoPerfilApply(P){
+ const b=S.biz;if(P.wa)b.wa=P.wa;if(P.hor)b.hor=P.hor;if(P.tpl)b.tpl=P.tpl;
+ if(P.p)b.brand={p:P.p,s:mixc(P.p,'#ffffff',.88)};
+ (P.extra||[]).forEach(x=>S.products.push({id:uid(),name:x[0],cat:x[1],price:x[2],cost:x[3],track:true,stock:x[4],min:x[5],code:'7401'+String(S.products.length+1).padStart(9,'0')}));
+ const v=S.vit,V=P.vit||{};['titulo','sub','about','hor','servicios','redes'].forEach(k=>{if(V[k]!=null)v[k]=V[k]});v.citas=true;if(V.cole===false)v.cole=false;if(P.coverD)v.portada=P.coverD;
+ const keep=(v.promos||[]).filter(p=>/Completa/.test(p.titulo)).map(p=>{if(P.keepD)p.img=P.keepD;else delete p.img;return p});
+ v.promos=(P.promos||[]).map(p=>{const o={id:uid(),titulo:p.t,desc:p.d,precio:p.p||0,prods:[],activo:true,hasta:''};if(p.imgD)o.img=p.imgD;return o}).concat(keep);
+ save('biz');save('products');save('vitrina');try{applyBrand()}catch(e){}
+}
 /* Preparación automática: el panel deja el nombre de la óptica y al entrar a la cuenta demo se carga solo, luego abre el sistema */
 function demoAuto(){
  let g=null;try{g=JSON.parse(localStorage.getItem('nf_demo_go')||'null');localStorage.removeItem('nf_demo_go')}catch(e){}
  if(!g||!(isDemo()))return false;
  let ok=true,dest='/app';writeFail=false;Object.keys(FAILK).forEach(k=>delete FAILK[k]);UI.dgoMsg=g.clear?'Borrando los datos de la demo…':'Cargando pacientes, ventas, laboratorio y citas de ejemplo…';UI.dgoName=g.name||'';UI.dgoLogo=!!g.logo;UI.dgoImg=!!g.img;
+ if(g.perfil){UI.dgoMsg='Descargando el perfil de la óptica…';
+  demoPerfil(g.perfil).then(P=>{g.name=P.name;g.logo=P.logo||'';UI.dgoName=P.name;UI.dgoLogo=!!P.logo;UI.dgoImg=!!(P.promos&&P.promos.length);const k=demoRun({name:P.name,lema:P.lema,addr:P.addr,tel:P.tel,logo:P.logo||'',img:''});if(k)demoPerfilApply(P);fin(k)}).catch(e=>{UI.dgoErr=String((e&&e.message)||e);try{render()}catch(x){}});
+  return true}
  if(g.clear){try{VAC=Date.now()+60000;demoWipe();demoBiz({name:'Cuenta demo'});S.products=[];S.contacts=[];S.biz.n=0;S.biz.ol=0;S.biz.ncc=0;S.vit=Object.assign({},S.vit||{},{promos:[]});save('vitrina');save('products');save('contacts');save('biz')}catch(e){ok=false}dest='back'}
  else if(g.name)ok=demoRun({name:g.name,lema:g.lema||'',addr:g.addr||'',tel:g.tel||'',logo:g.logo||'',img:g.img||''});
  else return false;
- UI.dgoMsg='Guardando en la nube…';
+ fin(ok);return true;
+ function fin(ok){
+ UI.dgoMsg='Guardando en la nube…';try{render()}catch(e){}
  const w=()=>{if(Object.values(pend).some(x=>x)||Object.values(busy).some(x=>x))return setTimeout(w,400);
   setTimeout(async()=>{
    let good=ok;
    try{const r=await api('/api/docs/biz');const d=r&&r.doc||{};good=good&&(g.clear?true:(d.name===g.name&&(!g.logo||!!d.logo)))}catch(e){good=false;FAILK.verificar=e.message||'no se pudo comprobar'}
    if(!good){UI.dgoErr=Object.entries(FAILK).map(([k,v])=>k+': '+v).join(' · ')||'los datos no coinciden';try{render()}catch(e){}return}
    UI.dgoDone=1;try{render()}catch(e){}setTimeout(()=>{if(dest==='back')A.demoback();else location.href='/app'},1500)},1000)};
- setTimeout(w,300);return true;
+ setTimeout(w,300);
+ }
+}
+function dplCard(){
+ if(CM.dpl===undefined){CM.dpl=null;fetch(API_BASE+'/catalogo/demo/index.json?'+Date.now()).then(r=>r.ok?r.json():[]).then(l=>{CM.dpl=Array.isArray(l)?l:[];render()}).catch(()=>{CM.dpl=[]})}
+ const L=CM.dpl||[];if(!L.length)return'';
+ return`<div class="card"><b>Prospectos preparados</b><p class="sub">Ya vienen con su logo, colores, portal web y publicaciones. Toque uno para cargarlo y abrir el sistema listo para mostrar.</p>${L.map(x=>`<button class="btn" style="margin-top:8px" data-a="demoperfil" data-v="${esc(x.slug)}">🎬 ${esc(x.name)}${x.sub?' · '+esc(x.sub):''}</button>`).join('')}</div>`;
 }
 function demoMsgHtml(){
  if(UI.dgoErr)return`<div class="top"><h1>⚠️ No se pudo guardar</h1></div><div class="card"><p class="sub">La demo no se guardó completa. Detalle: ${esc(String(UI.dgoErr))}</p><button class="btn" data-a="demoback">‹ Volver al centro de mando</button></div>`;
