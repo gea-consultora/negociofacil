@@ -1,8 +1,8 @@
 {
- "version": "2.59.0.1",
+ "version": "2.59.0.2",
  "fecha": "2026-12-15",
  "cambios": [
-  "Nuevo Modo simple para ópticas pequeñas: solo Caja de hoy, Pacientes, Cobrar, Aros y Citas. Se activa solo con el paquete Óptica Esencial y se puede cambiar desde Más",
+  "Nuevo Modo simple para ópticas pequeñas: solo Caja de hoy, Pacientes, Cobrar, Aros y Citas. Se activa desde las demos preparadas y se puede cambiar desde Más",
   "Pantalla de inicio con el cierre del día: cuánto entró hoy en efectivo, tarjeta y transferencia",
   "Prospectos preparados: pueden mostrar la colección de monturas del Catálogo en el portal",
   "Prospectos preparados: ahora cargan también sucursales y correo",
