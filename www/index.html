@@ -339,7 +339,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.59.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.59.1.2';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -675,7 +675,6 @@ const pedP=S.orders.filter(o=>o.status==='pendiente'||o.status==='listo').length
 const mv=txRange(addDays(t,-30),t).slice(0,5);
 const acts=[['pos','🛒','POS'],['saldos','💵','Saldos'],['cotiz','🧮','Cotizar'],['gasto','💸','Gasto']];
 if(has('optica')){acts.unshift(['opt','👓','Pacientes']);acts.unshift(['hc','🗂️','Historial']);}
-if(simple()){acts.length=0;acts.push(['opt','👥','Pacientes','pac'],['hc','📝','Receta rápida'],['pos','🛒','Cobrar'],['saldos','💵','Saldos'],['inv','📦','Aros'],['vdia','🧾','Cierre del día'],['opt','📅','Citas','cita'],['gasto','💸','Gasto'])}
 if(has('mesas'))acts.push(['mesas','🪑','Mesas']);
 if(has('pedidos'))acts.push(['pedidos','📋','Pedidos']);
 acts.push(['cuentas','🤝','Cobrar']);acts.push(['vitrina','🌐','Vitrina']);
@@ -684,6 +683,7 @@ acts.push(['rep','📊','Reportes']);
 if(!isStaff()||ME.role==='admin')acts.push(['libros','📒','Libros']);
 if(has('compras'))acts.push(['compra','🚛','Compra']);
 if(has('optica')){acts.push(['bday','🎂','Cumpleaños']);acts.push(['catl','📖','Catálogo']);acts.push(['emp','🏢','Empresas']);acts.push(['qrect','🔄','Rectificación']);acts.push(['qorden','🧪','Orden lab.']);acts.push(['qaro','👓','Aro propio']);acts.push(['qrecibo','🧾','Recibo']);}
+if(simple()){acts.length=0;acts.push(['pos','🛒','Vender'],['opt','👥','Pacientes','pac'],['hc','📝','Receta rápida'],['inv','📦','Inventario de aros'],['saldos','💵','Saldos por cobrar'])}
 for(let i=acts.length-1;i>=0;i--)if(!permOk(acts[i][0]))acts.splice(i,1);
 const opt=has('optica'),citasH=[];
 if(opt)optPac().forEach(c=>(c.citas||[]).forEach(ci=>{if(ci.st==='pendiente'&&ci.date===t)citasH.push({c,ci})}));
@@ -696,17 +696,19 @@ if(simple())kp.splice(0,kp.length,['Por cobrar',money(porCobrar),'cuentas']);
 const AVC=['#0b4f9c','#7c3aed','#c2410c','#0e8ea0','#15803d','#be185d'];
 const avc=n=>AVC[[...String(n||'')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%AVC.length];
 const ini=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+const ACC=`<div class="top" style="padding-top:12px"><h1 style="font-size:16px">${simple()?'Lo más usado':'Accesos rápidos'}</h1></div>
+<div class="grid2 ac" style="grid-template-columns:repeat(${simple()?3:4},1fr)">${acts.map(a=>`<button class="tl" data-a="${['gasto','compra','qorden','qaro','qrecibo','qrect','saldos'].includes(a[0])?a[0]:'go'}" data-v="${a[0]}" data-o="${a[3]||''}"><div class="tc">${a[1]}</div><div class="tn">${a[2]}</div></button>`).join('')}</div>`;
 const fh=new Date().toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long'});
 return`<div class="top">${S.biz.logo?`<img src="${S.biz.logo}" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:12px;background:#fff;border:1px solid var(--line)">`:`<img src="/icon-192.png" alt="" style="width:42px;height:42px;border-radius:12px">`}<div class="sp"><h1>${esc(S.biz.name)}</h1><div class="sub">Dioptrik</div></div><span class="sub" id="syncchip">${syncText()}</span>${simple()?'<button class="btn sm ghost" data-a="go" data-v="mas" aria-label="Más opciones" style="width:auto;font-size:20px">⋯</button>':''}</div>${simple()?'':brBar()}${subBar()}${trfBanner()}${bdCard()}
 <div class="hh"><h2>Hoy, ${esc(fh)}</h2><div class="kp">${kp.map(k=>`<button data-a="go" data-v="${k[2]}"><small>${k[0]}</small><b class="${k[0]==='Por cobrar'&&porCobrar>0?'warn':''}">${k[1]}</b></button>`).join('')}</div>
 ${simple()?(()=>{const T=dayData(t).tot,ms=MORD.filter(m=>m!=='credit'),tot=ms.reduce((a,m)=>a+(T.cobrado[m]||0),0);return`<button class="card" data-a="go" data-v="vdia" style="width:100%;text-align:left;margin:8px 0 0"><div class="sub">Cierre del día · entró hoy</div><div class="big">${money(tot)}</div>${ms.map(m=>`<div class="row" style="padding:2px 0"><span class="sp">${MICO[m]} ${METH[m]}</span><b>${money(T.cobrado[m]||0)}</b></div>`).join('')}</button>`})():''}
 <div class="hhf">${s.n} venta${s.n===1?'':'s'} hoy · Utilidad aprox. <b class="${s.util>=0?'pos':'neg'}">${money(s.util)}</b></div></div>
 ${bannerUpdate()}
+${simple()?ACC:''}
 ${(()=>{let ok=1;try{ok=localStorage.getItem('nf_rec_'+EMAIL)}catch(e){}return ok?'':`<button class="card" style="width:100%;text-align:left;border-color:var(--amb)" data-a="recnew"><b>🔑 Genere su código de recuperación</b><div class="sub">Sin él no podrá recuperar la cuenta si olvida la contraseña. Toque aquí.</div></button>`})()}
 ${(low||pedP)?`<div class="card" style="padding:4px">${low?`<button class="li" data-a="go" data-v="inv"><div class="ic">⚠️</div><div class="sp"><b>${low} producto${low>1?'s':''} con stock bajo</b></div>›</button>`:''}${pedP?`<button class="li" data-a="go" data-v="pedidos"><div class="ic">📋</div><div class="sp"><b>${pedP} pedido${pedP>1?'s':''} por entregar</b></div>›</button>`:''}</div>`:''}
 ${citasH.length?`<div class="top" style="padding-top:12px"><h1 style="font-size:16px">Citas de hoy</h1><button class="btn sm sec" data-a="go" data-v="opt">Ver todas</button></div><div class="rws">${citasH.slice(0,5).map(({c,ci})=>`<button class="rw" data-a="go" data-v="opt"><span class="av" style="background:${avc(c.name)}">${esc(ini(c.name))}</span><div class="sp"><b>${esc(c.name)}</b><div class="sub">${esc(ci.mot||'Cita')}</div></div><span class="tg">${esc(ci.time||'Hoy')}</span></button>`).join('')}</div>`:''}
-${simple()?'':`<div class="top" style="padding-top:12px"><h1 style="font-size:16px">Accesos rápidos</h1></div>
-<div class="grid2 ac" style="grid-template-columns:repeat(4,1fr)">${acts.map(a=>`<button class="tl" data-a="${['gasto','compra','qorden','qaro','qrecibo','qrect','saldos'].includes(a[0])?a[0]:'go'}" data-v="${a[0]}" data-o="${a[3]||''}"><div class="tc">${a[1]}</div><div class="tn">${a[2]}</div></button>`).join('')}</div>`}
+${simple()?'':ACC}
 <div class="top" style="padding-top:12px"><h1 style="font-size:16px">Últimos movimientos</h1><button class="btn sm sec" data-a="go" data-v="mov">Ver todo</button></div>
 ${mv.length?`<div class="card pad0">${mv.map(movRow).join('')}</div>`:empty('🧾','Aún no hay movimientos. Registra tu primera venta.','<button class="btn sm" data-a="go" data-v="pos" style="width:auto">Abrir el POS</button>')}`;
 }
