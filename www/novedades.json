@@ -1,7 +1,8 @@
 {
- "version": "2.58.15.2",
+ "version": "2.58.15.3",
  "fecha": "2026-12-15",
  "cambios": [
+  "Prospectos preparados: pueden mostrar la colección de monturas del Catálogo en el portal",
   "Prospectos preparados: ahora cargan también sucursales y correo",
   "Portal web: ahora muestra un mapa con la ubicación de la óptica",
   "Corregido: el botón de WhatsApp usaba mal el código de país y no abría el chat",
