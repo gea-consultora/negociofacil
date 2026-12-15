@@ -339,7 +339,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.58.10.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.58.11.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -5429,12 +5429,26 @@ function dmStatus(){let o={};try{o=JSON.parse(localStorage.getItem('nf_dm_dbg')|
  else if(o.st==='error')m=`<div class="sub" style="color:var(--red);margin-top:6px">❌ No se pudo leer el ${nom}: ${esc(o.x||'')}. Pruebe con otra foto.</div>`;
  else if(o.st==='ok')m=`<div class="sub" style="color:var(--pri);margin-top:6px">✅ ${nom==='logo'?'Logo':'Imagen'} cargado (${esc(o.x||'')})</div>`;
  return m}
-function dmRead(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result||''));r.onerror=()=>no(new Error('no se pudo abrir el archivo'));r.readAsDataURL(f)})}
+/* Reduce cualquier foto (aunque pese varios MB) a una imagen liviana que cabe en el servidor */
+async function dmPrep(f,max){
+ const url=URL.createObjectURL(f);
+ try{
+  const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('formato no compatible (use JPG o PNG)'));i.src=url});
+  const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*k)),h=Math.max(1,Math.round(im.naturalHeight*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  const png=/png|webp|gif|svg/.test(f.type||'');
+  if(!png){g.fillStyle='#fff';g.fillRect(0,0,w,h)}
+  g.drawImage(im,0,0,w,h);
+  let out=png?c.toDataURL('image/png'):'';
+  if(!out||out.length>260000){out='';for(const q of [.85,.72,.6,.48,.36]){g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,w,h);out=c.toDataURL('image/jpeg',q);if(out.length<=260000)break}}
+  if(out.length>400000)throw new Error('imagen demasiado compleja');
+  return out;
+ }finally{URL.revokeObjectURL(url)}
+}
 async function dmFile(el){
  const f=el.files&&el.files[0];if(!f)return;const id=el.id;CM.dmPicking=1;
  dmDbg(id,'recibido');toast('Cargando imagen…');try{render()}catch(e){}
- try{let d='';try{d=await logoFromFile(f)}catch(e){d=''}
-  if(!d||d.length<100){if(f.size>1500000)throw new Error('la foto es muy grande');d=await dmRead(f)}
+ try{const d=await dmPrep(f,id==='dm_logo'?600:900);
   if(!d||d.length<100)throw new Error('archivo vacío');
   if(id==='dm_logo')CM.dmLogo=d;else CM.dmImg=d;
   const nm=document.getElementById('dm_go');if(nm)CM.dmn=nm.value;dmSaveDraft();

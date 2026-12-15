@@ -1,7 +1,8 @@
 {
- "version": "2.58.10.0",
+ "version": "2.58.11.0",
  "fecha": "2026-12-14",
  "cambios": [
+  "Se pueden subir fotos de cualquier tamaño para el prospecto: el sistema las reduce solo",
   "Preparar, entrar y borrar la demo ya no piden contraseña",
   "Corregido: al subir el logo o la imagen del prospecto, ahora sí se marca como cargado",
   "Demo: ahora avisa si el logo y la imagen se cargaron y confirma cuando la demo quedó guardada o si falló",
