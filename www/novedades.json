@@ -1,7 +1,8 @@
 {
- "version": "2.70.10.0",
+ "version": "2.71.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Nuevo botón Pantalla completa: oculta la barra del navegador y Dioptrik se ve como programa",
   "Tablet: el programa instalado abre en horizontal, igual que en el navegador",
   "Tablet: elija pantalla horizontal (como computadora), vertical (como celular) o automática; se pregunta al instalar",
   "Instalar como programa sin pasos: se instala directo o se descarga el instalador que pone Dioptrik en el escritorio",
