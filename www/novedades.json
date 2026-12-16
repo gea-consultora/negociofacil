@@ -1,7 +1,8 @@
 {
- "version": "2.73.1.0",
+ "version": "2.73.2.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Centro de mando con el nuevo diseño azul marino y rojo, menú con íconos e indicadores a color",
   "Panel Sitio Web: ahora se elige la plantilla directamente ahí y la vista previa se actualiza sola",
   "Sitio web: las 20 plantillas ahora tienen distribuciones distintas (Clásica, Revista, Dividida, Tarjetas y Galería), no solo colores",
   "Sitio web: nueva sección Nuevos modelos con los lentes de sol Pitts recién llegados",
