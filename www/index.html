@@ -671,7 +671,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.78.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.79.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -810,24 +810,196 @@ o.innerHTML='<div style="background:#fff;color:#0b2550;border-radius:20px;max-wi
 document.body.appendChild(o);document.getElementById('offok').onclick=offClose}
 window.addEventListener('offline',()=>{try{render()}catch(e){}offWarn()});
 setInterval(()=>{if(offN()&&navigator.onLine!==false)offSync()},20000);
-/* ===== Leer el ticket de un equipo (autorrefractómetro, lensómetro) con una foto ===== */
-function rxPick(tgt,kind){if(navigator.onLine===false)return toast('Necesita internet para leer el ticket');UI.rxT=tgt;UI.rxK=kind||'';const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.display='none';i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(f)rxRead(f)};document.body.appendChild(i);i.click()}
-function rxBusy(on){let b=document.getElementById('rxbusy');if(!on){if(b)b.remove();return}if(b)return;b=document.createElement('div');b.id='rxbusy';b.style.cssText='position:fixed;inset:0;z-index:96;background:rgba(8,20,45,.55);display:flex;align-items:center;justify-content:center';b.innerHTML='<div style="background:#fff;color:#0b2550;border-radius:16px;padding:20px 26px;font-weight:800;font-size:16px;text-align:center">📷 Leyendo el ticket…<div style="font-weight:500;font-size:13px;color:#475569;margin-top:4px">Un momento</div></div>';document.body.appendChild(b)}
-function rxTk(v,k){if(v==null||v==='')return'';let t=String(v).replace(',','.').replace(/[^0-9.+\-]/g,'');const n=parseFloat(t);if(!isFinite(n))return'';if(k==='eje'){const e=Math.round(n);return e>=0&&e<=180?String(e):''}if(k==='dp')return n>=40&&n<=80?String(n):'';return(n>0?'+':'')+n.toFixed(2)}
-function rxFill(tgt,j){const hc=tgt!=='x',get=(o,k)=>hc?document.querySelector('[data-h="'+tgt+'_'+o+'_'+(k==='cil'?'cyl':k)+'"]'):document.getElementById('x_'+o+'_'+k);let n=0;const put=(e,v)=>{if(!e||v==='')return;e.value=v;e.style.background='#fef9c3';e.addEventListener('input',()=>{e.style.background=''},{once:true});n++};
-['od','oi'].forEach(o=>['esf','cil','eje','add'].forEach(k=>put(get(o,k),rxTk(j[o]&&j[o][k],k))));
-const dp=rxTk(j.dp,'dp');if(dp)put(hc?document.querySelector('[data-h="dp"]'):document.getElementById('x_dp'),dp);
-if(hc&&typeof hcUpdPct==='function')try{hcUpdPct()}catch(e){}
-toast(n?'Se llenaron '+n+' datos (en amarillo). Revíselos antes de guardar':'No se encontraron datos en la foto. Intente de nuevo, de frente y con buena luz')}
-async function rxRead(f){rxBusy(true);try{const im=await imgCargar(f),W=im.width||im.naturalWidth,H=im.height||im.naturalHeight,k=Math.min(1,1600/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);let q=.82,out=c.toDataURL('image/jpeg',q);while(out.length>1300000&&q>.4){q-=.1;out=c.toDataURL('image/jpeg',q)}
-const j=await api('/api/ia/rx',{method:'POST',body:JSON.stringify({img:out,kind:UI.rxK})});rxBusy(false);if(!j.ok)return toast('No se pudo leer el ticket. Tome la foto de frente y con buena luz');rxFill(UI.rxT,j)}catch(e){rxBusy(false);toast(isNet(e)?'Sin internet: no se pudo leer el ticket':e.message)}}
+/* ===== Diop · lector de equipos: interpreta lo que mandan o imprimen autorrefractómetros y lensómetros (algoritmo propio, sin IA externa) ===== */
+const EQW={
+ R:new Set(['R','RIGHT','OD','DER','DERECHO','DERECHA','RE']),L:new Set(['L','LEFT','OS','OI','IZQ','IZQUIERDO','IZQUIERDA','LE']),
+ esf:new Set(['S','SPH','SPHERE','ESF','ESFERA','SP','SPHER']),cil:new Set(['C','CYL','CYLINDER','CIL','CILINDRO','CY','CYLIN']),
+ eje:new Set(['A','AX','AXS','AXIS','EJE','AXE','AXI']),add:new Set(['ADD','AD','ADICION','ADDITION','ADD1','ADDN','ADC']),
+ dp:new Set(['PD','DP','DIP','FPD','FARPD','DNP','DIST']),
+ ign:new Set(['VD','BVD','WD','SE','NPD','NEARPD','NO','ID','DA','TT','VR','UR','VL','UL','VB','UB','P','PRISM','PRISMA','BASE','H','V','N','CI','DIA','MM','D','DEG','KM','K','NEAR','CERCA','EDAD','AGE','MODE','CT','VA','AV','NUM','SN','OID','IOP','T','HV','PX','PY','UV','CD','G','B','E']),
+ rep:new Set(['AVG','AVE','AVERAGE','TYP','TYPICAL','REP','REPR','MED','MEDIAN','PROM','PROMEDIO','MEAN','MEDIA','RES','RESULT','RESULTADO','FINAL']),
+ k:new Set(['KRT','KER','KERATO','KERATOMETRY','KERATOMETER','KERATOMETRIA','QUERATOMETRIA','CORNEA','CORNEAL','TOPO','KMR','KRTDATA']),
+ kl:new Set(['R1','R2','K1','K2','KM','MM','RADIUS','RADIO']),
+ ref:new Set(['REF','REFRACTION','REFRACCION','REFR','RM','AR','AUTOREF','OBJ','OBJECTIVE','REFDATA','REFRACTOMETRO','AUTOREFRACTOMETRO']),
+ lm:new Set(['LM','LENSMETER','LENSOMETER','LENSOMETRO','LENSOMETRIA','LENS','LENTE','LENTES'])};
+function eqTok(line,ocr){
+ let s=line.replace(/(\d)\s?(mm|dpt|deg|D)\b/gi,'$1').replace(/[×✕]/g,' x ').replace(/[−–—‐‒﹣－~_]/g,'-').replace(/[＋]/g,'+').replace(/[°º]/g,' ');
+ s=s.replace(/\b([A-Za-z])\.(?=[A-Za-z]\b)/g,'$1').replace(/\b(P\.?D|S\.?E|V\.?D|O\.?D|O\.?I|O\.?S|R\.?E\.?F)\.(?=\s|$|:)/gi,m=>m.replace(/\./g,''));
+ if(ocr){const fx=b=>b.replace(/[OoQDp]/g,'0').replace(/[gq]/g,'9').replace(/[Il|!]/g,'1').replace(/S/g,'5').replace(/Z/g,'2').replace(/B/g,'8').replace(/G/g,'6');
+  s=s.replace(/(^|[\s+\-(<])([0-9OoQDpgqIl|!SZBG]{1,3}[.,][0-9OoQDpgqIl|!SZBG]{1,2})(?=$|[\s)>*])/g,(m,a,b)=>a+fx(b)).replace(/(^|[\s+\-(<])(?=[0-9OoQDpgqIl|!SZBG]*\d)([0-9OoQDpgqIl|!SZBG]{1,4})(?=$|[\s)>*])/g,(m,a,b)=>a+fx(b))}
+ const T=[],re=/([A-Za-zÁÉÍÓÚÑáéíóúñ]+)(\d{1,2})(?![\d.,])|([A-Za-zÁÉÍÓÚÑáéíóúñ]+)|([+-]?)\s{0,2}(\d{1,4})(?:[.,](\d{1,2}))?|([*()<>\[\]@])/g;let m;
+ while((m=re.exec(s))){
+  if(m[1]){const w=m[1].toUpperCase();if(EQW.eje.has(w)||EQW.dp.has(w)){T.push({t:'w',v:w,o:m[1],p:m.index});T.push({t:'n',v:+m[2],d:0,p:m.index+m[1].length,raw:m[2]})}else T.push({t:'w',v:w+m[2],o:m[1]+m[2],p:m.index,g:1});continue}
+  if(m[3]){T.push({t:'w',v:m[3].toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,''),o:m[3],p:m.index});continue}
+  if(m[5]!=null){const dec=m[6]!=null?m[6].length:0,v=parseFloat((m[4]==='-'?'-':'')+m[5]+(dec?'.'+m[6]:''));T.push({t:'n',v,d:dec,p:m.index,neg:m[4]==='-',sg:!!m[4],raw:m[0].replace(/\s/g,'')});continue}
+  if(m[7])T.push({t:'s',v:m[7],p:m.index})}
+ return T}
+const EQ_CF=(()=>{const o={};['08','09','06','03','89','86','83','85','96','95','65','53','58','17','27','14','49'].forEach(p=>{o[p[0]]=(o[p[0]]||'')+p[1];o[p[1]]=(o[p[1]]||'')+p[0]});return o})();
+function eqQ(v){const s=Math.abs(v).toFixed(2),dd=s.slice(-2),ip=s.slice(0,-3);if(['00','25','50','75','12','13','37','38','62','63','87','88'].includes(dd))return v;let best=null,bc=9;
+ for(const c of ['00','25','50','75']){let k=0;for(let i=0;i<2;i++){const a=dd[i],b=c[i];k+=a===b?0:((EQ_CF[a]||'').includes(b)?0.4:1)}if(k<bc){bc=k;best=c}}return bc<=0.8?(v<0?-1:1)*parseFloat(ip+'.'+best):v}
+function eqPw(n,lim,ocr){if(!n||n.t!=='n')return null;let v=n.v;if(n.d===0){if(v===0)return 0;if(ocr&&Math.abs(v)>=100&&Math.abs(v)<=2500&&/^[+-]?\d{3,4}$/.test(n.raw))v=v/100;else return null}if(ocr&&n.d===2)v=eqQ(v);if(Math.abs(v)>lim)return null;return v}
+function eqAx(n,ocr){if(!n||n.t!=='n')return null;if(n.d>0&&Math.round(n.v)!==n.v)return null;let v=Math.abs(Math.round(n.v));if(n.neg)return null;if(v>180&&ocr){const s=String(v);if(s.length===3&&/[689]/.test(s[2])&&+(s.slice(0,2)+'0')<=180)v=+(s.slice(0,2)+'0');else if(s.length===4&&+s.slice(1)<=180)v=+s.slice(1);else if(s.length===4&&+s.slice(0,3)<=180)v=+s.slice(0,3)}return v>=0&&v<=180?v:null}
+function eqFmt(v){if(v==null||!isFinite(v))return'';if(Math.abs(v)<0.005)return'0.00';return(v>0?'+':'-')+Math.abs(v).toFixed(2)}
+function eqMed(L){if(L.length<3)return L[L.length-1];const P=L.map(x=>{const t=x.a*Math.PI/90,h=(x.c||0)/2;return[x.s+h,-h*Math.cos(t),-h*Math.sin(t)]});let b=0,bd=1e9;P.forEach((p,i)=>{let d=0;P.forEach(q=>{d+=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])});if(d<bd-1e-9){bd=d;b=i}});return L[b]}
+function eqParse(raw,hint,ocr){
+ const out={od:{esf:'',cil:'',eje:'',add:''},oi:{esf:'',cil:'',eje:'',add:''},dp:'',n:0,fuente:''};if(!raw)return out;
+ let txt=String(raw);
+ if(/<\s*(?:[\w.-]+:)?(?:Ophthalmology|Measure|Sphere|SPH)\b/i.test(txt)){const x=eqXml(txt,hint);if(x.n)return x}
+ txt=txt.replace(/\r\n?/g,'\n').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g,'\n');
+ const C=[],LAB={od:{},oi:{},g:{}},PD=[];let mode='ref',cur=null,cols=null,sinceMk=0,cylHint=0;
+ const lines=txt.split('\n');
+ for(const line0 of lines){
+  const line=line0.replace(/\t/g,'    ');if(!line.trim())continue;
+  if(line.trim()==='@@RESET'){mode='ref';cur=null;cols=null;continue}
+  const T=eqTok(line,ocr),W=T.filter(x=>x.t==='w'),N=T.filter(x=>x.t==='n');
+  const has=set=>W.some(w=>set.has(w.v));
+  if(/@\s*LM/i.test(line))mode='lm';else if(/@\s*RM/i.test(line))mode='ref';else if(/@\s*RT/i.test(line))mode='rt';
+  {const mh=line.match(/\bCYL\s*:?\s*\(?\s*([+-])\s*\)?(?=\s*$|\s{2,}|\s*[A-Za-z])/i);if(mh)cylHint=mh[1]==='-'?-1:1}
+  if(has(EQW.k)){mode='k';continue}
+  const hdr=W.some(w=>EQW.esf.has(w.v))&&W.some(w=>EQW.cil.has(w.v))&&!N.length;
+  if(has(EQW.ref)||hdr){if(mode==='k'||mode==='rt')mode='ref'}
+  if(has(EQW.lm)&&!N.length)mode='lm';
+  if(mode==='k')continue;
+  if(W.some(w=>w.g&&EQW.kl.has(w.v))||(W.some(w=>w.v==='MM')&&!hdr))continue;
+  if(/\b(AM|PM)\b/i.test(line)||/\d{2,4}\s?[\/.-]\s?\d{1,2}\s?[\/.-]\s?\d{1,4}/.test(line)&&!/[+-]\s?\d{1,2}[.,]\d{2}/.test(line))continue;
+  const rep=has(EQW.rep),unrel=T.some(x=>x.t==='s'&&(x.v==='*'||x.v==='('));
+  // marcadores de ojo, incluidos los de NIDEK (OR/OL objetivo, FR/FL final, fR/fL subjetivo, AR/AL adición)
+  const mk=[];W.forEach(w=>{if(w.g)return;let e=null,kind=null,ad=false;
+   if(EQW.R.has(w.v))e='od';else if(EQW.L.has(w.v))e='oi';
+   else if(w.o.length===2&&/[RL]/.test(w.o[1])&&/[OFfNnAa]/.test(w.o[0])){e=w.o[1]==='R'?'od':'oi';const c=w.o[0];kind=c==='O'?'ref':(c==='A'||c==='a')?null:'rt';ad=(c==='A'||c==='a')}
+   if(e)mk.push({e,p:w.p,kind,ad})});
+  const addMk=mk.filter(x=>x.ad);addMk.forEach(x=>{const nx=T.find(t=>t.t==='n'&&t.p>x.p);if(nx&&nx.d>0&&nx.v>0&&nx.v<=4.5)LAB[x.e].add=nx.v});
+  const em=mk.filter(x=>!x.ad);if(addMk.length&&!em.length)continue;
+  if(!em.length&&/^\s*[<\[(]\s*[^\w\s]?\s*[>\])]\s*$/.test(line)&&cur){cur=cur==='od'?'oi':'od';cols=null;continue}
+  if(hdr&&!em.length&&cur&&C.some(x=>x.e===cur)&&!C.some(x=>x.e!==cur)&&!sinceMk){cur=cur==='od'?'oi':'od'}
+  if(em.length)sinceMk=1;else if(hdr)sinceMk=0;
+  if(em.length>=2&&!N.length&&em[0].e!==em[1].e){cols=em.map(x=>({e:x.e,p:x.p}));cur=null;continue}
+  // reparte la línea en segmentos por ojo
+  let segs=[];
+  if(em.length){cols=null;em.sort((a,b)=>a.p-b.p);if(em[0].p>0){const pre=T.filter(t=>t.p<em[0].p);if(pre.some(t=>t.t==='n')&&cur)segs.push({e:cur,T:pre})}
+   em.forEach((x,i)=>{const end=i+1<em.length?em[i+1].p:1e9;segs.push({e:x.e,T:T.filter(t=>t.p>x.p&&t.p<end),kind:x.kind,exp:1})});cur=em[em.length-1].e}
+  else if(cols&&cols.length>=2){segs=null}
+  else segs.push({e:cur,T});
+  const kindOf=s=>s.kind||mode;
+  if(segs===null){ // dos columnas: cada número va al ojo de la columna más cercana
+   const lab=W.find(w=>EQW.esf.has(w.v)||EQW.cil.has(w.v)||EQW.eje.has(w.v)||EQW.add.has(w.v)||EQW.dp.has(w.v)),nn=N.filter(n=>!lab||n.p>lab.p);
+   const near=p=>{let b=cols[0],bd=1e9;cols.forEach(c=>{const d=Math.abs(c.p-p);if(d<bd){bd=d;b=c}});return b.e};
+   if(lab){const f=EQW.esf.has(lab.v)?'esf':EQW.cil.has(lab.v)?'cil':EQW.eje.has(lab.v)?'eje':EQW.add.has(lab.v)?'add':'dp';
+    if(f==='dp'){if(nn.length>=2&&nn.every(n=>n.v>=20&&n.v<=40))PD.push(nn[0].v+nn[1].v);else if(nn.length===1)PD.push(nn[0].v);continue}
+    const by={};nn.forEach(n=>{const e=near(n.p);if(by[e]==null)by[e]=n});Object.keys(by).forEach(e=>eqSet(LAB[e],f,by[e],ocr,'col'));continue}
+   const by={od:[],oi:[]};N.forEach(n=>by[near(n.p)].push(n));['od','oi'].forEach(e=>eqTrip(by[e],e,C,{rep,unrel,kind:mode},ocr));continue}
+  for(const sg of segs){
+   const e=sg.e;let TT=sg.T.slice();
+   // valores con etiqueta (S -1.25 / CYL -0.50 / AX 90 / ADD +2.00 / PD 63)
+   const used=new Set();
+   TT.forEach((t,i)=>{if(t.t!=='w')return;const nx=TT.slice(i+1).find(x=>x.t==='n'||x.t==='w');if(!nx||nx.t!=='n')return;
+    if(EQW.dp.has(t.v)){const ns=TT.slice(i+1).filter(x=>x.t==='n').slice(0,2);if(ns.length===2&&ns.every(n=>n.v>=20&&n.v<=40)){PD.push(ns[0].v+ns[1].v);ns.forEach(n=>used.add(n))}else{PD.push(nx.v);used.add(nx)}return}
+    if(EQW.ign.has(t.v)||t.g){used.add(nx);return}
+    const f=EQW.esf.has(t.v)?'esf':EQW.cil.has(t.v)?'cil':EQW.eje.has(t.v)?'eje':EQW.add.has(t.v)?'add':null;
+    const glob=f==='add'&&(!sg.exp&&(hint==='auto'||W.some(w=>w.v==='NPD'||w.v==='PD'||w.v==='VD')));
+    if(f){if(eqSet(e&&!glob?LAB[e]:LAB.g,f,nx,ocr,kindOf(sg)))used.add(nx)}});
+   const rest=TT.filter(t=>t.t==='n'&&!used.has(t));
+   if(e){const got=eqTrip(rest,e,C,{rep,unrel,kind:kindOf(sg)},ocr);
+    if(!got&&sg.exp&&rest.length&&rest.length<=2&&!used.size){const s=eqPw(rest[0],30,ocr);if(s!=null&&rest[0].d>0){const c=rest[1]?eqPw(rest[1],12,ocr):null;C.push({e,s,c:c||0,a:0,sOnly:c==null,rep,unrel,kind:kindOf(sg)})}}}
+  }
+ }
+ // modo foto: el signo perdido se toma del resto del ticket (un ticket usa una sola forma de cilindro)
+ if(ocr&&C.length){const cneg=C.filter(x=>x.cs&&x.c<0).length,cpos=C.filter(x=>x.cs&&x.c>0).length,cs=cneg||cpos?(cneg>=cpos?-1:1):(cylHint||-1);C.forEach(x=>{if(!x.cs&&x.c>0)x.c=cs*Math.abs(x.c)});
+  ['od','oi'].forEach(e=>{const L=C.filter(x=>x.e===e),O=C.filter(x=>x.e!==e),sg=A=>{const n=A.filter(x=>x.ss&&x.s<0).length,p=A.filter(x=>x.ss&&x.s>0).length;return n||p?(n>=p?-1:1):0};const g=sg(L)||sg(O);if(g)L.forEach(x=>{if(!x.ss&&x.s>0)x.s=g*Math.abs(x.s)})})}
+ // elige el valor de cada ojo
+ const pref=hint==='lenso'?['lm','ref','rt']:hint==='auto'?['ref','lm','rt']:['ref','lm','rt'];
+ ['od','oi'].forEach(e=>{const L=C.filter(x=>x.e===e);let pick=null;
+  for(const k of pref){const K=L.filter(x=>x.kind===k);if(!K.length)continue;const r=K.filter(x=>x.rep&&!x.unrel);if(r.length){pick=r[r.length-1];break}const ok=K.filter(x=>!x.unrel);pick=eqMed(ok.length?ok:K);break}
+  const lb=LAB[e],o=out[e];
+  if(pick){o.esf=eqFmt(pick.s);if(!pick.sOnly){o.cil=eqFmt(pick.c);o.eje=Math.abs(pick.c)<0.005?'':String(pick.a)}if(pick.add!=null)o.add=eqFmt(pick.add)}
+  else if(lb.esf!=null){o.esf=eqFmt(lb.esf);if(lb.cil!=null)o.cil=eqFmt(lb.cil);if(lb.eje!=null&&!(lb.cil!=null&&Math.abs(lb.cil)<0.005))o.eje=String(lb.eje)}
+  if(!o.add&&lb.add!=null)o.add=eqFmt(lb.add);if(!o.add&&LAB.g.add!=null&&(o.esf||pick))o.add=eqFmt(LAB.g.add)});
+ if(!out.od.esf&&!out.oi.esf&&LAB.g.esf!=null){} // valores sin ojo: no se adivina el ojo
+ const pd=PD.filter(v=>v>=40&&v<=80).map(v=>{if(!ocr)return v;const i=Math.floor(v),d=Math.round((v-i)*10);if(d===0||d===5)return v;return i+((EQ_CF[String(d)]||'').includes('5')?0.5:(EQ_CF[String(d)]||'').includes('0')?0:d/10)});
+ if(pd.length){const cnt={};pd.forEach(v=>{cnt[v]=(cnt[v]||0)+1});let b=pd[0];pd.forEach(v=>{if(cnt[v]>cnt[b])b=v});out.dp=String(+b.toFixed(1))}
+ out.n=['od','oi'].reduce((a,e)=>a+['esf','cil','eje','add'].filter(k=>out[e][k]!=='').length,0)+(out.dp?1:0);out.fuente='texto';return out}
+function eqSet(o,f,n,ocr){let v=null;if(f==='esf')v=n.d>0||n.v===0?eqPw(n,30,ocr):null;else if(f==='cil')v=n.d>0||n.v===0?eqPw(n,12,ocr):null;else if(f==='eje')v=eqAx(n,ocr);else if(f==='add'){v=n.d>0?n.v:null;if(v!=null&&(v<=0||v>4.5))v=null}
+ if(v==null)return false;(o['_'+f]=o['_'+f]||[]).push(v);const L=o['_'+f],cnt={};L.forEach(x=>{cnt[x]=(cnt[x]||0)+1});let b=L[0];L.forEach(x=>{if(cnt[x]>cnt[b])b=x});o[f]=b;return true}
+function eqTrip(N,e,C,fl,ocr){let got=0;for(let i=0;i+2<N.length;){const s=eqPw(N[i],30,ocr),c=eqPw(N[i+1],12,ocr),a=eqAx(N[i+2],ocr);
+  if(s!=null&&c!=null&&a!=null&&(N[i].d>0||N[i+1].d>0)){const x={e,s,c,a,rep:fl.rep,unrel:fl.unrel,kind:fl.kind,ss:!!N[i].sg,cs:!!N[i+1].sg};const ad=N[i+3];if(ad&&ad.d>0&&ad.v>0&&ad.v<=4.5&&ad.sg){x.add=ad.v;i++}C.push(x);got++;i+=3}else i++}
+ return got}
+function eqXml(t,hint){
+ const out={od:{esf:'',cil:'',eje:'',add:''},oi:{esf:'',cil:'',eje:'',add:''},dp:'',n:0,fuente:'xml'};
+ const s=t.replace(/<\?[\s\S]*?\?>|<!--[\s\S]*?-->/g,'').replace(/<(\/?)[\w.-]+:/g,'<$1');
+ const st=[],G={},re=/<(\/?)([\w.]+)([^>]*?)(\/?)>|([^<]+)/g;let m,id=0;const PD=[];
+ while((m=re.exec(s))){if(m[2]){if(m[1]){st.pop()}else if(!m[4]){st.push({n:m[2].toLowerCase(),id:++id,a:m[3]})}continue}
+  const v=m[5].trim();if(!v||!st.length||!/^[+-]?\s*\d+(?:[.,]\d+)?$/.test(v))continue;const num=parseFloat(v.replace(/\s/g,'').replace(',','.'));
+  const P=st.map(x=>x.n),name=P[P.length-1],par=st[st.length-2];
+  if(P.some(n=>/^(km|kerato|keratometry|cornea|nt|tono|tonometry|topo|pachy)/.test(n)))continue;
+  if(P.includes('pd')||/^(pd|farpd|pupillarydistance)$/.test(name)){if(/^(distance|far|pd|farpd|value)$/.test(name)||(P.includes('pd')&&!/near|wd|working/.test(name)))PD.push({v:num,e:P.includes('r')?'od':P.includes('l')?'oi':''});continue}
+  const e=P.includes('r')||P.includes('right')||P.includes('od')?'od':P.includes('l')||P.includes('left')||P.includes('os')?'oi':null;if(!e)continue;
+  const f=/^(sphere|sph|s)$/.test(name)?'s':/^(cylinder|cyl|c)$/.test(name)?'c':/^(axis|axs|ax|a)$/.test(name)?'a':/^(add|add1|addition|adda)$/.test(name)?'add':null;if(!f)continue;
+  const kind=P.includes('lm')?'lm':P.some(n=>/^(rt|subjective|final|prescription)/.test(n))?'rt':'ref';
+  const pri=P.some(n=>/^(median|typical|average|representative|ave|avg|typicalvalue)$/.test(n))?2:P.includes('list')?1:2;
+  const key=(par?par.id:0)+'|'+e;G[key]=G[key]||{e,kind,pri,ord:par?par.id:0};G[key][f]=num}
+ const pref=hint==='lenso'?['lm','ref','rt']:['ref','lm','rt'];
+ ['od','oi'].forEach(e=>{const L=Object.values(G).filter(g=>g.e===e&&g.s!=null);let pick=null,addV=null;
+  Object.values(G).forEach(g=>{if(g.e===e&&g.add!=null&&g.add>0)addV=g.add});
+  for(const k of pref){const K=L.filter(g=>g.kind===k);if(!K.length)continue;const p2=K.filter(g=>g.pri===2);if(p2.length){pick=p2[p2.length-1];break}
+   pick=eqMed(K.map(g=>({s:g.s,c:g.c||0,a:g.a||0,g}))).g;break}
+  if(pick){const o=out[e];o.esf=eqFmt(pick.s);o.cil=pick.c!=null?eqFmt(pick.c):'';o.eje=pick.c!=null&&Math.abs(pick.c)>=0.005&&pick.a!=null?String(Math.round(pick.a)):'';if(pick.add!=null&&pick.add>0)o.add=eqFmt(pick.add);else if(addV)o.add=eqFmt(addV)}});
+ const far=PD.filter(p=>!p.e&&p.v>=40&&p.v<=80);if(far.length)out.dp=String(+far[0].v.toFixed(1));else{const r=PD.find(p=>p.e==='od'),l=PD.find(p=>p.e==='oi');if(r&&l&&r.v+l.v>=40&&r.v+l.v<=80)out.dp=String(+(r.v+l.v).toFixed(1))}
+ out.n=['od','oi'].reduce((a,e)=>a+['esf','cil','eje','add'].filter(k=>out[e][k]!=='').length,0)+(out.dp?1:0);return out}
+
+/* ===== Diop lee el ticket del equipo: lector de texto dentro del equipo + intérprete propio (sin IA externa) ===== */
+const OCR_BASE='/ocr/v7/';let OCRW=null,OCRP=null;
+function ocrSimd(){try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch(e){return false}}
+function ocrScript(src){return new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('No se pudo cargar el lector de tickets. Revise su conexión e intente de nuevo.'));document.head.appendChild(s)})}
+async function ocrWorker(prog){if(OCRW)return OCRW;if(!OCRP)OCRP=(async()=>{await ocrScript(OCR_BASE+'tesseract.min.js');
+ const w=await Tesseract.createWorker('eng',1,{workerPath:OCR_BASE+'worker.min.js',corePath:OCR_BASE+(ocrSimd()?'tesseract-core-simd-lstm.wasm.js':'tesseract-core-lstm.wasm.js'),langPath:OCR_BASE.replace(/\/$/,''),workerBlobURL:false,gzip:true,logger:m=>{try{UI.ocrLog&&UI.ocrLog(m)}catch(e){}}});
+ await w.setParameters({preserve_interword_spaces:'1',tessedit_char_whitelist:'0123456789+-.,:/()<>[]*@%ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz '});OCRW=w;return w})();
+ try{UI.ocrLog=prog;return await OCRP}catch(e){OCRP=null;throw e}}
+function ocrPrep(im,maxD,bin){const W=im.width||im.naturalWidth,H=im.height||im.naturalHeight,M=Math.max(W,H);const k=Math.min(3,maxD/M);
+ const w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';g.drawImage(im,0,0,w,h);
+ const id=g.getImageData(0,0,w,h),d=id.data,n=w*h,Y=new Uint8ClampedArray(n),hs=new Uint32Array(256);
+ for(let i=0,j=0;i<n;i++,j+=4){const y=(d[j]*299+d[j+1]*587+d[j+2]*114)/1000|0;Y[i]=y;hs[y]++}
+ let lo=0,hi=255,ac=0;for(let v=0;v<256;v++){ac+=hs[v];if(ac>=n*.02){lo=v;break}}ac=0;for(let v=255;v>=0;v--){ac+=hs[v];if(ac>=n*.02){hi=v;break}}const sp=Math.max(40,hi-lo);
+ for(let i=0;i<n;i++)Y[i]=(Y[i]-lo)*255/sp;
+ if(bin){const I=new Uint32Array((w+1)*(h+1)),W1=w+1;for(let y=1;y<=h;y++){let r=0;for(let x=1;x<=w;x++){r+=Y[(y-1)*w+x-1];I[y*W1+x]=I[(y-1)*W1+x]+r}}
+  const s=Math.max(12,Math.round(Math.max(w,h)/30)),O=new Uint8ClampedArray(n);
+  for(let y=0;y<h;y++){const y1=Math.max(0,y-s),y2=Math.min(h-1,y+s);for(let x=0;x<w;x++){const x1=Math.max(0,x-s),x2=Math.min(w-1,x+s),cnt=(x2-x1+1)*(y2-y1+1),sum=I[(y2+1)*W1+x2+1]-I[y1*W1+x2+1]-I[(y2+1)*W1+x1]+I[y1*W1+x1];O[y*w+x]=Y[y*w+x]*cnt<sum*.86?0:255}}Y.set(O)}
+ for(let i=0,j=0;i<n;i++,j+=4){d[j]=d[j+1]=d[j+2]=Y[i];d[j+3]=255}g.putImageData(id,0,0);return c}
+function ocrRot(c,deg){if(!deg)return c;const r=document.createElement('canvas'),q=deg%180!==0;r.width=q?c.height:c.width;r.height=q?c.width:c.height;const g=r.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,r.width,r.height);g.translate(r.width/2,r.height/2);g.rotate(deg*Math.PI/180);g.drawImage(c,-c.width/2,-c.height/2);return r}
+function ocrLH(r){const L=[];((r&&r.data&&r.data.blocks)||[]).forEach(bl=>(bl.paragraphs||[]).forEach(pa=>(pa.lines||[]).forEach(li=>{const h=li.bbox.y1-li.bbox.y0;if(h>4&&/\d/.test(li.text||''))L.push(h)})));L.sort((a,b)=>a-b);return L.length?L[L.length>>1]:0}
+async function ocrRead(f,kind,say){
+ say('Preparando el lector…');const w=await ocrWorker(m=>{if(m&&m.status&&/load|initializ/.test(m.status)&&m.progress!=null)say('Preparando el lector (solo la primera vez)… '+Math.round(m.progress*100)+'%')});
+ const im=await imgCargar(f),M=Math.max(im.width||im.naturalWidth,im.height||im.naturalHeight),T=[],rec=async(c,psm)=>{await w.setParameters({tessedit_pageseg_mode:psm||'6'});return await w.recognize(c,{},{text:true,blocks:true})};
+ const parse=()=>eqParse(T.join('\n@@RESET\n'),kind,true);
+ say('Leyendo el ticket…');let deg=0,r=await rec(ocrPrep(im,1800,false));T.push(r.data.text||'');let lh=ocrLH(r),p=parse();
+ if(p.n<3){for(const d of [90,270,180]){say('Probando otra orientación…');const r2=await rec(ocrRot(ocrPrep(im,1800,false),d));const p2=eqParse(r2.data.text||'',kind,true);if(p2.n>p.n){deg=d;r=r2;T.length=0;T.push(r2.data.text||'');lh=ocrLH(r2);p=p2}if(p.n>=6)break}}
+ const k44=lh?44/lh:1,k52=lh?52/lh:1.2,sz=k=>Math.max(900,Math.min(4200,1800*k));
+ const passes=[[false,sz(k44)],[false,sz(k52)],[false,sz(lh?36/lh:0.85)]];let i=0;
+ for(const [bin,mx] of passes){i++;say('Confirmando los números… ('+i+' de '+passes.length+')');const r3=await rec(ocrRot(ocrPrep(im,mx,bin),deg));T.push(r3.data.text||'')}
+ const out=parse();out.txt=T.join('\n---\n');return out}
+function rxPick(tgt,kind){UI.rxT=tgt;UI.rxK=kind||'';const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.display='none';i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(f)rxRead(f)};document.body.appendChild(i);i.click()}
+function rxBusy(on,txt){let b=document.getElementById('rxbusy');if(!on){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='rxbusy';b.style.cssText='position:fixed;inset:0;z-index:96;background:rgba(8,20,45,.55);display:flex;align-items:center;justify-content:center;padding:18px';b.innerHTML='<div style="background:#fff;color:#0b2550;border-radius:16px;padding:20px 26px;font-weight:800;font-size:16px;text-align:center;max-width:340px">📷 Diop está leyendo el ticket<div id="rxbt" style="font-weight:500;font-size:13px;color:#475569;margin-top:6px">Un momento</div></div>';document.body.appendChild(b)}const t=document.getElementById('rxbt');if(t&&txt)t.textContent=txt}
+function rxFill(tgt,j){const hc=tgt!=='x',get=(o,k)=>hc?document.querySelector('[data-h="'+tgt+'_'+o+'_'+(k==='cil'?'cyl':k)+'"]'):document.getElementById('x_'+o+'_'+k);let n=0;
+ const mark=e=>{e.style.background='#fef9c3';e.addEventListener('input',()=>{e.style.background=''},{once:true})};
+ ['od','oi'].forEach(o=>{const r=j[o]||{};if(!r.esf)return;['esf','cil','eje','add'].forEach(k=>{const e=get(o,k);if(!e)return;const v=r[k]||'';if(k==='add'&&!v)return;if(e.value!==v){e.value=v;mark(e)}if(v)n++})});
+ if(j.dp){const e=hc?document.querySelector('[data-h="dp"]'):document.getElementById('x_dp');if(e){if(e.value!==j.dp){e.value=j.dp;mark(e)}n++}}
+ if(hc&&typeof hcUpdPct==='function')try{hcUpdPct()}catch(e){}
+ toast(n?'Diop llenó '+n+' datos (en amarillo). Revíselos antes de guardar':'No se encontró la graduación. Tome la foto de frente, con buena luz y que se vea todo el ticket');return n}
+function rxConfirm(tgt,p,src){const o=document.createElement('div');o.id='rxok';o.style.cssText='position:fixed;inset:0;z-index:96;background:rgba(8,20,45,.6);display:flex;align-items:center;justify-content:center;padding:18px';
+ const ey=e=>{const r=p[e]||{};return r.esf?esc(r.esf)+(r.cil?' '+esc(r.cil):'')+(r.eje?' × '+esc(r.eje)+'°':'')+(r.add?' · ADD '+esc(r.add):''):'<span style="color:#94a3b8">no se leyó</span>'};
+ if(!p.n){toast('No se encontró la graduación. '+(src==='foto'?'Tome la foto de frente, con buena luz y que se vea todo el ticket':'Revise el archivo o los datos del equipo'));return}
+ o.innerHTML='<div style="background:#fff;color:#0b2550;border-radius:18px;max-width:400px;width:100%;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.4);font-size:15px"><b style="font-size:18px">Diop leyó '+(src==='foto'?'el ticket':src==='cable'?'los datos del equipo':'el archivo')+'</b>'
+ +'<div style="margin:12px 0;background:#f1f5f9;border-radius:12px;padding:10px 12px;line-height:1.7"><b>OD:</b> '+ey('od')+'<br><b>OI:</b> '+ey('oi')+(p.dp?'<br><b>DP:</b> '+esc(p.dp)+' mm':'')+'</div>'
+ +'<div style="font-size:13px;color:#475569;margin-bottom:12px">Es una propuesta para ayudarle a llenar el examen. '+(src==='foto'?'Compárela con el ticket: la lectura de una foto puede tener errores. ':'')+'Usted revisa los valores y decide al guardar; Diop no cambia graduaciones por su cuenta.</div>'
+ +'<div style="display:flex;gap:8px"><button id="rxok_y" style="flex:1;border:0;border-radius:12px;padding:12px;background:#0b2550;color:#fff;font-weight:800">Pasar al examen</button><button id="rxok_n" style="border:0;border-radius:12px;padding:12px 16px;background:#e2e8f0;color:#0b2550;font-weight:800">Cancelar</button></div></div>';
+ document.body.appendChild(o);document.getElementById('rxok_n').onclick=()=>o.remove();document.getElementById('rxok_y').onclick=()=>{o.remove();rxFill(tgt,p)}}
+async function rxRead(f){rxBusy(true);try{const p=await ocrRead(f,UI.rxK,t=>rxBusy(true,t));rxBusy(false);rxConfirm(UI.rxT,p,'foto')}catch(e){rxBusy(false);toast(navigator.onLine===false&&!OCRW?'Sin internet: la primera vez el lector necesita internet para prepararse':(e&&e.message)||'No se pudo leer el ticket')}}
+function rxFilePick(tgt,kind){const i=document.createElement('input');i.type='file';i.accept='.xml,.txt,.csv,.dat,.json,.log,text/*';i.style.display='none';i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(!f)return;if(f.size>2e6)return toast('El archivo es muy grande');const r=new FileReader();r.onload=()=>{const p=eqParse(String(r.result||''),kind,false);if(!p.n)return toast('No se encontró graduación en ese archivo. Envíelo a soporte para agregar su formato.');rxConfirm(tgt,p,'archivo')};r.onerror=()=>toast('No se pudo abrir el archivo');r.readAsText(f)};document.body.appendChild(i);i.click()}
 /* ===== Recibir los datos del equipo por cable (puerto serial / USB): Chrome o Edge en computadora ===== */
 function rxCableOk(){try{return 'serial' in navigator}catch(e){return false}}
 function rxSerClose(){try{UI.rxS&&UI.rxS.stop&&UI.rxS.stop()}catch(e){}UI.rxS=null;const o=document.getElementById('rxser');if(o)o.remove()}
 function rxSerial(tgt,kind){
  if(!rxCableOk())return toast('Para conectar el equipo por cable use Google Chrome o Edge en la computadora');
- if(navigator.onLine===false)return toast('Necesita internet para interpretar los datos del equipo');
- rxSerClose();const o=document.createElement('div');o.id='rxser';o.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,20,45,.62);display:flex;align-items:center;justify-content:center;padding:18px';
+  rxSerClose();const o=document.createElement('div');o.id='rxser';o.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,20,45,.62);display:flex;align-items:center;justify-content:center;padding:18px';
  let bd='9600';try{bd=localStorage.getItem('nf_baud')||'9600'}catch(e){}
  o.innerHTML='<div style="background:#fff;color:#0b2550;border-radius:20px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.4);font-size:15px;line-height:1.45"><h3 style="margin:0 0 6px;font-size:19px">🔌 Recibir datos del equipo</h3>'
  +'<p style="margin:0 0 10px;color:#475569">1) Conecte el equipo a la computadora con su cable (serial o USB).<br>2) Toque <b>Conectar</b> y elija el puerto del equipo.<br>3) En el equipo, mida y presione <b>PRINT</b> o <b>enviar</b>.</p>'
@@ -845,7 +1017,7 @@ function rxSerial(tgt,kind){
   catch(e){st(e&&e.name==='NotFoundError'?'No se eligió ningún puerto.':'No se pudo abrir el puerto: '+esc(e.message||e));return}
   document.getElementById('rxs_go').style.display='none';st('✅ Conectado a '+baud+' baudios. <b>Ahora presione PRINT o enviar en el equipo…</b>');
   const fin=async()=>{if(stopped)return;const t=buf.replace(/[^\x09\x0a\x0d\x20-\x7e\xa0-\xff]/g,' ').trim();if(t.length<12){tm=setTimeout(fin,1500);return}
-   await stop();st('Interpretando los datos…');try{const j=await api('/api/ia/rx',{method:'POST',body:JSON.stringify({txt:t.slice(0,6000),kind:kind||''})});rxSerClose();if(!j.ok)return toast('No se pudieron interpretar los datos del equipo');rxFill(tgt,j)}catch(e){st('⚠️ '+esc(isNet(e)?'Sin internet: no se pudo interpretar':e.message))}};
+   await stop();const p=eqParse(t,kind||'',false);if(!p.n){st('⚠️ Llegaron datos, pero no reconocí la graduación. Revise que el equipo envíe los datos de medición y vuelva a intentar.');return}rxSerClose();rxConfirm(tgt,p,'cable')};
   try{reader=port.readable.getReader();while(!stopped){const r=await reader.read();if(r.done)break;buf+=dec.decode(r.value,{stream:true});if(tx){tx.style.display='block';tx.textContent=buf.replace(/[^\x09\x0a\x0d\x20-\x7e\xa0-\xff]/g,' ').slice(-1500);tx.scrollTop=1e6}clearTimeout(tm);tm=setTimeout(fin,1500)}}
   catch(e){if(!stopped)st('⚠️ Se cortó la conexión: '+esc(e.message||e))}
  }}
@@ -2690,7 +2862,7 @@ function aroPropTxt(){return 'Declaro que traje mi propio aro o montura y/o una 
 function hcFormHtml(d){
 const v=k=>esc(d[k]==null?'':d[k]);
 const inp=(f)=>`<div class="sp"><label>${f[1]}</label><input data-h="${f[0]}" ${f[2]==='date'?'type="date"':''} value="${v(f[0])}"></div>`;
-const rxT=(id,extra)=>`<div style="text-align:right">${id==='ru'||id==='rt'?`<button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 6px 2px 0" data-a="rxscan" data-v="${id}">📷 Leer ticket ${id==='ru'?'del lensómetro':'del autorrefractómetro'}</button>${rxCableOk()?`<button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 6px 2px 0" data-a="rxcable" data-v="${id}">🔌 Por cable</button>`:''}`:''}<button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 0" data-a="hccopy" data-v="${id}">Copiar OD → OI</button></div><div style="overflow-x:auto"><table class="rxt"><tr><th></th>${RXC.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${['od','oi'].map(o=>`<tr><td><b>${o.toUpperCase()}</b></td>${RXC.map(c=>`<td><input data-h="${id}_${o}_${c[0]}" value="${v(id+'_'+o+'_'+c[0])}"></td>`).join('')}</tr>`).join('')}</table></div>`+(extra?`<label>${extra[1]}</label><input data-h="${extra[0]}" value="${v(extra[0])}">`:'');
+const rxT=(id,extra)=>`<div style="text-align:right">${id==='ru'||id==='rt'?`<button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 6px 2px 0" data-a="rxscan" data-v="${id}">📷 Leer ticket ${id==='ru'?'del lensómetro':'del autorrefractómetro'}</button>${rxCableOk()?`<button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 6px 2px 0" data-a="rxcable" data-v="${id}">🔌 Por cable</button>`:''}<button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 6px 2px 0" data-a="rxfile" data-v="${id}">📄 Archivo</button>`:''}<button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 0" data-a="hccopy" data-v="${id}">Copiar OD → OI</button></div><div style="overflow-x:auto"><table class="rxt"><tr><th></th>${RXC.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${['od','oi'].map(o=>`<tr><td><b>${o.toUpperCase()}</b></td>${RXC.map(c=>`<td><input data-h="${id}_${o}_${c[0]}" value="${v(id+'_'+o+'_'+c[0])}"></td>`).join('')}</tr>`).join('')}</table></div>`+(extra?`<label>${extra[1]}</label><input data-h="${extra[0]}" value="${v(extra[0])}">`:'');
 const ck=(id,l)=>`<label class="ckl"><input type="checkbox" data-h="${id}" ${d[id]?'checked':''}> ${l}</label>`;
 let out='<div class="pgt">Cara 1</div>';
 for(const b of HC){
@@ -4142,7 +4314,7 @@ const sel=(arr,v)=>arr.map(d=>`<option ${v===d?'selected':''}>${d}</option>`).jo
 const nxm=ed?(ed.nxm==null?12:ed.nxm):12;
 sheet(`<h2>${ed?'Editar examen':'Examen'} — ${esc(c.name)}</h2>${ed?'':'<p class="sub">Los valores del último examen ya vienen cargados para comparar; cámbielos según el examen de hoy.</p>'}
 <div class="row"><div class="sp"><label>Fecha del examen</label><input id="x_date" type="date" value="${esc(ed?ed.date:today())}"></div></div>
-<button class="btn sec" style="margin-top:10px" data-a="rxscan" data-v="x">📷 Leer ticket del equipo (foto)</button>${rxCableOk()?'<button class="btn sec" style="margin-top:8px" data-a="rxcable" data-v="x">🔌 Recibir datos del equipo por cable</button>':''}<div class="sub" style="margin:4px 0 0;text-align:center">Tome una foto al ticket del autorrefractómetro o lensómetro y se llenan los datos</div>
+<button class="btn sec" style="margin-top:10px" data-a="rxscan" data-v="x">📷 Leer ticket del equipo (foto)</button><div class="row" style="gap:8px;margin-top:8px">${rxCableOk()?'<button class="btn sec sp" style="margin:0" data-a="rxcable" data-v="x">🔌 Por cable</button>':''}<button class="btn sec sp" style="margin:0" data-a="rxfile" data-v="x">📄 Archivo del equipo</button></div><div class="sub" style="margin:4px 0 0;text-align:center">Diop lee el ticket del autorrefractómetro o lensómetro y llena la graduación, sin enviar la foto a nadie</div>
 <label>Motivo de consulta</label><input id="x_mot" placeholder="Ej. visión borrosa de lejos, dolor de cabeza" value="${esc(ed?ed.mot||'':'')}">
 ${eye('od','Ojo derecho (OD)',p.od)}${eye('oi','Ojo izquierdo (OI)',p.oi)}
 <div class="row"><div class="sp"><label>DP (mm)</label><input id="x_dp" inputmode="decimal" value="${esc(p.dp||'')}"></div><div class="sp"><label>Diagnóstico</label><select id="x_dx"><option value="">—</option>${sel(DX,ed&&ed.dx)}</select></div></div>
@@ -5660,6 +5832,7 @@ oltal(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find
  jobMoveTo(c.id,j.id,'proceso');closeSheet();render();toast(j.micaUse?'En proceso en el taller · micas descontadas':'En proceso en el taller')},
 olsend2(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(j)olSend(c,j,true)},
 rxcable(el){const t=el.dataset.v;rxSerial(t,t==='ru'?'lenso':t==='rt'?'auto':'')},
+rxfile(el){const t=el.dataset.v;rxFilePick(t,t==='ru'?'lenso':t==='rt'?'auto':'')},
 rxscan(el){const t=el.dataset.v;rxPick(t,t==='ru'?'lenso':t==='rt'?'auto':'')},
 hccopy(el){const id=el.dataset.v;let n=0;['esf','cyl','eje','add'].forEach(k=>{const a=document.querySelector('[data-h="'+id+'_od_'+k+'"]'),b=document.querySelector('[data-h="'+id+'_oi_'+k+'"]');if(a&&b){b.value=a.value;n++}});hcUpdPct();toast('OD copiado a OI')},
 stkedit(){const k=olStk(),ck=(id,l,v)=>`<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="${id}" ${v?'checked':''} style="width:auto"> ${l}</label>`;

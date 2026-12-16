@@ -1,7 +1,8 @@
 {
- "version": "2.78.0.0",
+ "version": "2.79.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Diop lee los tickets, los datos por cable y los archivos de los equipos con su propio algoritmo, sin IA externa: la foto no sale de su equipo y funciona sin internet después de la primera vez",
   "Nuevo: conecte el autorrefractómetro o lensómetro por cable (serial o USB) en Chrome o Edge y los datos llegan solos al examen",
   "Nuevo: tome una foto al ticket del autorrefractómetro o lensómetro y el sistema llena la graduación del examen (usted la revisa antes de guardar)",
   "Ventana de aviso cuando se pierde el internet: explica qué sigue funcionando y que los datos se suben solos",
