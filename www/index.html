@@ -340,7 +340,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.60.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.60.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -377,8 +377,8 @@ const PREM=()=>!!(ME&&ME.premium&&ME.premium.on);
 const TIERN={negocio:1,esencial:1,clinica:2,total:3,plus:4},TIERNOM={negocio:'Negocio',esencial:'Óptica Esencial',clinica:'Óptica Clínica',total:'Óptica Total',plus:'Óptica Plus'};
 const FEAT={libros:2,lab:2,cotiz:2,catl:2,xls:2,portal:2,ticket:2,vitrina:3,ia:4},FEATNOM={libros:'Libros contables',lab:'Laboratorio',cotiz:'Cotizaciones',catl:'Catálogo de monturas',xls:'Exportar a Excel',portal:'Portal del paciente',ticket:'Ticket térmico',vitrina:'Sitio web y vitrina digital',ia:'Asistentes de IA',suc:'Más sucursales'};
 const PAQ=[['esencial','Óptica Esencial','Q199',['Pacientes, historia clínica y recetas','Citas, controles y recordatorios','Punto de venta con escáner, anticipos y saldos','Inventario, corte de caja y recibos','1 sucursal · 1 usuario']],['clinica','Óptica Clínica','Q299',['Todo lo de Esencial','Orden de laboratorio automática al vender, con aviso al paciente','Libros contables: ventas, compras y servicios, y caja','Avisos por WhatsApp: manuales hoy con un toque, automáticos muy pronto (300 al mes)','Cotizaciones y ticket térmico','Catálogo, reportes y Excel','Portal del paciente','1 sucursal · hasta 3 usuarios']],['total','Óptica Total','Q449',['Todo lo de Clínica','Sitio web con citas en línea y Google','WhatsApp: manual hoy, automático muy pronto (600 al mes) · 2 sucursales','Usuarios ilimitados','Soporte prioritario y configuración inicial gratis']],['plus','Óptica Plus','Q649',['Todo lo de Total','Asistente administrativo con IA','Asesor de ventas con IA en su sitio web','1,000 interacciones de IA al mes','WhatsApp: manual hoy, automático muy pronto (1,200 al mes) · 3 sucursales','Soporte VIP y entrenamiento de IA']]];
-function tier(){if(!ME||ME.admin)return'plus';const p=ME.premium||{};return p.plan==='trial'?'total':(TIERN[p.tier]?p.tier:'total')}
-function feat(f){const p=(ME&&ME.premium)||{};if(f==='ia')return tier()==='plus'||p.plan==='trial';if(f==='vitrina'&&p.web)return true;if(!has('optica')&&f!=='vitrina')return true;return TIERN[tier()]>=(FEAT[f]||1)}
+function tier(){if(!ME||ME.admin)return'plus';const p=ME.premium||{};return TIERN[p.tier]?p.tier:'total'}
+function feat(f){const p=(ME&&ME.premium)||{};if(f==='ia')return tier()==='plus';if(f==='vitrina'&&p.web)return true;if(!has('optica')&&f!=='vitrina')return true;return TIERN[tier()]>=(FEAT[f]||1)}
 function simple(){return !!(S.biz&&has('optica')&&S.biz.simple===true)}
 function maxSuc(){return(TIERN[tier()]>=4?3:TIERN[tier()]>=3?2:1)+((ME&&ME.premium&&ME.premium.suc)||0)}
 function paqHtml(hl){const cur=tier(),tr=ME&&ME.premium&&ME.premium.plan==='trial';return PAQ.map(p=>`<div class="card" style="margin:8px 0;${p[0]===hl?'border:2px solid var(--pri)':''}"><div class="row" style="align-items:baseline"><b class="sp">${p[1]}</b><b style="font-size:20px;color:var(--pri)">${p[2]}<span class="sub" style="font-weight:400">/mes</span></b></div>${p[0]===cur&&!tr?'<span class="tag">Su paquete</span>':''}<ul style="margin:6px 0 0;padding-left:18px;font-size:14px">${p[3].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')+`<div class="sub" style="margin:4px 0 10px">Extras: sucursal adicional +Q150/mes · sitio web suelto +Q150/mes · paquete extra de WhatsApp o IA +Q50/mes. Pago anual: 12 meses por el precio de 10.</div>`}
@@ -652,7 +652,7 @@ if(rst)return`<div class="top"><button class="btn sm ghost" data-a="authmode" da
 <div style="height:14px"></div><button class="btn" data-a="resetgo">Cambiar contraseña</button>
 <p class="sub" style="margin-top:10px">¿No tiene su código? Escriba a soporte de GEA Consultora y compruebe su identidad con el administrador.</p></div>`;
 return`<div class="top"><h1 style="display:flex;align-items:center"><svg width="34" height="34" viewBox="0 0 512 512" style="vertical-align:middle;margin-right:8px;border-radius:9px"><defs><linearGradient id="lgE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12b3c4"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#lgE)"/><g fill="#fff"><rect x="150" y="96" width="44" height="220" rx="6"/><rect x="150" y="96" width="210" height="44" rx="6"/><rect x="150" y="184" width="170" height="44" rx="6"/><rect x="150" y="272" width="210" height="44" rx="6"/></g></svg>Dioptrik</h1></div>
-<p class="pad sub">${reg?'Cree su cuenta y pruebe Dioptrik 7 días gratis en su óptica.':'Software para ópticas: pacientes, recetas, citas, ventas y laboratorio desde cualquier dispositivo.'}</p>
+<p class="pad sub">${reg?'Cree su cuenta y pruebe Dioptrik 14 días gratis en su óptica.':'Software para ópticas: pacientes, recetas, citas, ventas y laboratorio desde cualquier dispositivo.'}</p>
 ${reg?'':authDevBtns()}<div class="card"><label style="margin-top:0">Correo electrónico</label><input id="au_email" type="email" autocomplete="email" inputmode="email">
 <label>Contraseña ${reg?'(mínimo 8 caracteres)':''}</label><input id="au_pass" type="password" autocomplete="${reg?'new-password':'current-password'}">
 <div style="height:14px"></div><button class="btn" data-a="authgo">${reg?'Crear cuenta':'Entrar'}</button>
@@ -1086,7 +1086,7 @@ const owner=ME&&ME.role==='owner',pl=(ME&&ME.premium)||{on:false};
 let sub='';
 if(owner&&ME.admin)sub=`<div class="card"><b>🛡️ Cuenta administradora</b><div class="sub">Tu suscripción no vence.</div></div>`;
 else if(owner){
- const d=subDays(),tr=pl.plan==='trial',tot=tr?7:30;
+ const d=subDays(),tr=pl.plan==='trial',tot=tr?14:30;
  const pct=pl.on?Math.max(4,Math.min(100,Math.round(d/tot*100))):0;
  sub=`<div class="card"><div class="row"><b class="sp">${tr?'🎁 Prueba gratis':'⭐ Mi suscripción'}</b><span class="tag ${pl.on?(d<=2?'r':''):'r'}">${pl.on?(d<=2?'Por vencer':'Activa'):'Vencida'}</span></div>
  ${pl.on?`<div style="font-size:30px;font-weight:800;margin:6px 0 2px">${d<=0?'Vence hoy':d+' día'+(d===1?'':'s')}</div><div class="sub">Vence el ${fdateL(pl.until)}</div><div style="height:8px;border-radius:6px;background:var(--line);margin:10px 0;overflow:hidden"><div style="height:100%;width:${pct}%;background:${d<=2?'#c0392b':'var(--pri)'}"></div></div>`:`<div class="sub" style="margin:6px 0">Tu suscripción venció${pl.until?' el '+fdateL(pl.until):''}.</div>`}
