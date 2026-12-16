@@ -671,7 +671,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.73.2.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.73.3.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -4491,8 +4491,9 @@ hcUpdPct();
 
 /* ===== Premium: sucursales, equipo y panel administrativo ===== */
 const PLAN_WA='50242794894';
+const PLAN_BI='https://belappgt.bi.com.gt/qr?type=tm&qrdata=b2ffa0baf7a2a1bd7b89a579a4cb22c6cdc54090bde7049407a21490b64dd3d2';
 const PLAN_BANK={banco:'Banco Nexa',tipo:'Monetaria Quetzales',cuenta:'10-10093314-5',nombre:'Manolo Esaú Armas Marroquin'};
-function bankCard(){const b=PLAN_BANK;return`<div class="card" style="margin:10px 0"><b>💳 Datos para tu transferencia</b><div class="sub" style="margin-top:4px">${esc(b.banco)} · ${esc(b.tipo)}</div><div style="font-size:20px;font-weight:800;letter-spacing:.5px;user-select:all;margin:4px 0">${esc(b.cuenta)}</div><div class="sub">A nombre de ${esc(b.nombre)}</div><div class="row" style="margin-top:8px"><button class="btn sm sec sp" data-a="copytxt" data-t="${esc(b.cuenta)}">Copiar cuenta</button></div><div class="sub" style="margin-top:6px">Después de transferir, reporta tu pago por correo con el comprobante y tu código llegará a tu correo.</div></div>`}
+function bankCard(){const b=PLAN_BANK;return`<div class="card" style="margin:10px 0"><b>💳 Datos para tu transferencia</b><div class="sub" style="margin-top:4px">${esc(b.banco)} · ${esc(b.tipo)}</div><div style="font-size:20px;font-weight:800;letter-spacing:.5px;user-select:all;margin:4px 0">${esc(b.cuenta)}</div><div class="sub">A nombre de ${esc(b.nombre)}</div><div class="row" style="margin-top:8px"><button class="btn sm sec sp" data-a="copytxt" data-t="${esc(b.cuenta)}">Copiar cuenta</button></div><div class="sub" style="margin-top:10px">¿Tiene Banco Industrial? Pague directo desde su app:</div><a class="btn sm sp" style="margin-top:6px;display:block;text-align:center" target="_blank" rel="noopener" href="${esc(PLAN_BI)}">Pagar con Banco Industrial</a><div class="sub" style="margin-top:6px">Después de transferir, reporta tu pago por correo con el comprobante y tu código llegará a tu correo.</div></div>`}
 function planWa(){return 'https://wa.me/'+PLAN_WA+'?text='+encodeURIComponent('Hola, hice mi transferencia de la suscripción de Dioptrik. Mi correo: '+EMAIL+(S.biz&&S.biz.name?' · Negocio: '+S.biz.name:'')+'. Adjunto mi comprobante para recibir mi código.')}
 function fdateL(ms){return new Date(ms).toLocaleDateString('es-GT',{day:'numeric',month:'short',year:'numeric'})}
 function brBar(){
