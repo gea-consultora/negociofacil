@@ -1,7 +1,8 @@
 {
- "version": "2.70.2.0",
+ "version": "2.70.3.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "La página de cada óptica ahora tiene dirección fácil: dioptrikgt.com/nombredesuoptica (se puede personalizar en Sitio Web)",
   "Ficha del paciente: DPI y «¿Cómo nos conoció?»; Reportes muestra la procedencia de los pacientes",
   "Fotos de productos: súbala en Editar producto y aparece en Inventario, Punto de venta y Stock general (se mejora sola)",
   "Configuración rediseñada: menú lateral, Datos de la óptica (logo, nombre comercial, razón social, NIT, teléfono, dirección, moneda), usuarios y permisos, interruptores de WhatsApp y licencia del plan",

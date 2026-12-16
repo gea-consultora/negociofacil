@@ -638,6 +638,7 @@ body.dk nav button{padding:7px 14px!important;font-size:14.5px!important}body.dk
 @media(max-width:899px){.cfg{margin:0 12px}.cfgr{grid-template-columns:1fr}}
 #tbar .tun{display:flex;flex-direction:column;line-height:1.15;text-align:left}#tbar .tun small{font-size:12.5px;color:var(--mut);font-weight:500}
 .pimgw{display:flex;gap:14px;align-items:center;margin-bottom:6px}.pimgp{flex:none;width:96px;height:76px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}.pimgp img{max-width:100%;max-height:100%;object-fit:contain}.pimgp svg{width:34px;height:34px;stroke:#94a3b8;fill:none;stroke-width:1.6}
+.slw{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}.slw span{padding:0 4px 0 12px;color:var(--mut);white-space:nowrap}.slw input{border:0;margin:0;padding-left:2px}
 </style>
 </head>
 <body>
@@ -648,7 +649,7 @@ body.dk nav button{padding:7px 14px!important;font-size:14.5px!important}body.dk
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.70.2.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.70.3.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -3472,7 +3473,9 @@ async function pdfRecetaRx(c,r){
  return entregarPdf(p.build(),BL?'Receta en blanco':'Receta '+(c.name||'')+' '+r.date);
 }
 /* ===== Portal del paciente: app aparte para los pacientes de cada óptica ===== */
-var PORTAL_BASE='https://dioptrikgt.com/p/';
+var PORTAL_BASE='https://dioptrikgt.com/p/',SITE_BASE='https://dioptrikgt.com/';
+const siteUrl=tk=>(/^[a-z0-9-]{3,40}$/.test(tk)?SITE_BASE:PORTAL_BASE)+tk;
+const slugOf=(s,sep)=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,sep==null?'':sep).replace(/^-+|-+$/g,'').slice(0,40);
 var PREQ={t:0,L:[],busy:false};
 function preqLoad(force){if(typeof TOKEN==='undefined'||!TOKEN||PREQ.busy||(!force&&Date.now()-PREQ.t<45000))return;PREQ.busy=true;api('/api/portal/req').then(j=>{PREQ.L=j.reqs||[];PREQ.t=Date.now();PREQ.busy=false;if(UI.view==='opt')render()}).catch(()=>{PREQ.busy=false;PREQ.t=Date.now()})}
 function preqPend(){return PREQ.L.filter(r=>r.st==='pend')}
@@ -3499,7 +3502,7 @@ ${c.phone?`<a class="btn" target="_blank" rel="noopener" href="${phoneLink(c.pho
 }
 async function portalBizLink(nuevo){
  toast('Preparando enlace…');let j;try{j=await api('/api/portal/link',{method:'POST',body:JSON.stringify({nuevo:!!nuevo})})}catch(e){return toast(e.message)}
- const url=PORTAL_BASE+j.tk,msg=`📅 Agende su cita en ${S.biz.name} desde su celular: ${url}`;
+ const url=siteUrl(j.tk),msg=`📅 Agende su cita en ${S.biz.name} desde su celular: ${url}`;
  sheet(`<h2>🌐 Enlace para agendar citas</h2><p class="sub">Compártalo en WhatsApp, Facebook o Instagram, o imprímalo en su local. Cualquier persona puede pedir una cita y usted la confirma desde la Clínica óptica.</p><div class="card" style="margin:10px 0;word-break:break-all"><b>${esc(url)}</b></div>
 <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Compartir por WhatsApp</a><div style="height:8px"></div>
 <div class="row"><button class="btn sec sp" data-a="copytxt" data-t="${esc(url)}">Copiar enlace</button><a class="btn sec sp" target="_blank" rel="noopener" href="${esc(url)}">Ver página</a></div><div style="height:8px"></div>
@@ -3705,7 +3708,9 @@ const vtChk=(id,on,txt,sub)=>`<label style="display:flex;align-items:flex-start;
 function tdForm(id){const v=vitGet(),t=id?v.tiendas.find(x=>x.id===id):null;
  sheet(`<h2>${t?'Editar':'Nueva'} tienda</h2><label>Nombre</label><input id="td_n" maxlength="60" value="${esc(t?t.n:'')}" placeholder="Ej. Sucursal Centro"><label>Dirección</label><textarea id="td_d" rows="2" maxlength="200" placeholder="Ej. 6a. Avenida 5-20 zona 1, Retalhuleu">${esc(t?t.dir:'')}</textarea><label>Teléfono / WhatsApp</label><input id="td_t" inputmode="tel" maxlength="20" value="${esc(t?t.tel:'')}"><label>Horario</label><input id="td_h" maxlength="120" value="${esc(t?t.hor:(v.hor||''))}" placeholder="Ej. Lunes a sábado de 8:00 a 18:00"><label>Enlace de Google Maps (opcional)</label><input id="td_m" maxlength="300" value="${esc(t?t.map||'':'')}" placeholder="https://maps.app.goo.gl/…"><div class="sub" style="margin-top:4px">Si no lo pone, el botón «Cómo llegar» busca la dirección en Google Maps.</div><div style="height:12px"></div><button class="btn" data-a="tdsave" data-v="${t?t.id:''}">Guardar</button>${t?`<button class="btn ghost" data-a="tddel" data-v="${t.id}" style="margin-top:6px;color:var(--neg)">Eliminar tienda</button>`:''}`)}
 function vitSave(){const n=JSON.stringify(S.vit||{}).length;if(n>850000){toast('Las imágenes ocupan demasiado espacio. Quite o cambie alguna imagen.');return false}save('vitrina');return true}
-async function vitLink(){if(VLINK)return VLINK;try{const j=await api('/api/portal/link',{method:'POST',body:JSON.stringify({})});VLINK=PORTAL_BASE+j.tk;if(UI.view==='vitrina')render()}catch(e){}return VLINK}
+async function vitLink(){if(VLINK)return VLINK;try{let j=await api('/api/portal/link',{method:'POST',body:JSON.stringify({})});
+ if(!/^[a-z0-9-]{3,40}$/.test(j.tk)&&!isStaff()){const b=S.biz||{},n=slugOf(b.name),br=slugOf(b.branch);for(const c of [n,n+br,n+'gt',n+'-'+(br||'gt'),n+String(Date.now()).slice(-3)]){if(!c||c.length<3)continue;try{const k=await api('/api/portal/link',{method:'POST',body:JSON.stringify({slug:c})});j=k;break}catch(e){}}}
+ VLINK=siteUrl(j.tk);if(UI.view==='vitrina')render()}catch(e){}return VLINK}
 /* ===== Mejora automática de imágenes para la página web (sin distorsión) =====
    Respeta la proporción original (nunca estira), corrige la orientación del celular,
    reduce o amplía con suavizado de alta calidad, corrige contraste/brillo leve y enfoca. */
@@ -5679,9 +5684,9 @@ tdsave(el){const v=vitGet(),g=i=>(($('#'+i)||{}).value||'').trim(),n=g('td_n'),d
  if(vitSave()){closeSheet();toast('Tienda guardada');render()}},
 tddel(el){if(!confirm('¿Eliminar esta tienda de su sitio?'))return;const v=vitGet();v.tiendas=v.tiendas.filter(x=>x.id!==el.dataset.v);if(vitSave()){closeSheet();render()}},
 vtnoimg(){vitGet().portada='';vitSave();render()},
-vslug(){const b=S.biz||{},base=String(b.name||'mi negocio').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');let sg=base;if(sg.length<10)sg=(sg+'-'+String(b.branch||'gt').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')).replace(/^-|-$/g,'');if(sg.length<10)sg=(sg+'-vitrina');
- sheet(`<h2>Personalizar enlace</h2><p class="sub">Elija una dirección fácil de recordar. El enlace anterior para agendar citas dejará de funcionar; los enlaces personales de sus pacientes no cambian.</p><label>Su enlace</label><div class="sub" style="margin-bottom:4px">${esc(PORTAL_BASE)}</div><input id="sl_v" value="${esc(sg.slice(0,40))}" maxlength="40"><div class="sub">Solo letras sin tildes, números y guiones (de 10 a 40).</div><div style="height:12px"></div><button class="btn" data-a="vslugok">Guardar enlace</button>`)},
-async vslugok(el){const v=(($('#sl_v')||{}).value||'').trim().toLowerCase();el.disabled=true;try{const j=await api('/api/portal/link',{method:'POST',body:JSON.stringify({slug:v})});VLINK=PORTAL_BASE+j.tk;closeSheet();toast('Enlace guardado');render()}catch(e){el.disabled=false;toast(e.message)}},
+vslug(){const b=S.biz||{},cur=(VLINK||'').split('/').pop();let sg=/^[a-z0-9-]{3,40}$/.test(cur)?cur:slugOf(b.name||'mioptica');
+ sheet(`<h2>Personalizar enlace</h2><p class="sub">Elija una dirección fácil de recordar. El enlace anterior para agendar citas dejará de funcionar; los enlaces personales de sus pacientes no cambian.</p><label>Su enlace</label><div class="slw"><span>dioptrikgt.com/</span><input id="sl_v" value="${esc(sg.slice(0,40))}" maxlength="40" autocapitalize="off"></div><div class="sub">Ejemplo: dioptrikgt.com/centraloptica. Solo letras sin tildes y números (de 3 a 40); puede usar guiones.</div><div style="height:12px"></div><button class="btn" data-a="vslugok">Guardar enlace</button>`)},
+async vslugok(el){const v=slugOf((($('#sl_v')||{}).value||'').trim(),'-').replace(/-+/g,'-');el.disabled=true;try{const j=await api('/api/portal/link',{method:'POST',body:JSON.stringify({slug:v})});VLINK=siteUrl(j.tk);closeSheet();toast('Enlace guardado: dioptrikgt.com/'+j.tk);render()}catch(e){el.disabled=false;toast(e.message)}},
 pknew(){pkForm(null)},
 pkedit(el){pkForm(el.dataset.v)},
 pksave(el){const v=vitGet(),g=i=>(($('#'+i)||{}).value||'').trim();const t=g('pk_t');if(!t)return toast('Escriba el nombre del paquete');
