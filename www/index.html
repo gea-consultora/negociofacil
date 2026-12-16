@@ -671,7 +671,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.77.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.78.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -821,6 +821,34 @@ if(hc&&typeof hcUpdPct==='function')try{hcUpdPct()}catch(e){}
 toast(n?'Se llenaron '+n+' datos (en amarillo). Revíselos antes de guardar':'No se encontraron datos en la foto. Intente de nuevo, de frente y con buena luz')}
 async function rxRead(f){rxBusy(true);try{const im=await imgCargar(f),W=im.width||im.naturalWidth,H=im.height||im.naturalHeight,k=Math.min(1,1600/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);let q=.82,out=c.toDataURL('image/jpeg',q);while(out.length>1300000&&q>.4){q-=.1;out=c.toDataURL('image/jpeg',q)}
 const j=await api('/api/ia/rx',{method:'POST',body:JSON.stringify({img:out,kind:UI.rxK})});rxBusy(false);if(!j.ok)return toast('No se pudo leer el ticket. Tome la foto de frente y con buena luz');rxFill(UI.rxT,j)}catch(e){rxBusy(false);toast(isNet(e)?'Sin internet: no se pudo leer el ticket':e.message)}}
+/* ===== Recibir los datos del equipo por cable (puerto serial / USB): Chrome o Edge en computadora ===== */
+function rxCableOk(){try{return 'serial' in navigator}catch(e){return false}}
+function rxSerClose(){try{UI.rxS&&UI.rxS.stop&&UI.rxS.stop()}catch(e){}UI.rxS=null;const o=document.getElementById('rxser');if(o)o.remove()}
+function rxSerial(tgt,kind){
+ if(!rxCableOk())return toast('Para conectar el equipo por cable use Google Chrome o Edge en la computadora');
+ if(navigator.onLine===false)return toast('Necesita internet para interpretar los datos del equipo');
+ rxSerClose();const o=document.createElement('div');o.id='rxser';o.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,20,45,.62);display:flex;align-items:center;justify-content:center;padding:18px';
+ let bd='9600';try{bd=localStorage.getItem('nf_baud')||'9600'}catch(e){}
+ o.innerHTML='<div style="background:#fff;color:#0b2550;border-radius:20px;max-width:440px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.4);font-size:15px;line-height:1.45"><h3 style="margin:0 0 6px;font-size:19px">🔌 Recibir datos del equipo</h3>'
+ +'<p style="margin:0 0 10px;color:#475569">1) Conecte el equipo a la computadora con su cable (serial o USB).<br>2) Toque <b>Conectar</b> y elija el puerto del equipo.<br>3) En el equipo, mida y presione <b>PRINT</b> o <b>enviar</b>.</p>'
+ +'<label style="display:block;font-weight:700;margin:6px 0 2px">Velocidad (baudios)</label><select id="rxs_bd" style="width:100%;padding:10px;border-radius:10px;border:1px solid #cbd5e1">'+[2400,4800,9600,19200,38400,115200].map(v=>'<option '+(String(v)===bd?'selected':'')+'>'+v+'</option>').join('')+'</select><div style="font-size:12px;color:#64748b;margin:3px 0 10px">Debe ser la misma que tiene configurada el equipo (en el menú de comunicación). Si no llega nada, pruebe otra.</div>'
+ +'<div id="rxs_st" style="background:#eff6ff;border-radius:12px;padding:10px 12px;margin-bottom:10px">Listo para conectar.</div><pre id="rxs_tx" style="display:none;max-height:130px;overflow:auto;background:#0b2550;color:#e2e8f0;border-radius:10px;padding:8px;font-size:11px;margin:0 0 10px;white-space:pre-wrap"></pre>'
+ +'<div style="display:flex;gap:8px"><button id="rxs_go" style="flex:1;border:0;border-radius:12px;padding:13px;background:#0b2550;color:#fff;font-weight:800;font-size:16px">Conectar</button><button id="rxs_x" style="border:0;border-radius:12px;padding:13px 16px;background:#e2e8f0;color:#0b2550;font-weight:800">Cancelar</button></div></div>';
+ document.body.appendChild(o);const st=t=>{const e=document.getElementById('rxs_st');if(e)e.innerHTML=t},tx=document.getElementById('rxs_tx');
+ document.getElementById('rxs_x').onclick=rxSerClose;
+ document.getElementById('rxs_go').onclick=async()=>{
+  const sel=document.getElementById('rxs_bd'),baud=parseInt(sel.value,10)||9600;try{localStorage.setItem('nf_baud',String(baud))}catch(e){}
+  let port,reader,stopped=false,buf='',tm=null;const dec=new TextDecoder('latin1');
+  const stop=async()=>{stopped=true;clearTimeout(tm);try{if(reader)await reader.cancel()}catch(e){}try{if(reader)reader.releaseLock()}catch(e){}try{if(port)await port.close()}catch(e){}};
+  UI.rxS={stop};
+  try{port=await navigator.serial.requestPort();await port.open({baudRate:baud,dataBits:8,stopBits:1,parity:'none'})}
+  catch(e){st(e&&e.name==='NotFoundError'?'No se eligió ningún puerto.':'No se pudo abrir el puerto: '+esc(e.message||e));return}
+  document.getElementById('rxs_go').style.display='none';st('✅ Conectado a '+baud+' baudios. <b>Ahora presione PRINT o enviar en el equipo…</b>');
+  const fin=async()=>{if(stopped)return;const t=buf.replace(/[^\x09\x0a\x0d\x20-\x7e\xa0-\xff]/g,' ').trim();if(t.length<12){tm=setTimeout(fin,1500);return}
+   await stop();st('Interpretando los datos…');try{const j=await api('/api/ia/rx',{method:'POST',body:JSON.stringify({txt:t.slice(0,6000),kind:kind||''})});rxSerClose();if(!j.ok)return toast('No se pudieron interpretar los datos del equipo');rxFill(tgt,j)}catch(e){st('⚠️ '+esc(isNet(e)?'Sin internet: no se pudo interpretar':e.message))}};
+  try{reader=port.readable.getReader();while(!stopped){const r=await reader.read();if(r.done)break;buf+=dec.decode(r.value,{stream:true});if(tx){tx.style.display='block';tx.textContent=buf.replace(/[^\x09\x0a\x0d\x20-\x7e\xa0-\xff]/g,' ').slice(-1500);tx.scrollTop=1e6}clearTimeout(tm);tm=setTimeout(fin,1500)}}
+  catch(e){if(!stopped)st('⚠️ Se cortó la conexión: '+esc(e.message||e))}
+ }}
 let bdT=0;function bdDeb(){clearTimeout(bdT);bdT=setTimeout(()=>{try{bdSchedule()}catch(e){}},4000)}
 function save(k){
 if(k==='contacts'||k==='biz')bdDeb();
@@ -2662,7 +2690,7 @@ function aroPropTxt(){return 'Declaro que traje mi propio aro o montura y/o una 
 function hcFormHtml(d){
 const v=k=>esc(d[k]==null?'':d[k]);
 const inp=(f)=>`<div class="sp"><label>${f[1]}</label><input data-h="${f[0]}" ${f[2]==='date'?'type="date"':''} value="${v(f[0])}"></div>`;
-const rxT=(id,extra)=>`<div style="text-align:right">${id==='ru'||id==='rt'?`<button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 6px 2px 0" data-a="rxscan" data-v="${id}">📷 Leer ticket ${id==='ru'?'del lensómetro':'del autorrefractómetro'}</button>`:''}<button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 0" data-a="hccopy" data-v="${id}">Copiar OD → OI</button></div><div style="overflow-x:auto"><table class="rxt"><tr><th></th>${RXC.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${['od','oi'].map(o=>`<tr><td><b>${o.toUpperCase()}</b></td>${RXC.map(c=>`<td><input data-h="${id}_${o}_${c[0]}" value="${v(id+'_'+o+'_'+c[0])}"></td>`).join('')}</tr>`).join('')}</table></div>`+(extra?`<label>${extra[1]}</label><input data-h="${extra[0]}" value="${v(extra[0])}">`:'');
+const rxT=(id,extra)=>`<div style="text-align:right">${id==='ru'||id==='rt'?`<button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 6px 2px 0" data-a="rxscan" data-v="${id}">📷 Leer ticket ${id==='ru'?'del lensómetro':'del autorrefractómetro'}</button>${rxCableOk()?`<button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 6px 2px 0" data-a="rxcable" data-v="${id}">🔌 Por cable</button>`:''}`:''}<button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 0" data-a="hccopy" data-v="${id}">Copiar OD → OI</button></div><div style="overflow-x:auto"><table class="rxt"><tr><th></th>${RXC.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${['od','oi'].map(o=>`<tr><td><b>${o.toUpperCase()}</b></td>${RXC.map(c=>`<td><input data-h="${id}_${o}_${c[0]}" value="${v(id+'_'+o+'_'+c[0])}"></td>`).join('')}</tr>`).join('')}</table></div>`+(extra?`<label>${extra[1]}</label><input data-h="${extra[0]}" value="${v(extra[0])}">`:'');
 const ck=(id,l)=>`<label class="ckl"><input type="checkbox" data-h="${id}" ${d[id]?'checked':''}> ${l}</label>`;
 let out='<div class="pgt">Cara 1</div>';
 for(const b of HC){
@@ -4114,7 +4142,7 @@ const sel=(arr,v)=>arr.map(d=>`<option ${v===d?'selected':''}>${d}</option>`).jo
 const nxm=ed?(ed.nxm==null?12:ed.nxm):12;
 sheet(`<h2>${ed?'Editar examen':'Examen'} — ${esc(c.name)}</h2>${ed?'':'<p class="sub">Los valores del último examen ya vienen cargados para comparar; cámbielos según el examen de hoy.</p>'}
 <div class="row"><div class="sp"><label>Fecha del examen</label><input id="x_date" type="date" value="${esc(ed?ed.date:today())}"></div></div>
-<button class="btn sec" style="margin-top:10px" data-a="rxscan" data-v="x">📷 Leer ticket del equipo (foto)</button><div class="sub" style="margin:4px 0 0;text-align:center">Tome una foto al ticket del autorrefractómetro o lensómetro y se llenan los datos</div>
+<button class="btn sec" style="margin-top:10px" data-a="rxscan" data-v="x">📷 Leer ticket del equipo (foto)</button>${rxCableOk()?'<button class="btn sec" style="margin-top:8px" data-a="rxcable" data-v="x">🔌 Recibir datos del equipo por cable</button>':''}<div class="sub" style="margin:4px 0 0;text-align:center">Tome una foto al ticket del autorrefractómetro o lensómetro y se llenan los datos</div>
 <label>Motivo de consulta</label><input id="x_mot" placeholder="Ej. visión borrosa de lejos, dolor de cabeza" value="${esc(ed?ed.mot||'':'')}">
 ${eye('od','Ojo derecho (OD)',p.od)}${eye('oi','Ojo izquierdo (OI)',p.oi)}
 <div class="row"><div class="sp"><label>DP (mm)</label><input id="x_dp" inputmode="decimal" value="${esc(p.dp||'')}"></div><div class="sp"><label>Diagnóstico</label><select id="x_dx"><option value="">—</option>${sel(DX,ed&&ed.dx)}</select></div></div>
@@ -5631,6 +5659,7 @@ oltal(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find
  if(x&&!j.micaUse){if(x.ok){micaUsar(x);j.micaUse={pid:x.p.id,od:x.k.od,oi:x.k.oi,t:Date.now()}}else if(!confirm('No hay micas en su inventario para esta orden. ¿Pasarla al taller de todos modos?'))return}
  jobMoveTo(c.id,j.id,'proceso');closeSheet();render();toast(j.micaUse?'En proceso en el taller · micas descontadas':'En proceso en el taller')},
 olsend2(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(j)olSend(c,j,true)},
+rxcable(el){const t=el.dataset.v;rxSerial(t,t==='ru'?'lenso':t==='rt'?'auto':'')},
 rxscan(el){const t=el.dataset.v;rxPick(t,t==='ru'?'lenso':t==='rt'?'auto':'')},
 hccopy(el){const id=el.dataset.v;let n=0;['esf','cyl','eje','add'].forEach(k=>{const a=document.querySelector('[data-h="'+id+'_od_'+k+'"]'),b=document.querySelector('[data-h="'+id+'_oi_'+k+'"]');if(a&&b){b.value=a.value;n++}});hcUpdPct();toast('OD copiado a OI')},
 stkedit(){const k=olStk(),ck=(id,l,v)=>`<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="${id}" ${v?'checked':''} style="width:auto"> ${l}</label>`;

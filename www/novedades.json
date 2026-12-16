@@ -1,7 +1,8 @@
 {
- "version": "2.77.0.0",
+ "version": "2.78.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Nuevo: conecte el autorrefractómetro o lensómetro por cable (serial o USB) en Chrome o Edge y los datos llegan solos al examen",
   "Nuevo: tome una foto al ticket del autorrefractómetro o lensómetro y el sistema llena la graduación del examen (usted la revisa antes de guardar)",
   "Ventana de aviso cuando se pierde el internet: explica qué sigue funcionando y que los datos se suben solos",
   "Funciona sin internet: guarda los cambios en el equipo y los sube solos a la nube al volver la conexión",
