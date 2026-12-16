@@ -1,7 +1,8 @@
 {
- "version": "2.73.3.0",
+ "version": "2.73.4.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Pagos: el botón de Banco Industrial ahora muestra su logo y el de Zigi",
   "Pagos: nuevo botón para pagar la suscripción directo con Banco Industrial",
   "Centro de mando con el nuevo diseño azul marino y rojo, menú con íconos e indicadores a color",
   "Panel Sitio Web: ahora se elige la plantilla directamente ahí y la vista previa se actualiza sola",
