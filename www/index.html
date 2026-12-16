@@ -671,7 +671,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.76.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.77.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -810,6 +810,17 @@ o.innerHTML='<div style="background:#fff;color:#0b2550;border-radius:20px;max-wi
 document.body.appendChild(o);document.getElementById('offok').onclick=offClose}
 window.addEventListener('offline',()=>{try{render()}catch(e){}offWarn()});
 setInterval(()=>{if(offN()&&navigator.onLine!==false)offSync()},20000);
+/* ===== Leer el ticket de un equipo (autorrefractómetro, lensómetro) con una foto ===== */
+function rxPick(tgt,kind){if(navigator.onLine===false)return toast('Necesita internet para leer el ticket');UI.rxT=tgt;UI.rxK=kind||'';const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.display='none';i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(f)rxRead(f)};document.body.appendChild(i);i.click()}
+function rxBusy(on){let b=document.getElementById('rxbusy');if(!on){if(b)b.remove();return}if(b)return;b=document.createElement('div');b.id='rxbusy';b.style.cssText='position:fixed;inset:0;z-index:96;background:rgba(8,20,45,.55);display:flex;align-items:center;justify-content:center';b.innerHTML='<div style="background:#fff;color:#0b2550;border-radius:16px;padding:20px 26px;font-weight:800;font-size:16px;text-align:center">📷 Leyendo el ticket…<div style="font-weight:500;font-size:13px;color:#475569;margin-top:4px">Un momento</div></div>';document.body.appendChild(b)}
+function rxTk(v,k){if(v==null||v==='')return'';let t=String(v).replace(',','.').replace(/[^0-9.+\-]/g,'');const n=parseFloat(t);if(!isFinite(n))return'';if(k==='eje'){const e=Math.round(n);return e>=0&&e<=180?String(e):''}if(k==='dp')return n>=40&&n<=80?String(n):'';return(n>0?'+':'')+n.toFixed(2)}
+function rxFill(tgt,j){const hc=tgt!=='x',get=(o,k)=>hc?document.querySelector('[data-h="'+tgt+'_'+o+'_'+(k==='cil'?'cyl':k)+'"]'):document.getElementById('x_'+o+'_'+k);let n=0;const put=(e,v)=>{if(!e||v==='')return;e.value=v;e.style.background='#fef9c3';e.addEventListener('input',()=>{e.style.background=''},{once:true});n++};
+['od','oi'].forEach(o=>['esf','cil','eje','add'].forEach(k=>put(get(o,k),rxTk(j[o]&&j[o][k],k))));
+const dp=rxTk(j.dp,'dp');if(dp)put(hc?document.querySelector('[data-h="dp"]'):document.getElementById('x_dp'),dp);
+if(hc&&typeof hcUpdPct==='function')try{hcUpdPct()}catch(e){}
+toast(n?'Se llenaron '+n+' datos (en amarillo). Revíselos antes de guardar':'No se encontraron datos en la foto. Intente de nuevo, de frente y con buena luz')}
+async function rxRead(f){rxBusy(true);try{const im=await imgCargar(f),W=im.width||im.naturalWidth,H=im.height||im.naturalHeight,k=Math.min(1,1600/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);let q=.82,out=c.toDataURL('image/jpeg',q);while(out.length>1300000&&q>.4){q-=.1;out=c.toDataURL('image/jpeg',q)}
+const j=await api('/api/ia/rx',{method:'POST',body:JSON.stringify({img:out,kind:UI.rxK})});rxBusy(false);if(!j.ok)return toast('No se pudo leer el ticket. Tome la foto de frente y con buena luz');rxFill(UI.rxT,j)}catch(e){rxBusy(false);toast(isNet(e)?'Sin internet: no se pudo leer el ticket':e.message)}}
 let bdT=0;function bdDeb(){clearTimeout(bdT);bdT=setTimeout(()=>{try{bdSchedule()}catch(e){}},4000)}
 function save(k){
 if(k==='contacts'||k==='biz')bdDeb();
@@ -2651,7 +2662,7 @@ function aroPropTxt(){return 'Declaro que traje mi propio aro o montura y/o una 
 function hcFormHtml(d){
 const v=k=>esc(d[k]==null?'':d[k]);
 const inp=(f)=>`<div class="sp"><label>${f[1]}</label><input data-h="${f[0]}" ${f[2]==='date'?'type="date"':''} value="${v(f[0])}"></div>`;
-const rxT=(id,extra)=>`<div style="text-align:right"><button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 0" data-a="hccopy" data-v="${id}">Copiar OD → OI</button></div><div style="overflow-x:auto"><table class="rxt"><tr><th></th>${RXC.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${['od','oi'].map(o=>`<tr><td><b>${o.toUpperCase()}</b></td>${RXC.map(c=>`<td><input data-h="${id}_${o}_${c[0]}" value="${v(id+'_'+o+'_'+c[0])}"></td>`).join('')}</tr>`).join('')}</table></div>`+(extra?`<label>${extra[1]}</label><input data-h="${extra[0]}" value="${v(extra[0])}">`:'');
+const rxT=(id,extra)=>`<div style="text-align:right">${id==='ru'||id==='rt'?`<button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 6px 2px 0" data-a="rxscan" data-v="${id}">📷 Leer ticket ${id==='ru'?'del lensómetro':'del autorrefractómetro'}</button>`:''}<button class="btn sm ghost" style="width:auto;padding:4px 10px;margin:2px 0" data-a="hccopy" data-v="${id}">Copiar OD → OI</button></div><div style="overflow-x:auto"><table class="rxt"><tr><th></th>${RXC.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${['od','oi'].map(o=>`<tr><td><b>${o.toUpperCase()}</b></td>${RXC.map(c=>`<td><input data-h="${id}_${o}_${c[0]}" value="${v(id+'_'+o+'_'+c[0])}"></td>`).join('')}</tr>`).join('')}</table></div>`+(extra?`<label>${extra[1]}</label><input data-h="${extra[0]}" value="${v(extra[0])}">`:'');
 const ck=(id,l)=>`<label class="ckl"><input type="checkbox" data-h="${id}" ${d[id]?'checked':''}> ${l}</label>`;
 let out='<div class="pgt">Cara 1</div>';
 for(const b of HC){
@@ -4103,6 +4114,7 @@ const sel=(arr,v)=>arr.map(d=>`<option ${v===d?'selected':''}>${d}</option>`).jo
 const nxm=ed?(ed.nxm==null?12:ed.nxm):12;
 sheet(`<h2>${ed?'Editar examen':'Examen'} — ${esc(c.name)}</h2>${ed?'':'<p class="sub">Los valores del último examen ya vienen cargados para comparar; cámbielos según el examen de hoy.</p>'}
 <div class="row"><div class="sp"><label>Fecha del examen</label><input id="x_date" type="date" value="${esc(ed?ed.date:today())}"></div></div>
+<button class="btn sec" style="margin-top:10px" data-a="rxscan" data-v="x">📷 Leer ticket del equipo (foto)</button><div class="sub" style="margin:4px 0 0;text-align:center">Tome una foto al ticket del autorrefractómetro o lensómetro y se llenan los datos</div>
 <label>Motivo de consulta</label><input id="x_mot" placeholder="Ej. visión borrosa de lejos, dolor de cabeza" value="${esc(ed?ed.mot||'':'')}">
 ${eye('od','Ojo derecho (OD)',p.od)}${eye('oi','Ojo izquierdo (OI)',p.oi)}
 <div class="row"><div class="sp"><label>DP (mm)</label><input id="x_dp" inputmode="decimal" value="${esc(p.dp||'')}"></div><div class="sp"><label>Diagnóstico</label><select id="x_dx"><option value="">—</option>${sel(DX,ed&&ed.dx)}</select></div></div>
@@ -5619,6 +5631,7 @@ oltal(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find
  if(x&&!j.micaUse){if(x.ok){micaUsar(x);j.micaUse={pid:x.p.id,od:x.k.od,oi:x.k.oi,t:Date.now()}}else if(!confirm('No hay micas en su inventario para esta orden. ¿Pasarla al taller de todos modos?'))return}
  jobMoveTo(c.id,j.id,'proceso');closeSheet();render();toast(j.micaUse?'En proceso en el taller · micas descontadas':'En proceso en el taller')},
 olsend2(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(j)olSend(c,j,true)},
+rxscan(el){const t=el.dataset.v;rxPick(t,t==='ru'?'lenso':t==='rt'?'auto':'')},
 hccopy(el){const id=el.dataset.v;let n=0;['esf','cyl','eje','add'].forEach(k=>{const a=document.querySelector('[data-h="'+id+'_od_'+k+'"]'),b=document.querySelector('[data-h="'+id+'_oi_'+k+'"]');if(a&&b){b.value=a.value;n++}});hcUpdPct();toast('OD copiado a OI')},
 stkedit(){const k=olStk(),ck=(id,l,v)=>`<label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="${id}" ${v?'checked':''} style="width:auto"> ${l}</label>`;
  sheet(`<h2>🧪 Laboratorio y micas terminadas</h2>
