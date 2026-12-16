@@ -167,6 +167,11 @@ body.sitemode{background:#fff}
 .col{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.col.c3{grid-template-columns:repeat(3,1fr)}
 @media(max-width:1000px){.col{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:700px){.col,.col.c3{grid-template-columns:repeat(2,1fr);gap:10px}.cl span{padding:26px 10px 10px;font-size:12px}.cl b{font-size:14px;letter-spacing:.1em}}
+.nwb{margin:0 0 44px}.nwm{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;-webkit-overflow-scrolling:touch}.nwm::-webkit-scrollbar{height:6px}.nwm::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:9px}
+.nw{position:relative;flex:0 0 min(46%,260px);scroll-snap-align:start;border:0;padding:0;background:#f3f4f4;border-radius:6px;overflow:hidden;cursor:pointer;aspect-ratio:5/4}.nw img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}.nw:hover img{transform:scale(1.04)}
+.nw i{position:absolute;top:8px;left:8px;background:#e3121b;color:#fff;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.1em;padding:4px 8px;border-radius:99px}.nw small{position:absolute;right:8px;bottom:6px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;padding:3px 8px;border-radius:99px}
+@media(min-width:900px){.nw{flex-basis:calc(25% - 9px)}}
+body.bg-dark .nw{background:#131d2e}
 .cl{position:relative;border:0;padding:0;background:#f3f4f4;border-radius:4px;overflow:hidden;cursor:pointer;aspect-ratio:1/1}
 .cl img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}.cl:hover img{transform:scale(1.04)}
 .cl span{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;text-align:left;font-size:13px}
@@ -430,7 +435,7 @@ function msgCard(){return'<div class="card" id="msgc"><h2>✉️ Escribir a la �
 function factsHtml(){var b=D.biz,V=vit(),f=[],hr=V.hor||b.hor;if(hr)f.push(['🕘 Horario',hr]);if(b.branches&&b.branches.length)f.push(['🏬 '+(b.branches.length>1?'Sucursales':'Sucursal'),b.branches.join(' · ')]);if(b.addr)f.push(['📍 Dirección',b.addr]);if(V.pagos)f.push(['💳 Formas de pago',V.pagos]);if(b.tel||b.wa)f.push(['📞 Teléfono',b.tel||b.wa]);if(b.mail)f.push(['✉️ Correo',b.mail]);
  return f.map(function(x){return'<div><b>'+x[0]+'</b><div class="sub" style="color:var(--txt)">'+esc(x[1])+'</div></div>'}).join('')}
 function sentHtml(){return'<div style="text-align:center"><div style="font-size:46px">✅</div><h2 style="justify-content:center">¡Gracias, '+esc(first(SENT.nombre))+'!</h2><p class="sub">Recibimos su solicitud para el <b style="color:var(--txt)">'+esc(fl(SENT.fecha))+(SENT.hora?', '+esc(SENT.hora):'')+'</b>. Le confirmaremos por WhatsApp.</p><button class="btn sec" data-a="again">Agendar otra cita</button></div>'}
-var CAT=null,CARI=0,CART=null,ANNI=0,ANNT=null,GAL=null;
+var NEWM=[],CAT=null,CARI=0,CART=null,ANNI=0,ANNT=null,GAL=null;
 var SECS={promociones:'Promociones',coleccion:'Colección',servicios:'Servicios',pedido:'Siga su pedido',citas:'Citas',tiendas:'Tiendas',nosotros:'Nosotros',contacto:'Contacto'};
 var BADCOV={'ravello-acetato-dama':1,'opti100-plastico':1,'opti100-metalico':1,'accesorios':1};
 function curPg(){var m=location.pathname.match(/^\/p\/[A-Za-z0-9_-]{10,40}\/([a-z]+)\/?$/);return m&&SECS[m[1]]?m[1]:''}
@@ -539,18 +544,19 @@ function renderSite(){
 }
 function slideTo(i){var s=document.querySelectorAll('.car .sl'),d=document.querySelectorAll('.car .dots button');if(!s.length)return;CARI=(i+s.length)%s.length;s.forEach(function(x,k){x.classList.toggle('on',k===CARI)});d.forEach(function(x,k){x.classList.toggle('on',k===CARI)})}
 function annTo(i){var A=anns(),e=$('#annt');if(!e||!A.length)return;ANNI=(i+A.length)%A.length;e.textContent=A[ANNI]}
-function catLoad(){if(CAT!==null||!vit().cole)return;CAT=false;fetch('/catalogo/index.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var hd=((vit().cat||{}).hide)||[];CAT=(j.s||[]).filter(function(s){return hd.indexOf(s.id)<0&&s.p&&s.p.length>(BADCOV[s.id]?1:0)});colRender()}).catch(function(){CAT=[];colRender()})}
+function catLoad(){if(CAT!==null||!vit().cole)return;CAT=false;fetch('/catalogo/index.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var hd=((vit().cat||{}).hide)||[];CAT=(j.s||[]).filter(function(s){return hd.indexOf(s.id)<0&&s.p&&s.p.length>(BADCOV[s.id]?1:0)});NEWM=[];(j.nuevos||[]).forEach(function(x){for(var k=0;k<CAT.length;k++){if(CAT[k].id===x[0]&&CAT[k].p[x[1]]){NEWM.push({s:k,i:x[1]});break}}});colRender()}).catch(function(){CAT=[];colRender()})}
 function cov(s){if(!BADCOV[s.id])return s.p[0];for(var k=1;k<s.p.length;k++){if(s.p[k].m&&s.p[k].m.length)return s.p[k]}return s.p[1]||s.p[0]}
 function life(s){var q=s.p[0]||{};return!BADCOV[s.id]&&q.w&&q.h&&q.w!==q.h?1:0}
 function galPages(s){return BADCOV[s.id]?s.p.slice(1):s.p}
 function brands(){if(!CAT||!CAT.length)return[];var seen={},L=[];CAT.forEach(function(s){var m=String(s.marca||'').trim(),k=m.toLowerCase();if(m&&!/accesorio|niñ/.test(k)&&!seen[k]){seen[k]=1;L.push(m)}});return L}
 function colTiles(L,c3){var pr=(vit().cat||{}).price||{};return'<div class="col'+(c3?' c3':'')+'">'+L.map(function(s){var pg=cov(s);return'<button class="cl" data-a="gal" data-v="'+CAT.indexOf(s)+'"><img loading="lazy" src="/catalogo/'+esc(pg.f)+'" alt="'+esc(s.nombre)+'"><span><b>'+esc(s.marca||s.nombre)+'</b>'+esc(s.tipo||'')+(pr[s.id]?' · '+fmtP(pr[s.id]):'')+'</span></button>'}).join('')+'</div>'}
+function nuevosHtml(){if(!NEWM.length||vit().nuevos===false)return'';return'<div class="nwb"><h3 class="tt">NUEVOS MODELOS</h3><p class="lead c">Recién llegados. Deslice para verlos y pregunte por WhatsApp.</p><div class="nwm">'+NEWM.map(function(x,n){var sc=CAT[x.s],pg=sc.p[x.i];return'<button class="nw" data-a="galp" data-v="'+x.s+','+x.i+'"><img loading="lazy" src="/catalogo/'+esc(pg.f)+'" alt="'+esc(sc.nombre+((pg.m&&pg.m.length)?' '+pg.m[0]:''))+'"><i>NUEVO</i>'+((pg.m&&pg.m.length)?'<small>'+esc(pg.m[0].replace('SGP+',''))+'</small>':'')+'</button>'}).join('')+'</div></div>'}
 function colRender(){var B=brands(),bs=$('#brs');if(bs){bs.innerHTML=B.length?'<div class="mq">'+B.concat(B).map(function(x){return'<span>'+esc(x)+'</span>'}).join('')+'</div>':''}
  var e=$('#coleccion');if(!e||!vit().cole||!CAT)return;
  if(!CAT.length){e.innerHTML=PG?'<p class="lead c">Pronto publicaremos nuestra colección.</p>':'';return}
- if(!PG){e.innerHTML='<h3 class="tt">NUEVA COLECCIÓN</h3><p class="lead c">Monturas y lentes de sol para cada estilo.</p>'+colTiles(CAT.slice().sort(function(x,y){return life(y)-life(x)}).slice(0,6),1)+'<div class="cc"><p class="mini">DESCUBRA TODAS NUESTRAS COLECCIONES</p>'+lnk('coleccion','Ver todos','btn wide')+'</div>';return}
+ if(!PG){e.innerHTML=nuevosHtml()+'<h3 class="tt">NUEVA COLECCIÓN</h3><p class="lead c">Monturas y lentes de sol para cada estilo.</p>'+colTiles(CAT.slice().sort(function(x,y){return life(y)-life(x)}).slice(0,6),1)+'<div class="cc"><p class="mini">DESCUBRA TODAS NUESTRAS COLECCIONES</p>'+lnk('coleccion','Ver todos','btn wide')+'</div>';return}
  var F=window.__brand||'',L=CAT.filter(function(s){return!F||s.marca===F});
- e.innerHTML='<h3 class="tt">NUESTRA COLECCIÓN</h3><div class="chipsf">'+[''].concat(B,CAT.some(function(s){return/niñ/i.test(s.marca)})?['Niños']:[],CAT.some(function(s){return/accesorio/i.test(s.marca)})?['Accesorios']:[]).map(function(x){return'<button class="'+(x===F?'on':'')+'" data-a="brand" data-v="'+esc(x)+'">'+esc(x||'Todas')+'</button>'}).join('')+'</div>'+colTiles(L)+'<p class="sub c" style="margin-top:18px">Toque una colección para ver todos sus modelos. Pregunte por disponibilidad y precio por WhatsApp.</p>'}
+ e.innerHTML=nuevosHtml()+'<h3 class="tt">NUESTRA COLECCIÓN</h3><div class="chipsf">'+[''].concat(B,CAT.some(function(s){return/niñ/i.test(s.marca)})?['Niños']:[],CAT.some(function(s){return/accesorio/i.test(s.marca)})?['Accesorios']:[]).map(function(x){return'<button class="'+(x===F?'on':'')+'" data-a="brand" data-v="'+esc(x)+'">'+esc(x||'Todas')+'</button>'}).join('')+'</div>'+colTiles(L)+'<p class="sub c" style="margin-top:18px">Toque una colección para ver todos sus modelos. Pregunte por disponibilidad y precio por WhatsApp.</p>'}
 function galShow(){var o=$('#gal');if(!GAL){if(o)o.remove();document.documentElement.style.overflow='';return}var s=CAT[GAL.s],L=galPages(s),p=L[GAL.i],b=D.biz,pp=((vit().cat||{}).pp||{})[p.f];if(!o){o=document.createElement('div');o.id='gal';o.setAttribute('role','dialog');document.body.appendChild(o);var x0=null;o.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});o.addEventListener('touchend',function(e){if(x0==null||!GAL)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)galGo(dx<0?1:-1)})}
  document.documentElement.style.overflow='hidden';
  o.innerHTML='<div class="gtop"><b>'+esc(s.nombre)+'</b><span>'+(GAL.i+1)+' / '+L.length+'</span><button data-a="gclose" aria-label="Cerrar">'+ic('x',26)+'</button></div><img src="/catalogo/'+esc(p.f)+'" alt="'+esc(s.nombre+((p.m&&p.m.length)?' '+p.m.join(' '):''))+'">'+((p.m&&p.m.length)||pp?'<div class="gin">'+(p.m&&p.m.length?'Modelo '+esc(p.m.join(' · ')):'')+(pp?' · '+fmtP(pp):'')+'</div>':'')+'<button class="gnav l" data-a="gprev" aria-label="Anterior">'+ic('left',30)+'</button><button class="gnav r" data-a="gnext" aria-label="Siguiente">'+ic('right',30)+'</button>'+(b.wa?'<a class="btn gwa" target="_blank" rel="noopener" href="'+esc(waL(b.wa,'Hola '+b.name+', me interesa la colección '+s.nombre+((p.m&&p.m.length)?', modelo '+p.m[0]:' (página '+(GAL.i+1)+')')+'. ¿Lo tienen disponible?'))+'">Me interesa este modelo</a>':'')}
@@ -600,6 +606,7 @@ document.addEventListener('click',function(e){try{var wl=e.target.closest&&e.tar
  else if(a==='brand'){window.__brand=el.dataset.v||'';colRender()}
  else if(a==='pscroll'){var ps=$('#psl');if(ps)ps.scrollBy({left:(+el.dataset.v)*ps.clientWidth*.8,behavior:'smooth'})}
  else if(a==='gal'){GAL={s:+el.dataset.v,i:0};galShow()}
+ else if(a==='galp'){var q=el.dataset.v.split(',');GAL={s:+q[0],i:+q[1]};galShow()}
  else if(a==='gnext')galGo(1);else if(a==='gprev')galGo(-1);
  else if(a==='gclose'){GAL=null;galShow()}
  else if(a==='close')closeSheet();
