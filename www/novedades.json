@@ -1,7 +1,8 @@
 {
- "version": "2.73.5.0",
+ "version": "2.74.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Gerencia: módulo Gerencia general en el menú con comparativo de todas las sucursales; el gerente de cada sucursal ve solo la suya",
   "Pagos: la cuenta de Banco Nexa ahora muestra su logo",
   "Pagos: el botón de Banco Industrial ahora muestra su logo y el de Zigi",
   "Pagos: nuevo botón para pagar la suscripción directo con Banco Industrial",
