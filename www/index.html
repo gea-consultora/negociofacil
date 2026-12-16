@@ -625,6 +625,18 @@ body.dk nav button{padding:7px 14px!important;font-size:14.5px!important}body.dk
 .wvp{position:relative;overflow:hidden;background:#fff}.wvp iframe{border:0;display:block;background:#fff}
 @media(max-width:1100px){.wbg{grid-template-columns:1fr}}
 @media(max-width:899px){.wbg{margin:0 12px}}
+.cfg{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:start}
+.cfm{position:sticky;top:76px;padding:10px}.cfm button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:11px 12px;font-size:15px;cursor:pointer;color:var(--ink)}.cfm button:hover,.cfm button.on{background:#eef2f7}:root[data-dark] .cfm button.on{background:#13304a}
+.cfr{display:flex;flex-direction:column;gap:14px;min-width:0}.cfr label{margin-top:0;font-size:14px}
+.cfgr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}.cfgr input,.cfgr select{margin:4px 0 0}
+.cflg{display:flex;align-items:center;gap:10px;margin-top:4px}.cflg img{height:40px;max-width:110px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;padding:2px}.cflg .mb{height:38px}
+.cf2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cfu{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}.cfu b{display:block;font-size:14.5px}.cfu small{color:var(--mut)}.cfu>div{flex:1;min-width:0}.cfa{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:6px 10px}.cfu .mb{height:34px;font-size:13px;padding:0 10px}
+.cflic{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}.cflr{display:flex;gap:28px;flex-wrap:wrap}.cflr small{display:block;color:var(--mut)}.cflr b{font-size:16px}
+#cf_mas .card{margin-left:0;margin-right:0}
+@media(max-width:1100px){.cfg{grid-template-columns:1fr}.cfm{position:static;display:flex;flex-wrap:wrap}.cfm button{width:auto}.cfgr{grid-template-columns:1fr 1fr}.cf2{grid-template-columns:1fr}}
+@media(max-width:899px){.cfg{margin:0 12px}.cfgr{grid-template-columns:1fr}}
+#tbar .tun{display:flex;flex-direction:column;line-height:1.15;text-align:left}#tbar .tun small{font-size:12.5px;color:var(--mut);font-weight:500}
 </style>
 </head>
 <body>
@@ -635,7 +647,7 @@ body.dk nav button{padding:7px 14px!important;font-size:14.5px!important}body.dk
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.69.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.70.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1444,12 +1456,12 @@ ${rec}${low?`<button class="card" style="width:100%;text-align:left;margin:0" da
 function dkSide(){
  const it=[['home','home','Inicio'],['hc','clip','Historia clínica'],['opt','cal','Citas','cita'],['pos','cart','Vender'],['opt','flask','Laboratorio','lab'],['inv','box','Inventario'],['caja','cash','Caja'],['rx','rx','Recetas'],['rcb','receipt','Recibos y PDF'],['rep','bars','Reportes'],['wa','wa','WhatsApp'],['portal','phone','Portal del Paciente'],['vitrina','globe','Sitio Web'],['ia','star','Asistentes IA'],['team','users','Equipo'],['suc','store','Sucursales'],['xlsx','table','Excel'],['ajustes','gear','Configuración'],['mas','menu','Más opciones']].filter(i=>permOk(i[0])&&!(isStaff()&&ME.role!=='admin'&&['rep','ajustes'].includes(i[0]))&&!(isStaff()&&['ajustes'].includes(i[0])));
  const on=i=>(UI.view===i[0]||(i[0]==='inv'&&UI.view==='invg'))&&(!i[3]||(UI.otab||'pac')===i[3]);
- return`<div class="dkl"><img src="/icon-192.png" alt="">Dioptrik</div><div class="dkn">${esc((S.biz&&S.biz.name)||'')}</div>`+it.map(i=>`<button class="${on(i)?'on':''}" data-a="go" data-v="${i[0]}" data-o="${i[3]||''}">${svgIcon(i[1])}${i[2]}</button>`).join('')+`<div class="dkt">Tecnología que<br>impulsa tu óptica${dkSwoosh(150)}</div><div class="dkw">${svgIcon('globe')} dioptrikgt.com</div><button class="dko" data-a="logout">Cerrar sesión</button>`}
+ return`<div class="dkl"><svg viewBox="0 0 64 40" width="54" height="34" aria-hidden="true"><path d="M3 20C12 7 22 3 32 3s20 4 29 17c-9 13-19 17-29 17S12 33 3 20z" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="20" r="11" fill="#e3121b"/><circle cx="32" cy="20" r="5" fill="#0b2550"/><path d="M6 33c16 9 38 8 54-6" fill="none" stroke="#e3121b" stroke-width="3" stroke-linecap="round"/></svg>Dioptrik</div>`+it.map(i=>`<button class="${on(i)?'on':''}" data-a="go" data-v="${i[0]}" data-o="${i[3]||''}">${svgIcon(i[1])}${i[2]}</button>`).join('')+`<div class="dkt">Tecnología que<br>impulsa tu óptica${dkSwoosh(150)}</div><div class="dkw">${svgIcon('globe')} dioptrikgt.com</div><button class="dko" data-a="logout">Cerrar sesión</button>`}
 function dkTop(){
- const B=S.biz||{},nm=(ME&&ME.name)||(EMAIL||'').split('@')[0]||'Usuario',br=B.branch?' · '+B.branch:'';
+ const B=S.biz||{},nm=(ME&&ME.name)||(!isStaff()&&B.dr)||(EMAIL||'').split('@')[0]||'Usuario',rl=isStaff()?(ME.role==='admin'?'Administrador':'Vendedor'):'Administrador',br=B.branch?' · '+B.branch:'';
  const n=listosPend().length+S.products.filter(p=>p.track!==false&&p.stock<=p.min).length;
  const fd=new Date().toLocaleDateString('es-GT',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).replace(/\./g,'');
- return`<button class="tn" data-a="go" data-v="ajustes">${svgIcon('store')}${esc(B.name||'Mi óptica')}${esc(br)} ${svgIcon('chev')}</button><span class="tdt">${svgIcon('cal')}${esc(fd.charAt(0).toUpperCase()+fd.slice(1))}</span><span class="tol ${navigator.onLine===false?'off':''}"><i></i><span id="syncchip">${navigator.onLine===false?'Sin conexión':'En línea'}</span></span><button class="tus" data-a="go" data-v="cuenta"><span class="av">${svgIcon('user')}</span>${esc(nm)} ${svgIcon('chev')}</button><button class="tbe" data-a="${listosPend().length?'avisar':'go'}" data-v="home" aria-label="Avisos">${svgIcon('bell')}${n?`<em>${n}</em>`:''}</button>`}
+ return`<button class="tn" data-a="go" data-v="ajustes">${svgIcon('store')}${esc(B.name||'Mi óptica')}${esc(br)} ${svgIcon('chev')}</button><span class="tdt">${svgIcon('cal')}${esc(fd.charAt(0).toUpperCase()+fd.slice(1))}</span><span class="tol ${navigator.onLine===false?'off':''}"><i></i><span id="syncchip">${navigator.onLine===false?'Sin conexión':'En línea'}</span></span><button class="tus" data-a="go" data-v="cuenta"><span class="av">${svgIcon('user')}</span><span class="tun">${esc(nm)}<small>${rl}</small></span> ${svgIcon('chev')}</button><button class="tbe" data-a="${listosPend().length?'avisar':'go'}" data-v="home" aria-label="Avisos">${svgIcon('bell')}${n?`<em>${n}</em>`:''}</button>`}
 
 /* ===== POS especializado en ópticas (2.63) ===== */
 function posKind(p){if(!p)return'acc';if(isRxProd(p))return'len';if(FR_CAT.test(String(p.cat||'')))return'mon';return'acc'}
@@ -1815,6 +1827,33 @@ ${u?`<div class="wbr ${dev}"><div class="wbb"><i></i><i></i><i></i><u>${esc(u.re
 function webFit(){const w=$('#wvp'),f=$('#wif');if(!w||!f)return;const cel=(UI.wdev||'pc')==='cel',bw=cel?390:1280,s=Math.min(1,w.clientWidth/bw);f.style.width=bw+'px';f.style.height=Math.round((cel?760:w.clientWidth*0.62/s))+'px';f.style.transform='scale('+s+')';f.style.transformOrigin='0 0';w.style.height=Math.round((cel?760:w.clientWidth*0.62/s)*s)+'px'}
 
 window.addEventListener('resize',()=>{if(UI.view==='vitrina')webFit()});
+/* ===== Configuración 2.70: Ajustes del sistema como la referencia ===== */
+function vCfgDk(){
+ if(PREM()&&!UI.team)loadTeam().then(()=>{if(UI.view==='ajustes')render()});waLoad();
+ const b=S.biz,bc=brandColors();let old=vAjustesRaw();const hd=cfgTabs('ajustes');if(old.startsWith(hd))old=old.slice(hd.length);
+ const a=old.indexOf('<div class="card"><b>Identidad del negocio</b>'),e=old.indexOf('Guardar identidad</button></div>',a);if(a>=0&&e>a)old=old.slice(0,a)+old.slice(e+'Guardar identidad</button></div>'.length);
+ const T=UI.team||[],own={name:(ME&&ME.name)||b.dr||(EMAIL||'').split('@')[0],role:'owner'};
+ const W=(WAS.d&&WAS.d.opt)||{},wtg=(k,t)=>`<label class="wtg"><span><b>${t}</b></span><input type="checkbox" data-a="cfgwa" data-v="${k}" ${W[k]?'checked':''}><i></i></label>`;
+ const pl=(ME&&ME.premium)||{},tn={esencial:'Óptica Esencial',clinica:'Óptica Clínica',total:'Óptica Total',plus:'Óptica Plus'}[tier()]||'—';
+ const menu=[['cf_dat','Datos de la Óptica'],['cf_usr','Usuarios y Permisos'],['@horcfg','Configuración de Citas'],['@go:tarifa','Precios y Catálogos'],['cf_wa','Notificaciones y WhatsApp'],['@tkdesign','Impresoras y Formatos'],['cf_id','Logo, colores y documentos'],['cf_mas','Sistema, respaldo y más']];
+ return cfgTabs('ajustes')+`<div class="cfg"><div class="hcc cfm">${menu.map((m,i)=>m[0][0]==='@'?(m[0].startsWith('@go:')?`<button data-a="go" data-v="${m[0].slice(4)}">${m[1]}</button>`:`<button data-a="${m[0].slice(1)}">${m[1]}</button>`):`<button class="${i===0?'on':''}" data-a="cfgjump" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>
+<div class="cfr"><div class="hcc" id="cf_dat"><h3>Datos de la Óptica</h3><div class="cfgr">
+<div><label>Logotipo de la Óptica</label><div class="cflg">${b.logo?`<img src="${b.logo}" alt="">`:'<span class="sub">Sin logo</span>'}<label class="mb" for="id_logo" style="cursor:pointer">Cambiar logo</label><input id="id_logo" type="file" accept="image/*" style="display:none"></div></div>
+<div><label>Nombre Comercial</label><input id="id_name" value="${esc(b.name||'')}"></div>
+<div><label>Razón Social</label><input id="id_rs" value="${esc(b.rs||'')}" placeholder="Ej. Servicios Ópticos S.A."></div>
+<div><label>NIT / Identificación</label><input id="id_nit" value="${esc(b.nit||'')}"></div>
+<div><label>Teléfono</label><input id="id_tel" inputmode="tel" value="${esc(b.tel||'')}"></div>
+<div><label>Dirección</label><input id="id_addr" value="${esc(b.addr||'')}"></div>
+<div><label>WhatsApp</label><input id="id_wa" inputmode="tel" value="${esc(b.wa||'')}"></div>
+<div><label>Correo electrónico</label><input id="id_mail" type="email" value="${esc(b.mail||'')}"></div>
+<div><label>Moneda principal</label><select id="id_cur">${[['Q','Quetzal (GTQ - Q)'],['$','Dólar (USD - $)'],['L','Lempira (HNL - L)'],['C$','Córdoba (NIO - C$)']].map(o=>`<option value="${o[0]}" ${(b.cur||'Q')===o[0]?'selected':''}>${o[1]}</option>`).join('')}${['Q','$','L','C$'].includes(b.cur||'Q')?'':`<option value="${esc(b.cur)}" selected>${esc(b.cur)}</option>`}</select></div>
+</div></div>
+<div class="cf2"><div class="hcc" id="cf_usr"><h3>Usuarios y Permisos</h3>${[own].concat(T).slice(0,5).map(u=>{const P=u.role==='owner'||u.role==='admin'||!(b.perms&&b.perms[ukOf(u.id)]);return`<div class="cfu"><span class="tav">${esc(String(u.name||u.email||'?').slice(0,2).toUpperCase())}</span><div><b>${esc(u.name||u.email)}</b><small>${u.role==='owner'?'Dueño / Administrador':u.role==='admin'?'Administrador':'Ventas / Recepción'}</small></div><span class="cfa">${P?'Acceso total':esc((b.perms[ukOf(u.id)]||[]).length+' módulos')}</span>${u.role==='owner'?'':`<button class="mb" data-a="tmperm" data-v="${u.id}">Permisos</button>`}</div>`}).join('')}<button class="mb" data-a="${PREM()?'tmnew':'go'}" data-v="team" style="margin-top:8px;width:100%;justify-content:center">${svgIcon('plus')} Agregar usuario</button></div>
+<div class="hcc" id="cf_wa"><h3>Configuración de Notificaciones por WhatsApp</h3>${WAS.d?`${wtg('act','Envío automático activado')}${wtg('cita','Recordatorio de cita automático (24 h antes)')}${wtg('listo','Aviso de lentes listos en laboratorio')}${wtg('ctrl','Recordatorio de control anual')}${WAS.d.ready?'':'<p class="sub" style="margin-top:6px">El envío automático se está conectando con WhatsApp; mientras tanto se avisa con un toque.</p>'}`:'<p class="sub">Cargando…</p>'}<button class="mb" data-a="go" data-v="wauto" style="margin-top:10px">Editar plantillas de WhatsApp</button></div></div>
+<div class="hcc cflic"><div><h3 style="margin:0 0 6px">Licencia y Plan Actual</h3><div class="cflr"><div><small>Plan</small><b>${esc(tn)}${pl.plan==='trial'?' (prueba gratis)':''}</b></div><div><small>Estado</small><b class="${pl.on?'pos':'neg'}">${pl.on?'Activo':'Vencido'}</b></div><div><small>Renovación</small><b>${pl.until?fdateL(pl.until):'—'}</b></div></div></div><button class="mb p" data-a="cfgsave" style="height:48px;font-size:16px">Guardar Cambios</button></div>
+<div class="hcc" id="cf_id"><h3>Logo, colores y documentos</h3><div class="cfgr"><div><label>Color principal</label><input id="id_c1" type="color" data-i="bc1" value="${bc.c1}" style="height:44px;padding:2px"></div><div><label>Color de apoyo</label><input id="id_c2" type="color" data-i="bc2" value="${bc.acc||mixc(bc.c1,'#ffffff',.5)}" style="height:44px;padding:2px"></div><div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">${b.logo?`<button class="mb" data-a="brandlogo">Tomar colores del logo</button><button class="mb" data-a="logoclear">Quitar logo</button>`:''}<button class="mb" data-a="brandreset">Colores originales</button></div><div><label>Lema</label><input id="id_lema" value="${esc(b.lema||'')}"></div><div><label>Sitio web</label><input id="id_web" value="${esc(b.web||'')}"></div><div><label>Redes sociales (pie de los PDF)</label><input id="id_redes" value="${esc(b.redes||'')}" placeholder="@miOptica"></div>${has('optica')?`<div><label>Profesional que atiende</label><input id="id_dr" value="${esc(b.dr||'')}"></div><div><label>No. de colegiado</label><input id="id_col" value="${esc(b.col||'')}"></div>`:''}</div><p class="sub" style="margin-top:8px">El logo y los colores aparecen en recibos, recetas e historia clínica. Se guardan con «Guardar Cambios».</p></div>
+<div id="cf_mas"><div class="mth2" style="padding-left:0">Sistema, respaldo y más</div>${old}</div></div></div>`}
+
 function mRe(id){const e=document.activeElement,p=e&&e.id===id?e.selectionStart:null;render();const n=$('#'+id);if(n&&p!=null){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}
 function invAdj(p){sheet(`<h2>Ajustar stock</h2><div class="sub">${esc(p.name)} · en sistema: <b>${p.stock}</b></div><label>Cantidad real que hay</label><input id="aj_q" inputmode="numeric" value="${p.stock}"><label>Motivo</label><select id="aj_m"><option>Conteo físico</option><option>Producto dañado</option><option>Pérdida o robo</option><option>Devolución a proveedor</option><option>Otro</option></select><div style="height:12px"></div><button class="btn" data-a="invadjok" data-v="${p.id}">Guardar</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Cancelar</button>`)}
 function horSheet(){const H=horCfg(),o=a=>a.map(h=>`<option value="${h}">${hFmt(h)}</option>`).join(''),hs=[...Array(24).keys()];sheet(`<h2>Configurar horarios</h2><p class="sub">Así se arma la agenda de citas.</p><div class="row"><div class="sp"><label>Abre</label><select id="hr_i">${o(hs).replace('value="'+H.ini+'"','value="'+H.ini+'" selected')}</select></div><div class="sp"><label>Cierra</label><select id="hr_f">${o(hs).replace('value="'+H.fin+'"','value="'+H.fin+'" selected')}</select></div></div><label>Hora de almuerzo</label><select id="hr_a"><option value="-1">Sin almuerzo</option>${o(hs).replace('value="'+H.alm+'"','value="'+H.alm+'" selected')}</select><label>Duración normal de una cita</label><select id="hr_d">${[15,20,30,45,60].map(m=>`<option value="${m}" ${H.dur===m?'selected':''}>${m} minutos</option>`).join('')}</select><label>Días de atención</label><div class="row" style="flex-wrap:wrap;gap:10px">${[[1,'Lun'],[2,'Mar'],[3,'Mié'],[4,'Jue'],[5,'Vie'],[6,'Sáb'],[0,'Dom']].map(d=>`<label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:0"><input type="checkbox" data-hd="${d[0]}" ${H.dias.includes(d[0])?'checked':''} style="width:auto"> ${d[1]}</label>`).join('')}</div><div style="height:14px"></div><button class="btn" data-a="horsave">Guardar</button>`)}
@@ -1948,7 +1987,8 @@ function vMas(){
 let it=masItems();if(simple())it=it.filter(i=>['hc','cuenta','vdia','gasto','ayuda','tema'].includes(i[0])).map(x=>x[0]==='hc'?['hc','📝','Receta rápida e historial','Ficha de examen visual y receta en PDF']:x).concat([['cuentas','🤝','Saldos por cobrar','Quién debe y cuánto'],['simpleoff','🔓','Ver todas las opciones','Muestra todos los módulos del sistema']]);
 return`<div class="top"><h1>Más</h1></div><div class="card pad0">${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls','apk','simpleon','simpleoff','tema'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}${FEAT[i[0]]&&!feat(i[0])?' 🔒':''}</b><div class="sub">${i[3]}</div></div>›</button>`).join('')}</div>`;
 }
-function vAjustes(){
+function vAjustes(){return dkOn()?vCfgDk():vAjustesRaw()}
+function vAjustesRaw(){
 const b=S.biz;
 return`${dkOn()?cfgTabs('ajustes'):`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>Ajustes</h1></div>`}
 <div class="card"><label style="margin-top:0">Nombre del negocio</label><input id="s_name" value="${esc(b.name)}">
@@ -5496,6 +5536,9 @@ jobmv(el){const cid=el.dataset.v,jid=el.dataset.i,d=+el.dataset.d,c=S.contacts.f
 joborden(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(!j||!j.rx)return;const f=(c.fichas||[]).find(f=>f.id===j.rx.id);if(!f)return toast('No se encontró la ficha del examen');if(!f.ol){f.ol=j.n}j.fid=f.id;save('contacts');closeSheet();ordenEdit(c.id,f.id)},
 jobav(el){jobAviso(el.dataset.v,el.dataset.i)},
 lsf(el){UI.lst=el.dataset.v;render()},
+cfgjump(el){document.querySelectorAll('.cfm button').forEach(b=>b.classList.toggle('on',b===el));const e=$('#'+el.dataset.v);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},
+cfgsave(){const b=S.biz;['addr','tel','nit','col','dr','wa','web','lema','redes','mail','rs'].forEach(k=>{const e=$('#id_'+k);if(e)b[k]=e.value.trim()});const n=$('#id_name');if(n&&n.value.trim())b.name=n.value.trim();const c=$('#id_cur');if(c&&c.value)b.cur=c.value;save('biz');applyBrand();render();toast('Cambios guardados')},
+async cfgwa(el){const d=WAS.d;if(!d)return;if(isStaff()&&ME.role!=='admin'){el.checked=!el.checked;return toast('Solo el dueño o un administrador')}const o=Object.assign({},d.opt||{});o[el.dataset.v]=el.checked;if(o.act&&!o.consent){el.checked=false;toast('Primero confirme que sus pacientes aceptaron recibir mensajes');return go('wauto')}const b={act:!!o.act,consent:!!o.consent,cita:!!o.cita,listo:!!o.listo,ctrl:!!o.ctrl};try{await api('/api/wa/opt',{method:'POST',body:JSON.stringify(b)});d.opt=Object.assign(d.opt||{},b);toast('Guardado')}catch(e){el.checked=!el.checked;toast(e.message)}},
 webtg(el){const v=vitGet(),k=el.dataset.v;v[k]=el.checked;if(vitSave()){toast(el.checked?'Activado en su página':'Desactivado en su página');setTimeout(()=>{const f=$('#wif');if(f)f.src=f.src},1500)}},
 webedit(){const e=$('#webed');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},
 webrel(){const f=$('#wif');if(f){const s=f.src;f.src='about:blank';setTimeout(()=>f.src=s,50)}webStatsLoad(1)},
