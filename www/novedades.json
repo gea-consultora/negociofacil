@@ -1,7 +1,9 @@
 {
- "version": "2.62.0.0",
+ "version": "2.63.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Nuevo punto de venta para ópticas: paciente arriba (buscar, nuevo, editar), secciones Monturas, Lentes, Accesorios, Promociones, su receta a la vista, observaciones, carrito con descuento en porcentaje, medio de pago y botones de cotización, orden de laboratorio, WhatsApp y Finalizar venta. Se puede vender sin receta (monturas y accesorios) o con receta y orden de laboratorio",
+  "Todas las pantallas usan los mismos colores de Dioptrik (azul marino y rojo)",
   "Nueva apariencia: menú azul marino, inicio con saludo, 5 botones grandes (Nueva venta, Registrar paciente, Agendar cita, Nueva orden de laboratorio, Registrar producto), indicadores del día, próximas citas, órdenes de laboratorio, ventas de la semana y aviso de lentes listos",
   "Nuevo Panel gerencial (Más → Panel gerencial): este mes contra el anterior, ticket promedio, utilidad, gastos, ventas por vendedor, rentabilidad por categoría y producto, y laboratorio (días promedio a la entrega, listos sin recoger)",
   "Comisiones de vendedores: el dueño decide el porcentaje general o por vendedor, sobre la venta o la utilidad",

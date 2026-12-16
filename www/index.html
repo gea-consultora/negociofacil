@@ -420,6 +420,75 @@ nav .sbrand .sbn{font-size:13px}
  body.dk #app{max-width:1320px}
 }
 @media(max-width:899px){body.dk nav{background:var(--dk);border-top:0}body.dk nav button{color:#c7d3e5}body.dk nav button.on{color:#fff}body.dk nav button.on span{background:var(--rj);border-radius:10px;padding:2px 14px}}
+/* ===== POS óptica 2.63 + tema general ===== */
+body.dk{--pri:#0f2f63;--pri2:#e7edf7;--os:#0b2550}
+:root[data-dark] body.dk{--pri:#5b8fe0;--pri2:#13304a;--os:#e6eef7}
+body.dk .top h1{color:var(--dk);font-weight:800}:root[data-dark] body.dk .top h1{color:#e6eef7}
+body.dk .chip.on{background:var(--dk);color:#fff;border-color:var(--dk)}
+body.dk .btn.red{background:linear-gradient(180deg,#f0262e,var(--rj2))}
+body.dk .card{border-radius:12px}
+.dpos{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(400px,1fr);gap:14px;padding-bottom:16px}
+.dposl{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dtopr{display:flex;gap:10px;flex-wrap:wrap}
+.dpac{flex:1 1 360px;display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:0}
+.dav{flex:none;width:56px;height:56px;border-radius:50%;background:var(--dk);display:flex;align-items:center;justify-content:center}.dav svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:2}
+.dpn2{min-width:0;flex:1}.dpn2 b{display:block;font-size:22px;color:var(--dk);line-height:1.1}:root[data-dark] .dpn2 b{color:#e6eef7}.dpn2 span{font-size:14px;color:var(--mut)}
+.dtel{display:flex;flex-direction:column;align-items:flex-start;gap:6px;border-left:1px solid var(--line);padding-left:14px;font-size:14px}.dtel span{display:flex;align-items:center;gap:6px}.dtel svg{width:16px;height:16px;stroke:var(--dk);fill:none;stroke-width:2}
+.dtel em{font-style:normal;background:#2563eb;color:#fff;border-radius:99px;padding:3px 12px;font-size:13px}.dtel em.g{background:#e7edf7;color:var(--dk)}
+.dpb{display:flex;gap:8px;flex:1 1 300px}.dpb button,.dact button,.dsrch button{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--dk);color:#fff;border:0;border-radius:10px;padding:12px 14px;font-weight:600;font-size:15px;cursor:pointer;flex:1}
+.dpb button svg,.dact button svg,.dsrch button svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dpb button:disabled,.dact button:disabled{opacity:.45;cursor:default}
+.dsrch{display:flex;gap:8px}.dsrch input{flex:1;margin:0}.dsrch button{flex:none;padding:10px 12px}.dsrch .dsal{background:var(--pri2);color:var(--dk);font-size:14px}
+.dtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.dtabs button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;font-weight:600;color:var(--dk);cursor:pointer}
+:root[data-dark] .dtabs button{color:#e6eef7}
+.dtabs button svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2}
+.dtabs button.on{background:linear-gradient(180deg,#f0262e,var(--rj2));color:#fff;border-color:transparent}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;max-height:430px;overflow:auto;padding:2px}
+.dpc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--ink);text-align:center}
+.dpc.on{border:2px solid var(--rj)}.dpc .dbd{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;background:var(--rj);display:flex;align-items:center;justify-content:center}.dpc .dbd svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:3}
+.dpc .pe{position:absolute;top:6px;left:6px;opacity:.5}.dpc .pe svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.dpi{height:64px;display:flex;align-items:center;justify-content:center}.dpi svg{width:62px;height:62px;stroke:#111827;fill:none;stroke-width:1.6}:root[data-dark] .dpi svg{stroke:#e6eef7}.dpi img{max-height:64px;max-width:100%;object-fit:contain}
+.dpn{font-size:14.5px;line-height:1.2}.dpc b{font-size:16px;color:var(--dk)}:root[data-dark] .dpc b{color:#e6eef7}.dps{font-size:11.5px;color:var(--mut)}
+.drow2{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}
+.dbox{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dbh{display:flex;align-items:center;gap:8px;padding:9px 14px;font-weight:700;font-size:16px;color:var(--dk);background:var(--pri2)}:root[data-dark] .dbh{color:#e6eef7}
+.dbh svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}.dbh button{margin-left:auto;background:none;border:0;color:#2563eb;font-weight:600;cursor:pointer;font-size:14px}
+.drx{display:grid;grid-template-columns:auto 1fr auto 1fr auto 1fr;gap:8px 8px;align-items:center;padding:10px 14px;font-size:14px}
+.drx .rv{border:1px solid var(--line);border-radius:6px;padding:5px 8px;text-align:center;font-weight:600}
+.dbox textarea{border:0;margin:0;min-height:96px;resize:vertical;background:transparent;font-size:15px}
+.dposr{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dct{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dcth,.dcr{display:grid;grid-template-columns:minmax(0,1fr) 86px 78px 80px 24px;gap:6px;align-items:center;padding:8px 10px}
+.dcth{background:var(--dk);color:#fff;font-size:14px;font-weight:600}
+.dcr{border-top:1px solid var(--line)}.dcr:first-of-type{border-top:0}
+.dcn{display:flex;align-items:center;gap:8px;min-width:0}.dcn i svg{width:34px;height:34px;stroke:#334155;fill:none;stroke-width:1.6}.dcn b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}.dcn small{font-size:12px;color:var(--mut)}
+.dq{display:flex;align-items:center;justify-content:space-between;gap:4px}.dq button{width:28px;height:28px;border-radius:50%;border:0;background:#e5e7eb;font-size:18px;font-weight:700;cursor:pointer;color:#111}
+.dpu{border:1px solid var(--line);background:none;border-radius:6px;padding:6px 4px;font-size:13px;cursor:pointer;color:var(--ink)}
+.dst{font-size:14px;text-align:right}.ddel{background:none;border:0;cursor:pointer}.ddel svg{width:20px;height:20px;stroke:var(--rj);fill:none;stroke-width:2}
+.dce{padding:26px 12px;text-align:center;color:var(--mut)}.dce svg{width:40px;height:40px;stroke:var(--mut);fill:none;stroke-width:1.6}
+.dlab{display:flex;gap:8px;align-items:center;background:#f3e8ff;color:#5b21b6;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600}.dlab svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.dtot{background:var(--card);border:1px solid var(--line);border-radius:10px 10px 0 0;padding:10px 16px;display:flex;flex-direction:column;gap:6px;font-size:16px}
+.dtot>div{display:flex;align-items:center;gap:10px}.dtot>div>b{margin-left:auto;font-size:18px}
+.ddp{display:flex;align-items:center;gap:6px}.ddp input{width:70px;margin:0;padding:5px 8px;text-align:center}
+.dtp{display:flex;align-items:center;background:var(--dk);color:#fff;border-radius:0 0 10px 10px;padding:12px 16px;margin-top:-12px;font-size:22px;font-weight:700}.dtp b{margin-left:auto;font-size:30px;font-weight:900}
+.dpms{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;padding:10px 14px}
+.dpms button{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 4px;font-weight:600;font-size:14px;cursor:pointer;color:var(--ink)}
+.dpms button svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2}.dpms button.on{background:#1d64c8;color:#fff;border-color:#1d64c8}
+.dact{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr 1.2fr 2.2fr;gap:10px}
+.dact button{min-height:68px;font-size:15px;line-height:1.15;text-align:left}.dact button svg{width:30px;height:30px}
+.dfix{display:none;position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:18;align-items:center;gap:10px;background:linear-gradient(180deg,#f0262e,var(--rj2));color:#fff;border:0;border-radius:14px;padding:14px 16px;font-size:18px;font-weight:800;box-shadow:0 8px 20px #e3121b55}.dfix span{margin-left:auto}
+.dact button.g{background:linear-gradient(180deg,#22b455,#15923f)}
+.dact button.r{background:linear-gradient(180deg,#f0262e,var(--rj2));font-size:24px;font-weight:800;justify-content:center}.dact button.r svg{width:36px;height:36px;stroke-width:3}
+@media(max-width:1100px){.dpos{grid-template-columns:1fr}.dposr{order:2}.dact{order:3}}
+@media(max-width:899px){
+ .dpos{padding:4px 12px 16px;gap:10px}.dpac{flex-wrap:wrap}.dtel{border-left:0;padding-left:0;flex-direction:row}
+ .dpb button{padding:10px 6px;font-size:13px}.dtabs{grid-template-columns:repeat(5,minmax(64px,1fr));overflow-x:auto}.dtabs button{font-size:12px}.dtabs button svg{width:22px;height:22px}
+ .dgrid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}.drow2{grid-template-columns:1fr}.drx{grid-template-columns:auto 1fr auto 1fr}
+ .dcth,.dcr{grid-template-columns:minmax(0,1fr) 84px 74px 24px}.dcth span:nth-child(3),.dpu{display:none}
+ .dact{grid-template-columns:1fr 1fr;margin-bottom:70px}.dact button:not(.r){min-height:52px;font-size:13px}.dact button.r{grid-column:1/-1;order:-1;min-height:58px;font-size:20px}
+ .dfix{display:flex!important}
+}
 </style>
 </head>
 <body>
@@ -430,7 +499,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.62.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.63.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -819,6 +888,7 @@ const m=movInfo(x);
 return`<button class="li" data-a="mvd" data-v="${x.id}"><div class="ic">${m.ic}</div><div class="sp"><b>${esc(m.t)}</b><div class="sub">${fdate(x.t)} ${hhmm(x.t)} · ${m.s}</div></div><b class="${m.v>=0?'pos':'neg'}">${m.v<0?'−':''}${money(Math.abs(m.v))}</b></button>`;
 }
 function vPOS(){
+if(dkOn()&&!curTable())return vPOSDk();
 const cats=[...new Set(['Todos',...(posPkgs().length?['Paquetes']:[]),...S.products.filter(p=>!p.mica).map(p=>p.cat).filter(Boolean)])];
 const tb=curTable(),nS=tb?0:saldosPend().length;
 const head=`<div class="top"><h1>${tb?'🪑 '+esc(tb.name):'POS'}</h1>${tb?'<button class="btn sm ghost" data-a="tbexit">Salir</button>':`${nS?`<button class="btn sm sec" data-a="saldos">💵 Saldos<span class="bdg">${nS}</span></button>`:''}${posBtns()}`}</div>`;
@@ -1241,6 +1311,46 @@ function dkTop(){
  const fd=new Date().toLocaleDateString('es-GT',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).replace(/\./g,'');
  return`<button class="tn" data-a="go" data-v="ajustes">${svgIcon('store')}${esc(B.name||'Mi óptica')}${esc(br)} ${svgIcon('chev')}</button><span class="tdt">${svgIcon('cal')}${esc(fd.charAt(0).toUpperCase()+fd.slice(1))}</span><span class="tol ${navigator.onLine===false?'off':''}"><i></i><span id="syncchip">${navigator.onLine===false?'Sin conexión':'En línea'}</span></span><button class="tus" data-a="go" data-v="cuenta"><span class="av">${svgIcon('user')}</span>${esc(nm)} ${svgIcon('chev')}</button><button class="tbe" data-a="${listosPend().length?'avisar':'go'}" data-v="home" aria-label="Avisos">${svgIcon('bell')}${n?`<em>${n}</em>`:''}</button>`}
 
+/* ===== POS especializado en ópticas (2.63) ===== */
+function posKind(p){if(!p)return'acc';if(isRxProd(p))return'len';if(FR_CAT.test(String(p.cat||'')))return'mon';return'acc'}
+function gridDk(){
+ const k=UI.pk||'todos',q=(UI.q||'').trim().toLowerCase(),ed=posCanEdit();
+ const PK=(k==='todos'||k==='promo')?posPkgs().filter(p=>!q||String(p.titulo||'').toLowerCase().includes(q)):[];
+ const L=k==='promo'?[]:S.products.filter(p=>!p.mica&&(k==='todos'||posKind(p)===k)&&(!q||p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase()===q));
+ if(!L.length&&!PK.length)return`<div style="grid-column:1/-1">${empty('🔍',S.products.length?'Sin productos en esta sección':'Aún no tiene productos.',ed?'<button class="btn sm" data-a="pnew" style="width:auto">+ Producto</button>':'')}</div>`;
+ const inCart={};lines().forEach(l=>inCart[l.pid]=(inCart[l.pid]||0)+l.qty);
+ return PK.map(p=>pkCard(p,inCart['pk:'+p.id],ed)).join('')+L.map(p=>{const kd=posKind(p),sin=p.track!==false&&p.stock<=0;
+  return`<button class="dpc ${inCart[p.id]?'on':''}" data-a="add" data-v="${p.id}">${inCart[p.id]?`<span class="dbd">${svgIcon('check')}</span>`:''}${ed?`<span class="pe" data-a="pedit" data-v="${p.id}" aria-label="Editar">${svgIcon('edit')}</span>`:''}<span class="dpi">${p.img?`<img src="${esc(p.img)}" alt="">`:svgIcon(kd==='mon'?'glasses':kd==='len'?'eye':'box')}</span><span class="dpn">${esc(p.name)}</span><b>${money(tierPrice(p,UI.cart.cust)).replace('.00','')}</b><span class="dps">${p.track===false?'Servicio':sin?'<span class="neg">Sin stock</span>':'Stock: '+p.stock}</span></button>`}).join('')}
+function posPac(){const c=UI.cart.cust&&S.contacts.find(c=>c.id===UI.cart.cust);
+ const nV=c?allTx().filter(x=>x.type==='sale'&&x.cust===c.id).length:0;
+ return`<div class="dpac">${c?`<span class="dav">${svgIcon('user')}</span><div class="dpn2"><b>${esc(c.name)}</b><span>${c.dpi?'DPI: '+esc(c.dpi):c.nit?'NIT: '+esc(c.nit):'Paciente'}</span></div><div class="dtel">${c.phone?`<span>${svgIcon('phone')} Tel. ${esc(c.phone)}</span>`:''}${nV>=3?'<em>Cliente frecuente</em>':nV?'<em class="g">'+nV+' compra'+(nV>1?'s':'')+'</em>':''}</div>`:`<span class="dav">${svgIcon('user')}</span><div class="dpn2"><b>Consumidor final</b><span>Venta sin receta: monturas, accesorios, sol. Para lentes graduados elija al paciente.</span></div>`}</div>`}
+function posRx(){const c=UI.cart.cust&&S.contacts.find(c=>c.id===UI.cart.cust),r=c&&lastRx(c);
+ const f=(v,d)=>`<span class="rv">${esc(v!=null&&v!==''?String(v):'—')}${d||''}</span>`;
+ return`<div class="dbox"><div class="dbh">${svgIcon('glasses')} Graduación / Receta${c?`<button data-a="posrx">${r?'Ver / nueva':'+ Registrar'}</button>`:''}</div>${r?`<div class="drx"><span>Esfera OD:</span>${f(r.od.esf)}<span>Cilindro OD:</span>${f(r.od.cil)}<span>Eje OD:</span>${f(r.od.eje)}<span>Esfera OI:</span>${f(r.oi.esf)}<span>Cilindro OI:</span>${f(r.oi.cil)}<span>Eje OI:</span>${f(r.oi.eje)}<span>Adición:</span>${f(r.od.add||r.oi.add)}<span>Dist. pupilar:</span>${f(r.dp,r.dp?' mm':'')}<span>Fecha:</span>${f(r.date)}</div>`:`<p class="sub" style="margin:10px 14px">${c?'Este paciente no tiene receta. Puede vender monturas y accesorios sin receta, o registrar el examen.':'Venta sin receta. Para lentes graduados, busque o registre al paciente: la orden de laboratorio se crea con su receta.'}</p>`}</div>`}
+function posTot(){const sub=subtotal(),dp=Math.max(0,Math.min(100,num(UI.cart.dp)||0)),d=sub*dp/100,tot=sub-d;return{sub,dp,d,tot,iva:tot-tot/1.12}}
+function cartDk(){
+ const L=lines(),T=posTot(),pm=UI.cart.pm||'cash',rxN=L.filter(isRxLine).length;
+ return`<div class="dct"><div class="dcth"><span>Producto</span><span>Cant.</span><span>P. Unit.</span><span>Subtotal</span><span></span></div>
+${L.length?L.map((l,i)=>{const p=S.products.find(p=>p.id===l.pid),kd=isRxLine(l)?'len':posKind(p);return`<div class="dcr"><span class="dcn"><i>${svgIcon(kd==='mon'?'glasses':kd==='len'?'eye':'box')}</i><span><b>${esc(l.name)}</b><small>${kd==='mon'?'Montura':kd==='len'?'Lente · laboratorio':esc((p&&p.cat)||'Accesorio')}</small></span></span><span class="dq"><button data-a="pdec" data-v="${i}" aria-label="Menos">−</button><b>${l.qty}</b><button data-a="pinc" data-v="${i}" aria-label="Más">+</button></span><button class="dpu" data-a="lprice" data-v="${i}">${money(l.price)}</button><b class="dst">${money(l.qty*l.price)}</b><button class="ddel" data-a="prm" data-v="${i}" aria-label="Quitar">${svgIcon('trash')}</button></div>`}).join(''):`<div class="dce">${svgIcon('cart')}<p>Toque un producto o escanee su código para agregarlo.</p></div>`}</div>
+${rxN?`<div class="dlab">${svgIcon('flask')} ${UI.cart.cust?'Al finalizar se crea la orden de laboratorio con la receta del paciente.':'Hay lentes graduados: elija al paciente para crear su orden de laboratorio.'}</div>`:''}
+<div class="dtot"><div><span>Subtotal:</span><b>${money(T.sub)}</b></div><div><span>Descuento:</span><span class="ddp"><input data-i="posdp" inputmode="decimal" value="${esc(UI.cart.dp||'')}" placeholder="0" aria-label="Descuento en porcentaje"> %</span><b>${T.d?'−':''}${money(T.d)}</b></div><div><span>IVA incluido (12%):</span><b>${money(T.iva)}</b></div></div>
+<div class="dtp"><span>Total a Pagar:</span><b id="dtotv">${money(T.tot)}</b></div>
+<div class="dbox dpm"><div class="dbh">${svgIcon('card')} Medio de Pago</div><div class="dpms">${[['cash','cash','Efectivo'],['card','card','Tarjeta'],['transfer','phone','Transferencia'],['credit','wallet','Crédito / saldo']].filter(m=>m[0]!=='credit'||has('fiado')).map(m=>`<button class="${pm===m[0]?'on':''}" data-a="pospm" data-v="${m[0]}">${svgIcon(m[1])}${m[2]}</button>`).join('')}</div><div class="sub" style="padding:0 14px 10px">Anticipo, abono parcial o efectivo recibido se indican al finalizar.</div></div>`}
+function vPOSDk(){
+ const nS=saldosPend().length;
+ const tabs=[['mon','glasses','Monturas'],['len','eye','Lentes'],['acc','box','Accesorios'],['promo','star','Promociones'],['todos','grid','Todos']],k=UI.pk||'todos';
+ return`<div class="dpos"><div class="dposl">
+<div class="dtopr">${posPac()}<div class="dpb"><button data-a="posbusc">${svgIcon('search')} Buscar Paciente</button><button data-a="patnew">${svgIcon('plus')} Nuevo</button><button data-a="posedit" ${UI.cart.cust?'':'disabled'}>${svgIcon('edit')} Editar</button></div></div>
+<div class="dsrch"><input id="q" data-i="q" placeholder="Buscar producto o escanear código…" value="${esc(UI.q)}" autocomplete="off" enterkeyhint="search"><button data-a="scanpos" aria-label="Escanear">${svgIcon('scan')}</button>${nS?`<button data-a="saldos" class="dsal">💵 Saldos ${nS}</button>`:''}${posCanEdit()?`<button data-a="free" class="dsal">+ Venta libre</button>`:''}</div>
+<div class="dtabs">${tabs.map(t=>`<button class="${k===t[0]?'on':''}" data-a="pospk" data-v="${t[0]}">${svgIcon(t[1])}${t[2]}</button>`).join('')}</div>
+<div class="dgrid" id="grid">${gridDk()}</div>
+<div class="drow2">${posRx()}<div class="dbox"><div class="dbh">${svgIcon('edit')} Observaciones</div><textarea data-i="posobs" rows="3" placeholder="Ej. Cliente requiere montura liviana.">${esc(UI.cart.obs||'')}</textarea></div></div>
+</div><aside class="dposr" id="posr">${cartDk()}</aside>
+<div class="dact"><button data-a="rclibre">${svgIcon('print')}<span>Imprimir<br>Recibo</span></button><button data-a="cotform" ${lines().length?'':'disabled'}>${svgIcon('file')}<span>Cotización</span></button><button data-a="qorden">${svgIcon('clip')}<span>Orden de<br>Laboratorio</span></button><button class="g" data-a="poswa" ${lines().length?'':'disabled'}>${svgIcon('wa')}<span>Enviar por<br>WhatsApp</span></button><button class="r" data-a="posfin" ${lines().length?'':'disabled'}>${svgIcon('check')}Finalizar Venta</button></div></div>${lines().length?`<button class="dfix" data-a="posfin">✓ Finalizar venta<span id="dfixv">${money(posTot().tot)}</span></button>`:''}`}
+function posBuscSheet(){const q=(UI.pbq||'').toLowerCase(),L=optPac().filter(c=>!q||c.name.toLowerCase().includes(q)||String(c.phone||'').includes(q)||String(c.dpi||'').includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,40);
+ sheet(`<h2>Buscar paciente</h2><input id="pb_q" data-i="posbq" placeholder="Nombre, teléfono o DPI" value="${esc(UI.pbq||'')}" autocomplete="off"><div class="card pad0" id="pb_l" style="margin-top:8px">${posBuscList(L)}</div><div style="height:8px"></div><button class="btn sec" data-a="posfinal">Consumidor final (sin receta)</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Cerrar</button>`);setTimeout(()=>{const e=$('#pb_q');if(e)e.focus()},50)}
+function posBuscList(L){return L.length?L.map(c=>{const r=lastRx(c);return`<button class="li" data-a="pospick" data-v="${c.id}"><div class="sp"><b>${esc(c.name)}</b><div class="sub">${esc(c.phone||'')}${r?' · receta '+esc(r.date):' · sin receta'}</div></div>›</button>`}).join(''):'<p class="pad sub">Sin resultados.</p>'}
+
 function mvSheet(id){
 const x=allTx().find(x=>x.id===id);if(!x)return;
 const m=movInfo(x);
@@ -1481,6 +1591,7 @@ torch:'<path d="M7 3h10v3l-2.5 3.5V21h-5V9.5L7 6z"/><path d="M12 13v3"/>',
 keyb:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7 14h10"/>',
 face:'<circle cx="12" cy="12" r="9"/><path d="M9 10v1.5M15 10v1.5M9 15c1.200 1 4.800 1 6 0"/>'
 };
+P.grid='<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>';
 P.bell='<path d="M6 16V11a6 6 0 0112 0v5l1.500 2h-15zM10 20a2 2 0 004 0"/>';
 P.gear='<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.700 1.700 0 00.3 1.800l.1.1a2 2 0 11-2.800 2.800l-.1-.1a1.700 1.700 0 00-1.800-.3 1.700 1.700 0 00-1 1.500V21a2 2 0 11-4 0v-.1a1.700 1.700 0 00-1.100-1.500 1.700 1.700 0 00-1.800.3l-.1.1a2 2 0 11-2.800-2.800l.1-.1a1.700 1.700 0 00.3-1.800 1.700 1.700 0 00-1.500-1H3a2 2 0 110-4h.1a1.700 1.700 0 001.500-1.100 1.700 1.700 0 00-.3-1.800l-.1-.1a2 2 0 112.800-2.800l.1.1a1.700 1.700 0 001.800.3H9a1.700 1.700 0 001-1.500V3a2 2 0 114 0v.1a1.700 1.700 0 001 1.500 1.700 1.700 0 001.800-.3l.1-.1a2 2 0 112.800 2.800l-.1.1a1.700 1.700 0 00-.3 1.800V9a1.700 1.700 0 001.500 1H21a2 2 0 110 4h-.1a1.700 1.700 0 00-1.500 1z"/>';
 P.uplus='<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.500 7-6.500s7 2.500 7 6.500M19 8v6M16 11h6"/>';
@@ -4874,6 +4985,15 @@ jobrev(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).fin
 jobmv(el){const cid=el.dataset.v,jid=el.dataset.i,d=+el.dataset.d,c=S.contacts.find(x=>x.id===cid),j=c&&(c.jobs||[]).find(x=>x.id===jid);if(j&&d>0&&j.st==='nuevo'&&j.fid)return olSend(c,j);if(j&&d>0&&j.sale){const nx=JOB_ST[JOB_ST.findIndex(s=>s[0]===j.st)+1];if(nx&&nx[0]==='entregado'){const sx=txById(j.sale);if(sx&&saleSaldo(sx)>0)return saldoSheet(sx.id,{cid,jid})}}jobMove(cid,jid,d)},
 joborden(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(!j||!j.rx)return;const f=(c.fichas||[]).find(f=>f.id===j.rx.id);if(!f)return toast('No se encontró la ficha del examen');if(!f.ol){f.ol=j.n}j.fid=f.id;save('contacts');closeSheet();ordenEdit(c.id,f.id)},
 jobav(el){jobAviso(el.dataset.v,el.dataset.i)},
+pospk(el){UI.pk=el.dataset.v;render()},
+pospm(el){UI.cart.pm=el.dataset.v;posRefresh()},
+posbusc(){UI.pbq='';posBuscSheet()},
+pospick(el){UI.cart.cust=el.dataset.v;reprice();closeSheet();render()},
+posfinal(){UI.cart.cust=null;reprice();closeSheet();render()},
+posedit(){if(UI.cart.cust)patForm(S.contacts.find(c=>c.id===UI.cart.cust))},
+posrx(){if(UI.cart.cust){UI.view='opt';UI.otab='pac';render();try{optSheet(UI.cart.cust)}catch(e){}}},
+poswa(){const c=UI.cart.cust&&S.contacts.find(c=>c.id===UI.cart.cust),T=posTot();const txt=`Hola${c?' '+c.name.split(' ')[0]:''}, le saludamos de ${S.biz.name}. Este es el detalle de su compra:\n`+lines().map(l=>`• ${l.qty} × ${l.name}: ${money(l.qty*l.price)}`).join('\n')+(T.d?`\nDescuento ${T.dp}%: −${money(T.d)}`:'')+`\n*Total: ${money(T.tot)}*`;if(c&&c.phone)window.open(phoneLink(c.phone,txt),'_blank');else window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')},
+posfin(){if(!lines().length)return;A.ck();if(!UI.ck)return;const T=posTot();UI.ck.method=UI.cart.pm||'cash';if(T.d)UI.ck.disc=String(Math.round(T.d*100)/100);if(UI.cart.obs)UI.ck.note=UI.cart.obs;ckSheet()},
 gerp(el){UI.gerp=el.dataset.v;render()},
 comcfg(){if(isStaff()&&!(ME&&ME.role==='admin'))return toast('Solo el dueño o un administrador');if(PREM()&&!UI.team)loadTeam().then(()=>comSheet());comSheet()},
 comsave(){const per={};document.querySelectorAll('[data-cmn]').forEach(e=>{const v=e.value.trim();if(v!=='')per[e.dataset.cmn]=Math.max(0,Math.min(100,num(v)))});S.biz.com={on:$('#cm_on').checked,base:$('#cm_base').value,def:Math.max(0,Math.min(100,num($('#cm_def').value)||0)),per};save('biz');closeSheet();render();toast('Comisiones guardadas')},
@@ -5210,6 +5330,7 @@ document.addEventListener('keydown',e=>{
 function posDesk(){return DESK.matches&&!curTable()}
 function posRefresh(){
  if(UI.view!=='pos')return;
+ if(dkOn()&&!curTable()){const g=$('#grid');if(g)g.innerHTML=gridDk();const r=$('#posr');if(r)r.innerHTML=cartDk();const fx=document.querySelector('.dfix');if(fx)fx.remove();if(lines().length)$('#app').insertAdjacentHTML('beforeend',`<button class="dfix" data-a="posfin">✓ Finalizar venta<span>${money(posTot().tot)}</span></button>`);document.querySelectorAll('.dact button').forEach(b=>{if(b.dataset.a!=='rclibre'&&b.dataset.a!=='qorden')b.disabled=!lines().length});iconize($('#app'));return}
  const g=$('#grid');if(g)g.innerHTML=gridHtml();
  const r=$('#posr');if(r){const pl0=r.querySelector('.pl'),st=pl0?pl0.scrollTop:0,n0=UI.pln||0;r.innerHTML=cartPanel();const pl=r.querySelector('.pl'),n=lines().length;if(pl)pl.scrollTop=n>n0?pl.scrollHeight:st;UI.pln=n}
  const cb=document.querySelector('.cartbar');if(cb)cb.remove();const h=cartBar();if(h)$('#app').insertAdjacentHTML('beforeend',h);
@@ -5565,6 +5686,9 @@ tkw2(el){try{localStorage.setItem('nf_tk',el.dataset.v)}catch(e){}document.query
 tksave(){const c=UI.tkc;if(!c)return;S.biz.tk={w:c.w,logo:!!c.logo,lema:!!c.lema,dir:!!c.dir,tel:!!c.tel,nit:!!c.nit,by:!!c.by,lab:!!c.lab,qr:c.qr||'portal',pie:(c.pie||'').trim(),pol:(c.pol||'').trim()};save('biz');try{localStorage.setItem('nf_tk',c.w)}catch(e){}closeSheet();toast('Diseño del ticket guardado')}
 });
 Object.assign(I,{
+posdp(el){UI.cart.dp=el.value;const T=posTot(),v=$('#dtotv');if(v)v.textContent=money(T.tot);clearTimeout(I.posdp.h);I.posdp.h=setTimeout(()=>{const r=$('#posr');if(r&&document.activeElement!==el){r.innerHTML=cartDk()}},600)},
+posobs(el){UI.cart.obs=el.value},
+posbq(el){UI.pbq=el.value;const q=el.value.toLowerCase(),l=$('#pb_l');if(l)l.innerHTML=posBuscList(optPac().filter(c=>!q||c.name.toLowerCase().includes(q)||String(c.phone||'').includes(q)||String(c.dpi||'').includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,40))},
 pcust(el){UI.cart.cust=el.value||null;reprice();posRefresh()},
 nfq(el){const l=$('#nf_l');if(l)l.innerHTML=nfAsg(el.value)},
 sdq(el){const l=$('#sd_l'),qq=el.value.toLowerCase();if(l)l.innerHTML=saldosList(saldosPend().filter(o=>!qq||cname(o.x.cust).toLowerCase().includes(qq)))},
