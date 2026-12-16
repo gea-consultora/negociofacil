@@ -640,9 +640,12 @@ body.dk nav button{padding:7px 14px!important;font-size:14.5px!important}body.dk
 .pimgw{display:flex;gap:14px;align-items:center;margin-bottom:6px}.pimgp{flex:none;width:96px;height:76px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}.pimgp img{max-width:100%;max-height:100%;object-fit:contain}.pimgp svg{width:34px;height:34px;stroke:#94a3b8;fill:none;stroke-width:1.6}
 .slw{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}.slw span{padding:0 4px 0 12px;color:var(--mut);white-space:nowrap}.slw input{border:0;margin:0;padding-left:2px}
 body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;color:#fff;font-weight:600}
-#tbar,#tbar *{white-space:nowrap}@media(max-width:1380px){#tbar .tin span{display:none}#tbar .tdt span,#tbar .tdt{font-size:14px}}@media(max-width:1180px){#tbar .tdt{display:none}}
+#tbar,#tbar *{white-space:nowrap}@media(max-width:1600px){#tbar .tin span{display:none}}@media(max-width:1380px){#tbar .tdt span,#tbar .tdt{font-size:14px}}@media(max-width:1180px){#tbar .tdt{display:none}}
 #tbar .tin{display:flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer}#tbar .tin svg{width:20px;height:20px}
 @media(min-width:900px) and (min-height:500px) and (max-width:1099px){nav{width:200px!important}#shell{margin-left:200px!important;padding:0 16px 30px!important}#tbar{margin:0 -16px 14px!important;padding:10px 16px!important;gap:10px!important}body.dk nav button{font-size:13.5px!important;padding:7px 10px!important;gap:10px!important}body.dk nav .dkl{font-size:21px!important}#tbar .tus .tun,#tbar .tol span{display:none}#tbar .tn{max-width:240px;overflow:hidden;text-overflow:ellipsis;font-size:15px!important}#tbar .tn svg:last-child{display:none}#tbar .tin{padding:6px 8px!important}.dh-act{grid-template-columns:repeat(3,minmax(0,1fr))}.dh-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.dh-pan{grid-template-columns:1fr}.dh-hero .hg{opacity:.35;width:70%}.dh-hero .hx{max-width:100%}}
+.dh-hero{background:#fff!important}.dh-hero .hph{position:absolute;top:0;right:0;bottom:0;width:66%;background-size:cover;background-position:center 58%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
+@media(max-width:899px),(max-height:499px){.dh-hero .hph{width:100%;opacity:.28;-webkit-mask-image:none;mask-image:none}}
+@media(min-width:900px) and (min-height:500px){.dh-hero{min-height:190px}}
 </style>
 </head>
 <body>
@@ -653,7 +656,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.70.6.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.70.7.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1449,7 +1452,7 @@ function vHomeDk(){
  let rec='';try{if(!localStorage.getItem('nf_rec_'+EMAIL))rec=`<button class="card" style="width:100%;text-align:left;border-color:var(--amb);margin:0" data-a="recnew"><b>🔑 Genere su código de recuperación</b><div class="sub">Sin él no podrá recuperar la cuenta si olvida la contraseña. Toque aquí.</div></button>`}catch(e){}
  const low=S.products.filter(p=>p.track!==false&&p.stock<=p.min).length;
  return`<div class="dh">${brBar()}${subBar()}${trfBanner()}${bdCard()}${bannerUpdate()}
-<div class="dh-hero o1">${dkGlasses()}<div class="hx"><h1>${dkGreet()}<em>Su óptica, en orden.</em></h1><p>Del examen a la entrega, todo conectado.</p>${dkSwoosh(190)}</div></div>
+<div class="dh-hero o1"><div class="hph" style="background-image:url('${API_BASE}/catalogo/hero/optica${innerWidth<700?'-m':''}.jpg')"></div><div class="hx"><h1>${dkGreet()}<em>Su óptica, en orden.</em></h1><p>Del examen a la entrega, todo conectado.</p>${dkSwoosh(190)}</div></div>
 <div class="dh-act o2">${acts.map(a=>`<button data-a="${a[3]}" data-v="${a[0]}">${svgIcon(a[1])}<span>${a[2]}</span></button>`).join('')}</div>
 <div class="dh-kpi">${kp('trendup','#1d64c8','Ventas de hoy',money(s.ventas).replace('.00',''),dv!=null?`<span class="dl ${dv<0?'n':''}">${dv<0?'↓':'↑'} ${dv>=0?'+':''}${dv}%</span>`:'','vdia')}${kp('cal','#16a34a','Citas',citasH.length,citasY.length||citasH.length?`<span class="dl ${citasH.length<citasY.length?'n':''}">${citasH.length>=citasY.length?'↑ +':'↓ '}${citasH.length-citasY.length}</span>`:'','opt','cita')}${kp('glasses','#f97316','Lentes listos',nL,'','opt','lab')}${kp('flask','#7e22ce','Trabajos en laboratorio',lab.length,'','opt','lab')}</div>
 <div class="dh-pan">
