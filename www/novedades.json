@@ -1,7 +1,10 @@
 {
- "version": "2.82.1.0",
+ "version": "2.83.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Nuevo: Probador virtual. En el Asesor de rostro toque «👓 Probar» y la montura aparece sobre la foto del cliente, alineada con los ojos y con sus medidas; cambie estilo, color, tamaño y altura, y comparta la imagen por WhatsApp",
+  "Sus clientes también pueden probarse monturas virtualmente en su sitio web y en el portal del paciente",
+  "Productos: nuevo campo Color del aro para que la prueba virtual se vea como la montura real",
   "Nuevo: Más → Todos los servicios. Vea lo que incluye su paquete y pruébelo con un toque; los demás servicios muestran en qué paquete están disponibles",
   "Cada opción que no incluye su paquete ahora indica dónde está disponible (por ejemplo, Óptica Total y Plus)",
   "Nuevo en Óptica Total y Plus: Asesor de rostro. Con una foto de frente y el permiso del cliente, Diop identifica la forma de la cara y sugiere 5 monturas de su inventario con la talla aproximada. La foto se analiza en el equipo y no se guarda",

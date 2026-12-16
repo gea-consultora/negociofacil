@@ -714,6 +714,55 @@ function dpEnviar(){var s=DPS.slot;if(!s)return dpR('No hay una solicitud pendie
  post({tipo:'cita',nombre:d.nombre,tel:d.tel,fecha:d.fecha,hora:d.hora||'',mot:d.mot,suc:d.suc||'',nota:'Agendada con Diop'}).then(function(){IA.m.push({role:'assistant',content:'✅ ¡Listo, '+d.nombre.split(' ')[0]+'! Recibimos su solicitud para el '+dpFl(d.fecha)+(d.hora?' a las '+d.hora:'')+'. Le confirmaremos por WhatsApp.',cita:{fecha:d.fecha,hora:d.hora}})},function(e){IA.m.push({role:'assistant',content:'No se pudo enviar la solicitud: '+(e.message==='Failed to fetch'?'no hay conexión a internet.':e.message)+' Intente de nuevo o escríbanos por WhatsApp.',err:1})}).then(function(){IA.wait=false;iaSave();iaDraw()});
  return null}
 
+/* ===== Probador virtual de Diop: dibuja la montura sobre la foto (algoritmo propio; ES5 para sistema y portal) ===== */
+var TO_COL={negro:['#111318','#2b2f38'],carey:['#3b2412','#8a5a2b'],cafe:['#4a2e1a','#6b4428'],dorado:['#b8892f','#f2d27a'],plateado:['#8e959e','#e6e9ee'],gris:['#4b5260','#7b8494'],transparente:['rgba(210,215,225,.55)','rgba(255,255,255,.8)'],azul:['#1e3a8a','#3b82f6'],rojo:['#8f1d1d','#dc2626'],rosa:['#b4537a','#f19bbd'],verde:['#1f5135','#3f8f5f'],blanco:['#d9dde3','#ffffff']};
+var TO_COLN={negro:'Negro',carey:'Carey',cafe:'Café',dorado:'Dorado',plateado:'Plateado',gris:'Gris',transparente:'Transparente',azul:'Azul',rojo:'Rojo',rosa:'Rosa',verde:'Verde',blanco:'Blanco'};
+var TO_H={rect:.68,cuad:.86,red:.98,oval:.74,aviador:.86,cat:.66,way:.76,brow:.72,geo:.86,over:.9};
+function toNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function toColorOf(txt){var s=toNorm(txt),R=[['carey',/carey|havana|tortoise|demi|tortuga/],['transparente',/transparent|cristal|crystal|clear/],['dorado',/dorad|oro\b|gold/],['plateado',/platead|plata|silver|cromad/],['cafe',/cafe|marron|brown|chocolate/],['gris',/gris|gray|grey|gun/],['azul',/azul|blue|navy/],['rojo',/rojo|red|vino|burgundy/],['rosa',/rosa|pink|fucsia/],['verde',/verde|green/],['blanco',/blanc|white/],['negro',/negr|black|mate/]];for(var i=0;i<R.length;i++)if(R[i][1].test(s))return R[i][0];return''}
+function toMetal(txt,fm){var s=toNorm(txt);return fm==='aire'||/metal|titanio|titanium|acero|alambre|aviador|aviator|al aire|sin aro|ligera/.test(s)}
+/* trazo de un lente centrado en (0,0); el lado nasal queda hacia +x */
+function toLens(g,f,w,h){var x=w/2,y=h/2;g.beginPath();
+ if(f==='red'||f==='oval'){g.ellipse(0,0,x,y,0,0,Math.PI*2)}
+ else if(f==='aviador'){g.moveTo(-x,-y*.62);g.quadraticCurveTo(0,-y*1.08,x,-y*.78);g.bezierCurveTo(x*1.06,-y*.2,x*.86,y*.42,x*.42,y*.72);g.bezierCurveTo(0,y*1.04,-x*.74,y*1.02,-x*.97,y*.2);g.quadraticCurveTo(-x*1.08,-y*.3,-x,-y*.62)}
+ else if(f==='cat'){g.moveTo(-x*1.04,-y*1.08);g.quadraticCurveTo(-x*.1,-y*.98,x*.9,-y*.78);g.bezierCurveTo(x*1.08,-y*.4,x*1.02,y*.5,x*.5,y*.9);g.bezierCurveTo(0,y*1.08,-x*.8,y*.86,-x*.98,y*.1);g.quadraticCurveTo(-x*1.06,-y*.55,-x*1.04,-y*1.08)}
+ else if(f==='way'){var c=Math.min(w,h)*.16;g.moveTo(-x+c,-y);g.lineTo(x-c,-y*.94);g.quadraticCurveTo(x,-y*.92,x*.98,-y*.72);g.lineTo(x*.82,y*.8);g.quadraticCurveTo(x*.76,y,x*.56,y);g.lineTo(-x*.62,y);g.quadraticCurveTo(-x*.84,y,-x*.9,y*.78);g.lineTo(-x,-y*.72);g.quadraticCurveTo(-x*1.02,-y,-x+c,-y)}
+ else if(f==='geo'){g.moveTo(-x,-y*.08);g.lineTo(-x*.56,-y);g.lineTo(x*.56,-y);g.lineTo(x,-y*.08);g.lineTo(x*.6,y);g.lineTo(-x*.6,y);g.closePath()}
+ else{var r=Math.min(w,h)*(f==='cuad'?.14:f==='over'?.24:f==='brow'?.2:.16);g.moveTo(-x+r,-y);g.lineTo(x-r,-y);g.quadraticCurveTo(x,-y,x,-y+r);g.lineTo(x,y-r);g.quadraticCurveTo(x,y,x-r,y);g.lineTo(-x+r,y);g.quadraticCurveTo(-x,y,-x,y-r);g.lineTo(-x,-y+r);g.quadraticCurveTo(-x,-y,-x+r,-y)}}
+function toPaint(g,c){return c[1]&&c[0]!==c[1]?c:[c[0],c[0]]}
+/* g: contexto; P: 68 puntos (en coordenadas del lienzo); M: {forma,color,metal,aire,ranurado,cal,puente,alto}; A: {sc,dy} */
+function toDraw(g,P,M,A){A=A||{};var C=function(i,j){var x=0,y=0;for(var k=i;k<=j;k++){x+=P[k].x;y+=P[k].y}return{x:x/(j-i+1),y:y/(j-i+1)}};
+ var eR=C(36,41),eL=C(42,47),ang=Math.atan2(eL.y-eR.y,eL.x-eR.x),ipd=Math.hypot(eL.x-eR.x,eL.y-eR.y),k=ipd/63*(A.sc||1);
+ var f=M.forma||'rect',cal=+M.cal>0?+M.cal:(f==='over'?56:f==='red'?48:52),pu=+M.puente>0?+M.puente:18,alto=+M.alto>0?+M.alto:cal*(TO_H[f]||.72);
+ var w=cal*k,h=alto*k,b=pu*k,cx=(eR.x+eL.x)/2,cy=(eR.y+eL.y)/2,col=TO_COL[M.color]||TO_COL.negro,metal=!!M.metal||!!M.aire,th=Math.max(metal?1.6:3,w*(metal?.03:.085));
+ var fw=w*2+b,faceW=Math.hypot(P[16].x-P[0].x,P[16].y-P[0].y),tl=Math.max(0,(faceW-fw)/2+w*.06);
+ g.save();g.translate(cx,cy);g.rotate(ang);g.translate(0,h*.06+(A.dy||0)*k);g.lineJoin='round';g.lineCap='round';
+ var lens=function(side){g.save();g.translate(side*(b/2+w/2),0);if(side>0)g.scale(-1,1);
+  toLens(g,f,w,h);var gr=g.createLinearGradient(-w/2,-h/2,w/2,h/2);gr.addColorStop(0,'rgba(255,255,255,.16)');gr.addColorStop(.45,'rgba(255,255,255,.03)');gr.addColorStop(.55,'rgba(180,200,230,.08)');gr.addColorStop(1,'rgba(255,255,255,.12)');g.fillStyle=gr;g.fill();
+  if(M.aire){g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.2;g.stroke()}
+  else{var pc=toPaint(g,col),sg=g.createLinearGradient(0,-h/2,0,h/2);sg.addColorStop(0,pc[1]);sg.addColorStop(.35,pc[0]);sg.addColorStop(1,pc[0]);
+   if(M.color==='carey'){sg=g.createLinearGradient(-w/2,-h/2,w/2,h/2);for(var i=0;i<=8;i++)sg.addColorStop(i/8,i%2?'#8a5a2b':'#3b2412')}
+   g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=th*1.4;g.shadowOffsetY=th*.6;g.strokeStyle=sg;g.lineWidth=th;
+   if(M.ranurado||f==='brow'){g.save();g.beginPath();g.rect(-w,-h,w*2,h*(f==='brow'?.92:.95));g.clip();toLens(g,f,w,h);g.lineWidth=f==='brow'?th*1.5:th;g.stroke();g.restore();toLens(g,f,w,h);g.shadowBlur=0;g.lineWidth=Math.max(1,th*.25);g.strokeStyle=f==='brow'?(metal?pc[0]:'rgba(200,200,210,.8)'):'rgba(220,225,235,.7)';g.stroke()}
+   else{g.stroke();g.shadowBlur=0;g.shadowOffsetY=0;toLens(g,f,w,h);g.lineWidth=Math.max(.8,th*.22);g.strokeStyle='rgba(255,255,255,.22)';g.stroke()}}
+  /* reflejo */
+  g.shadowBlur=0;g.beginPath();g.moveTo(-w*.28,-h*.28);g.quadraticCurveTo(-w*.1,-h*.36,w*.08,-h*.3);g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=Math.max(1,w*.02);g.stroke();
+  /* bisagra y varilla (hacia la oreja) */
+  var hx=-w/2-th*.2,hy=-h*(f==='cat'?.42:.28);g.beginPath();g.moveTo(hx,hy);g.lineTo(hx-tl,hy-h*.02);var vg=g.createLinearGradient(hx,0,hx-tl,0),pc2=M.aire?TO_COL.plateado:toPaint(g,col);vg.addColorStop(0,pc2[0]);vg.addColorStop(.7,pc2[0]);vg.addColorStop(1,'rgba(0,0,0,0)');g.strokeStyle=vg;g.lineWidth=Math.max(1.4,th*(metal?.9:.75));g.stroke();
+  g.restore()};
+ lens(-1);lens(1);
+ /* puente */
+ var pc3=M.aire?TO_COL.plateado:toPaint(g,col),by=-h*(f==='aviador'?.38:.22);g.beginPath();g.moveTo(-b/2-th*.2,by);g.quadraticCurveTo(0,by-h*.14,b/2+th*.2,by);g.strokeStyle=pc3[0];g.lineWidth=metal?Math.max(1.5,th*.9):th*.9;g.stroke();
+ if(metal||f==='aviador'){g.beginPath();g.moveTo(-b/2,-h*.44);g.quadraticCurveTo(0,-h*.5,b/2,-h*.44);g.lineWidth=Math.max(1.2,th*.6);g.stroke();
+  [-1,1].forEach(function(s){g.beginPath();g.ellipse(s*b*.42,h*.08,b*.12,b*.2,0,0,Math.PI*2);g.fillStyle='rgba(255,255,255,.35)';g.fill();g.strokeStyle='rgba(160,170,180,.6)';g.lineWidth=1;g.stroke()})}
+ g.restore()}
+/* recorta la foto alrededor de la cara y devuelve lienzo + puntos en ese lienzo */
+function toBase(cv,P,box){var pad=box.width*.45,x0=Math.max(0,box.x-pad),y0=Math.max(0,box.y-pad*1.2),x1=Math.min(cv.width,box.x+box.width+pad),y1=Math.min(cv.height,box.y+box.height+pad*.7),w=x1-x0,h=y1-y0,k=Math.min(1.6,720/Math.max(w,h)),c=document.createElement('canvas');
+ c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(cv,x0,y0,w,h,0,0,c.width,c.height);return{c:c,P:P.map(function(p){return{x:(p.x-x0)*k,y:(p.y-y0)*k}})}}
+function toRender(cnv,base,M,A){cnv.width=base.c.width;cnv.height=base.c.height;var g=cnv.getContext('2d');g.drawImage(base.c,0,0);toDraw(g,base.P,M,A)}
+function toShare(cnv,name){try{cnv.toBlob(function(bl){var f=null;try{f=new File([bl],name+'.jpg',{type:'image/jpeg'})}catch(e){}
+ if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name})['catch'](function(){})}else{var a=document.createElement('a');a.href=cnv.toDataURL('image/jpeg',.9);a.download=name+'.jpg';document.body.appendChild(a);a.click();a.remove()}},'image/jpeg',.9)}catch(e){}}
+
 /* ===== Asesor de rostro en el sitio de la óptica (Diop): todo en el teléfono del visitante; la foto no se envía ni se guarda ===== */
 var RSP_B='/ocr/v8/',RSPF=null,RSPP=null,RSPR=null;
 var RSP_AF={rect:'Rectangulares',cuad:'Cuadradas',red:'Redondas',oval:'Ovaladas',aviador:'Aviador',cat:'Mariposa (cat eye)',way:'Wayfarer',brow:'Browline',geo:'Geométricas',over:'Grandes (oversize)'};
@@ -750,16 +799,32 @@ function rspErr(t){sheet('<h3>No pudimos analizar la foto</h3><div class="sub">'
 function rspRun(file){rspBusy('Preparando el asesor…');var cv;rspLoad().then(function(){return rspCanvas(file)}).then(function(c){cv=c;rspBusy('Analizando su rostro…');
  var sz=[416,608,320],i=0;function tryOne(){return faceapi.detectAllFaces(cv,new faceapi.TinyFaceDetectorOptions({inputSize:sz[i],scoreThreshold:.45})).withFaceLandmarks().then(function(R){var best=null;R.forEach(function(r){if(!best||r.detection.box.area>best.detection.box.area)best=r});if(best||++i>=sz.length)return best;return tryOne()})}return tryOne()})
  .then(function(r){if(!r)return rspErr('No encontramos un rostro. Tome la foto de frente, con buena luz y con la cara completa.');var P=r.landmarks.positions.map(function(p){return{x:p.x,y:p.y}}),m=rspMeasure(P),c=rspClass(m),mm=m.W*(63/(m.ipd||1)),cal=Math.round(Math.max(46,Math.min(58,(mm-40)/2)));
-  RSPR={f:c.f,f2:c.f2,conf:c.conf,gir:Math.abs(m.yaw)>.1,cal:cal,img:rspDraw(cv,P,r.detection.box)};rspShow()})['catch'](function(e){rspErr(e&&e.message||'Intente de nuevo.')})}
+  RSPR={base:toBase(cv,P,r.detection.box),f:c.f,f2:c.f2,conf:c.conf,gir:Math.abs(m.yaw)>.1,cal:cal,img:rspDraw(cv,P,r.detection.box)};rspShow()})['catch'](function(e){rspErr(e&&e.message||'Intente de nuevo.')})}
 function rspShow(){var r=RSPR,F=RSP_F[r.f],b=D.biz,st=F.ok.map(function(k){return RSP_AF[k]}),pr=(vit().prods||[]).filter(function(p){var k=rspAroF(p.name+' '+(p.desc||''));return k&&F.ok.indexOf(k)>=0}).slice(0,4);
  var msg='Hola '+b.name+', usé el asesor de su sitio: mi rostro es '+F.n.toLowerCase()+' y me favorecen las monturas '+st.slice(0,3).join(', ').toLowerCase()+'. Quisiera ver opciones.';
  sheet('<div style="text-align:center"><img src="'+r.img+'" alt="" style="max-width:100%;max-height:240px;border-radius:12px"><div class="sub" style="margin-top:8px">Su rostro es</div><div style="font-size:26px;font-weight:800">'+esc(F.n)+'</div>'+(r.conf<.55?'<div class="sub">con rasgos de rostro '+esc(RSP_F[r.f2].n.toLowerCase())+'</div>':'')+'</div>'+(r.gir?'<div class="sub" style="color:#b45309">La cara salió un poco girada; para más precisión tómese la foto de frente.</div>':'')+
   '<div class="gap"></div><p>'+esc(F.d)+'</p><p><b>Le favorecen:</b> '+esc(st.join(', '))+'.</p><p><b>Mejor evitar:</b> '+esc(F.ev)+'.</p><p class="sub">Talla aproximada: calibre '+(r.cal-2)+'–'+(r.cal+2)+' mm. En la óptica se la confirmamos.</p>'+
   (pr.length?'<p><b>De nuestros destacados:</b> '+esc(pr.map(function(p){return p.name}).join(', '))+'.</p>':'')+
-  '<div class="gap"></div>'+(vit().citas!==false?'<button class="btn" data-a="rspcita">Agendar cita para probármelas</button>':'')+(b.wa?'<a class="btn sec" target="_blank" rel="noopener" href="'+esc(waL(b.wa,msg))+'">Escribir por WhatsApp</a>':'')+'<button class="btn ghost" data-a="rspfoto">Analizar otra foto</button><div class="sub" style="margin-top:8px">La foto no se envió ni se guardó.</div>')}
-function rspAct(a,el){if(a==='rsp'){if(typeof IA==='object'&&IA.open){IA.open=false;iaDraw()}rspOpen();return true}if(a==='rspfoto'){rspPick(true);return true}if(a==='rspgal'){rspPick(false);return true}
+  '<div class="gap"></div><button class="btn" data-a="rsptry" data-v="">👓 Probármelas virtualmente</button>'+(vit().citas!==false?'<button class="btn sec" data-a="rspcita">Agendar cita para probármelas</button>':'')+(b.wa?'<a class="btn sec" target="_blank" rel="noopener" href="'+esc(waL(b.wa,msg))+'">Escribir por WhatsApp</a>':'')+'<button class="btn ghost" data-a="rspfoto">Analizar otra foto</button><div class="sub" style="margin-top:8px">La foto no se envió ni se guardó.</div>')}
+function rspAct(a,el){if(a==='rsptry'){if(!RSPR)return true;RSPT={v:el.dataset.v||('st:'+RSP_F[RSPR.f].ok[0]),c:'',sc:1,dy:0};rspTry();return true}if(a==='rspsel'){RSPT.v=el.dataset.v;RSPT.c='';rspTry();return true}if(a==='rspcol'){RSPT.c=el.dataset.v;rspTry();return true}if(a==='rspsz'){RSPT.sc=Math.max(.7,Math.min(1.4,RSPT.sc+(+el.dataset.v)*.05));rspPaint();return true}if(a==='rspdy'){RSPT.dy+=(+el.dataset.v)*1.5;rspPaint();return true}if(a==='rspshare'){var cc=document.getElementById('rsptc');if(cc)toShare(cc,'Mi prueba de montura - '+D.biz.name);return true}if(a==='rspback'){rspShow();return true}if(a==='rsp'){if(typeof IA==='object'&&IA.open){IA.open=false;iaDraw()}rspOpen();return true}if(a==='rspfoto'){rspPick(true);return true}if(a==='rspgal'){rspPick(false);return true}
  if(a==='rspcita'){var F=RSP_F[(RSPR||{}).f]||RSP_F.ovalado,pre='Asesoría de montura (rostro '+F.n.toLowerCase()+')';sheet('<h3>Agendar una cita</h3><div class="sub">Elija el día y la hora. La óptica le confirmará.</div>'+bookFields(pre)+'<div class="gap"></div><button class="btn" data-a="send">Enviar solicitud</button><button class="btn ghost" data-a="close">Cancelar</button>');return true}return false}
-function rspSec(){return'<section class="rsps" style="text-align:center"><h3 class="tt">¿QUÉ MONTURA TE QUEDA?</h3><p class="lead c">Tómese una foto y descubra la forma de su rostro y los estilos que más le favorecen. La foto no se envía ni se guarda.</p><div class="cc"><button class="btn wide" data-a="rsp">🙂 Descubrir mi estilo</button></div></section>'}
+function rspSec(){return'<section class="rsps" style="text-align:center"><h3 class="tt">¿QUÉ MONTURA TE QUEDA?</h3><p class="lead c">Tómese una foto, descubra la forma de su rostro y pruébese monturas virtualmente. La foto no se envía ni se guarda.</p><div class="cc"><button class="btn wide" data-a="rsp">🙂 Descubrir mi estilo</button></div></section>'}
+
+var RSPT=null;
+function rspProds(){return(vit().prods||[]).map(function(p){var t=p.name+' '+(p.desc||''),f=rspAroF(t);return f?{id:'p:'+p.id,name:p.name,price:p.price,M:{forma:f,color:toColorOf(t)||'negro',metal:toMetal(t,'')}}:null}).filter(Boolean)}
+function rspSpec(){var v=RSPT.v,M;if(v.indexOf('p:')===0){var x=rspProds().filter(function(q){return q.id===v})[0];M=x?{forma:x.M.forma,color:x.M.color,metal:x.M.metal}:{forma:'rect',color:'negro'}}else{var f=v.slice(3);M={forma:f,color:'negro',metal:f==='aviador'||f==='red'}}if(RSPT.c)M.color=RSPT.c;return M}
+function rspPaint(){var c=document.getElementById('rsptc');if(c&&RSPR&&RSPR.base)toRender(c,RSPR.base,rspSpec(),{sc:RSPT.sc,dy:RSPT.dy})}
+function rspTry(){var F=RSP_F[RSPR.f],M=rspSpec(),PR=rspProds(),all=['rect','cuad','red','oval','aviador','cat','way','brow','geo','over'],st=F.ok.concat(all.filter(function(k){return F.ok.indexOf(k)<0}));
+ var chip=function(on,v,t){return'<button data-a="rspsel" data-v="'+esc(v)+'" style="flex:none;padding:7px 12px;border-radius:99px;border:1px solid '+(on?'var(--pri)':'#d1d5db')+';background:'+(on?'var(--pri)':'#fff')+';color:'+(on?'#fff':'#111')+';font-weight:600;font-size:13px;white-space:nowrap">'+t+'</button>'};
+ var row='display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px';
+ var cols=Object.keys(TO_COL).map(function(k){var bg=k==='carey'?'repeating-linear-gradient(45deg,#3b2412 0 4px,#8a5a2b 4px 8px)':k==='transparente'?'linear-gradient(135deg,#eef2f7,#cbd5e1)':'linear-gradient(135deg,'+TO_COL[k][1]+','+TO_COL[k][0]+')';return'<button data-a="rspcol" data-v="'+k+'" aria-label="'+TO_COLN[k]+'" title="'+TO_COLN[k]+'" style="flex:none;width:30px;height:30px;border-radius:50%;border:'+(M.color===k?'3px solid var(--pri)':'1px solid #cbd5e1')+';background:'+bg+'"></button>'}).join('');
+ var sb='style="flex:1;min-width:0;padding:8px 4px;border:1px solid #d1d5db;border-radius:10px;background:#fff;font-weight:600;font-size:13px"';
+ sheet('<h3>👓 Probador virtual</h3><canvas id="rsptc" style="width:100%;border-radius:12px;background:#0b1220"></canvas><div style="display:flex;gap:6px;margin:8px 0"><button '+sb+' data-a="rspsz" data-v="-1">➖ Chica</button><button '+sb+' data-a="rspsz" data-v="1">➕ Grande</button><button '+sb+' data-a="rspdy" data-v="-1">⬆️ Subir</button><button '+sb+' data-a="rspdy" data-v="1">⬇️ Bajar</button></div>'+
+  (PR.length?'<b>De nuestra tienda</b><div style="'+row+'">'+PR.map(function(x){return chip(RSPT.v===x.id,x.id,esc(x.name)+(x.price?' · '+fmtP(x.price):''))}).join('')+'</div>':'')+
+  '<b>Estilos</b> <span class="sub">(✓ le favorecen)</span><div style="'+row+'">'+st.map(function(k){return chip(RSPT.v==='st:'+k,'st:'+k,(F.ok.indexOf(k)>=0?'✓ ':'')+RSP_AF[k])}).join('')+'</div><b>Color</b><div style="'+row+';gap:8px">'+cols+'</div>'+
+  '<button class="btn" data-a="rspshare">📤 Guardar o compartir mi foto</button>'+(vit().citas!==false?'<button class="btn sec" data-a="rspcita">Agendar cita para probármelas</button>':'')+'<button class="btn ghost" data-a="rspback">‹ Volver a mi resultado</button><div class="sub" style="margin-top:6px">Es una simulación; en la óptica le ayudamos a elegir la montura real. Su foto no se envía ni se guarda.</div>');
+ rspPaint()}
+function rspCard(){return'<div class="card"><h2>👓 ¿Qué montura te queda?</h2><div class="sub">Tómese una foto: le decimos la forma de su rostro, los estilos que le favorecen y se los prueba virtualmente. La foto no se envía ni se guarda.</div><div class="gap"></div><button class="btn" data-a="rsp">🙂 Descubrir mi estilo</button></div>'}
 
 var IA={open:false,wait:false,m:[]};
 function iaKey(){return'nf_ia_'+TK}
@@ -815,7 +880,7 @@ document.addEventListener('keydown',function(e){if(!GAL)return;if(e.key==='Escap
 function render(){
  if(!D)return;document.body.classList.toggle('nowa',vit().wabtn===false&&!D.pac);if(!D.pac)return renderSite();
  document.body.classList.remove('sitemode');stopT();$('#app').className='wrap';
- var h=hero()+'<main>'+jobsCard()+citasCard()+rxCard()+comprasCard()+promoCard()+msgCard()+contactCard()+installCard();
+ var h=hero()+'<main>'+jobsCard()+citasCard()+rxCard()+rspCard()+comprasCard()+promoCard()+msgCard()+contactCard()+installCard();
  h+='<div class="foot">🔒 Este es su enlace personal; no lo comparta.<br><a href="#" data-a="reload">Actualizar</a>'+(D.site?' · <a href="/p/'+esc(D.site)+'">Ver sitio de '+esc(D.biz.name)+'</a>':'')+'</div>';
  h+='<div class="foot" style="margin-top:8px">'+esc(D.biz.name)+' · con Dioptrik</div></main>';
  $('#app').innerHTML=h;
