@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>/* Pantalla de tablet: automático, horizontal (formato computadora) o vertical (formato celular) */
 function esTablet(){const a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height);return a>=600&&b>=900&&(navigator.maxTouchPoints>0||/Android|iPad|Tablet/i.test(navigator.userAgent))}
-function tabModo(){try{return localStorage.getItem('nf_tab')||'auto'}catch(e){return'auto'}}
+function tabModo(){let m=null;try{m=localStorage.getItem('nf_tab')}catch(e){}return m||(esTablet()?'h':'auto')}
 function tabAplicar(){if(!esTablet())return;const m=tabModo(),vp=document.querySelector('meta[name=viewport]'),land=innerWidth>innerHeight||(screen.orientation&&/landscape/.test(screen.orientation.type));
  let c='width=device-width,initial-scale=1,viewport-fit=cover';
  if(m==='h'&&!land)c='width=1180,viewport-fit=cover';else if(m==='v'&&land)c='width=720,viewport-fit=cover';
  if(vp&&vp.content!==c)vp.content=c;
- try{if(screen.orientation&&screen.orientation.lock){if(m==='auto')screen.orientation.unlock&&screen.orientation.unlock();else screen.orientation.lock(m==='h'?'landscape':'portrait').catch(()=>{})}}catch(e){}}
+ try{if(screen.orientation&&screen.orientation.lock){screen.orientation.lock(m==='auto'?'any':m==='h'?'landscape':'portrait').catch(()=>{})}}catch(e){}}
 tabAplicar();addEventListener('orientationchange',()=>setTimeout(tabAplicar,250));try{screen.orientation&&screen.orientation.addEventListener('change',()=>setTimeout(tabAplicar,250))}catch(e){}
 </script>
 <title>Dioptrik</title>
@@ -666,7 +666,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.70.9.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.70.10.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -5212,7 +5212,7 @@ const PWA_STANDALONE=!!(window.matchMedia&&(matchMedia('(display-mode: standalon
 let PWA_EVT=null;
 (function(){if(!/^https?:/.test(location.protocol)||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return;
  const add=(t,a)=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);document.head.appendChild(e)};
- add('link',{rel:'manifest',href:'/manifest.webmanifest'});add('meta',{name:'theme-color',content:'#0b4f9c'});add('link',{rel:'apple-touch-icon',href:'/icon-192.png'});add('meta',{name:'mobile-web-app-capable',content:'yes'});
+ add('link',{rel:'manifest',href:esTablet()?'/manifest-tablet.webmanifest':'/manifest.webmanifest'});add('meta',{name:'theme-color',content:'#0b4f9c'});add('link',{rel:'apple-touch-icon',href:'/icon-192.png'});add('meta',{name:'mobile-web-app-capable',content:'yes'});
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA_EVT=e});
  window.addEventListener('appinstalled',()=>{PWA_EVT=null;try{toast('✅ Instalada: busca el icono de Dioptrik en tu escritorio')}catch(_){}});
