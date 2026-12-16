@@ -1,7 +1,10 @@
 {
- "version": "2.65.0.0",
+ "version": "2.67.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Nuevos módulos: WhatsApp (conversaciones, plantillas y mensaje masivo), Equipo (usuarios, roles, permisos y actividad), Sucursales (comparativo de sedes) y Excel (exportar por tema e importar inventario desde .xlsx o .csv)",
+  "Nuevos módulos en el menú: Recibos y PDF (todos los recibos con vista previa), Portal del Paciente (quién tiene acceso y vista del celular) y Sitio Web",
+  "Asistentes IA en pantalla completa: sugerencias de consulta, resumen del negocio y chat",
   "Caja, Recetas, Reportes y Configuración con el nuevo formato",
   "Caja: indicadores del turno, movimientos del día en tabla, resumen por forma de pago, lista de cierre y arqueo rápido sin cerrar caja",
   "Nuevo módulo Recetas: todas las recetas con folio, búsqueda, vista previa, imprimir, enviar por WhatsApp y crear orden de laboratorio",
