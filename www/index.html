@@ -425,7 +425,7 @@ body.dk{--pri:#0f2f63;--pri2:#e7edf7;--os:#0b2550}
 :root[data-dark] body.dk{--pri:#5b8fe0;--pri2:#13304a;--os:#e6eef7}
 body.dk .top h1{color:var(--dk);font-weight:800}:root[data-dark] body.dk .top h1{color:#e6eef7}
 body.dk .chip.on{background:var(--dk);color:#fff;border-color:var(--dk)}
-body.dk .btn.red{background:linear-gradient(180deg,#f0262e,var(--rj2))}
+body.dk .btn.red{background:linear-gradient(180deg,#f0262e,var(--rj2));color:#fff}
 body.dk .card{border-radius:12px}
 .dpos{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(400px,1fr);gap:14px;padding-bottom:16px}
 .dposl{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -637,6 +637,7 @@ body.dk nav button{padding:7px 14px!important;font-size:14.5px!important}body.dk
 @media(max-width:1100px){.cfg{grid-template-columns:1fr}.cfm{position:static;display:flex;flex-wrap:wrap}.cfm button{width:auto}.cfgr{grid-template-columns:1fr 1fr}.cf2{grid-template-columns:1fr}}
 @media(max-width:899px){.cfg{margin:0 12px}.cfgr{grid-template-columns:1fr}}
 #tbar .tun{display:flex;flex-direction:column;line-height:1.15;text-align:left}#tbar .tun small{font-size:12.5px;color:var(--mut);font-weight:500}
+.pimgw{display:flex;gap:14px;align-items:center;margin-bottom:6px}.pimgp{flex:none;width:96px;height:76px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}.pimgp img{max-width:100%;max-height:100%;object-fit:contain}.pimgp svg{width:34px;height:34px;stroke:#94a3b8;fill:none;stroke-width:1.6}
 </style>
 </head>
 <body>
@@ -647,7 +648,7 @@ body.dk nav button{padding:7px 14px!important;font-size:14.5px!important}body.dk
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.70.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.70.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1211,7 +1212,8 @@ function prodForm(p){
 p=p||{track:true,stock:0,min:0,price:'',cost:''};
 const cats=[...new Set(S.products.map(x=>x.cat).filter(Boolean))];
 sheet(`<h2>${p.id?'Editar':'Nuevo'} producto</h2>
-<label>Nombre</label><input id="f_name" value="${esc(p.name||'')}" placeholder="Ej. Pollo frito">
+${(UI.pimg=p.img||'',1)?'':''}<div class="pimgw"><div id="pimg_pv" class="pimgp">${p.img?`<img src="${esc(p.img)}" alt="">`:svgIcon('image')}</div><div><label style="margin-top:0">Foto del producto</label><label class="mb" for="f_img" style="cursor:pointer;display:inline-flex">${p.img?'Cambiar foto':'Subir foto'}</label><input id="f_img" type="file" accept="image/*" style="display:none"> ${p.img?'<button class="mb" data-a="pimgdel" style="display:inline-flex">Quitar</button>':''}<div class="sub">Se mejora sola y no se deforma.</div></div></div>
+<label>Nombre</label><input id="f_name" value="${esc(p.name||'')}" placeholder="Ej. Montura Ray-Ban RX5154">
 <div class="row"><div class="sp"><label>Precio de venta</label><input id="f_price" inputmode="decimal" value="${esc(p.price)}"></div><div class="sp"><label>Costo</label><input id="f_cost" inputmode="decimal" value="${esc(p.cost)}"></div></div>
 ${has('mayoreo')?`<label>Precio mayorista</label><input id="f_price2" inputmode="decimal" value="${esc(p.price2||'')}">`:''}
 ${has('optica')?`<label>Marca</label><input id="f_marca" list="marcas" value="${esc(p.marca||'')}" placeholder="Ej. Ray-Ban, Oakley, Essilor"><datalist id="marcas">${[...new Set(S.products.map(x=>x.marca).filter(Boolean))].map(m=>`<option value="${esc(m)}">`).join('')}</datalist>`:''}
@@ -4116,6 +4118,7 @@ const id=el.dataset.v,track=$('#f_track').checked;
 const d={name,price:num($('#f_price').value),cost:num($('#f_cost').value),cat:$('#f_cat').value.trim(),code:$('#f_code').value.trim(),track,stock:track?num($('#f_stock').value):0,min:track?num($('#f_min').value):0};
 if($('#f_price2'))d.price2=num($('#f_price2').value);
 if($('#f_marca'))d.marca=$('#f_marca').value.trim();
+if(UI.pimg!==undefined){if(UI.pimg)d.img=UI.pimg;else d.img='';}
 if($('#f_rx'))d.rx=$('#f_rx').checked;
 if($('#f_fh')){d.fh=$('#f_fh').value.trim();d.fp=$('#f_fp').value.trim();d.fd=$('#f_fd').value.trim();d.fv=$('#f_fv').value.trim();d.fm=$('#f_fm').value}
 if(d.code){const dup=S.products.find(o=>o.id!==id&&codeNorm(o.code)===codeNorm(d.code));if(dup)return toast('Ese código ya lo usa «'+dup.name+'»')}
@@ -5536,6 +5539,7 @@ jobmv(el){const cid=el.dataset.v,jid=el.dataset.i,d=+el.dataset.d,c=S.contacts.f
 joborden(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(!j||!j.rx)return;const f=(c.fichas||[]).find(f=>f.id===j.rx.id);if(!f)return toast('No se encontró la ficha del examen');if(!f.ol){f.ol=j.n}j.fid=f.id;save('contacts');closeSheet();ordenEdit(c.id,f.id)},
 jobav(el){jobAviso(el.dataset.v,el.dataset.i)},
 lsf(el){UI.lst=el.dataset.v;render()},
+pimgdel(){UI.pimg='';const pv=$('#pimg_pv');if(pv)pv.innerHTML=svgIcon('image');toast('Foto quitada. Toque Guardar')},
 cfgjump(el){document.querySelectorAll('.cfm button').forEach(b=>b.classList.toggle('on',b===el));const e=$('#'+el.dataset.v);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},
 cfgsave(){const b=S.biz;['addr','tel','nit','col','dr','wa','web','lema','redes','mail','rs'].forEach(k=>{const e=$('#id_'+k);if(e)b[k]=e.value.trim()});const n=$('#id_name');if(n&&n.value.trim())b.name=n.value.trim();const c=$('#id_cur');if(c&&c.value)b.cur=c.value;save('biz');applyBrand();render();toast('Cambios guardados')},
 async cfgwa(el){const d=WAS.d;if(!d)return;if(isStaff()&&ME.role!=='admin'){el.checked=!el.checked;return toast('Solo el dueño o un administrador')}const o=Object.assign({},d.opt||{});o[el.dataset.v]=el.checked;if(o.act&&!o.consent){el.checked=false;toast('Primero confirme que sus pacientes aceptaron recibir mensajes');return go('wauto')}const b={act:!!o.act,consent:!!o.consent,cita:!!o.cita,listo:!!o.listo,ctrl:!!o.ctrl};try{await api('/api/wa/opt',{method:'POST',body:JSON.stringify(b)});d.opt=Object.assign(d.opt||{},b);toast('Guardado')}catch(e){el.checked=!el.checked;toast(e.message)}},
@@ -5702,6 +5706,7 @@ const el=e.target.closest('[data-a]');
 if(el&&A[el.dataset.a]){try{A[el.dataset.a](el)}catch(err){console.error(err);toast('Ocurrió un error')}}
 });
 document.addEventListener('change',async e=>{
+if(e.target.id==='f_img'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';const pv=$('#pimg_pv');if(pv)pv.innerHTML='<span class="sub">Mejorando…</span>';try{const d=await imgMejorar(f,520,{min:360,lim:150000,aviso:300});const j=await api('/api/pimg',{method:'POST',body:JSON.stringify({img:d})});UI.pimg=j.url;if(pv)pv.innerHTML=`<img src="${j.url}" alt="">`;toast('Foto lista. Toque Guardar')}catch(x){if(pv)pv.innerHTML=svgIcon('image');toast('No se pudo subir la foto: '+(x.message||x))}return}
 if(e.target.id==='xi_f'&&e.target.files[0]){xlsImport(e.target.files[0]);e.target.value='';return}
 if(e.target.id==='id_logo'&&e.target.files[0]){
  try{const f=e.target.files[0];e.target.value='';const orig=await logoFromFile(f),auto=await logoAuto(f);if(!auto)return await logoSet(orig);LOGOP={orig,auto};
