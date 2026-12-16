@@ -1,7 +1,8 @@
 {
- "version": "2.73.4.0",
+ "version": "2.73.5.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Pagos: la cuenta de Banco Nexa ahora muestra su logo",
   "Pagos: el botón de Banco Industrial ahora muestra su logo y el de Zigi",
   "Pagos: nuevo botón para pagar la suscripción directo con Banco Industrial",
   "Centro de mando con el nuevo diseño azul marino y rojo, menú con íconos e indicadores a color",
