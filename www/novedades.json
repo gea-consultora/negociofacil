@@ -1,7 +1,8 @@
 {
- "version": "2.70.4.0",
+ "version": "2.70.5.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "En tablet el sistema se ve igual que en la computadora: menú a la izquierda y barra de arriba",
   "De vuelta en el menú de la izquierda: Instalar como programa y App para Android",
   "La página de cada óptica ahora tiene dirección fácil: dioptrikgt.com/nombredesuoptica (se puede personalizar en Sitio Web)",
   "Ficha del paciente: DPI y «¿Cómo nos conoció?»; Reportes muestra la procedencia de los pacientes",
