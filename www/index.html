@@ -625,7 +625,7 @@ body.dk nav button{padding:7px 14px!important;font-size:14.5px!important}body.dk
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.68.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.68.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -3636,7 +3636,36 @@ function tdForm(id){const v=vitGet(),t=id?v.tiendas.find(x=>x.id===id):null;
  sheet(`<h2>${t?'Editar':'Nueva'} tienda</h2><label>Nombre</label><input id="td_n" maxlength="60" value="${esc(t?t.n:'')}" placeholder="Ej. Sucursal Centro"><label>Dirección</label><textarea id="td_d" rows="2" maxlength="200" placeholder="Ej. 6a. Avenida 5-20 zona 1, Retalhuleu">${esc(t?t.dir:'')}</textarea><label>Teléfono / WhatsApp</label><input id="td_t" inputmode="tel" maxlength="20" value="${esc(t?t.tel:'')}"><label>Horario</label><input id="td_h" maxlength="120" value="${esc(t?t.hor:(v.hor||''))}" placeholder="Ej. Lunes a sábado de 8:00 a 18:00"><label>Enlace de Google Maps (opcional)</label><input id="td_m" maxlength="300" value="${esc(t?t.map||'':'')}" placeholder="https://maps.app.goo.gl/…"><div class="sub" style="margin-top:4px">Si no lo pone, el botón «Cómo llegar» busca la dirección en Google Maps.</div><div style="height:12px"></div><button class="btn" data-a="tdsave" data-v="${t?t.id:''}">Guardar</button>${t?`<button class="btn ghost" data-a="tddel" data-v="${t.id}" style="margin-top:6px;color:var(--neg)">Eliminar tienda</button>`:''}`)}
 function vitSave(){const n=JSON.stringify(S.vit||{}).length;if(n>850000){toast('Las imágenes ocupan demasiado espacio. Quite o cambie alguna imagen.');return false}save('vitrina');return true}
 async function vitLink(){if(VLINK)return VLINK;try{const j=await api('/api/portal/link',{method:'POST',body:JSON.stringify({})});VLINK=PORTAL_BASE+j.tk;if(UI.view==='vitrina')render()}catch(e){}return VLINK}
-function imgToJpeg(file,maxW,q){return new Promise((ok,ko)=>{const fr=new FileReader();fr.onerror=ko;fr.onload=()=>{const im=new Image();im.onerror=ko;im.onload=()=>{const k=Math.min(1,maxW/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',q))};im.src=fr.result};fr.readAsDataURL(file)})}
+/* ===== Mejora automática de imágenes para la página web (sin distorsión) =====
+   Respeta la proporción original (nunca estira), corrige la orientación del celular,
+   reduce o amplía con suavizado de alta calidad, corrige contraste/brillo leve y enfoca. */
+async function imgCargar(src){
+ if(src instanceof Blob&&window.createImageBitmap){try{return await createImageBitmap(src,{imageOrientation:'from-image'})}catch(e){}}
+ const url=src instanceof Blob?URL.createObjectURL(src):src;
+ try{return await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('formato no compatible (use JPG o PNG)'));i.src=url})}finally{if(src instanceof Blob)setTimeout(()=>URL.revokeObjectURL(url),1000)}
+}
+function imgEscalar(im,w,h){ // reducción por pasos (evita el "serrucho") o ampliación suave
+ let cw=im.width||im.naturalWidth,ch=im.height||im.naturalHeight,cur=im;
+ while(cw/2>=w&&ch/2>=h){const c=document.createElement('canvas');c.width=Math.round(cw/2);c.height=Math.round(ch/2);const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(cur,0,0,c.width,c.height);cur=c;cw=c.width;ch=c.height}
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(cur,0,0,w,h);return c}
+function imgRealzar(c,o){ // contraste automático suave + enfoque (máscara de desenfoque)
+ o=o||{};const g=c.getContext('2d',{willReadFrequently:true}),w=c.width,h=c.height;if(w*h>4.2e6)return c;
+ const id=g.getImageData(0,0,w,h),d=id.data,n=w*h;
+ if(o.niveles!==false){const hs=new Uint32Array(256);for(let i=0;i<d.length;i+=4)hs[(d[i]*77+d[i+1]*150+d[i+2]*29)>>8]++;
+  let lo=0,hi=255,a=0;const cut=n*.004;while(lo<128&&(a+=hs[lo])<cut)lo++;a=0;while(hi>128&&(a+=hs[hi])<cut)hi--;
+  if(hi-lo>40&&(lo>6||hi<249)){const k=255/(hi-lo),f=.55;const L=new Uint8ClampedArray(256);for(let v=0;v<256;v++)L[v]=Math.round(v*(1-f)+((v-lo)*k)*f);for(let i=0;i<d.length;i+=4){d[i]=L[d[i]];d[i+1]=L[d[i+1]];d[i+2]=L[d[i+2]]}}}
+ const am=o.enfoque!=null?o.enfoque:.45;if(am>0){const s=new Uint8ClampedArray(d);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const p=(y*w+x)*4;for(let k=0;k<3;k++){const b=(s[p-4+k]+s[p+4+k]+s[p-w*4+k]+s[p+w*4+k]+s[p+k]*4)/8;d[p+k]=s[p+k]+(s[p+k]-b)*am*2}}}
+ g.putImageData(id,0,0);return c}
+async function imgMejorar(src,maxW,o){
+ o=o||{};const im=await imgCargar(src),W=im.width||im.naturalWidth,H=im.height||im.naturalHeight;if(!W||!H)throw new Error('imagen vacía');
+ const min=o.min||Math.round(maxW*.75);let k=Math.min(1,maxW/W);if(W*k<min)k=Math.min(2,min/W); // amplía fotos chicas hasta 2 veces, sin pasarse
+ const w=Math.max(1,Math.round(W*k)),h=Math.max(1,Math.round(H*k));
+ const c=imgRealzar(imgEscalar(im,w,h),{enfoque:k>1.05?.6:k<.6?.35:.45,niveles:o.niveles});
+ let q=o.q||.86,out=c.toDataURL('image/jpeg',q);const lim=o.lim||360000;while(out.length>lim&&q>.5){q-=.08;out=c.toDataURL('image/jpeg',q)}
+ if(W<(o.aviso||600))setTimeout(()=>toast('Imagen pequeña ('+W+' px): la mejoramos, pero con una foto más grande se verá aún mejor'),900);
+ return out}
+
+function imgToJpeg(file,maxW,q){return imgMejorar(file,maxW,{aviso:maxW>1000?900:500})}
 function pkEstado(p){if(p.activo===false)return['Pausada','warn'];if(p.hasta&&p.hasta<today())return['Vencida','neg'];return['Publicada','pos']}
 /* ===== Plantillas del portal ===== */
 const PTPL=[['estandar','Estándar','','','La actual, con sus propios colores'],['clinico','Clínico','#0e6f8a','r-sharp f-geo','Recto y técnico'],['boutique','Boutique','#1f2a37','f-serif bg-cream r-sharp','Fondo crema y títulos clásicos'],['moderno','Moderno','#4338ca','r-soft g-grad f-geo','Degradados y esquinas suaves'],['fresco','Fresco','#0f8f83','r-soft bg-tint f-round','Verde agua, amable'],['elegante','Elegante','#111827','f-serif h-dark r-sharp','Encabezado oscuro y serif'],['nocturno','Nocturno','#3fb6e0','bg-dark h-dark','Modo oscuro completo'],['coral','Coral','#c2410c','r-soft f-round','Cálido y cercano'],['lavanda','Lavanda','#6d28d9','bg-tint r-soft f-hum','Suave y moderno'],['esmeralda','Esmeralda','#047857','f-serif r-sharp','Sobrio y confiable'],['oceano','Océano','#0369a1','g-grad h-color','Encabezado de color y degradado'],['vino','Vino','#881337','f-serif bg-cream','Clásico y distinguido'],['grafito','Grafito','#374151','r-sharp u-plain f-geo','Minimalista corporativo'],['sol','Sol','#b45309','bg-cream r-soft f-round','Cálido y luminoso'],['cielo','Cielo','#0284c7','bg-tint r-pill f-round','Botones redondos y fresco'],['premium','Premium','#0f172a','f-serif h-dark g-grad','Lujo con encabezado oscuro'],['salud','Salud','#0d9488','h-color r-soft f-hum','Clínica moderna'],['minimal','Minimal','#18181b','u-plain r-sharp','Blanco y negro, directo'],['rosa','Rosa','#be185d','r-pill f-round bg-tint','Juvenil y moderno'],['indigo','Índigo noche','#6366f1','bg-dark h-dark g-grad r-soft','Oscuro con degradado']];
@@ -5014,7 +5043,7 @@ document.addEventListener('keydown',e=>{if(!CV)return;if(e.key==='ArrowRight')cv
 function catprodSheet(id){const cp=cpGet(),x=id?cp.prods.find(p=>p.id===id):null;if($('#cview'))cvClose();
  UI.cimg=x?x.img:'';
  sheet(`<h2>${x?'Editar producto':'Mi producto'}</h2><div id="cp_pv" style="text-align:center">${UI.cimg?`<img src="${UI.cimg}" style="max-height:140px;border-radius:10px">`:''}</div><label>Foto</label><input type="file" id="cp_file" accept="image/*"><label>Nombre</label><input id="cp_name" value="${esc(x?x.name:'')}"><label>Descripción / detalles</label><textarea id="cp_desc" rows="3">${esc(x?x.desc||'':'')}</textarea><label>Precio (ej. Q450)</label><input id="cp_price" value="${esc(x?x.price||'':'')}"><div style="height:12px"></div><button class="btn" data-a="catprodsave" data-v="${id||''}">Guardar</button>${x?`<div style="height:8px"></div><button class="btn red" data-a="catproddel" data-v="${id}">Eliminar</button>`:''}`)}
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='cp_file'&&e.target.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const m=800,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);UI.cimg=c.toDataURL('image/jpeg',.74);const pv=$('#cp_pv');if(pv)pv.innerHTML=`<img src="${UI.cimg}" style="max-height:140px;border-radius:10px">`};im.src=fr.result};fr.readAsDataURL(e.target.files[0])}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='cp_file'&&e.target.files[0]){const f=e.target.files[0];toast('Mejorando imagen…');imgMejorar(f,800,{min:600,lim:200000,aviso:400}).then(u=>{UI.cimg=u;const pv=$('#cp_pv');if(pv)pv.innerHTML=`<img src="${UI.cimg}" style="max-height:140px;border-radius:10px">`}).catch(()=>toast('No se pudo leer la imagen'))}});
 
 async function catBytes(pg){
  if(pg.pr){return pg.pr.img?await jpegFromDataUrl(pg.pr.img):null}
@@ -6405,6 +6434,7 @@ function dmStatus(){let o={};try{o=JSON.parse(localStorage.getItem('nf_dm_dbg')|
  return m}
 /* Reduce cualquier foto (aunque pese varios MB) a una imagen liviana que cabe en el servidor */
 async function dmPrep(f,max){
+ if(!/png|webp|gif|svg/.test(f.type||''))return imgMejorar(f,max,{lim:260000,min:Math.round(max*.7),aviso:400});
  const url=URL.createObjectURL(f);
  try{
   const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('formato no compatible (use JPG o PNG)'));i.src=url});
