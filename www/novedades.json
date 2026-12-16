@@ -1,7 +1,8 @@
 {
- "version": "2.70.1.0",
+ "version": "2.70.2.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Ficha del paciente: DPI y «¿Cómo nos conoció?»; Reportes muestra la procedencia de los pacientes",
   "Fotos de productos: súbala en Editar producto y aparece en Inventario, Punto de venta y Stock general (se mejora sola)",
   "Configuración rediseñada: menú lateral, Datos de la óptica (logo, nombre comercial, razón social, NIT, teléfono, dirección, moneda), usuarios y permisos, interruptores de WhatsApp y licencia del plan",
   "Sitio Web: vista previa real de su página (escritorio y celular), interruptores de agenda de citas, catálogo, mapa y botón de WhatsApp, y estadísticas del mes: visitas, citas pedidas desde la web y clics a WhatsApp",
