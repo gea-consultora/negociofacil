@@ -1,7 +1,8 @@
 {
- "version": "2.61.0.0",
+ "version": "2.62.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Nueva apariencia: menú azul marino, inicio con saludo, 5 botones grandes (Nueva venta, Registrar paciente, Agendar cita, Nueva orden de laboratorio, Registrar producto), indicadores del día, próximas citas, órdenes de laboratorio, ventas de la semana y aviso de lentes listos",
   "Nuevo Panel gerencial (Más → Panel gerencial): este mes contra el anterior, ticket promedio, utilidad, gastos, ventas por vendedor, rentabilidad por categoría y producto, y laboratorio (días promedio a la entrega, listos sin recoger)",
   "Comisiones de vendedores: el dueño decide el porcentaje general o por vendedor, sobre la venta o la utilidad",
   "Garantías y devoluciones: desde cualquier venta se registra una garantía (puede crear la orden de laboratorio sin costo) o una devolución de dinero que sale de caja",

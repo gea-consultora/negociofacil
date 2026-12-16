@@ -330,17 +330,107 @@ nav .sbrand .sbn{font-size:13px}
 @media(min-width:900px){nav button{border-radius:12px}nav button.on{background:var(--pri2);color:var(--pri);font-weight:700}}
 :root[data-dark] body{background:var(--bg)}:root[data-dark] .hh{background:var(--card)}:root[data-dark] .kp button{background:var(--bg)}:root[data-dark] .ic{background:var(--pri2)}:root[data-dark] .tl .tc{background:var(--pri2);color:var(--pri)}
 #dmback{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;background:var(--os);color:#fff;border:0;border-radius:99px;padding:9px 14px;font-size:13px;font-weight:700;box-shadow:0 6px 18px #08305e55}@media(min-width:900px){#dmback{left:256px;bottom:20px}}
+/* ===== Apariencia 2.62: inicio y menú estilo Dioptrik (azul marino + rojo) ===== */
+:root{--dk:#0b2550;--dk2:#0f2f63;--rj:#e3121b;--rj2:#c20e16}
+#tbar{display:none}
+.dh{display:flex;flex-direction:column;gap:14px;padding:0 0 18px}
+.dh-hero{position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(100deg,#ffffff 0%,#f4f7fb 38%,#e3eaf3 100%);min-height:150px;padding:22px 22px 26px;border:1px solid var(--line)}
+.dh-hero h1{margin:0;font-size:clamp(28px,4.2vw,50px);line-height:1.02;letter-spacing:-1.2px;color:var(--dk);font-weight:900}
+.dh-hero h1 em{display:block;font-style:normal;color:var(--rj)}
+.dh-hero p{margin:8px 0 0;font-size:clamp(14px,1.6vw,19px);color:#1d2b3f;font-weight:500;position:relative;z-index:2}
+.dh-hero .sw{display:block;width:180px;height:10px;margin-top:6px;position:relative;z-index:2}
+.dh-hero .hg{position:absolute;right:-10px;top:0;height:100%;width:62%;pointer-events:none}
+.dh-hero .hx{position:relative;z-index:2;max-width:58%}
+.dh-act{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.dh-act button{background:linear-gradient(180deg,var(--dk2),var(--dk));color:#fff;border:0;border-radius:12px;min-height:96px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;line-height:1.15;cursor:pointer;box-shadow:0 6px 14px #0b255033}
+.dh-act button:first-child{background:linear-gradient(180deg,#f0262e,var(--rj2));box-shadow:0 6px 16px #e3121b55}
+.dh-act button svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dh-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dh-kpi button{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 14px 16px;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;position:relative;overflow:hidden;color:var(--ink);box-shadow:0 2px 10px #0b25500d}
+.dh-kpi button:after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px;background:var(--kc)}
+.dh-kpi .ci{flex:none;width:58px;height:58px;border-radius:50%;background:var(--kc);display:flex;align-items:center;justify-content:center}
+.dh-kpi .ci svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dh-kpi small{display:block;font-size:15px;color:var(--ink);font-weight:500}
+.dh-kpi b{display:block;font-size:clamp(24px,2.6vw,34px);font-weight:900;color:var(--dk);line-height:1.1;letter-spacing:-.5px}
+:root[data-dark] .dh-kpi b,:root[data-dark] .dh-hero h1{color:#e6eef7}
+.dh-kpi .dl{font-size:14px;font-weight:700;color:#16a34a}.dh-kpi .dl.n{color:var(--rj)}
+.dh-pan{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:12px}
+.dh-p{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.dh-p .ph{background:var(--dk);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:700;font-size:16px}
+.dh-p .ph svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
+.dh-p .ph button{margin-left:auto;background:none;border:0;color:#fff;font-size:13px;cursor:pointer;font-weight:500}
+.dh-p .pr{display:flex;align-items:center;gap:12px;padding:9px 14px;border-top:1px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;cursor:pointer;color:var(--ink)}
+.dh-p .pr:first-of-type{border-top:0}
+.dh-p .hr{flex:none;background:#eef2f7;color:var(--dk);border-radius:6px;padding:5px 8px;font-size:13px;font-weight:600;min-width:62px;text-align:center}
+.dh-p .uc{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #2563eb;display:flex;align-items:center;justify-content:center}.dh-p .uc svg{width:18px;height:18px;stroke:#2563eb;fill:none;stroke-width:2}
+.dh-p .pn b{display:block;font-size:14px}.dh-p .pn span{font-size:12.5px;color:var(--mut)}
+.dh-p .on{font-weight:800;font-size:14px;min-width:70px}
+.dh-p .pl{margin-left:auto;flex:none;border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600}
+.dh-p .em{padding:16px 14px;color:var(--mut);font-size:14px}
+.dh-ch{display:flex;align-items:flex-end;gap:8px;height:150px;padding:16px 14px 8px}
+.dh-ch div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:11.5px;color:var(--ink)}
+.dh-ch i{display:block;width:70%;background:linear-gradient(180deg,#1f6fe0,#0b4fb3);border-radius:3px 3px 0 0;min-height:2px}
+.dh-ch em{font-style:normal;font-weight:700;font-size:11px;white-space:nowrap}
+.dh-ban{display:flex;align-items:center;gap:14px;background:#e9f9ee;border:1px solid #9be3b4;border-radius:12px;padding:12px 16px;flex-wrap:wrap}
+.dh-ban .ck{flex:none;width:44px;height:44px;border-radius:50%;background:#16a34a;display:flex;align-items:center;justify-content:center}.dh-ban .ck svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:3}
+.dh-ban .tx{flex:1;min-width:200px}.dh-ban .tx b{display:block;font-size:18px;color:#0f2a19}.dh-ban .tx span{font-size:14px;color:#14532d}
+.dh-ban .wa{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#22b455,#15923f);color:#fff;border:0;border-radius:99px;padding:12px 24px;font-weight:700;font-size:17px;cursor:pointer;box-shadow:0 6px 14px #16a34a55}
+.dh-ban .wa svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2}
+.dh-ban.ok{background:var(--card);border-color:var(--line)}
+.dh-warn{background:#fff3cd;border:1px solid #f0b64a;color:#6b4a00;border-radius:10px;padding:9px 12px;font-weight:700}
+.dh-ft{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--dk);color:#dbe4f0;border-radius:12px;padding:10px 16px;font-size:13.5px}
+.dh-ft .gd{width:12px;height:12px;border-radius:50%;background:#22c55e;display:inline-block;margin-right:6px;vertical-align:-1px}
+.dh-ft .sp2{margin-left:auto;font-style:italic;color:#fff}
+@media(max-width:899px){
+ .dh{padding:4px 12px 18px;gap:10px}
+ .dh-hero{min-height:120px;padding:16px 16px 18px}.dh-hero .hg{width:70%;opacity:.28}.dh-hero .hx{max-width:100%}
+ .dh-act{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dh-act button{min-height:74px;font-size:14px}.dh-act button svg{width:26px;height:26px}
+ .dh-act button:first-child{grid-column:span 2;flex-direction:row;min-height:58px;font-size:17px}
+ .dh-kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dh-kpi button{padding:10px;gap:10px}.dh-kpi .ci{width:42px;height:42px}.dh-kpi .ci svg{width:22px;height:22px}.dh-kpi small{font-size:13px}
+ .dh-pan{grid-template-columns:1fr}
+ .dh-ban{order:-1}.dh .o1{order:-3}.dh .o2{order:-2}
+ .dh-ban .wa{width:100%;justify-content:center}
+ .dh-ft .sp2{margin-left:0}
+}
+@media(min-width:900px){
+ #tbar{display:flex;align-items:center;gap:18px;background:var(--card);border-bottom:1px solid var(--line);margin:0 -28px 16px;padding:12px 28px;position:sticky;top:0;z-index:15;font-size:16px;color:var(--ink)}
+ #tbar svg{width:24px;height:24px;stroke:var(--dk);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ :root[data-dark] #tbar svg{stroke:#e6eef7}
+ #tbar .tn{display:flex;align-items:center;gap:10px;font-weight:600;background:none;border:0;color:inherit;font-size:17px;cursor:pointer}
+ #tbar .tdt{margin-left:auto;display:flex;align-items:center;gap:8px}
+ #tbar .tol{display:flex;align-items:center;gap:7px;color:#15803d;font-weight:600;padding-right:18px;border-right:1px solid var(--line)}
+ #tbar .tol i{width:10px;height:10px;border-radius:50%;background:#16a34a}#tbar .tol.off{color:var(--rj)}#tbar .tol.off i{background:var(--rj)}
+ #tbar .tus{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font-size:16px;font-weight:600;cursor:pointer;padding-right:18px;border-right:1px solid var(--line)}
+ #tbar .tus .av{width:38px;height:38px;border-radius:50%;background:var(--dk);display:flex;align-items:center;justify-content:center}#tbar .tus .av svg{stroke:#fff}
+ #tbar .tbe{position:relative;background:none;border:0;cursor:pointer}#tbar .tbe em{position:absolute;top:-6px;right:-7px;background:var(--rj);color:#fff;font-style:normal;font-size:11px;font-weight:700;border-radius:99px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+ body.dk nav{background:var(--dk);border-right:0}
+ body.dk nav .in{padding:0 12px 14px}
+ body.dk nav .dkl{display:flex;align-items:center;gap:10px;padding:20px 8px 16px;color:#fff;font-size:26px;font-weight:800;letter-spacing:-.6px;border-bottom:1px solid #ffffff1f;margin-bottom:10px}
+ body.dk nav .dkl img{width:40px;height:40px;border-radius:10px}
+ body.dk nav .dkn{color:#b9c6da;font-size:12.5px;padding:0 8px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body.dk nav button{color:#fff;font-size:16px;padding:12px 14px;gap:14px;border-radius:9px;font-weight:500}
+ body.dk nav button svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+ body.dk nav button:hover{background:#ffffff14}
+ body.dk nav button.on{background:linear-gradient(180deg,#f0262e,var(--rj2));color:#fff;font-weight:700;box-shadow:0 6px 14px #e3121b44}
+ body.dk nav .dkt{margin-top:auto;padding:18px 8px 6px;color:#fff;font-style:italic;font-size:17px;line-height:1.25;text-align:center}
+ body.dk nav .dkt svg{display:block;width:150px;height:12px;margin:6px auto 0}
+ body.dk nav .dkw{color:#fff;font-size:15px;padding:14px 8px 4px;display:flex;align-items:center;gap:8px;justify-content:center}
+ body.dk nav .dkw svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8}
+ body.dk nav .dko{color:#b9c6da;font-size:13px;padding:6px 14px;justify-content:center}
+ body.dk #app{max-width:1320px}
+}
+@media(max-width:899px){body.dk nav{background:var(--dk);border-top:0}body.dk nav button{color:#c7d3e5}body.dk nav button.on{color:#fff}body.dk nav button.on span{background:var(--rj);border-radius:10px;padding:2px 14px}}
 </style>
 </head>
 <body>
-<div id="shell"><div id="app"></div></div>
+<div id="shell"><div id="tbar"></div><div id="app"></div></div>
 <nav><div class="in" id="nav"></div></nav>
 <div id="ov"><div id="sheet"></div></div>
 <div id="toast"></div>
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.61.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.62.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -625,12 +715,14 @@ const LKV={cotiz:1,catl:1,vitrina:1,ia:1};$('#app').innerHTML=(LKV[UI.view]&&!fe
 if(UI.view!=='home'&&UI.view!=='hcform'&&has('optica')){const lb=listosBar();if(lb)$('#app').insertAdjacentHTML('afterbegin',lb)}
 const SM=simple(),items=(SM?[['home','🏠','Caja hoy'],['opt','👥','Pacientes','pac'],['pos','🛒','Cobrar'],['inv','📦','Aros'],['opt','📅','Citas','cita']]:[['home','🏠','Inicio'],['pos','🛒','POS'],['inv','📦','Productos'],['cuentas','👥','Cuentas'],['mas','☰','Más']]).filter(i=>permOk(i[0]));
 const onI=i=>UI.view===i[0]&&(!i[3]||(UI.otab||'pac')===i[3]);
-if(DESK.matches){
+document.body.classList.toggle('dk',dkOn());
+if(DESK.matches&&dkOn()){$('#nav').innerHTML=dkSide();$('#tbar').innerHTML=dkTop();}else if(DESK.matches){
 const ex=SM?masItems().filter(i=>['cuenta','ayuda','vdia','gasto','simpleoff','tema'].includes(i[0])):masItems().filter(i=>!['equipo'].includes(i[0])||i[2]==='Sucursales'||i[2]==='Multiusuario');
 const side=(SM?items:items.slice(0,4)).concat(ex);
 const B=S.biz||{};
 $('#nav').innerHTML=`<div class="sbrand"><div class="sbl"><img src="/icon-192.png" alt=""><b>Dioptrik</b></div><b class="sbn">${esc(B.name||'Mi óptica')}</b><span class="sub">${esc(EMAIL||'')}</span></div>`+side.map(i=>{const act=i[0]==='gasto'||i[0]==='compra'?i[0]:'go';const on=i[3]?onI(i):(UI.view===i[0]&&!(i[0]==='equipo'&&i[2]==='Multiusuario'&&false));return`<button class="${on?'on':''}" data-a="${['simpleon','simpleoff','tema'].includes(i[0])?i[0]:act}" data-v="${i[0]}" data-o="${i[3]||''}"><span>${i[1]}</span>${i[2]}</button>`}).join('')+`<button data-a="logout" style="margin-top:auto"><span>↩</span>Cerrar sesión</button>`;
-}else $('#nav').innerHTML=items.map(i=>`<button class="${(i[3]?onI(i):UI.view===i[0])?'on':''}" data-a="go" data-v="${i[0]}" data-o="${i[3]||''}"><span>${i[1]}</span>${i[2]}</button>`).join('');
+}else{ $('#nav').innerHTML=items.map(i=>`<button class="${(i[3]?onI(i):UI.view===i[0])?'on':''}" data-a="go" data-v="${i[0]}" data-o="${i[3]||''}"><span>${i[1]}</span>${i[2]}</button>`).join('');}
+if(!(DESK.matches&&dkOn()))$('#tbar').innerHTML='';
 if(UI.view==='pos')posAfter();
 }
 function recoverySheet(code,title){
@@ -671,6 +763,7 @@ return`<div class="top"><h1>👋 Bienvenido a Dioptrik</h1></div>
 }
 const MODN={optica:'Clínica óptica',inv:'Inventario',fiado:'Fiado',mesas:'Mesas y comandas',pedidos:'Pedidos',compras:'Compras',propina:'Propina',mayoreo:'Precio mayorista'};
 function vHome(){
+if(dkOn())return vHomeDk();
 const t=today(),s=sums(t,t),bal=balances(),porCobrar=Object.values(bal).reduce((a,b)=>a+Math.max(b,0),0);
 const low=S.products.filter(p=>p.track!==false&&p.stock<=p.min).length;
 const pedP=S.orders.filter(o=>o.status==='pendiente'||o.status==='listo').length;
@@ -1084,6 +1177,70 @@ ${own?`<div class="card" style="margin:10px 0"><b>↩️ Devolución de dinero</
 <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="dv_stk" style="width:auto"> Regresar los productos al inventario</label>
 <div style="height:8px"></div><button class="btn red" data-a="devsave" data-v="${x.id}">Registrar devolución</button>`:'<p class="sub">Esta venta ya fue devuelta completa.</p>'}</div>`:''}
 <button class="btn ghost" data-a="close">Cerrar</button>`)}
+/* ===== Apariencia 2.62: inicio estilo Dioptrik ===== */
+const dkOn=()=>has('optica')&&!simple();
+function dkSwoosh(w){return`<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true" style="width:${w||180}px;height:10px"><path d="M2 10C60 0 140 0 198 4" stroke="#e3121b" stroke-width="3.500" fill="none" stroke-linecap="round"/></svg>`}
+function dkGlasses(){return`<svg class="hg" viewBox="0 0 600 260" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+<defs><linearGradient id="dgB" x1="0" x2="1"><stop offset="0" stop-color="#f4f7fb" stop-opacity="0"/><stop offset=".35" stop-color="#dfe7f1"/><stop offset="1" stop-color="#cfd9e6"/></linearGradient>
+<linearGradient id="dgL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset=".5" stop-color="#cfe3f5" stop-opacity=".25"/><stop offset="1" stop-color="#ffffff" stop-opacity=".55"/></linearGradient>
+<linearGradient id="dgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2738"/><stop offset="1" stop-color="#05080d"/></linearGradient>
+<radialGradient id="dgS" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0b2550" stop-opacity=".28"/><stop offset="1" stop-color="#0b2550" stop-opacity="0"/></radialGradient></defs>
+<rect width="600" height="260" fill="url(#dgB)"/>
+<g opacity=".35" stroke="#9fb0c6" stroke-width="2">${[70,150,230,310,390,470,550].map(x=>`<path d="M${x} 0v170"/>`).join('')}${[40,90,140].map(y=>`<path d="M60 ${y}h540"/>`).join('')}</g>
+<g opacity=".28">${[[90,30],[170,30],[250,30],[330,30],[410,30],[490,30],[90,80],[170,80],[250,80],[410,80],[490,80],[90,128],[250,128],[330,128],[490,128]].map(([x,y])=>`<rect x="${x}" y="${y}" width="22" height="12" rx="5" fill="none" stroke="#2b3a52" stroke-width="3"/><rect x="${x+28}" y="${y}" width="22" height="12" rx="5" fill="none" stroke="#2b3a52" stroke-width="3"/>`).join('')}</g>
+<path d="M0 205h600v55H0z" fill="#eef2f7" opacity=".9"/>
+<ellipse cx="380" cy="222" rx="230" ry="18" fill="url(#dgS)"/>
+<path d="M548 98 Q585 104 598 150 L592 152 Q580 112 545 108z" fill="url(#dgF)"/>
+<path d="M200 96 Q170 98 150 150 L157 153 Q176 108 203 106z" fill="url(#dgF)"/>
+<path d="M205 92 C205 82 214 76 228 76 L345 80 C362 81 368 90 366 104 L358 170 C355 192 342 202 318 202 L248 200 C222 199 210 188 208 166z" fill="url(#dgF)"/>
+<path d="M222 98 C222 92 228 90 236 90 L340 93 C348 93 352 98 351 106 L344 166 C342 182 333 188 316 188 L251 186 C234 185 226 177 224 162z" fill="url(#dgL)" stroke="#0b0f16" stroke-width="2"/>
+<path d="M366 100 Q392 88 418 100 L414 110 Q392 100 368 112z" fill="url(#dgF)"/>
+<path d="M416 92 C416 82 425 76 440 76 L540 80 C556 81 562 90 560 104 L553 168 C550 190 537 200 513 200 L452 198 C428 197 418 186 417 164z" fill="url(#dgF)"/>
+<path d="M432 98 C432 92 438 90 446 90 L534 93 C542 93 546 98 545 106 L539 164 C537 180 528 186 511 186 L455 184 C440 183 434 176 433 160z" fill="url(#dgL)" stroke="#0b0f16" stroke-width="2"/>
+<path d="M240 100 L262 100 L236 150z M450 100 L470 100 L446 148z" fill="#fff" opacity=".55"/>
+</svg>`}
+function dkGreet(){const h=new Date().getHours();return h<12?'Buen día.':h<19?'Buenas tardes.':'Buenas noches.'}
+function dkShort(v){return v>=1000?'Q'+(Math.round(v/100)/10).toLocaleString('es-GT')+'k':'Q'+Math.round(v).toLocaleString('es-GT')}
+function vHomeDk(){
+ const t=today(),s=sums(t,t),y=sums(addDays(t,-1),addDays(t,-1));
+ const citas=[];optPac().forEach(c=>(c.citas||[]).forEach(ci=>{if(ci.st==='pendiente'&&ci.date>=t)citas.push({c,ci})}));
+ citas.sort((a,b)=>(a.ci.date+(a.ci.time||'')).localeCompare(b.ci.date+(b.ci.time||'')));
+ const citasH=citas.filter(x=>x.ci.date===t),citasY=[];optPac().forEach(c=>(c.citas||[]).forEach(ci=>{if(ci.date===addDays(t,-1))citasY.push(1)}));
+ const J=allJobs(),nL=J.filter(x=>x.j.st==='listo').length,lab=J.filter(x=>['nuevo','rev','enviado','proceso'].includes(x.j.st));
+ const ord=J.filter(x=>x.j.st!=='entregado').sort((a,b)=>(b.j.t||0)-(a.j.t||0)).slice(0,3);
+ const dv=y.ventas?Math.round((s.ventas-y.ventas)/y.ventas*100):null;
+ const ST={nuevo:['Por enviar','#e5e7eb','#374151'],rev:['Por revisar','#ede9fe','#5b21b6'],enviado:['Enviado','#dbeafe','#1e40af'],proceso:['En proceso','#fdf0c2','#7a5200'],listo:['Listo para entregar','#d1fae5','#065f46']};
+ const days=[];for(let i=6;i>=0;i--){const d=addDays(t,-i);days.push([d,sums(d,d).ventas])}const mx=Math.max(...days.map(d=>d[1]),1);
+ const P0=listosPend(),L0=listosLate();
+ const fmtH=ci=>{if(!ci.time)return ci.date===t?'Hoy':fdateL(new Date(ci.date+'T12:00').getTime()).slice(0,6);const[h,m]=ci.time.split(':').map(Number);return`${String((h%12)||12).padStart(2,'0')}:${String(m||0).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+ const kp=(ic,col,l,v,d,go,o)=>`<button data-a="go" data-v="${go}" data-o="${o||''}" style="--kc:${col}"><span class="ci">${svgIcon(ic)}</span><span><small>${l}</small><b>${v}</b>${d||''}</span></button>`;
+ const acts=[['pos','cart','Nueva Venta','go'],['patnew','uplus','Registrar Paciente','patnew'],['cinew','cal','Agendar Cita','cinew'],['qorden','flask','Nueva Orden de Laboratorio','qorden'],['pnew','box','Registrar Producto','pnew']].filter(a=>permOk(a[0]==='patnew'||a[0]==='cinew'?'opt':a[0]==='pnew'?'inv':a[0]));
+ const ban=P0.length?`<div class="dh-ban"><span class="ck">${svgIcon('check')}</span><div class="tx"><b>Pedido de lentes listo para entrega</b><span>${nroFmt(P0[0].j.n).replace('Nº ','Orden #')} • Cliente: ${esc(P0[0].c.name)}${P0.length>1?` · y ${P0.length-1} más por avisar`:''}</span></div><button class="wa" data-a="jobav" data-v="${P0[0].c.id}" data-i="${P0[0].j.id}">${svgIcon('wa')} Avisar por WhatsApp ${svgIcon('arrow')}</button></div>${L0.length?`<div class="dh-warn">⚠️ Tienes ${L0.length} paciente${L0.length===1?'':'s'} esperando aviso</div>`:''}`
+  :`<div class="dh-ban ok"><span class="ck">${svgIcon('check')}</span><div class="tx"><b>¡Todo avisado!</b><span>No hay lentes listos pendientes de aviso.</span></div></div>`;
+ let rec='';try{if(!localStorage.getItem('nf_rec_'+EMAIL))rec=`<button class="card" style="width:100%;text-align:left;border-color:var(--amb);margin:0" data-a="recnew"><b>🔑 Genere su código de recuperación</b><div class="sub">Sin él no podrá recuperar la cuenta si olvida la contraseña. Toque aquí.</div></button>`}catch(e){}
+ const low=S.products.filter(p=>p.track!==false&&p.stock<=p.min).length;
+ return`<div class="dh">${brBar()}${subBar()}${trfBanner()}${bdCard()}${bannerUpdate()}
+<div class="dh-hero o1">${dkGlasses()}<div class="hx"><h1>${dkGreet()}<em>Su óptica, en orden.</em></h1><p>Del examen a la entrega, todo conectado.</p>${dkSwoosh(190)}</div></div>
+<div class="dh-act o2">${acts.map(a=>`<button data-a="${a[3]}" data-v="${a[0]}">${svgIcon(a[1])}<span>${a[2]}</span></button>`).join('')}</div>
+<div class="dh-kpi">${kp('trendup','#1d64c8','Ventas de hoy',money(s.ventas).replace('.00',''),dv!=null?`<span class="dl ${dv<0?'n':''}">${dv<0?'↓':'↑'} ${dv>=0?'+':''}${dv}%</span>`:'','vdia')}${kp('cal','#16a34a','Citas',citasH.length,citasY.length||citasH.length?`<span class="dl ${citasH.length<citasY.length?'n':''}">${citasH.length>=citasY.length?'↑ +':'↓ '}${citasH.length-citasY.length}</span>`:'','opt','cita')}${kp('glasses','#f97316','Lentes listos',nL,'','opt','lab')}${kp('flask','#7e22ce','Trabajos en laboratorio',lab.length,'','opt','lab')}</div>
+<div class="dh-pan">
+<div class="dh-p"><div class="ph">${svgIcon('cal')} Próximas Citas<button data-a="go" data-v="opt" data-o="cita">Ver todas →</button></div>${citas.length?citas.slice(0,4).map(({c,ci})=>`<button class="pr" data-a="go" data-v="opt" data-o="cita"><span class="hr">${fmtH(ci)}</span><span class="uc">${svgIcon('user')}</span><span class="pn"><b>${esc(c.name)}</b><span>${esc(ci.mot||'Cita')}${ci.date!==t?' · '+esc(ci.date.slice(8,10)+'/'+ci.date.slice(5,7)):''}</span></span></button>`).join(''):'<div class="em">No hay citas próximas.</div>'}</div>
+<div class="dh-p"><div class="ph">${svgIcon('flask')} Órdenes de Laboratorio<button data-a="go" data-v="opt" data-o="lab">Ver todas →</button></div>${ord.length?ord.map(({c,j})=>{const st=ST[j.st]||[j.st,'#eee','#333'];return`<button class="pr" data-a="go" data-v="opt" data-o="lab"><span class="on">#OL-${esc(String(j.n||''))}</span><span class="pn"><b style="font-weight:500">${esc(c.name)}</b></span><span class="pl" style="background:${st[1]};color:${st[2]}">${st[0]}</span></button>`}).join(''):'<div class="em">No hay órdenes pendientes.</div>'}</div>
+<div class="dh-p"><div class="ph">${svgIcon('bars')} Ventas Semanales<button data-a="go" data-v="rep">Reportes →</button></div><div class="dh-ch">${days.map(([d,v])=>`<div><em>${v?dkShort(v):''}</em><i style="height:${Math.round(v/mx*100)}%"></i>${new Date(d+'T12:00:00').toLocaleDateString('es-GT',{weekday:'short'}).replace('.','').replace(/^./,c=>c.toUpperCase()).slice(0,3)}</div>`).join('')}</div></div>
+</div>
+${ban}
+${rec}${low?`<button class="card" style="width:100%;text-align:left;margin:0" data-a="go" data-v="inv"><b>⚠️ ${low} producto${low>1?'s':''} con stock bajo</b></button>`:''}
+<div class="dh-ft"><span><span class="gd"></span>dioptrikgt.com</span><span>|</span><span>${navigator.onLine===false?'Sin conexión':'Sistema en línea'}</span><span>|</span><span>Respaldos diarios</span><span class="sp2">Dioptrik • Gestión inteligente para tu óptica</span></div></div>`}
+function dkSide(){
+ const it=[['home','home','Inicio'],['hc','clip','Historia clínica'],['opt','cal','Citas','cita'],['pos','cart','Vender'],['opt','flask','Laboratorio','lab'],['inv','box','Inventario'],['caja','cash','Caja'],['opt','rx','Recetas','pac'],['rep','bars','Reportes'],['ajustes','gear','Configuración'],['mas','menu','Más opciones']].filter(i=>permOk(i[0])&&!(isStaff()&&ME.role!=='admin'&&['rep','ajustes'].includes(i[0]))&&!(isStaff()&&['ajustes'].includes(i[0])));
+ const on=i=>UI.view===i[0]&&(!i[3]||(UI.otab||'pac')===i[3]);
+ return`<div class="dkl"><img src="/icon-192.png" alt="">Dioptrik</div><div class="dkn">${esc((S.biz&&S.biz.name)||'')}</div>`+it.map(i=>`<button class="${on(i)?'on':''}" data-a="go" data-v="${i[0]}" data-o="${i[3]||''}">${svgIcon(i[1])}${i[2]}</button>`).join('')+`<div class="dkt">Tecnología que<br>impulsa tu óptica${dkSwoosh(150)}</div><div class="dkw">${svgIcon('globe')} dioptrikgt.com</div><button class="dko" data-a="logout">Cerrar sesión</button>`}
+function dkTop(){
+ const B=S.biz||{},nm=(ME&&ME.name)||(EMAIL||'').split('@')[0]||'Usuario',br=B.branch?' · '+B.branch:'';
+ const n=listosPend().length+S.products.filter(p=>p.track!==false&&p.stock<=p.min).length;
+ const fd=new Date().toLocaleDateString('es-GT',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).replace(/\./g,'');
+ return`<button class="tn" data-a="go" data-v="ajustes">${svgIcon('store')}${esc(B.name||'Mi óptica')}${esc(br)} ${svgIcon('chev')}</button><span class="tdt">${svgIcon('cal')}${esc(fd.charAt(0).toUpperCase()+fd.slice(1))}</span><span class="tol ${navigator.onLine===false?'off':''}"><i></i><span id="syncchip">${navigator.onLine===false?'Sin conexión':'En línea'}</span></span><button class="tus" data-a="go" data-v="cuenta"><span class="av">${svgIcon('user')}</span>${esc(nm)} ${svgIcon('chev')}</button><button class="tbe" data-a="${listosPend().length?'avisar':'go'}" data-v="home" aria-label="Avisos">${svgIcon('bell')}${n?`<em>${n}</em>`:''}</button>`}
+
 function mvSheet(id){
 const x=allTx().find(x=>x.id===id);if(!x)return;
 const m=movInfo(x);
@@ -1324,6 +1481,16 @@ torch:'<path d="M7 3h10v3l-2.5 3.5V21h-5V9.5L7 6z"/><path d="M12 13v3"/>',
 keyb:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7 14h10"/>',
 face:'<circle cx="12" cy="12" r="9"/><path d="M9 10v1.5M15 10v1.5M9 15c1.200 1 4.800 1 6 0"/>'
 };
+P.bell='<path d="M6 16V11a6 6 0 0112 0v5l1.500 2h-15zM10 20a2 2 0 004 0"/>';
+P.gear='<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.700 1.700 0 00.3 1.800l.1.1a2 2 0 11-2.800 2.800l-.1-.1a1.700 1.700 0 00-1.800-.3 1.700 1.700 0 00-1 1.500V21a2 2 0 11-4 0v-.1a1.700 1.700 0 00-1.100-1.500 1.700 1.700 0 00-1.800.3l-.1.1a2 2 0 11-2.800-2.800l.1-.1a1.700 1.700 0 00.3-1.800 1.700 1.700 0 00-1.500-1H3a2 2 0 110-4h.1a1.700 1.700 0 001.500-1.100 1.700 1.700 0 00-.3-1.800l-.1-.1a2 2 0 112.800-2.800l.1.1a1.700 1.700 0 001.800.3H9a1.700 1.700 0 001-1.500V3a2 2 0 114 0v.1a1.700 1.700 0 001 1.500 1.700 1.700 0 001.800-.3l.1-.1a2 2 0 112.800 2.800l-.1.1a1.700 1.700 0 00-.3 1.800V9a1.700 1.700 0 001.500 1H21a2 2 0 110 4h-.1a1.700 1.700 0 00-1.500 1z"/>';
+P.uplus='<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.500 7-6.500s7 2.500 7 6.500M19 8v6M16 11h6"/>';
+P.check='<path d="M5 12.500l4.500 4.500L19 7.500"/>';
+P.wa='<path d="M4 20l1.300-4A8 8 0 1112 20a8 8 0 01-4-1.100z"/><path d="M9 9.500c0 3 2.500 5.500 5.500 5.500l1-1.500-2-1-1 1c-1-.5-1.700-1.200-2-2l1-1-1-2z"/>';
+P.arrow='<path d="M5 12h14M13 6l6 6-6 6"/>';
+P.chev='<path d="M6 9l6 6 6-6"/>';
+P.rx='<path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/>';
+P.bars='<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
+P.trendup='<path d="M3 17l6-6 4 4 7-8M15 7h5v5"/>';
 const EMO={'📟':'scan','🔦':'torch','⌨':'keyb','📷':'image','❓':'help','📤':'share','🖨':'print','🧮':'calc','🔬':'micro','📈':'trend','📱':'phone','📲':'phone','📥':'inbox','🗑':'trash','📩':'mail','🕒':'clock','❌':'x','💰':'cash','💲':'cash','➕':'plus','📍':'pin','💻':'laptop','🚪':'door','🛠':'sliders','📒':'book','🧑':'user','🎉':'star','📡':'cloud','✓':'ok','✎':'edit','🏠':'home','🛒':'cart','📦':'box','👥':'users','🤝':'users','👤':'user','☰':'menu','🏪':'store','🍽':'utensils','🍴':'utensils','🚚':'truck','🚛':'truck','💈':'brief','👁':'eye','👓':'glasses','💵':'cash','💸':'down','🧾':'receipt','📊':'chart','🪑':'table','📋':'clip','⚙':'sliders','🔑':'key','📅':'cal','✅':'ok','⚠':'warn','📄':'file','⬆':'up','✨':'star','☁':'cloud','🔍':'search','🖼':'image','⏳':'clock','✕':'x','→':'right','📝':'edit','🏭':'factory','🗂':'folder','👋':'','🏬':'building','🏢':'building','🧑‍🤝‍🧑':'team','🎟':'ticket','🛡':'shield','💳':'card','💬':'chat','⏰':'alarm','🎁':'gift','💾':'save','🔒':'lock','🕶':'glasses','⭐':'star','🔐':'lock','🧪':'flask','🎂':'cake','📑':'list','📖':'book','🏢':'building','🌐':'globe','🔄':'refresh','👆':'finger','🙂':'face'};
 const ER=new RegExp('('+Object.keys(EMO).join('|')+')️?','g'),ET=new RegExp('('+Object.keys(EMO).join('|')+')');
 function svgIcon(n){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+(P[n]||'')+'</svg>'}
