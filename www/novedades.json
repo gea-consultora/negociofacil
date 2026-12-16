@@ -1,7 +1,9 @@
 {
- "version": "2.59.2.0",
+ "version": "2.60.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Nuevo: «Lentes listos por avisar». Arriba en Inicio aparece la lista de pacientes con su botón verde AVISAR POR WHATSAPP; al tocarlo se abre el mensaje ya escrito para copiarlo o abrir WhatsApp. Si todos están avisados dice «¡Todo avisado!»",
+  "Alerta amarilla cuando un paciente lleva más de 2 horas esperando su aviso; y una barra verde de aviso en las demás pantallas mientras haya pendientes",
   "La pantalla clara es ahora la oficial. El modo oscuro es opcional: se activa y se quita desde Más → Modo oscuro",
   "Los prospectos preparados pueden traer un catálogo de productos con foto (por ejemplo estuches) que se muestra en el portal",
   "Nuevo Modo simple para ópticas pequeñas: solo Caja de hoy, Pacientes, Cobrar, Aros y Citas. Se activa desde las demos preparadas y se puede cambiar desde Más",

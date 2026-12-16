@@ -340,7 +340,7 @@ nav .sbrand .sbn{font-size:13px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.59.2.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.60.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -622,6 +622,7 @@ if(FORB.includes(UI.view))UI.view='home';
 if(!permOk(UI.view))UI.view='home';
 const V={tarifa:vTarifa,micas:vMicas,demo:vDemo,libros:vLibros,blank:vBlank,catl:vCatl,emp:vEmp,empd:vEmpD,cat:vCat,invg:vInvG,trf:vTrf,vdia:vVdia,bday:vBday,cuenta:vCuenta,equipo:vEquipo,admin:vAdmin,wauto:vWa,ia:vIa,home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,mesas:vMesas,pedidos:vPedidos,cotiz:vCotiz,ayuda:vAyuda,vitrina:vVitrina,ajustes:vAjustes};
 const LKV={cotiz:1,catl:1,vitrina:1,ia:1};$('#app').innerHTML=(LKV[UI.view]&&!feat(UI.view)?()=>vLock(UI.view):(V[UI.view]||vHome))();
+if(UI.view!=='home'&&UI.view!=='hcform'&&has('optica')){const lb=listosBar();if(lb)$('#app').insertAdjacentHTML('afterbegin',lb)}
 const SM=simple(),items=(SM?[['home','🏠','Caja hoy'],['opt','👥','Pacientes','pac'],['pos','🛒','Cobrar'],['inv','📦','Aros'],['opt','📅','Citas','cita']]:[['home','🏠','Inicio'],['pos','🛒','POS'],['inv','📦','Productos'],['cuentas','👥','Cuentas'],['mas','☰','Más']]).filter(i=>permOk(i[0]));
 const onI=i=>UI.view===i[0]&&(!i[3]||(UI.otab||'pac')===i[3]);
 if(DESK.matches){
@@ -701,6 +702,7 @@ const ACC=`<div class="top" style="padding-top:12px"><h1 style="font-size:16px">
 <div class="grid2 ac" style="grid-template-columns:repeat(${simple()?3:4},1fr)">${acts.map(a=>`<button class="tl" data-a="${['gasto','compra','qorden','qaro','qrecibo','qrect','saldos'].includes(a[0])?a[0]:'go'}" data-v="${a[0]}" data-o="${a[3]||''}"><div class="tc">${a[1]}</div><div class="tn">${a[2]}</div></button>`).join('')}</div>`;
 const fh=new Date().toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long'});
 return`<div class="top">${S.biz.logo?`<img src="${S.biz.logo}" alt="" style="width:42px;height:42px;object-fit:contain;border-radius:12px;background:#fff;border:1px solid var(--line)">`:`<img src="/icon-192.png" alt="" style="width:42px;height:42px;border-radius:12px">`}<div class="sp"><h1>${esc(S.biz.name)}</h1><div class="sub">Dioptrik</div></div><span class="sub" id="syncchip">${syncText()}</span>${simple()?'<button class="btn sm ghost" data-a="go" data-v="mas" aria-label="Más opciones" style="width:auto;font-size:20px">⋯</button>':''}</div>${simple()?'':brBar()}${subBar()}${trfBanner()}${bdCard()}
+${listosHtml()}
 <div class="hh"><h2>Hoy, ${esc(fh)}</h2><div class="kp">${kp.map(k=>`<button data-a="go" data-v="${k[2]}"><small>${k[0]}</small><b class="${k[0]==='Por cobrar'&&porCobrar>0?'warn':''}">${k[1]}</b></button>`).join('')}</div>
 ${simple()?(()=>{const T=dayData(t).tot,ms=MORD.filter(m=>m!=='credit'),tot=ms.reduce((a,m)=>a+(T.cobrado[m]||0),0);return`<button class="card" data-a="go" data-v="vdia" style="width:100%;text-align:left;margin:8px 0 0"><div class="sub">Cierre del día · entró hoy</div><div class="big">${money(tot)}</div>${ms.map(m=>`<div class="row" style="padding:2px 0"><span class="sp">${MICO[m]} ${METH[m]}</span><b>${money(T.cobrado[m]||0)}</b></div>`).join('')}</button>`})():''}
 <div class="hhf">${s.n} venta${s.n===1?'':'s'} hoy · Utilidad aprox. <b class="${s.util>=0?'pos':'neg'}">${money(s.util)}</b></div></div>
@@ -2456,9 +2458,22 @@ function jobFromFicha(c,f){
  save('contacts');return j;
 }
 function jobMsg(c,j){const b=balances()[c.id]||0,B=S.biz;return `Hola ${c.name}, le saludamos de ${B.name}. ¡Sus lentes ya están listos! 👓 Puede pasar a recogerlos${B.branch?' a nuestra sucursal de '+B.branch:''}${B.addr?' ('+B.addr+')':''}. Orden ${nroFmt(j.n)}.`+(b>0.004?` Su saldo pendiente es de ${money(b)}.`:'')+' ¡Le esperamos!'+(c.ptk?'\nPuede ver el estado de su orden aquí: '+PORTAL_BASE+c.ptk:'')}
+function listoAt(j){const h=(j.hist||[]).filter(x=>x.st==='listo');return h.length?h[h.length-1].t:0}
+function listosPend(){return has('optica')?allJobs().filter(x=>x.j.st==='listo'&&!x.j.notif):[]}
+function listosLate(){const t=Date.now();return listosPend().filter(x=>{const a=listoAt(x.j);return !a||t-a>7200000})}
+function hace(ts){if(!ts)return '';const m=Math.round((Date.now()-ts)/60000);return m<2?'hace un momento':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'hace '+Math.round(m/1440)+' d'}
+function listosHtml(){
+ if(!has('optica'))return '';
+ const P=listosPend(),L=listosLate();
+ const warn=L.length?`<div style="background:#fff3cd;border:1px solid #f0b64a;color:#6b4a00;border-radius:10px;padding:9px 12px;margin:8px 0;font-weight:700">⚠️ Tienes ${L.length} paciente${L.length===1?'':'s'} esperando aviso</div>`:'';
+ if(!P.length)return `<div class="card" style="border:2px solid #16a34a;background:#f0fdf4"><b style="color:#166534">📲 Lentes listos por avisar</b><div style="font-size:20px;font-weight:800;color:#166534;margin-top:6px">¡Todo avisado! ✅</div></div>`;
+ return `<div class="card" style="border:2px solid #16a34a"><b>📲 Lentes listos por avisar</b>${warn}${P.slice(0,6).map(({c,j})=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="row"><div class="sp"><b>${esc(c.name)}</b><div class="sub">${nroFmt(j.n)}${j.desc?' · '+esc(j.desc):''}${listoAt(j)?' · listo '+hace(listoAt(j)):''}${c.phone?'':' · sin teléfono'}</div></div></div><button class="btn" data-a="jobav" data-v="${c.id}" data-i="${j.id}" style="background:#16a34a;color:#fff;margin-top:8px;font-size:16px;box-shadow:0 6px 16px #16a34a55">AVISAR POR WHATSAPP</button></div>`).join('')}${P.length>6?`<div class="sub" style="padding-top:8px">Y ${P.length-6} más en Laboratorio.</div>`:''}</div>`}
+function listosBar(){
+ const P=listosPend();if(!P.length)return '';
+ return `<button data-a="avisar" style="display:block;width:calc(100% - 24px);margin:8px 12px 0;padding:13px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-weight:800;font-size:16px;box-shadow:0 6px 16px #16a34a55">📲 AVISAR POR WHATSAPP · ${P.length} paciente${P.length===1?'':'s'} esperando</button>`}
 function jobAviso(cid,jid){const c=S.contacts.find(x=>x.id===cid),j=c&&(c.jobs||[]).find(x=>x.id===jid);if(!c||!j)return;
  if(!c.phone)return toast('El paciente no tiene teléfono registrado');
- sheet(`<h2>✅ Trabajo listo</h2><div class="sub">${esc(c.name)} · ${nroFmt(j.n)}</div><pre class="rc">${esc(jobMsg(c,j))}</pre><a class="btn" target="_blank" rel="noopener" data-a="jobnotif" data-v="${cid}" data-i="${jid}" href="${phoneLink(c.phone,jobMsg(c,j))}">📲 Avisar por WhatsApp</a><div style="height:8px"></div><button class="btn ghost" data-a="close">Ahora no</button>`)}
+ sheet(`<h2>📲 Avisar que sus lentes están listos</h2><div class="card" style="margin:8px 0"><b>${esc(c.name)}</b><div class="sub">📞 ${esc(c.phone)} · ${nroFmt(j.n)}</div></div><div class="sub">Mensaje ya escrito:</div><pre class="rc">${esc(jobMsg(c,j))}</pre><a class="btn" target="_blank" rel="noopener" data-a="jobnotif" data-v="${cid}" data-i="${jid}" href="${phoneLink(c.phone,jobMsg(c,j))}" style="background:#16a34a;color:#fff;font-size:16px">Abrir WhatsApp</a><div style="height:8px"></div><button class="btn sec" data-a="jobcopy" data-v="${cid}" data-i="${jid}">Copiar mensaje</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Ahora no</button>`)}
 function jobMove(cid,jid,dir){
  const c=S.contacts.find(x=>x.id===cid),j=c&&(c.jobs||[]).find(x=>x.id===jid);if(!j)return;
  if(j.st==='rev'){if(dir>0)olReview(c,j);return}
@@ -4604,6 +4619,8 @@ jobrev(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).fin
 jobmv(el){const cid=el.dataset.v,jid=el.dataset.i,d=+el.dataset.d,c=S.contacts.find(x=>x.id===cid),j=c&&(c.jobs||[]).find(x=>x.id===jid);if(j&&d>0&&j.st==='nuevo'&&j.fid)return olSend(c,j);if(j&&d>0&&j.sale){const nx=JOB_ST[JOB_ST.findIndex(s=>s[0]===j.st)+1];if(nx&&nx[0]==='entregado'){const sx=txById(j.sale);if(sx&&saleSaldo(sx)>0)return saldoSheet(sx.id,{cid,jid})}}jobMove(cid,jid,d)},
 joborden(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(!j||!j.rx)return;const f=(c.fichas||[]).find(f=>f.id===j.rx.id);if(!f)return toast('No se encontró la ficha del examen');if(!f.ol){f.ol=j.n}j.fid=f.id;save('contacts');closeSheet();ordenEdit(c.id,f.id)},
 jobav(el){jobAviso(el.dataset.v,el.dataset.i)},
+avisar(){const L=listosPend();if(L.length===1)jobAviso(L[0].c.id,L[0].j.id);else{UI.view='home';render();window.scrollTo(0,0)}},
+jobcopy(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(!j)return;const t=jobMsg(c,j);const ok=()=>toast('Mensaje copiado. Pégalo en WhatsApp');try{navigator.clipboard.writeText(t).then(ok,()=>toast('No se pudo copiar'))}catch(e){toast('No se pudo copiar')}},
 jobwa(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(j)olSend(c,j)},
 jobnotif(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(j){j.notif=Date.now();save('contacts')}setTimeout(()=>{closeSheet();render()},400)},
 jball(){UI.jbAll=!UI.jbAll;render()},
