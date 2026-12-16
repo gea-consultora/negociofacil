@@ -1,7 +1,10 @@
 {
- "version": "2.60.1.0",
+ "version": "2.61.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Nuevo Panel gerencial (Más → Panel gerencial): este mes contra el anterior, ticket promedio, utilidad, gastos, ventas por vendedor, rentabilidad por categoría y producto, y laboratorio (días promedio a la entrega, listos sin recoger)",
+  "Comisiones de vendedores: el dueño decide el porcentaje general o por vendedor, sobre la venta o la utilidad",
+  "Garantías y devoluciones: desde cualquier venta se registra una garantía (puede crear la orden de laboratorio sin costo) o una devolución de dinero que sale de caja",
   "Prueba gratis de 14 días con Óptica Esencial al crear una cuenta nueva",
   "Nuevo: «Lentes listos por avisar». Arriba en Inicio aparece la lista de pacientes con su botón verde AVISAR POR WHATSAPP; al tocarlo se abre el mensaje ya escrito para copiarlo o abrir WhatsApp. Si todos están avisados dice «¡Todo avisado!»",
   "Alerta amarilla cuando un paciente lleva más de 2 horas esperando su aviso; y una barra verde de aviso en las demás pantallas mientras haya pendientes",
