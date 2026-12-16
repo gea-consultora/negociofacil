@@ -1,7 +1,8 @@
 {
- "version": "2.75.0.0",
+ "version": "2.76.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Funciona sin internet: guarda los cambios en el equipo y los sube solos a la nube al volver la conexión",
   "Gerencia: bitácora de quién hizo qué (anulaciones, inventario, laboratorio, expedientes clínicos) y clientes recurrentes",
   "Gerencia: módulo Gerencia general en el menú con comparativo de todas las sucursales; el gerente de cada sucursal ve solo la suya",
   "Pagos: la cuenta de Banco Nexa ahora muestra su logo",

@@ -671,7 +671,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.75.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.76.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -763,6 +763,7 @@ if(k==='catpers')return S.cp;
 return null;
 }
 function applyDoc(k,d){
+if(OFFQ[k])return;
 if(k.startsWith('stk_')){RAWSTK[k]=d;return}
 if(k.startsWith('trf_')){if(d&&!pend[k]&&!busy[k])S.trf[k]=d;return}
 if(k==='catalogo'){if(d&&!pend[k]&&!busy[k])S.cat=d;return}
@@ -782,6 +783,23 @@ else if(k.startsWith('tx_'))S.tx[k.slice(3)]=d.items||[];
 if(['products','contacts','orders','tables','cotiz'].includes(k))snap(k);
 }
 function snap(k){const o={};(S[listRef(k)]||[]).forEach(i=>{if(i&&i.id)o[i.id]=normI(k,i)});SNAP[k]=o}
+/* ===== Modo sin internet: copia en el equipo (IndexedDB) y cola de cambios por subir ===== */
+const OFFQ={};let IDBX=null,OFFSYN=false;
+const isNet=e=>!!e&&(e.name==='TypeError'||/Failed to fetch|NetworkError|Load failed|network/i.test(e.message||''));
+function idb(){return IDBX||(IDBX=new Promise(res=>{try{const r=indexedDB.open('dk_'+String(EMAIL||'').toLowerCase(),1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);r.onblocked=()=>res(null)}catch(e){res(null)}}))}
+async function idbPut(k,v){try{const d=await idb();if(!d)return;const c=JSON.parse(JSON.stringify(v));await new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(c,k);t.oncomplete=ok;t.onerror=ok;t.onabort=ok})}catch(e){}}
+async function idbGet(k){try{const d=await idb();if(!d)return null;return await new Promise(ok=>{const r=d.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result===undefined?null:r.result);r.onerror=()=>ok(null)})}catch(e){return null}}
+async function idbDel(k){try{const d=await idb();if(!d)return;await new Promise(ok=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=ok;t.onerror=ok;t.onabort=ok})}catch(e){}}
+async function idbKeys(){try{const d=await idb();if(!d)return[];return await new Promise(ok=>{const r=d.transaction('kv').objectStore('kv').getAllKeys();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])})}catch(e){return[]}}
+function offN(){return Object.keys(OFFQ).length}
+function offQueue(k){try{const d=ser(k);if(d==null)return;const first=!OFFQ[k];if(first)OFFQ[k]=Date.now();idbPut('q:'+k,{t:OFFQ[k],doc:d,snap:SNAP[k]===undefined?null:SNAP[k]});if(!UI.offt){UI.offt=1;toast('Sin internet: sus cambios se guardan en este equipo y se suben solos al conectar')}}catch(e){}}
+async function restoreDirty(keys){for(const kk of(keys||await idbKeys())){if(typeof kk!=='string'||kk.slice(0,2)!=='q:')continue;const k=kk.slice(2),q=await idbGet(kk);if(!q||!q.doc)continue;applyDoc(k,q.doc);if(q.snap)SNAP[k]=q.snap;OFFQ[k]=q.t||Date.now()}}
+async function offlineBoot(){try{const keys=await idbKeys();if(!keys.includes('b:biz')&&!keys.includes('q:biz'))return false;const me=await idbGet('me');if(!me)return false;ME=me;for(const kk of keys){if(typeof kk==='string'&&kk.slice(0,2)==='b:'){const d=await idbGet(kk);if(d)applyDoc(kk.slice(2),d)}}await restoreDirty(keys);LOADOK=true;UI.loadFail=false;UI.offline=true;afterLoad();return true}catch(e){return false}}
+async function mergeTx(k){const rd=await api('/api/docs/'+k),rem=(rd.doc&&rd.doc.items)||[],d=k.slice(3),L=S.tx[d]||(S.tx[d]=[]),have={};L.forEach(x=>{have[x.id]=1});const t0=OFFQ[k]||0;rem.forEach(r=>{if(r&&r.id&&!have[r.id]&&(r.t||0)>=t0-1000)L.push(r)})}
+async function offSync(){if(OFFSYN||!offN()||!TOKEN)return;OFFSYN=true;try{const ks=Object.keys(OFFQ);for(const k of ks)await flush(k);if(!offN()){UI.offt=0;toast('✅ Datos sincronizados con la nube');try{await loadAll(true)}catch(e){}}}finally{OFFSYN=false;refreshSync()}}
+window.addEventListener('online',()=>{try{render()}catch(e){}setTimeout(offSync,800)});
+window.addEventListener('offline',()=>{try{render()}catch(e){}toast('Sin internet: puede seguir trabajando')});
+setInterval(()=>{if(offN()&&navigator.onLine!==false)offSync()},20000);
 let bdT=0;function bdDeb(){clearTimeout(bdT);bdT=setTimeout(()=>{try{bdSchedule()}catch(e){}},4000)}
 function save(k){
 if(k==='contacts'||k==='biz')bdDeb();
@@ -807,8 +825,8 @@ async function flush(k){
 if(TOKEN&&!LOADOK)return;
 if(busy[k]){save(k);return}
 busy[k]=true;
-try{if(PREM()&&['products','contacts','orders','tables','cotiz'].includes(k))await mergeRemote(k);await api('/api/docs/'+k,{method:'PUT',body:JSON.stringify(ser(k))});if(SNAP[k]!==undefined)snap(k);writeFail=false;delete FAILK[k]}
-catch(e){writeFail=true;FAILK[k]=e.message||'error';toast('No se pudo guardar: '+e.message);if(/Verifica tu identidad/.test(e.message)){busy[k]=false;writeFail=false;try{await loadAll()}catch(x){}}}
+try{if(OFFQ[k]&&k.startsWith('tx_'))await mergeTx(k);if(PREM()&&['products','contacts','orders','tables','cotiz'].includes(k))await mergeRemote(k);const doc=ser(k);await api('/api/docs/'+k,{method:'PUT',body:JSON.stringify(doc)});if(SNAP[k]!==undefined)snap(k);writeFail=false;delete FAILK[k];if(OFFQ[k]){delete OFFQ[k];idbDel('q:'+k)}if(doc!=null)idbPut('b:'+k,doc)}
+catch(e){if(isNet(e)||navigator.onLine===false){offQueue(k);writeFail=false}else{writeFail=true;FAILK[k]=e.message||'error';toast('No se pudo guardar: '+e.message);if(/Verifica tu identidad/.test(e.message)){busy[k]=false;writeFail=false;try{await loadAll()}catch(x){}}}}
 busy[k]=false;refreshSync();
 }
 function listRef(k){return k==='products'?'products':k==='contacts'?'contacts':k==='orders'?'orders':k==='cotiz'?'cotiz':'tables'}
@@ -829,6 +847,8 @@ function refreshSync(){const el=$('#syncchip');if(el)el.innerHTML=syncText()}
 function syncText(){
 const w=Object.values(pend).some(Boolean)||Object.values(busy).some(Boolean);
 if(writeFail)return'⚠️ Sin guardar';
+if(offN())return'📴 Sin internet · '+offN()+' por subir';
+if(navigator.onLine===false)return'📴 Sin internet';
 return w?'☁️ Guardando…':'☁️ Guardado';
 }
 function emptyState(){return{biz:null,products:[],contacts:[],cash:{open:null,history:[]},tables:[],orders:[],tx:{},trf:{},cat:null,emp:null,cp:null}}
@@ -853,11 +873,13 @@ try{ME=await api('/api/me')}catch(e){if(/Premium|desactivado/.test(e.message)){M
 if(ME&&ME.role==='owner'&&!ME.admin&&!(ME.premium&&ME.premium.on)){UI.gate=true;UI.loaded=true;UI.auth=false;render();return}
 UI.gate=false;iaLoad(true);apkInit();
 const j=await api('/api/docs');
-for(const k in j.docs)applyDoc(k,j.docs[k]);
-LOADOK=true;UI.loadFail=false;
+if(ME)idbPut('me',ME);
+await restoreDirty();
+for(const k in j.docs){applyDoc(k,j.docs[k]);if(!OFFQ[k]&&j.docs[k]!=null)idbPut('b:'+k,j.docs[k])}
+LOADOK=true;UI.loadFail=false;UI.offline=false;if(offN())setTimeout(offSync,1500);
 afterLoad();
 UI.loaded=true;UI.auth=false;
-}catch(e){UI.loaded=true;if(!TOKEN)UI.auth=true;else{if(!LOADOK)UI.loadFail=true;if(!quiet)toast('Sin conexión: '+e.message)}}
+}catch(e){UI.loaded=true;if(!TOKEN)UI.auth=true;else if(!LOADOK&&isNet(e)&&await offlineBoot()){UI.auth=false;toast('Modo sin internet: puede seguir trabajando con sus datos')}else{if(!LOADOK)UI.loadFail=true;if(!quiet)toast('Sin conexión: '+e.message)}}
 const a=document.activeElement;
 if(!quiet||!(a&&a.closest&&a.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render();
 }
