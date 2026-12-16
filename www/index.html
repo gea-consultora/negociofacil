@@ -671,7 +671,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.76.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.76.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -797,8 +797,18 @@ async function restoreDirty(keys){for(const kk of(keys||await idbKeys())){if(typ
 async function offlineBoot(){try{const keys=await idbKeys();if(!keys.includes('b:biz')&&!keys.includes('q:biz'))return false;const me=await idbGet('me');if(!me)return false;ME=me;for(const kk of keys){if(typeof kk==='string'&&kk.slice(0,2)==='b:'){const d=await idbGet(kk);if(d)applyDoc(kk.slice(2),d)}}await restoreDirty(keys);LOADOK=true;UI.loadFail=false;UI.offline=true;afterLoad();return true}catch(e){return false}}
 async function mergeTx(k){const rd=await api('/api/docs/'+k),rem=(rd.doc&&rd.doc.items)||[],d=k.slice(3),L=S.tx[d]||(S.tx[d]=[]),have={};L.forEach(x=>{have[x.id]=1});const t0=OFFQ[k]||0;rem.forEach(r=>{if(r&&r.id&&!have[r.id]&&(r.t||0)>=t0-1000)L.push(r)})}
 async function offSync(){if(OFFSYN||!offN()||!TOKEN)return;OFFSYN=true;try{const ks=Object.keys(OFFQ);for(const k of ks)await flush(k);if(!offN()){UI.offt=0;toast('✅ Datos sincronizados con la nube');try{await loadAll(true)}catch(e){}}}finally{OFFSYN=false;refreshSync()}}
-window.addEventListener('online',()=>{try{render()}catch(e){}setTimeout(offSync,800)});
-window.addEventListener('offline',()=>{try{render()}catch(e){}toast('Sin internet: puede seguir trabajando')});
+window.addEventListener('online',()=>{offClose();UI.offseen=0;try{render()}catch(e){}setTimeout(offSync,800)});
+function offClose(){const o=document.getElementById('offw');if(o)o.remove()}
+function offWarn(){if(document.getElementById('offw')||UI.offseen)return;UI.offseen=1;const n=offN(),o=document.createElement('div');o.id='offw';o.style.cssText='position:fixed;inset:0;z-index:95;background:rgba(8,20,45,.62);display:flex;align-items:center;justify-content:center;padding:18px';
+o.innerHTML='<div style="background:#fff;color:#0b2550;border-radius:20px;max-width:420px;width:100%;max-height:90vh;overflow:auto;padding:22px 20px;box-shadow:0 18px 50px rgba(0,0,0,.4);font-size:15px;line-height:1.45"><div style="text-align:center;font-size:42px;line-height:1">📴</div><h3 style="margin:8px 0 4px;text-align:center;font-size:20px">Sin conexión a internet</h3><p style="margin:0 0 12px;text-align:center;color:#475569">No se preocupe: <b>puede seguir trabajando</b>.</p>'
++'<div style="background:#ecfdf5;border-radius:12px;padding:10px 12px;margin-bottom:8px"><b>✅ Sigue funcionando</b><br>Ventas, pacientes, recetas, laboratorio, caja e inventario.</div>'
++'<div style="background:#eff6ff;border-radius:12px;padding:10px 12px;margin-bottom:8px"><b>💾 Se guarda en este equipo</b><br>Todo lo que registre queda guardado aquí y <b>se sube solo a la nube</b> cuando vuelva el internet. No se pierde nada.</div>'
++'<div style="background:#fff7ed;border-radius:12px;padding:10px 12px;margin-bottom:8px"><b>⏸ No funciona sin internet</b><br>Envío de WhatsApp, asistente IA, sitio web y fotos del catálogo.</div>'
++'<div style="background:#fef2f2;border-radius:12px;padding:10px 12px;margin-bottom:12px"><b>⚠️ Importante</b><br>No cierre sesión ni borre los datos del navegador mientras no haya internet. Si usa varios equipos, registre en uno solo hasta que se conecte.</div>'
++(n?'<p style="margin:0 0 10px;text-align:center;font-weight:700;color:#b45309">Hay '+n+' cambio'+(n>1?'s':'')+' por subir</p>':'')
++'<button id="offok" style="width:100%;border:0;border-radius:12px;padding:13px;background:#0b2550;color:#fff;font-weight:800;font-size:16px">Entendido, continuar</button></div>';
+document.body.appendChild(o);document.getElementById('offok').onclick=offClose}
+window.addEventListener('offline',()=>{try{render()}catch(e){}offWarn()});
 setInterval(()=>{if(offN()&&navigator.onLine!==false)offSync()},20000);
 let bdT=0;function bdDeb(){clearTimeout(bdT);bdT=setTimeout(()=>{try{bdSchedule()}catch(e){}},4000)}
 function save(k){
@@ -879,7 +889,7 @@ for(const k in j.docs){applyDoc(k,j.docs[k]);if(!OFFQ[k]&&j.docs[k]!=null)idbPut
 LOADOK=true;UI.loadFail=false;UI.offline=false;if(offN())setTimeout(offSync,1500);
 afterLoad();
 UI.loaded=true;UI.auth=false;
-}catch(e){UI.loaded=true;if(!TOKEN)UI.auth=true;else if(!LOADOK&&isNet(e)&&await offlineBoot()){UI.auth=false;toast('Modo sin internet: puede seguir trabajando con sus datos')}else{if(!LOADOK)UI.loadFail=true;if(!quiet)toast('Sin conexión: '+e.message)}}
+}catch(e){UI.loaded=true;if(!TOKEN)UI.auth=true;else if(!LOADOK&&isNet(e)&&await offlineBoot()){UI.auth=false;offWarn()}else{if(!LOADOK)UI.loadFail=true;if(!quiet)toast('Sin conexión: '+e.message)}}
 const a=document.activeElement;
 if(!quiet||!(a&&a.closest&&a.closest('#app')&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render();
 }
