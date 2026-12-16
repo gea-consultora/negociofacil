@@ -656,7 +656,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.70.7.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.70.8.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -5205,10 +5205,12 @@ let PWA_EVT=null;
 })();
 async function pwaInstall(){
  if(PWA_EVT){PWA_EVT.prompt();try{await PWA_EVT.userChoice}catch(_){}PWA_EVT=null;return}
- sheet(`<h2>⬇️ Instalar como programa</h2><div class="sub">Así Dioptrik tendrá su propio icono y se abrirá en su propia ventana, como un programa instalado.</div>
- <div class="card" style="margin:10px 0"><b>Chrome o Edge (computadora)</b><div class="sub">Busca el icono de instalar ⊕ al final de la barra de direcciones y pulsa <b>Instalar</b>. Si no aparece: menú ⋮ → <b>Guardar y compartir</b> → <b>Instalar Dioptrik</b> (en Edge: menú ··· → Aplicaciones → Instalar este sitio como aplicación).</div></div>
- <div class="card" style="margin:10px 0"><b>Safari (Mac) o iPhone</b><div class="sub">Botón Compartir → <b>Añadir al Dock</b> / <b>Añadir a pantalla de inicio</b>.</div></div>
- <div class="sub">Después puedes anclarla a la barra de tareas. Para el celular Android descarga la app (APK).</div><div style="height:10px"></div><button class="btn" data-a="close">Entendido</button>`)}
+ const U='https://dioptrikgt.com/app',ua=navigator.userAgent||'';let name,body,mime;
+ if(/Windows/i.test(ua)){name='Instalar Dioptrik.cmd';mime='application/octet-stream';body=['@echo off','title Dioptrik','set "U='+U+'"','set "B="','for %%B in ("%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe" "%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe" "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe") do if not defined B if exist %%B set "B=%%~B"','if not defined B (start "" "%U%" & exit /b)','powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=[Environment]::GetFolderPath(\'Desktop\');$s=(New-Object -ComObject WScript.Shell).CreateShortcut($d+\'\\Dioptrik.lnk\');$s.TargetPath=$env:B;$s.Arguments=\'--app=\'+$env:U;$s.IconLocation=$env:B+\',0\';$s.Description=\'Dioptrik - sistema para su optica\';$s.Save()"','start "" "%B%" --app=%U%','exit /b'].join('\r\n')}
+ else if(/Mac OS X|Macintosh/i.test(ua)){name='Dioptrik.webloc';mime='application/xml';body='<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>URL</key><string>'+U+'</string></dict></plist>\n'}
+ else{name='Dioptrik.url';mime='application/octet-stream';body='[InternetShortcut]\r\nURL='+U+'\r\n'}
+ const url=URL.createObjectURL(new Blob([body],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ toast(/Windows/i.test(ua)?'Descargado: ábralo y Dioptrik queda en su escritorio':'Descargado: ábralo para entrar a Dioptrik')}
 
 /* ===== Cumpleaños de pacientes ===== */
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
