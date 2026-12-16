@@ -1,7 +1,12 @@
 {
- "version": "2.63.0.0",
+ "version": "2.64.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Laboratorio, Inventario, Citas e Historia clínica con el nuevo formato: encabezado, indicadores, buscador y tablas",
+  "Laboratorio: tabla de órdenes con graduación, armazón, estado y botones de detalle, WhatsApp, avisar y entregar",
+  "Inventario: pestañas Armazones, Lentes oftálmicos, Lentes de contacto, Accesorios y Proveedores; campo Marca; Ajustar stock con motivo",
+  "Citas: agenda por día, semana, mes o lista; horarios de atención y almuerzo; duración, doctor y cita confirmada",
+  "Historia clínica: ficha del paciente por pestañas (anamnesis, agudeza visual, refracción, examen externo, diagnóstico y receta, historial) y envío de la receta por WhatsApp",
   "Nuevo punto de venta para ópticas: paciente arriba (buscar, nuevo, editar), secciones Monturas, Lentes, Accesorios, Promociones, su receta a la vista, observaciones, carrito con descuento en porcentaje, medio de pago y botones de cotización, orden de laboratorio, WhatsApp y Finalizar venta. Se puede vender sin receta (monturas y accesorios) o con receta y orden de laboratorio",
   "Todas las pantallas usan los mismos colores de Dioptrik (azul marino y rojo)",
   "Nueva apariencia: menú azul marino, inicio con saludo, 5 botones grandes (Nueva venta, Registrar paciente, Agendar cita, Nueva orden de laboratorio, Registrar producto), indicadores del día, próximas citas, órdenes de laboratorio, ventas de la semana y aviso de lentes listos",

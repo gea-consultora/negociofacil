@@ -489,6 +489,76 @@ body.dk .card{border-radius:12px}
  .dact{grid-template-columns:1fr 1fr;margin-bottom:70px}.dact button:not(.r){min-height:52px;font-size:13px}.dact button.r{grid-column:1/-1;order:-1;min-height:58px;font-size:20px}
  .dfix{display:flex!important}
 }
+/* ===== Módulos 2.64: mismo formato (encabezado, indicadores, tablas) ===== */
+.mh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0 12px}
+.mh h1{margin:0;font-size:clamp(22px,2.4vw,30px);font-weight:700;color:var(--dk);letter-spacing:-.4px}.mh h1 span{color:#64748b;font-weight:500}
+:root[data-dark] .mh h1{color:#e6eef7}
+.mtb{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.mtb input,.mtb select{margin:0;height:44px}.mtb .ms{flex:1 1 280px;max-width:560px}.mtb select{flex:0 1 220px}
+.mtb .mb{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
+.mtb .mb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.mtb .mb.p{background:#1d64c8;color:#fff;border-color:#1d64c8}.mtb .mb.g{background:#15923f;color:#fff;border-color:#15923f}.mtb .mb.on{background:var(--dk);color:#fff;border-color:var(--dk)}
+.mtb .rt{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.mk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.mk>*{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;align-items:center;gap:14px;text-align:left;color:var(--ink);box-shadow:0 2px 10px #0b25500d;cursor:pointer}
+.mk .ci{flex:none;width:56px;height:56px;border-radius:50%;background:var(--kc);display:flex;align-items:center;justify-content:center}.mk .ci svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:2}
+.mk small{display:block;font-size:15px;font-weight:600}.mk b{display:block;font-size:clamp(19px,2vw,26px);font-weight:800;color:var(--kc);line-height:1.15}.mk span.s{display:block;font-size:13px;color:var(--mut)}
+.mtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;overflow-x:auto}
+.mtabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-size:15px;color:var(--mut);cursor:pointer;white-space:nowrap}
+.mtabs button.on{color:var(--dk);border-bottom-color:#1d64c8;font-weight:700}:root[data-dark] .mtabs button.on{color:#e6eef7}
+.mtw{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto}
+.mt{width:100%;border-collapse:collapse;font-size:14px}
+.mt th{text-align:left;font-weight:700;padding:12px 12px;border-bottom:1px solid var(--line);white-space:nowrap;color:var(--ink)}
+.mt td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.mt tr:last-child td{border-bottom:0}.mt tbody tr:hover{background:#f6f9fd}:root[data-dark] .mt tbody tr:hover{background:#ffffff08}
+.mt .gr{font-variant-numeric:tabular-nums;font-size:13px;line-height:1.5;white-space:nowrap}.mt .gr i{font-style:normal;color:var(--mut);margin-right:4px}
+.mt .ac{display:flex;gap:6px;flex-wrap:wrap}.mt .ac button,.mt .ac a{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:6px 10px;font-size:13px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.mt .ac .w{background:#16a34a;color:#fff;border-color:#16a34a}.mt .ac .n{background:var(--dk);color:#fff;border-color:var(--dk)}
+.mt .num{text-align:right;white-space:nowrap}
+.mpl{display:inline-block;border-radius:99px;padding:4px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.mth{width:46px;height:34px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center}.mth svg{width:26px;height:26px;stroke:#334155;fill:none;stroke-width:1.6}.mth img{max-width:44px;max-height:32px;object-fit:contain}
+.mem{padding:30px;text-align:center;color:var(--mut)}
+/* Citas */
+.cg{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px}
+.cst{display:flex;gap:0;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 6px;margin-bottom:14px}
+.cst>div{flex:1 1 140px;text-align:center;font-size:17px;padding:4px 10px;border-left:1px solid var(--line)}.cst>div:first-child{border-left:0}.cst b{font-size:20px}
+.cw{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto}
+.cw table{border-collapse:collapse;width:100%;min-width:640px;table-layout:fixed}
+.cw th{background:#eef2f7;font-weight:600;padding:10px 6px;border:1px solid var(--line);font-size:14px}:root[data-dark] .cw th{background:#13304a}
+.cw th.on{background:var(--dk);color:#fff}
+.cw td{border:1px solid var(--line);vertical-align:top;padding:3px;height:62px}
+.cw td.h{width:84px;text-align:center;vertical-align:middle;font-size:13.5px;font-weight:600;background:#f8fafc}:root[data-dark] .cw td.h{background:transparent}
+.cw td.full{text-align:center;vertical-align:middle;color:var(--mut);background:#f8fafc;height:36px}:root[data-dark] .cw td.full{background:transparent}
+.cev{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--cc);background:var(--cb);border-radius:6px;padding:5px 7px;margin-bottom:3px;cursor:pointer;font-size:12px;line-height:1.3;color:#0f172a}
+.cev b{display:block;font-size:13px}.cev em{font-style:normal;float:right;font-size:11px;color:var(--cc);font-weight:600}
+.cev.sel{outline:2px solid #1d64c8}
+.cdt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;align-self:start;display:flex;flex-direction:column;gap:10px}
+.cdt h3{margin:0 0 4px;font-size:17px}.cdt .f small{display:block;color:var(--mut);font-size:13px}.cdt .f div{font-size:15.5px}
+.cdt button,.cdt a{display:block;width:100%;border:1px solid #94a3b8;background:var(--card);border-radius:7px;padding:9px;font-size:14.5px;cursor:pointer;text-align:center;color:var(--ink);text-decoration:none}
+.cdt .w{background:#16a34a;color:#fff;border-color:#16a34a}
+.cmon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:8px}
+.cmon .dh2{font-weight:700;text-align:center;font-size:13px;padding:4px}
+.cmon button{min-height:70px;border:1px solid var(--line);background:var(--card);border-radius:8px;text-align:left;padding:6px;cursor:pointer;color:var(--ink);font-size:13px}
+.cmon button.o{opacity:.4}.cmon button.t{border:2px solid #1d64c8}.cmon button i{display:block;font-style:normal;margin-top:4px;background:#dbeafe;color:#1e40af;border-radius:99px;padding:1px 8px;font-size:12px;width:max-content}
+/* Historia clínica */
+.hcp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+.hcp h2{margin:0;font-size:24px;color:var(--dk)}:root[data-dark] .hcp h2{color:#e6eef7}
+.hcp .tg2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.hcp .tg2 span{background:#eef2f7;border-radius:6px;padding:4px 9px;font-size:13px;color:#334155}
+.hcg{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+.hcc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.hcc h3{margin:0 0 10px;font-size:18px}.hcc p{margin:4px 0;font-size:15px;line-height:1.45}
+.hrx{width:100%;border-collapse:collapse;font-size:14.5px}.hrx th,.hrx td{border:1px solid var(--line);padding:9px 8px;text-align:center}.hrx th{background:#f8fafc;font-weight:700}:root[data-dark] .hrx th{background:transparent}.hrx td:first-child{text-align:left}
+.hav{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hav>div{border:1px solid var(--line);border-radius:8px;overflow:hidden}.hav h4{margin:0;background:#f1f5f9;padding:7px 10px;font-size:14px}:root[data-dark] .hav h4{background:#13304a}.hav p{display:flex;justify-content:space-between;margin:0;padding:3px 10px;font-size:14px}
+.hsig{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-top:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}.hsig b{display:block}.hsig small{color:var(--mut)}
+@media(max-width:1100px){.mk{grid-template-columns:repeat(2,minmax(0,1fr))}.cg{grid-template-columns:1fr}.hcg{grid-template-columns:1fr}}
+@media(max-width:899px){
+ .mh,.mtb,.mk,.mtabs,.mtw,.cst,.cg,.hcp,.hcg{margin-left:12px;margin-right:12px}
+ .mk{gap:8px}.mk>*{padding:10px;gap:10px}.mk .ci{width:40px;height:40px}.mk .ci svg{width:20px;height:20px}.mk small{font-size:13px}
+ .mt thead{display:none}.mt,.mt tbody,.mt tr,.mt td{display:block;width:100%}
+ .mt tr{border-bottom:1px solid var(--line);padding:8px 4px}.mt td{border:0;padding:3px 10px;display:flex;gap:10px}
+ .mt td[data-l]:before{content:attr(data-l);flex:0 0 96px;color:var(--mut);font-size:12.5px}
+ .mt .num{text-align:left}.mtb .rt{margin-left:0}.mtb .ms{flex-basis:100%}
+}
 </style>
 </head>
 <body>
@@ -499,7 +569,7 @@ body.dk .card{border-radius:12px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.63.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.64.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1038,6 +1108,7 @@ sheet(`${S.biz.logo?`<div style="text-align:center"><img src="${S.biz.logo}" alt
 <div class="row"><button class="btn sec" data-a="copytxt" data-t="${esc(txt)}">Copiar</button><button class="btn ghost" data-a="close">Listo</button></div>`);
 }
 function vInv(){
+if(dkOn())return vInvDk();
 const q=UI.invq.trim().toLowerCase();
 const L=S.products.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
 const val=S.products.filter(p=>p.track!==false).reduce((s,p)=>s+Math.max(p.stock,0)*(p.cost||0),0);
@@ -1063,6 +1134,7 @@ sheet(`<h2>${p.id?'Editar':'Nuevo'} producto</h2>
 <label>Nombre</label><input id="f_name" value="${esc(p.name||'')}" placeholder="Ej. Pollo frito">
 <div class="row"><div class="sp"><label>Precio de venta</label><input id="f_price" inputmode="decimal" value="${esc(p.price)}"></div><div class="sp"><label>Costo</label><input id="f_cost" inputmode="decimal" value="${esc(p.cost)}"></div></div>
 ${has('mayoreo')?`<label>Precio mayorista</label><input id="f_price2" inputmode="decimal" value="${esc(p.price2||'')}">`:''}
+${has('optica')?`<label>Marca</label><input id="f_marca" list="marcas" value="${esc(p.marca||'')}" placeholder="Ej. Ray-Ban, Oakley, Essilor"><datalist id="marcas">${[...new Set(S.products.map(x=>x.marca).filter(Boolean))].map(m=>`<option value="${esc(m)}">`).join('')}</datalist>`:''}
 <label>Categoría</label><input id="f_cat" list="cats" value="${esc(p.cat||'')}" placeholder="Ej. Bebidas"><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
 <label>Código de barras / SKU (opcional)</label><div class="srow"><input id="f_code" value="${esc(p.code||'')}" autocomplete="off" placeholder="Escanee o escriba el código"><button class="bcb" data-a="scanf" aria-label="Escanear con la cámara">📟</button></div>
 ${has('optica')?`<label class="tkck"><input type="checkbox" id="f_rx" ${isRxProd(p)?'checked':''}> 👓 Lente graduado: al venderlo se crea la orden de laboratorio</label>
@@ -1351,6 +1423,98 @@ function posBuscSheet(){const q=(UI.pbq||'').toLowerCase(),L=optPac().filter(c=>
  sheet(`<h2>Buscar paciente</h2><input id="pb_q" data-i="posbq" placeholder="Nombre, teléfono o DPI" value="${esc(UI.pbq||'')}" autocomplete="off"><div class="card pad0" id="pb_l" style="margin-top:8px">${posBuscList(L)}</div><div style="height:8px"></div><button class="btn sec" data-a="posfinal">Consumidor final (sin receta)</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Cerrar</button>`);setTimeout(()=>{const e=$('#pb_q');if(e)e.focus()},50)}
 function posBuscList(L){return L.length?L.map(c=>{const r=lastRx(c);return`<button class="li" data-a="pospick" data-v="${c.id}"><div class="sp"><b>${esc(c.name)}</b><div class="sub">${esc(c.phone||'')}${r?' · receta '+esc(r.date):' · sin receta'}</div></div>›</button>`}).join(''):'<p class="pad sub">Sin resultados.</p>'}
 
+/* ===== Módulos 2.64: Laboratorio, Inventario, Citas e Historia clínica con el mismo formato ===== */
+function mHead(a,b){return`<div class="mh"><h1><span>${a}</span> › ${b}</h1></div>`}
+function mK(ic,col,l,v,s,at){return`<button style="--kc:${col}" ${at||''}><span class="ci">${svgIcon(ic)}</span><span><small>${l}</small><b>${v}</b>${s?`<span class="s">${s}</span>`:''}</span></button>`}
+const LST={rev:['Por revisar','#ede9fe','#5b21b6'],nuevo:['Por enviar','#e5e7eb','#374151'],enviado:['Enviado a taller','#dbeafe','#1e40af'],proceso:['En proceso','#fdf0c2','#7a5200'],listo:['Listo para entregar','#d1fae5','#065f46'],entregado:['Entregado','#e5e7eb','#4b5563']};
+function rxCell(r){if(!r)return'<span class="sub">—</span>';const e=o=>{const x=r[o]||{};const v=[x.esf,x.cil||x.cyl?(x.cil||x.cyl)+(x.eje?'×'+x.eje:''):''].filter(Boolean).join(' ');return v||'—'};return`<div class="gr"><i>OD</i>${esc(e('od'))}<br><i>OI</i>${esc(e('oi'))}</div>`}
+function vLabDk(){
+ const t=today(),all=allJobs(),q=(UI.lq||'').toLowerCase(),fs=UI.lst||'act',now=Date.now();
+ const act=all.filter(x=>x.j.st!=='entregado'),penv=all.filter(x=>x.j.st==='nuevo'||x.j.st==='rev').length,proc=all.filter(x=>x.j.st==='enviado'||x.j.st==='proceso'),lis=all.filter(x=>x.j.st==='listo');
+ const d0=new Date(t+'T00:00:00').getTime(),entH=all.filter(x=>x.j.st==='entregado'&&x.j.ent>=d0).sort((a,b)=>b.j.ent-a.j.ent);
+ const late=all.filter(x=>x.j.st!=='entregado'&&x.j.st!=='listo'&&x.j.prom&&x.j.prom<t).length;
+ const L=all.filter(x=>(fs==='act'?x.j.st!=='entregado':fs==='todos'?(x.j.st!=='entregado'||(x.j.ent||x.j.t)>now-60*864e5):x.j.st===fs)&&(!q||(String(x.j.n)+' '+x.c.name+' '+(x.j.lab||'')+' '+(x.j.desc||'')).toLowerCase().includes(q))).sort((a,b)=>(b.j.n||0)-(a.j.n||0));
+ const sp=d=>{const i=(d||'').indexOf(' · Aro: ');return i<0?[d||'Trabajo de laboratorio','']:[d.slice(0,i),d.slice(i+8)]};
+ const row=({c,j})=>{const st=LST[j.st]||[j.st,'#eee','#333'],[tipo,aro]=sp(j.desc),i=JOB_ST.findIndex(s=>s[0]===j.st),lt=j.st!=='entregado'&&j.st!=='listo'&&j.prom&&j.prom<t;
+  const wa=c.phone?`<a class="w" target="_blank" rel="noopener" href="${phoneLink(c.phone,`Hola ${c.name}, le saludamos de ${S.biz.name}. Su orden ${nroFmt(j.n)} está: ${st[0].toLowerCase()}.${j.prom&&j.st!=='entregado'&&j.st!=='listo'?' Entrega estimada: '+j.prom+'.':''}`)}">WhatsApp</a>`:'';
+  const nx=j.st==='rev'?`<button class="n" data-a="jobrev" data-v="${c.id}" data-i="${j.id}">Revisar</button>`:j.st==='listo'?`<button class="w" data-a="jobav" data-v="${c.id}" data-i="${j.id}">${j.notif?'Avisado ✓':'Avisar'}</button><button class="n" data-a="jobmv" data-v="${c.id}" data-i="${j.id}" data-d="1">Entregar</button>`:i>0&&i<JOB_ST.length-1?`<button class="n" data-a="jobmv" data-v="${c.id}" data-i="${j.id}" data-d="1">${JOB_ST[i+1][3]} ▶</button>`:'';
+  return`<tr><td data-l="Orden"><b>#OL-${esc(String(j.n||''))}</b></td><td data-l="Paciente">${esc(c.name)}</td><td data-l="Fecha">${esc(ymd(j.t||now).split('-').reverse().join('/'))}${lt?'<br><span class="neg" style="font-size:12px">Atrasado</span>':''}</td><td data-l="Trabajo">${esc(tipo)}</td><td data-l="Laboratorio">${esc(j.lab||(j.ruta==='stock'?'Taller interno':'—'))}</td><td data-l="Graduación">${rxCell(j.rx)}</td><td data-l="Armazón">${esc(aro||'—')}</td><td data-l="Estado"><span class="mpl" style="background:${st[1]};color:${st[2]}">${st[0]}</span></td><td data-l="Acciones"><div class="ac"><button data-a="jobed" data-v="${c.id}" data-i="${j.id}">Ver detalle</button>${j.st==='listo'?'':wa}${nx}</div></td></tr>`};
+ const ago=entH[0]?Math.round((now-entH[0].j.ent)/60000):null;
+ return mHead('Laboratorio','Órdenes de Trabajo')+`<div class="mtb"><input class="ms" data-i="lq" id="lq" placeholder="Buscar por orden, paciente o laboratorio…" value="${esc(UI.lq||'')}"><select data-i="lst">${[['act','Todos los activos'],['todos','Todos (incluye entregados)'],...JOB_ST.map(s=>[s[0],LST[s[0]]?LST[s[0]][0]:s[1]])].map(o=>`<option value="${o[0]}" ${fs===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><div class="rt"><button class="mb" data-a="stkedit">${svgIcon('sliders')} Laboratorios</button><button class="mb p" data-a="jobnew">${svgIcon('plus')} Nueva Orden de Laboratorio</button></div></div>
+<div class="mk">${mK('trendup','#1d64c8','Órdenes Activas',act.length,`Pendientes de envío: ${penv}${late?` · <b class="neg" style="display:inline;font-size:13px">${late} atrasada${late>1?'s':''}</b>`:''}`,'data-a="lsf" data-v="act"')}${mK('glasses','#f97316','En Proceso',proc.length,'En laboratorio o taller','data-a="lsf" data-v="proceso"')}${mK('cal','#16a34a','Listos para Entrega',lis.length,lis.filter(x=>!x.j.notif).length+' sin avisar','data-a="lsf" data-v="listo"')}${mK('flask','#7e22ce','Entregados hoy',entH.length,ago==null?'Ninguna entrega hoy':'Última entrega hace '+(ago<60?ago+' min':Math.round(ago/60)+' h'),'data-a="lsf" data-v="entregado"')}</div>
+<div class="mtw"><table class="mt"><thead><tr><th>Orden #</th><th>Paciente</th><th>Fecha</th><th>Tipo de Lente / Trabajo</th><th>Laboratorio</th><th>Graduación (OD / OI)</th><th>Armazón</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="ltb">${L.length?L.slice(0,150).map(row).join(''):`<tr><td colspan="9" class="mem">No hay órdenes con ese filtro.</td></tr>`}</tbody></table></div>`}
+/* Inventario */
+function invKind(p){if(p.mica)return'len';const c=String(p.cat||'');if(/contact/i.test(c))return'lc';if(isRxProd(p)||/lente|cristal|mica/i.test(c))return'len';if(FR_CAT.test(c))return'mon';return'acc'}
+function vInvDk(){
+ const tab=UI.itab||'mon',q=(UI.invq||'').trim().toLowerCase(),cf=UI.icat||'';
+ const P=S.products,tr=p=>p.track!==false,uds=k=>P.filter(p=>invKind(p)===k&&tr(p)).reduce((s,p)=>s+Math.max(0,p.mica?micaTot(p):p.stock),0);
+ const val=P.filter(tr).reduce((s,p)=>s+Math.max(p.stock,0)*(p.cost||0),0),tot=P.filter(tr).reduce((s,p)=>s+Math.max(0,p.mica?micaTot(p):p.stock),0);
+ const marcas=new Set(P.filter(p=>invKind(p)==='mon'&&p.marca).map(p=>p.marca.trim().toLowerCase())).size,low=P.filter(p=>tr(p)&&!p.mica&&p.stock<=p.min).length;
+ const cats=[...new Set(P.map(p=>p.cat).filter(Boolean))].sort();
+ const tabs=[['mon','Armazones'],['len','Lentes Oftálmicos'],['lc','Lentes de Contacto'],['acc','Accesorios / Estuches'],['prov','Proveedores'],['todo','Todos']];
+ let body;
+ if(tab==='prov'){const L=S.contacts.filter(c=>c.kind==='proveedor');body=`<table class="mt"><thead><tr><th>Proveedor</th><th>Teléfono</th><th>Compras (90 días)</th><th>Acciones</th></tr></thead><tbody>${L.length?L.map(c=>{const n=allTx().filter(x=>x.type==='purchase'&&x.sup===c.id&&x.t>Date.now()-90*864e5);return`<tr><td data-l="Proveedor"><b>${esc(c.name)}</b></td><td data-l="Teléfono">${esc(c.phone||'—')}</td><td data-l="Compras">${n.length} · ${money(n.reduce((s,x)=>s+x.total,0))}</td><td data-l="Acciones"><div class="ac"><button data-a="compra">Registrar compra</button></div></td></tr>`}).join(''):`<tr><td colspan="4" class="mem">Aún no hay proveedores. Se agregan al registrar una compra.</td></tr>`}</tbody></table>`}
+ else{const L=P.filter(p=>(tab==='todo'||invKind(p)===tab)&&(!cf||p.cat===cf)&&(!q||[p.name,p.code,p.marca,p.cat].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+  body=`<table class="mt"><thead><tr><th>Código / SKU</th><th>Imagen</th><th>Producto / Modelo</th><th>Marca</th><th>Categoría</th><th class="num">Stock</th><th class="num">Precio de Venta</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${L.length?L.map(p=>{const k=invKind(p),st=p.mica?micaTot(p):p.stock,es=!tr(p)?['Servicio','#e5e7eb','#374151']:st<=0?['Agotado','#fde2e1','#9f1c13']:st<=p.min?['Stock bajo','#fdf0c2','#7a5200']:['En stock','#d1fae5','#065f46'];
+   return`<tr><td data-l="Código">${esc(p.code||'—')}</td><td data-l="Imagen"><span class="mth">${p.img?`<img src="${esc(p.img)}" alt="">`:svgIcon(k==='mon'?'glasses':k==='len'||k==='lc'?'eye':'box')}</span></td><td data-l="Producto"><b style="font-weight:600">${esc(p.name)}</b></td><td data-l="Marca">${esc(p.marca||'—')}</td><td data-l="Categoría">${esc(p.cat||'—')}</td><td data-l="Stock" class="num">${tr(p)?st+' uds':'—'}</td><td data-l="Precio" class="num">${money(p.price)}</td><td data-l="Estado"><span class="mpl" style="background:${es[1]};color:${es[2]}">${es[0]}</span></td><td data-l="Acciones"><div class="ac">${p.mica?`<button data-a="micaopen" data-v="${p.id}">Ver micas</button>`:`<button data-a="pedit" data-v="${p.id}">Editar</button>${tr(p)?`<button data-a="invadj" data-v="${p.id}">Ajustar stock</button>`:''}`}</div></td></tr>`}).join(''):`<tr><td colspan="9" class="mem">${P.length?'Sin productos en esta sección.':'Agregue los productos que vende: armazones, lentes, accesorios y servicios.'}</td></tr>`}</tbody></table>`}
+ return mHead('Inventario','Catálogo de Productos y Stock')+`<div class="mtb"><input class="ms" id="invq" data-i="invq" placeholder="Buscar por marca, modelo, código o categoría…" value="${esc(UI.invq||'')}" autocomplete="off"><select data-i="icat"><option value="">Todas las categorías</option>${cats.map(c=>`<option ${cf===c?'selected':''}>${esc(c)}</option>`).join('')}</select><div class="rt"><button class="mb" data-a="scaninv">${svgIcon('scan')} Escanear</button><button class="mb" data-a="count">${svgIcon('list')} Conteo</button><button class="mb p" data-a="pnew">${svgIcon('plus')} Nuevo Producto</button><button class="mb" data-a="xls">${svgIcon('file')} Exportar Excel</button></div></div>
+<div class="mk">${mK('box','#1d64c8','Total Inventario',tot.toLocaleString('es-GT')+' ítems','Valor al costo: '+money(val),'data-a="itab" data-v="todo"')}${mK('glasses','#f97316','Armazones',uds('mon')+' unidades',marcas?marcas+' marca'+(marcas>1?'s':'')+' activas':'Registre la marca de cada armazón','data-a="itab" data-v="mon"')}${mK('eye','#16a34a','Lentes / Cristales',uds('len')+' unidades','Monofocales y progresivos','data-a="itab" data-v="len"')}${mK('warn','#dc2626','Stock Bajo',low+' producto'+(low===1?'':'s'),low?'Requieren reabastecimiento':'Todo en orden','data-a="itab" data-v="todo"')}</div>
+<div class="mtabs">${tabs.map(t=>`<button class="${tab===t[0]?'on':''}" data-a="itab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
+<div class="mtw" id="invlist">${body}</div>`}
+/* Citas */
+function horCfg(){const h=(S.biz&&S.biz.hor)||{};return{ini:h.ini!=null?+h.ini:8,fin:h.fin!=null?+h.fin:18,alm:h.alm!=null?+h.alm:12,dias:h.dias||[1,2,3,4,5,6],dur:+h.dur||30}}
+function citaAll(){const o=[];optPac().forEach(c=>(c.citas||[]).forEach(ci=>{if(!ci.branch||!S.biz.branch||ci.branch===S.biz.branch)o.push({c,ci})}));return o}
+function citaCol(ci){return ci.st==='atendida'?['#2563eb','#dbeafe','Atendido']:ci.st==='cancelada'?['#9ca3af','#f3f4f6','Cancelada']:ci.conf?['#16a34a','#dcfce7','Confirmado']:['#d97706','#fef3c7','Pendiente']}
+function hFmt(h){return`${String((h%12)||12).padStart(2,'0')}:00 ${h<12?'AM':'PM'}`}
+function tAdd(tm,m){const[h,mi]=(tm||'00:00').split(':').map(Number);const x=h*60+mi+m;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
+function vCitaDk(){
+ const t=today(),H=horCfg(),view=UI.cview||(DESK.matches?'sem':'dia'),base=UI.cbase||t,all=citaAll();
+ const wd=new Date(base+'T12:00:00').getDay(),mon=addDays(base,-((wd+6)%7));
+ const days=view==='dia'?[base]:H.dias.map(d=>addDays(mon,(d+6)%7)).sort();
+ const hoy=all.filter(x=>x.ci.date===t),conf=hoy.filter(x=>x.ci.conf&&x.ci.st==='pendiente').length,pen=hoy.filter(x=>!x.ci.conf&&x.ci.st==='pendiente').length,ate=hoy.filter(x=>x.ci.st==='atendida').length,rec=hoy.filter(x=>x.ci.recd||x.ci.conf).length;
+ const DN=['Dom','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+ const lbl=view==='mes'?new Date(base+'T12:00:00').toLocaleDateString('es-GT',{month:'long',year:'numeric'}):view==='dia'?new Date(base+'T12:00:00').toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'short',year:'numeric'}):`${new Date(days[0]+'T12:00').toLocaleDateString('es-GT',{weekday:'short',day:'2-digit',month:'short'})} - ${new Date(days[days.length-1]+'T12:00').toLocaleDateString('es-GT',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})}`;
+ const ev=({c,ci})=>{const k=citaCol(ci),sel=UI.csel&&UI.csel[1]===ci.id;return`<button class="cev ${sel?'sel':''}" style="--cc:${k[0]};--cb:${k[1]}" data-a="csel" data-v="${c.id}" data-i="${ci.id}"><em>${k[2]}</em><b>${esc(c.name)}</b>${esc(ci.mot||'Cita')}<br>${esc(ci.time||'Sin hora')}${ci.time?' - '+tAdd(ci.time,+ci.dur||H.dur):''}${ci.dr?'<br>'+esc(ci.dr):''}</button>`};
+ let grid;
+ if(view==='lista'){const L=all.filter(x=>x.ci.date>=t&&x.ci.st!=='cancelada').sort((a,b)=>(a.ci.date+(a.ci.time||'')).localeCompare(b.ci.date+(b.ci.time||'')));grid=`<table class="mt"><thead><tr><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Motivo</th><th>Estado</th></tr></thead><tbody>${L.length?L.map(x=>{const k=citaCol(x.ci);return`<tr data-a="csel" data-v="${x.c.id}" data-i="${x.ci.id}" style="cursor:pointer"><td data-l="Fecha">${esc(x.ci.date.split('-').reverse().join('/'))}</td><td data-l="Hora">${esc(x.ci.time||'—')}</td><td data-l="Paciente"><b>${esc(x.c.name)}</b></td><td data-l="Motivo">${esc(x.ci.mot||'')}</td><td data-l="Estado"><span class="mpl" style="background:${k[1]};color:${k[0]}">${k[2]}</span></td></tr>`}).join(''):'<tr><td colspan="5" class="mem">No hay citas próximas.</td></tr>'}</tbody></table>`}
+ else if(view==='mes'){const m0=base.slice(0,8)+'01',w0=new Date(m0+'T12:00').getDay(),start=addDays(m0,-((w0+6)%7));grid=`<div class="cmon">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="dh2">${d}</div>`).join('')}${Array.from({length:42},(_,i)=>{const d=addDays(start,i),n=all.filter(x=>x.ci.date===d&&x.ci.st!=='cancelada').length;return`<button class="${d.slice(0,7)!==m0.slice(0,7)?'o':''} ${d===t?'t':''}" data-a="cday2" data-v="${d}"><b>${+d.slice(8)}</b>${n?`<i>${n} cita${n>1?'s':''}</i>`:''}</button>`}).join('')}</div>`}
+ else{const hrs=[];for(let h=H.ini;h<H.fin;h++)hrs.push(h);const sin=days.some(d=>all.some(x=>x.ci.date===d&&!x.ci.time&&x.ci.st!=='cancelada'));
+  const cell=(d,h)=>all.filter(x=>x.ci.date===d&&x.ci.time&&+x.ci.time.slice(0,2)===h&&x.ci.st!=='cancelada').sort((a,b)=>a.ci.time.localeCompare(b.ci.time)).map(ev).join('');
+  grid=`<table><thead><tr><th style="width:84px">Horario</th>${days.map(d=>`<th class="${d===t?'on':''}">${DN[new Date(d+'T12:00').getDay()]} ${d.slice(8)}</th>`).join('')}</tr></thead><tbody>${sin?`<tr><td class="h">Sin hora</td>${days.map(d=>`<td>${all.filter(x=>x.ci.date===d&&!x.ci.time&&x.ci.st!=='cancelada').map(ev).join('')}</td>`).join('')}</tr>`:''}${hrs.map(h=>h===H.alm?`<tr><td class="h">${hFmt(h)}</td><td class="full" colspan="${days.length}">Almuerzo</td></tr>`:`<tr><td class="h">${hFmt(h)}</td>${days.map(d=>{const x=cell(d,h);return`<td data-a="cnewat" data-v="${d}" data-h="${h}">${x}</td>`}).join('')}</tr>`).join('')}</tbody></table>`}
+ const s=UI.csel&&S.contacts.find(c=>c.id===UI.csel[0]),sc=s&&(s.citas||[]).find(x=>x.id===UI.csel[1]);
+ const det=sc?`<div class="cdt"><h3>Detalles de Cita Seleccionada</h3><div class="f"><small>Paciente:</small><div>${esc(s.name)}</div></div><div class="f"><small>Cel:</small><div>${esc(s.phone||'—')}</div></div><div class="f"><small>Fecha y hora:</small><div>${esc(sc.date.split('-').reverse().join('/'))} ${esc(sc.time||'')}</div></div><div class="f"><small>Motivo:</small><div>${esc(sc.mot||'')}${sc.note?' · '+esc(sc.note):''}</div></div>${sc.dr?`<div class="f"><small>Doctor:</small><div>${esc(sc.dr)}</div></div>`:''}<div class="f"><small>Estado:</small><div>${citaCol(sc)[2]}</div></div><hr style="border:0;border-top:1px solid var(--line);margin:4px 0">
+<button data-a="hcnewp" data-v="${s.id}">Iniciar Examen</button>${s.phone?`<a class="w" target="_blank" rel="noopener" data-a="cirec" data-v="${s.id}" data-i="${sc.id}" href="${phoneLink(s.phone,`Hola ${s.name}, le recordamos su cita en ${S.biz.name} el ${sc.date.split('-').reverse().join('/')}${sc.time?' a las '+sc.time:''}. Por favor confírmenos respondiendo SÍ. ¡Le esperamos!`)}">Enviar Recordatorio WhatsApp</a>`:''}${sc.st==='pendiente'&&!sc.conf?`<button data-a="ciconf" data-v="${s.id}" data-i="${sc.id}">Marcar confirmada</button>`:''}${sc.st==='pendiente'?`<button data-a="cistat" data-v="${s.id}" data-i="${sc.id}" data-s="atendida">Marcar atendida</button>`:''}<button data-a="ciedit" data-v="${s.id}" data-i="${sc.id}">Reagendar</button>${sc.st!=='cancelada'?`<button data-a="cistat" data-v="${s.id}" data-i="${sc.id}" data-s="cancelada">Cancelar</button>`:''}</div>`:`<div class="cdt"><h3>Detalles de cita</h3><p class="sub" style="margin:0">Toque una cita de la agenda para ver sus datos, enviar el recordatorio o reagendar. Toque un espacio vacío para agendar ahí.</p>${preqHtml()}</div>`;
+ return mHead('Citas','Agenda de Pacientes')+`<div class="mtb"><button class="mb" data-a="cnav" data-v="hoy">Hoy</button><span style="display:flex">${[['dia','Día'],['sem','Semana'],['mes','Mes'],['lista','Lista']].map(v=>`<button class="mb ${view===v[0]?'on':''}" data-a="cview" data-v="${v[0]}" style="border-radius:0">${v[1]}</button>`).join('')}</span><button class="mb" data-a="cnav" data-v="-1" aria-label="Anterior">‹</button><b style="font-weight:600;font-size:15.5px">${esc(lbl.charAt(0).toUpperCase()+lbl.slice(1))}</b><button class="mb" data-a="cnav" data-v="1" aria-label="Siguiente">›</button><div class="rt"><button class="mb p" data-a="cinew">${svgIcon('plus')} Nueva Cita</button><button class="mb" data-a="horcfg">${svgIcon('clock')} Configurar Horarios</button><button class="mb" data-a="go" data-v="wauto">${svgIcon('wa')} Recordatorios WhatsApp</button></div></div>
+<div class="cst"><div>Citas de hoy: <b>${hoy.filter(x=>x.ci.st!=='cancelada').length}</b></div><div>Confirmadas: <b style="color:#16a34a">${conf}</b></div><div>Pendientes: <b style="color:#d97706">${pen}</b></div><div>Atendidas: <b style="color:#2563eb">${ate}</b></div><div>✅ Recordatorios enviados: <b style="color:#16a34a">${rec}</b></div></div>
+<div class="cg"><div class="cw">${grid}</div>${det}</div>`}
+/* Historia clínica */
+function hcAge(c,d){const n=(d&&d.nac)||c.nac;if(d&&d.edad)return d.edad;if(!n)return'';const a=(Date.now()-new Date(n+'T12:00').getTime())/(365.25*864e5);return Math.floor(a)}
+function vHCDk(){
+ const pid=UI.hcp,c=pid&&S.contacts.find(x=>x.id===pid);
+ if(!c){const L=[];S.contacts.forEach(c=>(c.fichas||[]).forEach(f=>L.push({c,f})));const q=(UI.hq||'').toLowerCase();const R=L.filter(x=>!q||x.c.name.toLowerCase().includes(q)).sort((a,b)=>(b.f.d.fecha||'').localeCompare(a.f.d.fecha||'')||b.f.t-a.f.t);
+  return mHead('Historia Clínica','Fichas de Examen Visual')+`<div class="mtb"><input class="ms" id="hq" data-i="hq" placeholder="Buscar paciente…" value="${esc(UI.hq||'')}"><div class="rt"><button class="mb p" data-a="fhnew">${svgIcon('plus')} Nueva Historia Clínica</button><button class="mb" data-a="fhblank">${svgIcon('print')} Formato en blanco</button><button class="mb" data-a="appdf" data-v="">${svgIcon('glasses')} Aro propio en blanco</button></div></div>
+<div class="mtw"><table class="mt"><thead><tr><th>Fecha</th><th>Paciente</th><th>Motivo de consulta</th><th>Graduación final (OD / OI)</th><th>Optómetra</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${R.length?R.slice(0,200).map(({c,f})=>{const d=f.d,m=hcMiss(d),rx={od:{esf:d.rf_od_esf,cil:d.rf_od_cyl,eje:d.rf_od_eje},oi:{esf:d.rf_oi_esf,cil:d.rf_oi_cyl,eje:d.rf_oi_eje}};return`<tr><td data-l="Fecha">${esc((d.fecha||'').split('-').reverse().join('/'))}</td><td data-l="Paciente"><b>${esc(c.name)}</b></td><td data-l="Motivo">${esc(d.mot||'—')}</td><td data-l="Graduación">${rxCell(rx)}</td><td data-l="Optómetra">${esc(d.optometra||'—')}</td><td data-l="Estado"><span class="mpl" style="background:${m.length?'#fdf0c2':'#d1fae5'};color:${m.length?'#7a5200':'#065f46'}">${m.length?'Incompleta':'Completa'}</span></td><td data-l="Acciones"><div class="ac"><button class="n" data-a="hcsee" data-v="${c.id}" data-i="${f.id}">Ver ficha</button><button data-a="fhopen" data-v="${c.id}" data-i="${f.id}">Editar</button></div></td></tr>`}).join(''):'<tr><td colspan="7" class="mem">Aún no hay fichas. Cree la primera con «Nueva Historia Clínica».</td></tr>'}</tbody></table></div>`}
+ const F=(c.fichas||[]).slice().sort((a,b)=>(b.d.fecha||'').localeCompare(a.d.fecha||'')||b.t-a.t),f=F.find(x=>x.id===UI.hcpf)||F[0],d=(f&&f.d)||{},tab=UI.hct||'ana';
+ const v=k=>{const x=d[k];return x!=null&&String(x).trim()!==''?esc(String(x)):'--'},has2=k=>d[k]&&String(d[k]).trim()!=='';
+ const chk=(b)=>{const it=[];HC.filter(x=>x.k==='chk'&&x.bar===b).forEach(x=>x.groups.forEach(g=>g[1].forEach(o=>{if(d[o[0]])it.push(o[1])})));return it};
+ const rxT=(id,t)=>`<table class="hrx"><tr><th>Ojo</th><th>Esfera (Esf)</th><th>Cilindro (Cil)</th><th>Eje</th><th>Adición (Add)</th><th>AV</th></tr>${[['od','OD (Ojo Derecho)'],['oi','OI (Ojo Izquierdo)']].map(o=>`<tr><td>${o[1]}</td><td>${v(id+'_'+o[0]+'_esf')}</td><td>${v(id+'_'+o[0]+'_cyl')}</td><td>${has2(id+'_'+o[0]+'_eje')?v(id+'_'+o[0]+'_eje')+'°':'--'}</td><td>${v(id+'_'+o[0]+'_add')}</td><td>${v(id+'_'+o[0]+'_av')}</td></tr>`).join('')}</table>`;
+ const card=(t,b)=>`<div class="hcc"><h3>${t}</h3>${b}</div>`;
+ const ana=card('Anamnesis / Motivo de Consulta',`<p>${v('mot')}</p>${has2('ant')?`<p><b>Antecedentes:</b> ${v('ant')}</p>`:''}${[d.hta?'Hipertenso':'',d.dia?'Diabético':'',d.m40?'Mayor de 40 años':''].filter(Boolean).length?`<p><b>Condiciones:</b> ${[d.hta?'Hipertenso':'',d.dia?'Diabético':'',d.m40?'Mayor de 40 años':''].filter(Boolean).join(', ')}</p>`:''}${chk('SÍNTOMAS').length?`<p><b>Síntomas:</b> ${esc(chk('SÍNTOMAS').join(', '))}</p>`:''}${chk('NECESIDADES VISUALES Y ESTILO DE VIDA').length?`<p><b>Necesidades visuales:</b> ${esc(chk('NECESIDADES VISUALES Y ESTILO DE VIDA').join(', '))}</p>`:''}${has2('ocu')?`<p><b>Ocupación:</b> ${v('ocu')}</p>`:''}${has2('ult')?`<p><b>Último control:</b> ${v('ult')}</p>`:''}`);
+ const av=card('Agudeza Visual (AV)',`<div class="hav">${[['od','OD (Ojo Derecho)'],['oi','OI (Ojo Izquierdo)']].map(o=>`<div><h4>${o[1]}</h4><p><span>Sin corrección (lejos):</span><b>${v('av_vl_'+o[0])}</b></p><p><span>Sin corrección (cerca):</span><b>${v('av_vp_'+o[0])}</b></p><p><span>Con corrección:</span><b>${v('rf_'+o[0]+'_av')}</b></p></div>`).join('')}</div>`);
+ const rf=card('Refracción Actual (Graduación)',rxT('rf')+`<p style="margin-top:10px"><b>DP:</b> ${v('dp')}${has2('dp')?' mm':''} &nbsp; <b>Altura:</b> ${has2('alt_od')?v('alt_od')+(has2('alt_oi')&&d.alt_oi!==d.alt_od?' / '+v('alt_oi'):'')+' mm':'--'}</p>`);
+ const dxc=card('Diagnóstico & Plan / Receta Recomendada',`<p><b>Diagnóstico:</b> ${v('dx')}</p>${[...chk('TIPO DE LENTE'),...chk('MATERIAL'),...chk('TRATAMIENTO / PELÍCULA')].length?`<p><b>Recomendación:</b> ${esc([...chk('TIPO DE LENTE'),...chk('MATERIAL'),...chk('TRATAMIENTO / PELÍCULA')].join(', '))}${has2('tinte')?', tinte '+v('tinte'):''}</p>`:''}${has2('obs')?`<p><b>Observaciones:</b> ${v('obs')}</p>`:''}<p><b>Próximo control:</b> ${d.pc6?'6 meses':d.pc12?'1 año':'--'}</p>${chk('CONDUCTA DEL PROFESIONAL').length?`<p><b>Conducta:</b> ${esc(chk('CONDUCTA DEL PROFESIONAL').join(', '))}</p>`:''}<div class="hsig"><div><b>${v('optometra')}</b><small>Optómetra que atendió</small></div><small>${f&&f.sig?'Firmada por el paciente':'Firma del paciente en la ficha impresa'}</small></div>`);
+ const ext=card('Examen Externo',`<table class="hrx"><tr><th></th><th>OD</th><th>OI</th></tr>${[['oft','Oftalmoscopía'],['oft_exc','Excavación'],['oft_bor','Bordes'],['oft_pap','Papila'],['oft_rav','RA/V'],['oft_mac','Mácula'],['bio','Biomicroscopía']].map(r=>`<tr><td>${r[1]}</td><td>${v(r[0]+'_od')}</td><td>${v(r[0]+'_oi')}</td></tr>`).join('')}</table>${has2('oft_obs')?`<p style="margin-top:8px"><b>Observaciones:</b> ${v('oft_obs')}</p>`:''}<p style="margin-top:8px"><b>Salud ocular:</b> ${esc(chk('SALUD OCULAR (lámpara de hendidura y fondo de ojo)').join(', ')||'--')}</p><p><b>Visión de color:</b> ${v('vcolor')} · <b>Estereopsis:</b> ${v('estereo')}</p>`);
+ const rfx=card('RX en uso',rxT('ru'))+card('Retinoscopía',rxT('rt'))+card('Subjetivo y afinación',rxT('su'))+card('RX final',rxT('rf'));
+ const hist=`<div class="mtw"><table class="mt"><thead><tr><th>Fecha</th><th>Motivo</th><th>Graduación final</th><th>Optómetra</th><th>Acciones</th></tr></thead><tbody>${F.length?F.map(x=>{const e=x.d;return`<tr><td data-l="Fecha">${esc((e.fecha||'').split('-').reverse().join('/'))}${f&&x.id===f.id?' <span class="mpl" style="background:#dbeafe;color:#1e40af">viendo</span>':''}</td><td data-l="Motivo">${esc(e.mot||'—')}</td><td data-l="Graduación">${rxCell({od:{esf:e.rf_od_esf,cil:e.rf_od_cyl,eje:e.rf_od_eje},oi:{esf:e.rf_oi_esf,cil:e.rf_oi_cyl,eje:e.rf_oi_eje}})}</td><td data-l="Optómetra">${esc(e.optometra||'—')}</td><td data-l="Acciones"><div class="ac"><button class="n" data-a="hcsee" data-v="${c.id}" data-i="${x.id}">Ver</button><button data-a="fhopen" data-v="${c.id}" data-i="${x.id}">Editar</button></div></td></tr>`}).join(''):'<tr><td colspan="5" class="mem">Sin fichas.</td></tr>'}</tbody></table></div>`;
+ const tabs=[['ana','Anamnesis'],['av','Agudeza Visual'],['rf','Refracción'],['ext','Examen Externo'],['dx','Diagnóstico y Receta'],['his','Historial']];
+ const body=!f?`<div class="hcc"><p>Este paciente aún no tiene ficha de examen visual.</p><button class="btn" data-a="hcnewp" data-v="${c.id}" style="width:auto;margin-top:10px">+ Nueva Historia Clínica</button></div>`:tab==='ana'?`<div class="hcg">${ana}${av}${rf}${dxc}</div>`:tab==='av'?`<div class="hcg">${av}${ana}</div>`:tab==='rf'?`<div class="hcg">${rfx}</div>`:tab==='ext'?`<div class="hcg">${ext}</div>`:tab==='dx'?`<div class="hcg">${dxc}${rf}</div>`:hist;
+ const ult=F[0]&&F[0].d.fecha;const rxw=f?`Hola ${c.name}, le compartimos su receta de ${S.biz.name} (${(d.fecha||'').split('-').reverse().join('/')}):\nOD: ${d.rf_od_esf||''} ${d.rf_od_cyl||''}${d.rf_od_eje?' × '+d.rf_od_eje+'°':''}${d.rf_od_add?' Add '+d.rf_od_add:''}\nOI: ${d.rf_oi_esf||''} ${d.rf_oi_cyl||''}${d.rf_oi_eje?' × '+d.rf_oi_eje+'°':''}${d.rf_oi_add?' Add '+d.rf_oi_add:''}${d.dp?'\nDP: '+d.dp+' mm':''}`:'';
+ return mHead('<button class="btn sm ghost" data-a="hcback" style="width:auto;display:inline;padding:2px 8px">‹</button> Historia Clínica','Ficha de Examen Visual')+`<div class="hcp"><div style="flex:1;min-width:240px"><h2>${esc(c.name)}</h2><div class="tg2">${hcAge(c,d)!==''?`<span>Edad: ${esc(String(hcAge(c,d)))} años</span>`:''}${c.dpi?`<span>DPI: ${esc(c.dpi)}</span>`:''}${c.phone?`<span>Tel: ${esc(c.phone)}</span>`:''}${ult?`<span>Última visita: ${esc(ult.split('-').reverse().join('/'))}</span>`:''}</div></div><div class="mtb" style="margin:0"><button class="mb p" data-a="hcnewp" data-v="${c.id}">${svgIcon('plus')} Nueva Historia Clínica</button>${f?`<button class="mb" data-a="fhopen" data-v="${c.id}" data-i="${f.id}">${svgIcon('edit')} Editar ficha</button><button class="mb" data-a="hcpdf" data-v="${c.id}">${svgIcon('print')} Imprimir Ficha</button>${c.phone?`<a class="mb g" target="_blank" rel="noopener" href="${phoneLink(c.phone,rxw)}">${svgIcon('wa')} Enviar por WhatsApp</a>`:''}`:''}</div></div>
+<div class="mtabs">${tabs.map(x=>`<button class="${tab===x[0]?'on':''}" data-a="hctab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${body}`}
+
+function mRe(id){const e=document.activeElement,p=e&&e.id===id?e.selectionStart:null;render();const n=$('#'+id);if(n&&p!=null){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}
+function invAdj(p){sheet(`<h2>Ajustar stock</h2><div class="sub">${esc(p.name)} · en sistema: <b>${p.stock}</b></div><label>Cantidad real que hay</label><input id="aj_q" inputmode="numeric" value="${p.stock}"><label>Motivo</label><select id="aj_m"><option>Conteo físico</option><option>Producto dañado</option><option>Pérdida o robo</option><option>Devolución a proveedor</option><option>Otro</option></select><div style="height:12px"></div><button class="btn" data-a="invadjok" data-v="${p.id}">Guardar</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Cancelar</button>`)}
+function horSheet(){const H=horCfg(),o=a=>a.map(h=>`<option value="${h}">${hFmt(h)}</option>`).join(''),hs=[...Array(24).keys()];sheet(`<h2>Configurar horarios</h2><p class="sub">Así se arma la agenda de citas.</p><div class="row"><div class="sp"><label>Abre</label><select id="hr_i">${o(hs).replace('value="'+H.ini+'"','value="'+H.ini+'" selected')}</select></div><div class="sp"><label>Cierra</label><select id="hr_f">${o(hs).replace('value="'+H.fin+'"','value="'+H.fin+'" selected')}</select></div></div><label>Hora de almuerzo</label><select id="hr_a"><option value="-1">Sin almuerzo</option>${o(hs).replace('value="'+H.alm+'"','value="'+H.alm+'" selected')}</select><label>Duración normal de una cita</label><select id="hr_d">${[15,20,30,45,60].map(m=>`<option value="${m}" ${H.dur===m?'selected':''}>${m} minutos</option>`).join('')}</select><label>Días de atención</label><div class="row" style="flex-wrap:wrap;gap:10px">${[[1,'Lun'],[2,'Mar'],[3,'Mié'],[4,'Jue'],[5,'Vie'],[6,'Sáb'],[0,'Dom']].map(d=>`<label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:0"><input type="checkbox" data-hd="${d[0]}" ${H.dias.includes(d[0])?'checked':''} style="width:auto"> ${d[1]}</label>`).join('')}</div><div style="height:14px"></div><button class="btn" data-a="horsave">Guardar</button>`)}
 function mvSheet(id){
 const x=allTx().find(x=>x.id===id);if(!x)return;
 const m=movInfo(x);
@@ -2090,6 +2254,7 @@ return out;
 }
 function hcCollect(){const d={};document.querySelectorAll('[data-h]').forEach(e=>{d[e.dataset.h]=e.type==='checkbox'?e.checked:e.value.trim()});return d}
 function vHC(){
+if(dkOn())return vHCDk();
 const L=[];S.contacts.forEach(c=>(c.fichas||[]).forEach(f=>L.push({c,f})));
 const q=(UI.hq||'').toLowerCase();
 const R=L.filter(x=>!q||x.c.name.toLowerCase().includes(q)).sort((a,b)=>(b.f.d.fecha||'').localeCompare(a.f.d.fecha||'')||b.f.t-a.f.t);
@@ -3400,6 +3565,8 @@ OI (izquierdo): ${rxEye(e.oi)}${e.dp?'\nDP: '+e.dp+' mm':''}${e.dx?'\nDiagnósti
 }
 function vOpt(){
 preqLoad();waLoad();
+if(dkOn()&&UI.otab==='lab')return feat('lab')?vLabDk():mHead('Laboratorio','Órdenes de Trabajo')+lockCard('lab');
+if(dkOn()&&UI.otab==='cita')return vCitaDk();
 const t=today(),pac=optPac();let tab=UI.otab||(simple()?'pac':'res');if(simple()&&!['pac','cita'].includes(tab))tab='pac';
 const citas=[];pac.forEach(c=>(c.citas||[]).forEach(ci=>citas.push({c,ci})));
 const pend=citas.filter(x=>x.ci.st==='pendiente').sort((a,b)=>(a.ci.date+(a.ci.time||'')).localeCompare(b.ci.date+(b.ci.time||'')));
@@ -3484,10 +3651,12 @@ function citaForm(cid,ciId){
 const L=optPac(),cc=ciId?S.contacts.find(c=>c.id===cid):null,ci=cc?(cc.citas||[]).find(x=>x.id===ciId):null;
 sheet(`<h2>${ci?'Editar cita':'Nueva cita'}</h2>
 <label>Paciente</label><select id="ci_c" ${ci?'disabled':''}>${L.map(c=>`<option value="${c.id}" ${c.id===cid?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-<div class="row"><div class="sp"><label>Fecha</label><input id="ci_d" type="date" value="${esc(ci?ci.date:today())}"></div><div class="sp"><label>Hora</label><input id="ci_h" type="time" value="${esc(ci?ci.time||'':'')}"></div></div>
+<div class="row"><div class="sp"><label>Fecha</label><input id="ci_d" type="date" value="${esc(ci?ci.date:(UI.cpre&&UI.cpre.date)||today())}"></div><div class="sp"><label>Hora</label><input id="ci_h" type="time" value="${esc(ci?ci.time||'':(UI.cpre&&UI.cpre.time)||'')}"></div><div class="sp"><label>Duración</label><select id="ci_du">${[15,20,30,45,60,90].map(m=>`<option value="${m}" ${(+(ci&&ci.dur)||horCfg().dur)===m?'selected':''}>${m} min</option>`).join('')}</select></div></div>
+<label>Doctor / optómetra</label><input id="ci_dr" value="${esc(ci?ci.dr||'':S.biz.dr||'')}" placeholder="Ej. Dr. Juan Pérez">
 <label>Motivo</label><select id="ci_m">${CITA_MOT.map(m=>`<option ${ci&&ci.mot===m?'selected':''}>${m}</option>`).join('')}</select>
 <label>Estado</label><select id="ci_s">${[['pendiente','Pendiente'],['atendida','Atendida'],['cancelada','Cancelada']].map(o=>`<option value="${o[0]}" ${(ci?ci.st:'pendiente')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
 <label>Nota</label><input id="ci_n" value="${esc(ci?ci.note||'':'')}">
+<label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="ci_cf" ${ci&&ci.conf?'checked':''} style="width:auto"> El paciente confirmó la cita</label>
 <div style="height:14px"></div><button class="btn" data-a="cisave" data-i="${ciId||''}">Guardar cita</button>
 ${ci?`<div style="height:8px"></div><button class="btn red" data-a="cidel" data-v="${cid}" data-i="${ciId}">Eliminar cita</button>`:''}`);
 }
@@ -3567,6 +3736,7 @@ const name=$('#f_name').value.trim();if(!name)return toast('Escribe el nombre');
 const id=el.dataset.v,track=$('#f_track').checked;
 const d={name,price:num($('#f_price').value),cost:num($('#f_cost').value),cat:$('#f_cat').value.trim(),code:$('#f_code').value.trim(),track,stock:track?num($('#f_stock').value):0,min:track?num($('#f_min').value):0};
 if($('#f_price2'))d.price2=num($('#f_price2').value);
+if($('#f_marca'))d.marca=$('#f_marca').value.trim();
 if($('#f_rx'))d.rx=$('#f_rx').checked;
 if($('#f_fh')){d.fh=$('#f_fh').value.trim();d.fp=$('#f_fp').value.trim();d.fd=$('#f_fd').value.trim();d.fv=$('#f_fv').value.trim();d.fm=$('#f_fm').value}
 if(d.code){const dup=S.products.find(o=>o.id!==id&&codeNorm(o.code)===codeNorm(d.code));if(dup)return toast('Ese código ya lo usa «'+dup.name+'»')}
@@ -3688,7 +3858,7 @@ const code=codeNorm(UI.q),hit=code.length>=3&&prodByCode(code);
 if(hit&&!S.products.some(o=>o!==hit&&codeNorm(o.code).length>code.length&&codeNorm(o.code).startsWith(code))){addToCart(hit);UI.q='';el.value='';beep(true);toast('✓ '+hit.name)}
 posRefresh();
 },
-invq(el){UI.invq=el.value;const q=el.value.trim().toLowerCase();const L=S.products.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));const box=$('#invlist');if(box)box.innerHTML=invList(L)||'<div class="pad sub">Sin resultados</div>'},
+invq(el){if(dkOn()){UI.invq=el.value;return mRe('invq')}UI.invq=el.value;const q=el.value.trim().toLowerCase();const L=S.products.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));const box=$('#invlist');if(box)box.innerHTML=invList(L)||'<div class="pad sub">Sin resultados</div>'},
 cust(el){UI.cart.cust=el.value||null;reprice();cartSheet();render()},
 cust2(el){UI.cart.cust=el.value||null;reprice();ckSheet()},
 disc(el){UI.ck.disc=el.value;ckUpdate()},
@@ -3745,7 +3915,7 @@ cinew(el){if(!optPac().length)return toast('Primero registra un paciente');citaF
 cisave(el){
 const c=S.contacts.find(c=>c.id===$('#ci_c').value);if(!c)return;
 if(!$('#ci_d').value)return toast('Elige la fecha');
-const d={date:$('#ci_d').value,time:$('#ci_h').value,mot:$('#ci_m').value,note:$('#ci_n').value.trim(),st:$('#ci_s').value},old=el.dataset.i?(c.citas||[]).find(x=>x.id===el.dataset.i):null;
+UI.cpre=null;const d={date:$('#ci_d').value,time:$('#ci_h').value,mot:$('#ci_m').value,note:$('#ci_n').value.trim(),st:$('#ci_s').value};if($('#ci_du')){d.dur=+$('#ci_du').value;d.dr=$('#ci_dr').value.trim();d.conf=$('#ci_cf').checked?1:0}const old=el.dataset.i?(c.citas||[]).find(x=>x.id===el.dataset.i):null;
 if(old)Object.assign(old,d);else(c.citas||(c.citas=[])).push(Object.assign({id:uid(),branch:S.biz.branch||null},d));
 save('contacts');UI.otab='cita';closeSheet();go('opt');toast('Cita guardada');
 },
@@ -4985,6 +5155,23 @@ jobrev(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).fin
 jobmv(el){const cid=el.dataset.v,jid=el.dataset.i,d=+el.dataset.d,c=S.contacts.find(x=>x.id===cid),j=c&&(c.jobs||[]).find(x=>x.id===jid);if(j&&d>0&&j.st==='nuevo'&&j.fid)return olSend(c,j);if(j&&d>0&&j.sale){const nx=JOB_ST[JOB_ST.findIndex(s=>s[0]===j.st)+1];if(nx&&nx[0]==='entregado'){const sx=txById(j.sale);if(sx&&saleSaldo(sx)>0)return saldoSheet(sx.id,{cid,jid})}}jobMove(cid,jid,d)},
 joborden(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(!j||!j.rx)return;const f=(c.fichas||[]).find(f=>f.id===j.rx.id);if(!f)return toast('No se encontró la ficha del examen');if(!f.ol){f.ol=j.n}j.fid=f.id;save('contacts');closeSheet();ordenEdit(c.id,f.id)},
 jobav(el){jobAviso(el.dataset.v,el.dataset.i)},
+lsf(el){UI.lst=el.dataset.v;render()},
+itab(el){UI.itab=el.dataset.v;render()},
+invadj(el){const p=S.products.find(p=>p.id===el.dataset.v);if(p)invAdj(p)},
+invadjok(el){const p=S.products.find(p=>p.id===el.dataset.v);if(!p)return;const q=Math.round(num($('#aj_q').value));if(!(q>=0))return toast('Escriba la cantidad');const d=q-p.stock;p.stock=q;(p.adj||(p.adj=[])).push({t:Date.now(),d,m:$('#aj_m').value,by:(ME&&ME.name)||''});if(p.adj.length>30)p.adj.splice(0,p.adj.length-30);save('products');closeSheet();render();toast('Stock actualizado ('+(d>=0?'+':'')+d+')')},
+cview(el){UI.cview=el.dataset.v;render()},
+cnav(el){const v=el.dataset.v,view=UI.cview||(DESK.matches?'sem':'dia'),b=UI.cbase||today();if(v==='hoy')UI.cbase=today();else if(view==='mes'){const d=new Date(b.slice(0,8)+'15T12:00');d.setMonth(d.getMonth()+(+v));UI.cbase=ymd(d.getTime())}else UI.cbase=addDays(b,(+v)*(view==='dia'?1:7));render()},
+csel(el){UI.csel=[el.dataset.v,el.dataset.i];render()},
+cday2(el){UI.cbase=el.dataset.v;UI.cview='dia';render()},
+cnewat(el){if(el!==event.target&&event.target.closest('.cev'))return;if(!optPac().length)return toast('Primero registre un paciente');UI.cpre={date:el.dataset.v,time:String(el.dataset.h).padStart(2,'0')+':00'};citaForm()},
+cirec(el){const c=S.contacts.find(c=>c.id===el.dataset.v),ci=c&&(c.citas||[]).find(x=>x.id===el.dataset.i);if(ci){ci.recd=Date.now();save('contacts');setTimeout(render,300)}},
+ciconf(el){const c=S.contacts.find(c=>c.id===el.dataset.v),ci=c&&(c.citas||[]).find(x=>x.id===el.dataset.i);if(ci){ci.conf=1;save('contacts');render();toast('Cita confirmada')}},
+horcfg(){horSheet()},
+horsave(){const dias=[...document.querySelectorAll('[data-hd]')].filter(e=>e.checked).map(e=>+e.dataset.hd);if(!dias.length)return toast('Elija al menos un día');const ini=+$('#hr_i').value,fin=+$('#hr_f').value;if(fin<=ini)return toast('La hora de cierre debe ser después de la apertura');S.biz.hor={ini,fin,alm:+$('#hr_a').value,dur:+$('#hr_d').value,dias};save('biz');closeSheet();render();toast('Horarios guardados')},
+hcsee(el){UI.hcp=el.dataset.v;UI.hcpf=el.dataset.i||null;UI.hct='ana';UI.view='hc';render();window.scrollTo(0,0)},
+hctab(el){UI.hct=el.dataset.v;render()},
+hcback(){UI.hcp=null;render()},
+hcnewp(el){const c=S.contacts.find(c=>c.id===el.dataset.v);if(!c)return;const d={fecha:today(),sucursal:S.biz.branch||'',optometra:S.biz.dr||'',nombre:c.name,tel:c.phone||'',cel:c.phone||'',nac:c.nac||'',ocu:c.ocu||''};const a=hcAge(c,d);if(a!=='')d.edad=String(a);UI.hcf={cid:c.id,fid:null,d};UI.view='hcform';UI.hcLive=false;render();UI.hcLive=true;window.scrollTo(0,0);hcUpdPct()},
 pospk(el){UI.pk=el.dataset.v;render()},
 pospm(el){UI.cart.pm=el.dataset.v;posRefresh()},
 posbusc(){UI.pbq='';posBuscSheet()},
@@ -5686,6 +5873,9 @@ tkw2(el){try{localStorage.setItem('nf_tk',el.dataset.v)}catch(e){}document.query
 tksave(){const c=UI.tkc;if(!c)return;S.biz.tk={w:c.w,logo:!!c.logo,lema:!!c.lema,dir:!!c.dir,tel:!!c.tel,nit:!!c.nit,by:!!c.by,lab:!!c.lab,qr:c.qr||'portal',pie:(c.pie||'').trim(),pol:(c.pol||'').trim()};save('biz');try{localStorage.setItem('nf_tk',c.w)}catch(e){}closeSheet();toast('Diseño del ticket guardado')}
 });
 Object.assign(I,{
+lq(el){UI.lq=el.value;mRe('lq')},
+lst(el){UI.lst=el.value;render()},
+icat(el){UI.icat=el.value;render()},
 posdp(el){UI.cart.dp=el.value;const T=posTot(),v=$('#dtotv');if(v)v.textContent=money(T.tot);clearTimeout(I.posdp.h);I.posdp.h=setTimeout(()=>{const r=$('#posr');if(r&&document.activeElement!==el){r.innerHTML=cartDk()}},600)},
 posobs(el){UI.cart.obs=el.value},
 posbq(el){UI.pbq=el.value;const q=el.value.toLowerCase(),l=$('#pb_l');if(l)l.innerHTML=posBuscList(optPac().filter(c=>!q||c.name.toLowerCase().includes(q)||String(c.phone||'').includes(q)||String(c.dpi||'').includes(q)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,40))},
