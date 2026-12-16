@@ -6484,7 +6484,7 @@ function demoAuto(){
  if(!g||!(isDemo()))return false;
  let ok=true,dest='/app';writeFail=false;Object.keys(FAILK).forEach(k=>delete FAILK[k]);UI.dgoMsg=g.clear?'Borrando los datos de la demo…':'Cargando pacientes, ventas, laboratorio y citas de ejemplo…';UI.dgoName=g.name||'';UI.dgoLogo=!!g.logo;UI.dgoImg=!!g.img;
  if(g.perfil){UI.dgoMsg='Descargando el perfil de la óptica…';
-  demoPerfil(g.perfil).then(P=>{g.name=P.name;g.logo=P.logo||'';UI.dgoName=P.name;UI.dgoLogo=!!P.logo;UI.dgoImg=!!(P.promos&&P.promos.length);const k=demoRun({name:P.name,lema:P.lema,addr:P.addr,tel:P.tel,logo:P.logo||'',img:''});if(k)demoPerfilApply(P);fin(k)}).catch(e=>{UI.dgoErr=String((e&&e.message)||e);try{render()}catch(x){}});
+  demoPerfil(g.perfil).then(P=>{g.name=P.name;g.logo=P.logo||'';UI.dgoName=P.name;UI.dgoLogo=!!P.logo;UI.dgoImg=!!(P.promos&&P.promos.length);const k=demoRun({name:P.name,lema:P.lema,addr:P.addr,tel:P.tel,logo:P.logo||'',img:''});if(k){demoPerfilApply(P);VLINK=null;const sl=slugOf(P.name);if(sl.length>=3)api('/api/portal/link',{method:'POST',body:JSON.stringify({slug:sl})}).then(j=>{VLINK=siteUrl(j.tk)}).catch(()=>{})}fin(k)}).catch(e=>{UI.dgoErr=String((e&&e.message)||e);try{render()}catch(x){}});
   return true}
  if(g.clear){try{VAC=Date.now()+60000;demoWipe();demoBiz({name:'Cuenta demo'});S.products=[];S.contacts=[];S.biz.n=0;S.biz.ol=0;S.biz.ncc=0;S.vit=Object.assign({},S.vit||{},{promos:[]});save('vitrina');save('products');save('contacts');save('biz')}catch(e){ok=false}dest='back'}
  else if(g.name)ok=demoRun({name:g.name,lema:g.lema||'',addr:g.addr||'',tel:g.tel||'',logo:g.logo||'',img:g.img||''});
