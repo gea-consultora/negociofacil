@@ -670,7 +670,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.71.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.71.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -6433,15 +6433,15 @@ function demoRnd(seed){let s=seed;return()=>{s=(s*1664525+1013904223)%4294967296
 function demoData(){
  const R=demoRnd(20261214),t0=today(),dd=n=>addDays(t0,n),at=(d,h)=>new Date(d+'T'+String(h).padStart(2,'0')+':'+String(Math.floor(R()*50)+5).padStart(2,'0')+':00').getTime();
  const P=[],mk=(name,cat,price,cost,stock,min,extra)=>{const p=Object.assign({id:uid(),name,cat,price,cost,track:stock!=null,stock:stock||0,min:min||0,code:'7400'+String(P.length+1).padStart(9,'0')},extra||{});if(stock==null){p.track=false;p.code=''}P.push(p);return p};
- const m1=mk('Montura acetato Clásica','Monturas',450,190,12,4,{fh:'52',fp:'18',fd:'56',fv:'40',fm:'completo'}),m2=mk('Montura metal Ejecutiva','Monturas',550,230,9,3,{fh:'54',fp:'17',fd:'57',fv:'38',fm:'completo'}),m3=mk('Montura infantil Flex','Monturas',380,150,8,3,{fh:'46',fp:'16',fd:'50',fv:'34',fm:'completo'}),m4=mk('Montura deportiva Sport','Monturas',520,210,2,3,{fh:'58',fp:'16',fd:'62',fv:'40',fm:'completo'}),m5=mk('Montura titanio Premium','Monturas',950,420,5,2,{fh:'52',fp:'18',fd:'55',fv:'36',fm:'aire'});
- const l1=mk('Lente monofocal CR-39','Lentes',250,90,null,0,{rx:true}),l2=mk('Lente progresivo digital','Lentes',1200,520,null,0,{rx:true}),l3=mk('Lente fotocromático','Lentes',650,260,null,0,{rx:true}),l4=mk('Filtro antirreflejo','Tratamientos',200,70,null,0);
+ const m1=mk('Montura acetato Clásica','Monturas',450,190,12,4,{marca:'Ray-Ban',fh:'52',fp:'18',fd:'56',fv:'40',fm:'completo'}),m2=mk('Montura metal Ejecutiva','Monturas',550,230,9,3,{marca:'Oakley',fh:'54',fp:'17',fd:'57',fv:'38',fm:'completo'}),m3=mk('Montura infantil Flex','Monturas',380,150,8,3,{marca:'Miraflex',fh:'46',fp:'16',fd:'50',fv:'34',fm:'completo'}),m4=mk('Montura deportiva Sport','Monturas',520,210,2,3,{marca:'Nike',fh:'58',fp:'16',fd:'62',fv:'40',fm:'completo'}),m5=mk('Montura titanio Premium','Monturas',950,420,5,2,{marca:'Silhouette',fh:'52',fp:'18',fd:'55',fv:'36',fm:'aire'});
+ const l1=mk('Lente monofocal CR-39','Lentes',250,90,null,0,{rx:true,marca:'Essilor'}),l2=mk('Lente progresivo digital','Lentes',1200,520,null,0,{rx:true,marca:'Varilux'}),l3=mk('Lente fotocromático','Lentes',650,260,null,0,{rx:true}),l4=mk('Filtro antirreflejo','Tratamientos',200,70,null,0);
  const a1=mk('Estuche rígido','Accesorios',35,12,40,10),a2=mk('Paño de microfibra','Accesorios',15,5,60,15),a3=mk('Limpiador de lentes 60 ml','Accesorios',30,11,25,8),a4=mk('Gotas lubricantes','Accesorios',55,24,6,8);
  const s1=mk('Examen de la vista','Servicios',100,0,null,0),s2=mk('Ajuste y mantenimiento','Servicios',25,0,null,0);
  {const q={};for(let e=-4;e<=2.001;e+=0.25)for(let c=0;c>=-1.001;c-=0.25)q[micaK(e,c)]=e>=-2&&e<=1&&c>=-0.5?4:2;P.push({id:uid(),name:'Micas CR-39 · Antirreflejo · 70 mm',cat:'Micas terminadas',price:0,cost:35,code:'',track:false,stock:0,min:0,mica:{mat:'mat_cr',tr:['ar'],dia:70,q}})}
  const nm=[['Ana María López','55510001'],['Carlos Méndez','55510002'],['Lucía Hernández','55510003'],['José Pérez','55510004'],['Sofía Ramírez','55510005'],['Roberto Castillo','55510006'],['María Fernanda Cruz','55510007'],['Diego Morales','55510008']];
  const rxs=[['-1.00','-0.50','180','','-0.75','','','' ,'Monofocal'],['+0.50','','','+1.75','+0.75','','','+1.75','Progresivo'],['-2.25','-0.75','90','','-2.00','-0.50','85','','Monofocal'],['-0.50','','','','-0.50','','','','Fotocromático'],['+1.00','-0.25','170','+2.00','+1.25','','','+2.00','Progresivo'],['-3.50','-1.00','10','','-3.25','-0.75','175','','Monofocal'],['-1.75','','','','-1.50','-0.25','5','','Monofocal'],['-0.75','-0.50','95','','-1.00','','','','Fotocromático']];
- const C=nm.map((n,i)=>{const r=rxs[i],d=dd(-(20+i*37)),over=i===1||i===4;const nxd=over?dd(-(5+i)):addDays(d,365);return{id:uid(),kind:'cliente',name:n[0],phone:n[1],tier:'detalle',branch:S.biz.branch||null,nac:(1960+i*5)+'-0'+(i%9+1)+'-1'+(i%9),exams:[{id:uid(),t:at(d,10),date:d,od:{esf:r[0],cil:r[1],eje:r[2],add:r[3]},oi:{esf:r[4],cil:r[5],eje:r[6],add:r[7]},avod:'20/30',avoi:'20/30',dp:String(60+i%5),lente:r[8],nxd,dr:'Dr. Demostración'}],jobs:[],citas:[]}});
- const TX=[];let nS=0,nJ=0;const SALE=(day,h,cust,items,method,paid,job)=>{const L=items.map(([p,q])=>({pid:p.id,name:p.name,qty:q||1,price:p.price,cost:p.cost||0,track:p.track,...(p.rx?{rx:1}:{})}));const sub=L.reduce((a,l)=>a+l.qty*l.price,0),cost=L.reduce((a,l)=>a+l.qty*l.cost,0);const x={id:uid(),t:at(day,h),type:'sale',n:++nS,method,cust:cust?cust.id:null,lines:L,subtotal:sub,disc:0,tip:0,rev:sub,total:sub,cost,note:'',table:null,recv:method==='cash'?sub:0,branch:S.biz.branch||null,fx:{},serie:'A'};if(paid!=null&&paid<sub)x.paid=paid;if(job){const c=cust,rx=c.exams[0],j={id:uid(),t:x.t,n:++nJ,fid:null,st:job.st,lab:'Laboratorio Visión',desc:L.filter(l=>l.rx).map(l=>l.name).join(' + ')+' · Aro: '+L.filter(l=>/Montura/.test(l.name)).map(l=>l.name).join(', '),costo:'',precio:String(L.filter(l=>l.rx||/Montura/.test(l.name)).reduce((a,l)=>a+l.qty*l.price,0)),prom:job.prom,branch:S.biz.branch||null,sale:x.id,rx:{date:rx.date,od:rx.od,oi:rx.oi,dp:rx.dp,src:'ex',id:rx.id},hist:[{st:'nuevo',t:x.t,by:''}]};if(job.st!=='nuevo')j.hist.push({st:job.st,t:x.t+864e5,by:''});if(job.st==='entregado')j.ent=x.t+3*864e5;c.jobs.push(j);x.job=j.id}TX.push(x);return x};
+ const C=nm.map((n,i)=>{const r=rxs[i],d=dd(-(20+i*37)),over=i===1||i===4;const nxd=over?dd(-(5+i)):addDays(d,365);return{id:uid(),kind:'cliente',name:n[0],phone:n[1],tier:'detalle',dpi:String(2100+i*137)+' '+String(41200+i*911)+' 1101',src:['WhatsApp','Recomendación','Facebook / Instagram','Pasaba por aquí','Google','Recomendación','WhatsApp','Empresa / convenio'][i],branch:S.biz.branch||null,nac:(1960+i*5)+'-0'+(i%9+1)+'-1'+(i%9),exams:[{id:uid(),t:at(d,10),date:d,od:{esf:r[0],cil:r[1],eje:r[2],add:r[3]},oi:{esf:r[4],cil:r[5],eje:r[6],add:r[7]},avod:'20/30',avoi:'20/30',dp:String(60+i%5),lente:r[8],nxd,dr:'Dr. Demostración'}],jobs:[],citas:[]}});
+ const TX=[],GAR=[];let nS=0,nJ=0;const SALE=(day,h,cust,items,method,paid,job)=>{const L=items.map(([p,q])=>({pid:p.id,name:p.name,qty:q||1,price:p.price,cost:p.cost||0,track:p.track,...(p.rx?{rx:1}:{})}));const sub=L.reduce((a,l)=>a+l.qty*l.price,0),cost=L.reduce((a,l)=>a+l.qty*l.cost,0);const x={id:uid(),t:at(day,h),type:'sale',n:++nS,by:['Dueño','Karla','Karla','Luis'][Math.floor(R()*4)],method,cust:cust?cust.id:null,lines:L,subtotal:sub,disc:0,tip:0,rev:sub,total:sub,cost,note:'',table:null,recv:method==='cash'?sub:0,branch:S.biz.branch||null,fx:{},serie:'A'};if(paid!=null&&paid<sub)x.paid=paid;if(job){const c=cust,rx=c.exams[0],j={id:uid(),t:x.t,n:++nJ,fid:null,st:job.st,lab:'Laboratorio Visión',desc:L.filter(l=>l.rx).map(l=>l.name).join(' + ')+' · Aro: '+L.filter(l=>/Montura/.test(l.name)).map(l=>l.name).join(', '),costo:'',precio:String(L.filter(l=>l.rx||/Montura/.test(l.name)).reduce((a,l)=>a+l.qty*l.price,0)),prom:job.prom,branch:S.biz.branch||null,sale:x.id,rx:{date:rx.date,od:rx.od,oi:rx.oi,dp:rx.dp,src:'ex',id:rx.id},hist:[{st:'nuevo',t:x.t,by:''}]};if(job.st!=='nuevo')j.hist.push({st:job.st,t:x.t+864e5,by:''});if(job.st==='entregado')j.ent=x.t+3*864e5;c.jobs.push(j);x.job=j.id}TX.push(x);return x};
  const meth=()=>['cash','cash','card','transfer'][Math.floor(R()*4)];
  const small=[[a1],[a2,2],[a3],[a4],[a1,2],[s1],[s2],[s1,1,a2]];
  for(let d=-29;d<=0;d++){const day=dd(d),dow=new Date(day+'T12:00:00').getDay();if(dow===0)continue;const n=1+Math.floor(R()*3);for(let k=0;k<n;k++){const r=R();let items;if(r<.30)items=[[s1,1]];else if(r<.5)items=[[a1,1],[a3,1]];else if(r<.65)items=[[a4,1]];else if(r<.8)items=[[s2,1],[a2,1]];else items=[[[m1,m2,m3][Math.floor(R()*3)],1],[l1,1],[s1,1]];SALE(day,9+Math.floor(R()*8),null,items,meth())}}
@@ -6454,13 +6454,15 @@ function demoData(){
  TX.push({id:uid(),t:at(dd(-8),9),type:'purchase',total:870,sup:null,lines:[{pid:a1.id,name:a1.name,qty:30,cost:12,price:12},{pid:a3.id,name:a3.name,qty:20,cost:11,price:11},{pid:a2.id,name:a2.name,qty:50,cost:5,price:5}],method:'cash',serie:'A',fis:fis('Accesorios Ópticos GT, S.A.','9876543-2','B','7781',dd(-8),'b')});
  TX.push({id:uid(),t:at(dd(-14),9),type:'expense',total:350,cat:'Servicios',note:'Internet y teléfono',method:'transfer',serie:'A',fis:fis('Telecomunicaciones Demo, S.A.','5550123-4','C','2210',dd(-14),'s')});
  const sal=TX.filter(x=>x.type==='sale'&&x.paid!=null&&x.paid<x.total-.004);
+ {const ent=TX.filter(x=>x.type==='sale'&&x.job);const v=ent[0];if(v){TX.push({id:uid(),t:at(dd(-7),12),type:'expense',total:150,cat:'Devoluciones',method:'cash',note:'Devolución venta Nº '+v.n+': el paciente cambió de montura',dev:1,ref:v.id,devBy:v.by||'Dueño',serie:'A'});GAR.push({id:uid(),t:at(dd(-3),11),sale:v.id,cust:v.cust,cli:(C.find(c=>c.id===v.cust)||{}).name||'',mot:'Rayón en lente derecho',acc:'rehacer',costo:90,st:'abierta',by:'Karla'})}}
  if(sal[0])TX.push({id:uid(),t:at(dd(-1),16),type:'payment',total:300,method:'cash',cust:sal[0].cust,sale:sal[0].id,serie:'A',lines:[]});
  TX.sort((a,b)=>a.t-b.t);
- const hoy=dd(0),mn=dd(1);const cit=(c,d,tm,mot)=>c.citas.push({id:uid(),date:d,time:tm,mot,branch:S.biz.branch||null,note:'',st:'pendiente'});
+ const hoy=dd(0),mn=dd(1);const cit=(c,d,tm,mot,st)=>c.citas.push({id:uid(),date:d,time:tm,mot,branch:S.biz.branch||null,note:'',st:st||'pendiente',dur:mot==='Entrega de lentes'?15:30,dr:'Dr. Demostración',conf:st?1:(R()<.6?1:0)});
+ cit(C[0],hoy,'08:30','Examen de la vista','atendida');cit(C[5],dd(-2),'10:00','Control anual','atendida');cit(C[7],dd(2),'16:00','Examen de la vista');
  cit(C[3],hoy,'09:00','Examen de la vista');cit(C[1],hoy,'11:30','Control anual');cit(C[4],mn,'10:00','Control anual');cit(C[6],mn,'15:30','Examen de la vista');cit(C[2],dd(3),'09:30','Entrega de lentes');
  const promos=[{id:uid(),titulo:'Paquete Visión Completa',desc:'Examen de la vista + montura + lentes monofocales',precio:699,prods:[m1.id,l1.id],activo:true,hasta:''},{id:uid(),titulo:'Paquete Familiar',desc:'Montura infantil + lentes + estuche',precio:499,prods:[m3.id,l1.id,a1.id],activo:true,hasta:''}];
  const sf=C[4];sf.fichas=[{id:uid(),t:at(dd(0),9),d:{fecha:dd(0),nombre:sf.name,tel:sf.phone,edad:'46',nac:sf.nac,ocu:'Contadora',esfv:'Computadora 8 horas al día',mot:'Visión borrosa de cerca y cansancio al final del día',m40:true,hta:'No',dia:'No',sx_cef:true,sx_fat:true,sx_cer:true,nv_noc:true,nv_pan:true,av_vl_od:'20/30',av_vl_oi:'20/30',av_vp_od:'20/80',av_vp_oi:'20/80',oft_od:'Normal',oft_oi:'Normal',bio_od:'Normal',bio_oi:'Normal',so_ok:true,rf_od_esf:'+1.00',rf_od_cyl:'-0.25',rf_od_eje:'170',rf_od_av:'20/20',rf_od_add:'+2.00',rf_oi_esf:'+1.25',rf_oi_av:'20/20',rf_oi_add:'+2.00',dp:'62',dnp_od:'31',dnp_oi:'31',cd_len:true,dx:'Hipermetropía y presbicia',optometra:'Dr. Demostración'}}];
- return{P,C,TX,promos,nS,nJ};
+ return{P,C,TX,promos,nS,nJ,GAR};
 }
 function demoWipe(){
  Object.keys(S.tx).forEach(k=>{S.tx[k]=[];save('tx_'+k)});
@@ -6469,7 +6471,7 @@ function demoWipe(){
 }
 const DEMO_TAR={mono_t:{p:250,c:90},mono_x:{p:450,c:180},mono_d:{p:650,c:280},bif:{p:700,c:300},prog:{p:1200,c:520},mat_pol:{p:150,c:60},mat_tl:{p:350,c:150},mat_vi:{p:100,c:40},ar_clear:{p:200,c:70},ar_plus:{p:300,c:110},sp_luz:{p:250,c:90},foto:{p:450,c:180},polar:{p:500,c:220},tinte:{p:100,c:30},prisma:{p:150,c:60},alta:{p:200,c:80},diam:{p:150,c:60}};
 function demoBiz(f){
- const b=S.biz;b.tarifa=DEMO_TAR;b.name=f.name;b.lema=f.lema||'';b.addr=f.addr||'';b.tel=f.tel||'';b.logo=f.logo||'';b.nit='';b.branch='';b.branches=[];b.demo=true;b.demoAt=Date.now();b.demoFor=f.name;b.reg='general';
+ const b=S.biz;b.tarifa=DEMO_TAR;b.name=f.name;b.lema=f.lema||'';b.addr=f.addr||'';b.tel=f.tel||'';b.logo=f.logo||'';b.nit='';b.branch='';b.branches=[];b.demo=true;b.demoAt=Date.now();b.demoFor=f.name;b.reg='general';b.simple=false;b.com={on:true,base:'venta',def:5,per:{}};b.gar=[];
  const nit=document.querySelector('x-none');
 }
 Object.assign(A,{
@@ -6483,7 +6485,7 @@ Object.assign(A,{
 });
 function demoRun(f){
  try{VAC=Date.now()+60000;demoWipe();demoBiz(f);const D=demoData();S.products=D.P;S.contacts=D.C;D.TX.forEach(x=>{const d=ymd(x.t);(S.tx[d]||(S.tx[d]=[])).push(x)});Object.keys(S.tx).forEach(k=>save('tx_'+k));
-  S.biz.n=D.nS;S.biz.ol=D.nJ;S.biz.ncc=0;S.vit=Object.assign({},S.vit||{},{promos:D.promos});if(f.img&&S.vit.promos[0])S.vit.promos[0].img=f.img;save('vitrina');save('products');save('contacts');save('biz');
+  S.biz.n=D.nS;S.biz.ol=D.nJ;S.biz.gar=D.GAR||[];S.biz.ncc=0;S.vit=Object.assign({},S.vit||{},{promos:D.promos});if(f.img&&S.vit.promos[0])S.vit.promos[0].img=f.img;save('vitrina');save('products');save('contacts');save('biz');
   try{const dc=S.contacts.find(c=>(c.fichas||[]).length);if(dc)olAuto(dc,dc.fichas[0])}catch(e){console.error(e)}
   toast('Demo lista: '+f.name);return true}catch(e){console.error(e);toast('No se pudo preparar la demo: '+e.message);return false}
 }
@@ -6499,7 +6501,7 @@ async function demoPerfil(slug){
  return P;
 }
 function demoPerfilApply(P){
- const b=S.biz;b.cc='502';b.simple=(P.simple!==false);b.wa=P.wa||'';b.mail=P.mail||'';if(P.hor)b.hor=P.hor;if(P.tpl)b.tpl=P.tpl;
+ const b=S.biz;b.cc='502';b.simple=(P.simple===true);b.wa=P.wa||'';b.mail=P.mail||'';if(P.hor)b.hor=P.hor;if(P.tpl)b.tpl=P.tpl;
  if(P.p)b.brand={p:P.p,s:mixc(P.p,'#ffffff',.88)};
  (P.extra||[]).forEach(x=>S.products.push({id:uid(),name:x[0],cat:x[1],price:x[2],cost:x[3],track:true,stock:x[4],min:x[5],code:'7401'+String(S.products.length+1).padStart(9,'0')}));
  const v=S.vit,V=P.vit||{};['titulo','sub','about','hor','servicios','redes'].forEach(k=>{if(V[k]!=null)v[k]=V[k]});v.citas=true;if(V.cole!=null)v.cole=!!V.cole;if(Array.isArray(V.tiendas)&&V.tiendas.length)v.tiendas=V.tiendas.map((t,n)=>({id:'t'+(n+1),n:t.n||'',dir:t.dir||'',tel:t.tel||'',hor:t.hor||V.hor||'',map:''}));if(P.coverD)v.portada=P.coverD;
