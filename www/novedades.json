@@ -1,7 +1,9 @@
 {
- "version": "2.79.0.0",
+ "version": "2.80.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Nuevo: Diop, la IA propia de Dioptrik. Conversa, analiza su negocio con plan de acción, calcula inversiones, responde dudas de óptica, redacta mensajes, programa recordatorios y agenda citas con su confirmación. Funciona sin internet y sin enviar sus datos a servicios externos",
+  "Diop en cada paquete: Básico en Esencial, Clínico en Clínica, Estratégico en Total y Completo en Plus (incluye a Diop atendiendo su sitio web)",
   "Diop lee los tickets, los datos por cable y los archivos de los equipos con su propio algoritmo, sin IA externa: la foto no sale de su equipo y funciona sin internet después de la primera vez",
   "Nuevo: conecte el autorrefractómetro o lensómetro por cable (serial o USB) en Chrome o Edge y los datos llegan solos al examen",
   "Nuevo: tome una foto al ticket del autorrefractómetro o lensómetro y el sistema llena la graduación del examen (usted la revisa antes de guardar)",
