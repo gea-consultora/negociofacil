@@ -1,7 +1,8 @@
 {
- "version": "2.68.1.0",
+ "version": "2.69.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Sitio Web: vista previa real de su página (escritorio y celular), interruptores de agenda de citas, catálogo, mapa y botón de WhatsApp, y estadísticas del mes: visitas, citas pedidas desde la web y clics a WhatsApp",
   "Las fotos que se suben para la página web (portada, paquetes, catálogo) se mejoran solas: no se estiran ni se deforman, se enderezan si vienen giradas del celular, se ajusta el contraste y se enfocan; las fotos chicas se amplían con suavizado",
   "Inventario → Stock General: existencias de todas las sucursales en una tabla, total consolidado, estado por sucursal, traslado y Excel consolidado",
   "Nuevos módulos: WhatsApp (conversaciones, plantillas y mensaje masivo), Equipo (usuarios, roles, permisos y actividad), Sucursales (comparativo de sedes) y Excel (exportar por tema e importar inventario desde .xlsx o .csv)",

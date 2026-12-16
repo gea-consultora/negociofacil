@@ -615,6 +615,16 @@ body.dk nav button{padding:7px 14px!important;font-size:14.5px!important}body.dk
 :root[data-dark] .xdrop{background:#0f2a1a}
 @media(max-width:1100px){.wag{grid-template-columns:1fr}}
 @media(max-width:899px){.sucg{margin:0 12px}.wms{max-height:340px}}
+.wbg{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.5fr);gap:14px}.wbl{display:flex;flex-direction:column;gap:14px}
+.wtg{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:10px 0;margin:0;cursor:pointer}.wtg span{flex:1}.wtg b{display:block;font-size:15px;font-weight:500}.wtg small{color:var(--mut);font-size:12.5px}
+.wtg input{position:absolute;opacity:0;pointer-events:none}.wtg i{flex:none;width:46px;height:26px;border-radius:99px;background:#cbd5e1;position:relative;transition:.15s}.wtg i:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 3px #0003}.wtg input:checked+i{background:#16a34a}.wtg input:checked+i:after{left:23px}
+.wurl{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}.wurl input{flex:1;margin:0;min-width:160px;height:40px}
+.wsg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wsc{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;justify-content:space-between;gap:8px}.wsc.w2{grid-column:1/-1}.wsc b{display:block;font-size:26px;font-weight:800}.wsc span{font-size:13.5px}.wsc small{display:block;font-size:12.5px}.wsc svg{width:26px;height:26px;stroke:#475569;fill:none;stroke-width:1.8;flex:none}
+.wpv{min-width:0}.wbr{border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;margin-top:12px;box-shadow:0 10px 30px #0b25501a}.wbr.cel{max-width:410px;margin-left:auto;margin-right:auto;border:10px solid #111827;border-radius:30px}
+.wbb{display:flex;align-items:center;gap:6px;background:#eef1f5;padding:8px 10px}.wbb i{width:10px;height:10px;border-radius:50%;background:#f87171}.wbb i+i{background:#fbbf24}.wbb i+i+i{background:#34d399}.wbb u{flex:1;text-decoration:none;background:#fff;border-radius:6px;padding:3px 10px;font-size:12px;color:#475569;margin-left:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.wbr.cel .wbb{display:none}
+.wvp{position:relative;overflow:hidden;background:#fff}.wvp iframe{border:0;display:block;background:#fff}
+@media(max-width:1100px){.wbg{grid-template-columns:1fr}}
+@media(max-width:899px){.wbg{margin:0 12px}}
 </style>
 </head>
 <body>
@@ -625,7 +635,7 @@ body.dk nav button{padding:7px 14px!important;font-size:14.5px!important}body.dk
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.68.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.69.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -920,6 +930,7 @@ $('#nav').innerHTML=`<div class="sbrand"><div class="sbl"><img src="/icon-192.pn
 if(!(DESK.matches&&dkOn()))$('#tbar').innerHTML='';
 if(UI.view==='pos')posAfter();
 if(UI.view==='ia'&&dkOn())setTimeout(iaDraw,0);
+if(UI.view==='vitrina'&&dkOn())setTimeout(webFit,0);
 }
 function recoverySheet(code,title){
 sheet(`<h2>🔑 ${esc(title)}</h2><p class="sub">Si olvida su contraseña, este código es la única forma de volver a entrar a su cuenta. Se muestra <b>una sola vez</b>: tómele captura, cópielo o anótelo en un lugar seguro.</p>
@@ -1787,6 +1798,23 @@ function invgXls(){const B=isMulti()?brList():[curBr()],multi=B.length>1,sa=(p,b
  guardarArchivo(xlsxBuild([{name:'Consolidado',rows,widths:[14,34,16,18,11,11].concat(B.map(()=>14)),freeze:1,filter:1}],brandColors().c1),f,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
  try{const g=JSON.parse(localStorage.getItem('nf_xlog')||'[]');g.unshift({t:Date.now(),f,n:rows.length-1,k:'inv'});localStorage.setItem('nf_xlog',JSON.stringify(g.slice(0,30)))}catch(e){}toast('Excel listo')}
 
+/* ===== Sitio Web 2.69: vista previa real, interruptores y estadísticas ===== */
+function webStatsLoad(f){if(!TOKEN||UI.wstBusy||(!f&&UI.wst&&Date.now()-UI.wst.t<60000))return;UI.wstBusy=1;api('/api/web/stats').then(j=>{UI.wst=Object.assign(j,{t:Date.now()});UI.wstBusy=0;if(UI.view==='vitrina')webStatsPaint()}).catch(()=>{UI.wstBusy=0;UI.wst={vis:0,wa:0,pvis:0,citas:0,t:Date.now(),err:1}})}
+function webStatsPaint(){const e=$('#wstb');if(e)e.innerHTML=webStatsHtml()}
+function webStatsHtml(){const s=UI.wst;if(!s)return'<p class="sub">Cargando estadísticas…</p>';const dv=s.pvis?Math.round((s.vis-s.pvis)/s.pvis*100):null;
+ return`<div class="wsg"><div class="wsc"><div><b>${(s.vis||0).toLocaleString('es-GT')}</b><span>Visitas al sitio</span>${dv!=null?`<small class="${dv>=0?'pos':'neg'}">${dv>=0?'+':''}${dv}% vs mes anterior</small>`:'<small>Este mes</small>'}</div>${svgIcon('globe')}</div><div class="wsc"><div><b>${s.citas||0}</b><span>Citas solicitadas desde la web</span></div>${svgIcon('cal')}</div><div class="wsc w2"><div><b>${s.wa||0}</b><span>Clicks a WhatsApp</span></div>${svgIcon('wa')}</div></div>${s.err?'<p class="sub">No se pudieron cargar las estadísticas.</p>':''}<p class="sub" style="margin-top:8px">Se cuentan desde el 16 de diciembre de 2026.</p>`}
+function vWebDk(){
+ const v=vitGet();if(!VLINK)vitLink();webStatsLoad();const u=VLINK||'',dev=UI.wdev||'pc';
+ const sw=(k,on,t,s)=>`<label class="wtg"><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span><input type="checkbox" data-a="webtg" data-v="${k}" ${on?'checked':''}><i></i></label>`;
+ return mHead('Sitio Web','Tu Óptica en Google con Citas Online')+`<div class="sbar"><span>Sitio publicado: ${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,''))} ↗</a>`:'generando enlace…'}</span><span class="mpl" style="background:#dcfce7;color:#166534">● Activo en Google</span><span class="sub">${v.citas!==false?'Citas en línea habilitadas':'Citas en línea apagadas'}</span><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="mb p" data-a="webedit">${svgIcon('edit')} Editar Sitio Web</button><button class="mb" data-a="copytxt" data-t="${esc(u)}">${svgIcon('share')} Copiar Enlace</button></span></div>
+<div class="wbg"><div class="wbl"><div class="hcc"><h3>Configuración del Sitio</h3>${sw('citas',v.citas!==false,'Agenda de citas online','Los pacientes piden su cita desde la página')}${sw('cole',!!v.cole,'Catálogo de armazones','Muestra la colección de monturas')}${sw('mapa',v.mapa!==false,'Ubicación Google Maps','Mapa en Tiendas y Contacto')}${sw('wabtn',v.wabtn!==false,'Botón de WhatsApp','Botones para escribirle por WhatsApp')}<div class="wurl"><span>Dominio / URL:</span><input readonly value="${esc(u.replace(/^https?:\/\//,''))}"><button class="mb" data-a="vslug">Personalizar</button></div></div>
+<div class="hcc"><h3>Estadísticas del Sitio (este mes)</h3><div id="wstb">${webStatsHtml()}</div></div></div>
+<div class="hcc wpv"><div class="row" style="display:flex;align-items:center;gap:10px"><h3 style="margin:0">Vista previa del sitio público (${dev==='pc'?'Escritorio':'Celular'})</h3><span style="margin-left:auto;display:flex"><button class="mb ${dev==='pc'?'on':''}" data-a="wdev" data-v="pc" style="border-radius:8px 0 0 8px">Escritorio</button><button class="mb ${dev==='cel'?'on':''}" data-a="wdev" data-v="cel" style="border-radius:0 8px 8px 0">Celular</button></span><button class="mb" data-a="webrel" aria-label="Recargar">${svgIcon('refresh')}</button></div>
+${u?`<div class="wbr ${dev}"><div class="wbb"><i></i><i></i><i></i><u>${esc(u.replace(/^https?:\/\//,''))}</u></div><div class="wvp" id="wvp">${NATIVE||!/dioptrikgt\.com$/.test(location.hostname)?`<div class="mem" style="padding:50px 20px">${svgIcon('globe')}<p>En la app de Android la vista previa se abre aparte.</p><a class="mb p" style="display:inline-flex;margin-top:8px" target="_blank" rel="noopener" href="${esc(u)}">Abrir vista previa</a></div>`:`<iframe id="wif" title="Vista previa del sitio" src="${esc(u)}?vp=1" loading="lazy"></iframe>`}</div></div><p class="sub" style="margin-top:8px">Es su página real. Los cambios que guarde aparecen al tocar ⟳. Las visitas de esta vista previa no se cuentan.</p>`:'<p class="sub">Generando su enlace…</p>'}</div></div>
+<div id="webed" class="hcc" style="margin-top:14px"><h3>Editar contenido del sitio</h3><p class="sub" style="margin:0 0 6px">Portada, textos, promociones, servicios, horarios, tiendas, redes y plantilla de colores.</p></div>${vitBody()}`}
+function webFit(){const w=$('#wvp'),f=$('#wif');if(!w||!f)return;const cel=(UI.wdev||'pc')==='cel',bw=cel?390:1280,s=Math.min(1,w.clientWidth/bw);f.style.width=bw+'px';f.style.height=Math.round((cel?760:w.clientWidth*0.62/s))+'px';f.style.transform='scale('+s+')';f.style.transformOrigin='0 0';w.style.height=Math.round((cel?760:w.clientWidth*0.62/s)*s)+'px'}
+
+window.addEventListener('resize',()=>{if(UI.view==='vitrina')webFit()});
 function mRe(id){const e=document.activeElement,p=e&&e.id===id?e.selectionStart:null;render();const n=$('#'+id);if(n&&p!=null){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}
 function invAdj(p){sheet(`<h2>Ajustar stock</h2><div class="sub">${esc(p.name)} · en sistema: <b>${p.stock}</b></div><label>Cantidad real que hay</label><input id="aj_q" inputmode="numeric" value="${p.stock}"><label>Motivo</label><select id="aj_m"><option>Conteo físico</option><option>Producto dañado</option><option>Pérdida o robo</option><option>Devolución a proveedor</option><option>Otro</option></select><div style="height:12px"></div><button class="btn" data-a="invadjok" data-v="${p.id}">Guardar</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Cancelar</button>`)}
 function horSheet(){const H=horCfg(),o=a=>a.map(h=>`<option value="${h}">${hFmt(h)}</option>`).join(''),hs=[...Array(24).keys()];sheet(`<h2>Configurar horarios</h2><p class="sub">Así se arma la agenda de citas.</p><div class="row"><div class="sp"><label>Abre</label><select id="hr_i">${o(hs).replace('value="'+H.ini+'"','value="'+H.ini+'" selected')}</select></div><div class="sp"><label>Cierra</label><select id="hr_f">${o(hs).replace('value="'+H.fin+'"','value="'+H.fin+'" selected')}</select></div></div><label>Hora de almuerzo</label><select id="hr_a"><option value="-1">Sin almuerzo</option>${o(hs).replace('value="'+H.alm+'"','value="'+H.alm+'" selected')}</select><label>Duración normal de una cita</label><select id="hr_d">${[15,20,30,45,60].map(m=>`<option value="${m}" ${H.dur===m?'selected':''}>${m} minutos</option>`).join('')}</select><label>Días de atención</label><div class="row" style="flex-wrap:wrap;gap:10px">${[[1,'Lun'],[2,'Mar'],[3,'Mié'],[4,'Jue'],[5,'Vie'],[6,'Sáb'],[0,'Dom']].map(d=>`<label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:0"><input type="checkbox" data-hd="${d[0]}" ${H.dias.includes(d[0])?'checked':''} style="width:auto"> ${d[1]}</label>`).join('')}</div><div style="height:14px"></div><button class="btn" data-a="horsave">Guardar</button>`)}
@@ -3680,10 +3708,12 @@ return`<button data-a="tplset" data-v="${t[0]}" style="all:unset;cursor:pointer;
 <div style="padding:6px 8px 7px"><b style="font-size:13px">${on?'✓ ':''}${esc(t[1])}</b><div class="sub" style="font-size:11px;line-height:1.25">${esc(t[4])}</div></div></button>`}
 function tplCard(){const cur=(S.biz&&S.biz.tpl)||'estandar';return`<div class="card"><b>🎨 Plantilla del portal</b><div class="sub" style="margin:4px 0 10px">Elija el estilo de su sitio web y del portal de pacientes. Al elegir una plantilla se aplican sus colores; luego puede ajustarlos en Más → Ajustes → Identidad del negocio.</div>
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${PTPL.map(t=>tplMini(t,t[0]===cur)).join('')}</div></div>`}
-function vVitrina(){
+function vVitrina(){return dkOn()?vWebDk():vVitrinaRaw()}
+function vitBody(){UI._vb=1;try{return vVitrinaRaw()}finally{UI._vb=0}}
+function vVitrinaRaw(){
  const v=vitGet();if(!VLINK)vitLink();
  const u=VLINK||'',pk=v.promos;
- return`${dkOn()?mHead('Sitio Web','Tu Óptica en Google con Citas Online')+`<div class="sbar"><span>Sitio publicado: ${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,''))}</a>`:'generando enlace…'}</span><span class="mpl" style="background:#dcfce7;color:#166534">● Activo</span><span class="sub">Citas en línea habilitadas</span><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="mb p" target="_blank" rel="noopener" href="${esc(u||'#')}">Ver mi sitio</a><button class="mb" data-a="copytxt" data-t="${esc(u)}">Copiar enlace</button></span></div>`:`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>🌐 Portal y vitrina</h1></div>`}
+ return`${UI._vb?'':dkOn()?mHead('Sitio Web','Tu Óptica en Google con Citas Online')+`<div class="sbar"><span>Sitio publicado: ${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,''))}</a>`:'generando enlace…'}</span><span class="mpl" style="background:#dcfce7;color:#166534">● Activo</span><span class="sub">Citas en línea habilitadas</span><span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="mb p" target="_blank" rel="noopener" href="${esc(u||'#')}">Ver mi sitio</a><button class="mb" data-a="copytxt" data-t="${esc(u)}">Copiar enlace</button></span></div>`:`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>🌐 Portal y vitrina</h1></div>`}
 <div class="card"><b>Su vitrina digital</b><div class="sub" style="margin:4px 0 8px">Su sitio web con páginas de Promociones, Colección, Servicios, Siga su pedido, Citas, Tiendas, Nosotros y Contacto. Compártalo en WhatsApp, Facebook o Instagram y póngalo como «Sitio web» en su perfil de Google. Sus pacientes también ven aquí sus lentes y recetas con su enlace personal.</div>
 <div class="card" style="margin:0 0 8px;word-break:break-all;background:var(--bg)"><b>${u?esc(u):'Generando enlace…'}</b></div>
 <div class="row" style="gap:6px"><a class="btn sp" target="_blank" rel="noopener" href="${esc(u||'#')}">Ver mi vitrina</a><a class="btn sec sp" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Visite nuestra página y conozca nuestras promociones: '+(u||''))}">Compartir</a></div>
@@ -5466,6 +5496,10 @@ jobmv(el){const cid=el.dataset.v,jid=el.dataset.i,d=+el.dataset.d,c=S.contacts.f
 joborden(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(!j||!j.rx)return;const f=(c.fichas||[]).find(f=>f.id===j.rx.id);if(!f)return toast('No se encontró la ficha del examen');if(!f.ol){f.ol=j.n}j.fid=f.id;save('contacts');closeSheet();ordenEdit(c.id,f.id)},
 jobav(el){jobAviso(el.dataset.v,el.dataset.i)},
 lsf(el){UI.lst=el.dataset.v;render()},
+webtg(el){const v=vitGet(),k=el.dataset.v;v[k]=el.checked;if(vitSave()){toast(el.checked?'Activado en su página':'Desactivado en su página');setTimeout(()=>{const f=$('#wif');if(f)f.src=f.src},1500)}},
+webedit(){const e=$('#webed');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},
+webrel(){const f=$('#wif');if(f){const s=f.src;f.src='about:blank';setTimeout(()=>f.src=s,50)}webStatsLoad(1)},
+wdev(el){UI.wdev=el.dataset.v;render()},
 gbr(el){UI.gbr=UI.gbr===el.dataset.v?'all':el.dataset.v;render()},
 invgxls(){if(!feat('xls'))return upSheet('xls');try{invgXls()}catch(e){console.error(e);toast('No se pudo crear el Excel')}},
 wtab(el){UI.wtab=el.dataset.v;render()},

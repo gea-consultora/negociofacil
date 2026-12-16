@@ -297,6 +297,7 @@ body.bg-dark .ready,body.bg-dark .pill.o{background:#123326}
 body.bg-dark .warnbox,body.bg-dark .pill.w{background:#3a2a10}
 body.bg-dark .lnk,body.bg-dark .price b,body.bg-dark table.rx td.e,body.bg-dark .svl .ico,body.bg-dark .st2 p .ico,body.bg-dark .sitemode .card h2 .ico,body.bg-dark .qk i,body.bg-dark .chips span,body.bg-dark .pill,body.bg-dark .btn.sec,body.bg-dark .bc a{color:color-mix(in srgb,var(--pri) 45%,#fff)}
 body.bg-dark .ov{background:rgba(0,0,0,.6)}
+body.nowa a[href*="wa.me"]{display:none!important}
 </style>
 </head>
 <body>
@@ -488,7 +489,7 @@ function pgPedido(){var V=vit(),h=phd('pedido',trk()?'Consulte en qué va la ela
 function pgCitas(){var V=vit(),b=D.biz,T=stores();if(V.citas===false)return pgCont();
  var side='<div class="card facts"><h2>'+ic('clock')+' Horario</h2><div class="sub" style="color:var(--txt)">'+esc(V.hor||b.hor||'Consulte por WhatsApp')+'</div>'+(T.length?'<h2 style="margin-top:16px">'+ic('store')+' '+(T.length>1?'Tiendas':'Tienda')+'</h2>'+T.map(function(t){return'<div class="sub" style="color:var(--txt);margin-bottom:6px"><b>'+esc(t.n||b.name)+'</b>'+(t.dir?'<br>'+esc(t.dir):'')+'</div>'}).join(''):'')+(b.wa?'<div class="gap"></div><a class="btn sec" target="_blank" rel="noopener" href="'+esc(waL(b.wa,'Hola '+b.name+', quisiera agendar una cita.'))+'">Prefiero escribir por WhatsApp</a>':'')+'</div>';
  return phd('citas','Elija el día y la hora que le convienen. Le confirmaremos por WhatsApp.')+'<div class="site"><section id="cita"><div class="g2"><div class="card" id="bkc">'+(SENT?sentHtml():'<h2>'+ic('cal')+' Solicitar cita</h2>'+bookFields(window.__pre||'')+'<div class="gap"></div><button class="btn" data-a="send">Enviar solicitud</button>')+'</div>'+side+'</div></section></div>'}
-function mapH(q){q=String(q||'').trim();if(!q)return'';return'<iframe title="Mapa" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:220px;border:0;border-radius:12px;margin-top:10px;background:#eee" src="https://www.google.com/maps?q='+encodeURIComponent(q)+'&output=embed"></iframe>'}
+function mapH(q){q=String(q||'').trim();if(!q||vit().mapa===false)return'';return'<iframe title="Mapa" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:220px;border:0;border-radius:12px;margin-top:10px;background:#eee" src="https://www.google.com/maps?q='+encodeURIComponent(q)+'&output=embed"></iframe>'}
 function storeCard(t){var b=D.biz,q=encodeURIComponent((b.name+' '+(t.n&&t.n!==b.name?t.n+' ':'')+(t.dir||'')).trim()),mp=/^https:\/\//.test(t.map||'')?t.map:'https://www.google.com/maps/search/?api=1&query='+q,tl=String(t.tel||'').replace(/[^\d+]/g,'');
  return'<article class="card st2"><h2>'+ic('store')+' '+esc(t.n||b.name)+'</h2>'+(t.dir?'<p>'+ic('pin',19)+'<span>'+esc(t.dir)+'</span></p>':'')+(t.hor?'<p>'+ic('clock',19)+'<span>'+esc(t.hor)+'</span></p>':'')+(t.tel?'<p>'+ic('phone',19)+'<span>'+esc(t.tel)+'</span></p>':'')+(t.dir?mapH(b.name+' '+t.dir):'')+'<div class="gap"></div><div class="row">'+(t.dir||t.map?'<a class="btn" target="_blank" rel="noopener" href="'+esc(mp)+'">Cómo llegar</a>':'')+(tl?'<a class="btn sec" href="tel:'+esc(tl)+'">Llamar</a>':'')+(tl&&tl.replace(/\D/g,'').length>=8?'<a class="btn sec" target="_blank" rel="noopener" href="'+esc(waL(tl,'Hola '+b.name+(t.n?' ('+t.n+')':'')+', '))+'">WhatsApp</a>':'')+'</div></article>'}
 function pgTiendas(){var T=stores();return phd('tiendas',T.length>1?'Visítenos en cualquiera de nuestras tiendas.':'Le esperamos en nuestra tienda.')+'<div class="site"><section><div class="g2">'+T.map(storeCard).join('')+'</div></section></div>'}
@@ -556,7 +557,7 @@ function galShow(){var o=$('#gal');if(!GAL){if(o)o.remove();document.documentEle
 function galGo(d){if(!GAL)return;var L=galPages(CAT[GAL.s]);GAL.i=(GAL.i+d+L.length)%L.length;galShow()}
 document.addEventListener('keydown',function(e){if(!GAL)return;if(e.key==='Escape'){GAL=null;galShow()}else if(e.key==='ArrowRight')galGo(1);else if(e.key==='ArrowLeft')galGo(-1)});
 function render(){
- if(!D)return;if(!D.pac)return renderSite();
+ if(!D)return;document.body.classList.toggle('nowa',vit().wabtn===false&&!D.pac);if(!D.pac)return renderSite();
  document.body.classList.remove('sitemode');stopT();$('#app').className='wrap';
  var h=hero()+'<main>'+jobsCard()+citasCard()+rxCard()+comprasCard()+promoCard()+msgCard()+contactCard()+installCard();
  h+='<div class="foot">🔒 Este es su enlace personal; no lo comparta.<br><a href="#" data-a="reload">Actualizar</a>'+(D.site?' · <a href="/p/'+esc(D.site)+'">Ver sitio de '+esc(D.biz.name)+'</a>':'')+'</div>';
@@ -582,7 +583,7 @@ function printRx(i){
  '<p style="color:#666;font-size:11px;margin-top:20px">Copia de su receta generada desde el portal de pacientes de '+esc(b.name)+'.</p>';
  setTimeout(function(){window.print()},150);
 }
-document.addEventListener('click',function(e){
+document.addEventListener('click',function(e){try{var wl=e.target.closest&&e.target.closest('a[href*="wa.me"]');if(wl&&navigator.sendBeacon&&!/[?&]vp=1/.test(location.search)){var pp=location.pathname.split('/');navigator.sendBeacon('/p/'+pp[2]+'/hit/wa')}}catch(x){}
  if(e.target.id==='ov'){closeSheet();return}
  var el=e.target.closest('[data-a]');if(!el)return;var a=el.dataset.a;if(a.indexOf('ia')===0&&iaAct(a,el,e))return;
  if(a==='go'){if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();go(el.dataset.v||'',el.dataset.h||'');return}
