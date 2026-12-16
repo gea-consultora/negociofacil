@@ -3,6 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>/* Pantalla de tablet: automático, horizontal (formato computadora) o vertical (formato celular) */
+function esTablet(){const a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height);return a>=600&&b>=900&&(navigator.maxTouchPoints>0||/Android|iPad|Tablet/i.test(navigator.userAgent))}
+function tabModo(){try{return localStorage.getItem('nf_tab')||'auto'}catch(e){return'auto'}}
+function tabAplicar(){if(!esTablet())return;const m=tabModo(),vp=document.querySelector('meta[name=viewport]'),land=innerWidth>innerHeight||(screen.orientation&&/landscape/.test(screen.orientation.type));
+ let c='width=device-width,initial-scale=1,viewport-fit=cover';
+ if(m==='h'&&!land)c='width=1180,viewport-fit=cover';else if(m==='v'&&land)c='width=720,viewport-fit=cover';
+ if(vp&&vp.content!==c)vp.content=c;
+ try{if(screen.orientation&&screen.orientation.lock){if(m==='auto')screen.orientation.unlock&&screen.orientation.unlock();else screen.orientation.lock(m==='h'?'landscape':'portrait').catch(()=>{})}}catch(e){}}
+tabAplicar();addEventListener('orientationchange',()=>setTimeout(tabAplicar,250));try{screen.orientation&&screen.orientation.addEventListener('change',()=>setTimeout(tabAplicar,250))}catch(e){}
+</script>
 <title>Dioptrik</title>
 <script>try{if(localStorage.getItem('nf_tema')==='oscuro')document.documentElement.setAttribute('data-dark','')}catch(e){}</script>
 <style>
@@ -656,7 +666,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.70.8.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.70.9.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1845,7 +1855,7 @@ function vCfgDk(){
  const T=UI.team||[],own={name:(ME&&ME.name)||b.dr||(EMAIL||'').split('@')[0],role:'owner'};
  const W=(WAS.d&&WAS.d.opt)||{},wtg=(k,t)=>`<label class="wtg"><span><b>${t}</b></span><input type="checkbox" data-a="cfgwa" data-v="${k}" ${W[k]?'checked':''}><i></i></label>`;
  const pl=(ME&&ME.premium)||{},tn={esencial:'Óptica Esencial',clinica:'Óptica Clínica',total:'Óptica Total',plus:'Óptica Plus'}[tier()]||'—';
- const menu=[['cf_dat','Datos de la Óptica'],['cf_usr','Usuarios y Permisos'],['@horcfg','Configuración de Citas'],['@go:tarifa','Precios y Catálogos'],['cf_wa','Notificaciones y WhatsApp'],['@tkdesign','Impresoras y Formatos'],['cf_id','Logo, colores y documentos'],['cf_mas','Sistema, respaldo y más']];
+ const menu=[['cf_dat','Datos de la Óptica'],['cf_usr','Usuarios y Permisos'],['@horcfg','Configuración de Citas'],['@go:tarifa','Precios y Catálogos'],['cf_wa','Notificaciones y WhatsApp'],['@tkdesign','Impresoras y Formatos'],['cf_id','Logo, colores y documentos'],['cf_mas','Sistema, respaldo y más']].concat(esTablet()?[['@tabmodo','Pantalla de tablet']]:[]);
  return cfgTabs('ajustes')+`<div class="cfg"><div class="hcc cfm">${menu.map((m,i)=>m[0][0]==='@'?(m[0].startsWith('@go:')?`<button data-a="go" data-v="${m[0].slice(4)}">${m[1]}</button>`:`<button data-a="${m[0].slice(1)}">${m[1]}</button>`):`<button class="${i===0?'on':''}" data-a="cfgjump" data-v="${m[0]}">${m[1]}</button>`).join('')}</div>
 <div class="cfr"><div class="hcc" id="cf_dat"><h3>Datos de la Óptica</h3><div class="cfgr">
 <div><label>Logotipo de la Óptica</label><div class="cflg">${b.logo?`<img src="${b.logo}" alt="">`:'<span class="sub">Sin logo</span>'}<label class="mb" for="id_logo" style="cursor:pointer">Cambiar logo</label><input id="id_logo" type="file" accept="image/*" style="display:none"></div></div>
@@ -1990,12 +2000,13 @@ if(has('pedidos'))it.push(['pedidos','📋','Pedidos','Domicilios, preventas y e
 if(has('compras')&&!(isStaff()&&ME.role!=='admin'))it.push(['compra','🚛','Registrar compra','Abastece tu inventario']);
 it.push(['gasto','💸','Registrar gasto','Alquiler, luz, sueldos…']);
 it.push(['tema',document.documentElement.hasAttribute('data-dark')?'☀️':'🌙',document.documentElement.hasAttribute('data-dark')?'Modo claro':'Modo oscuro',document.documentElement.hasAttribute('data-dark')?'Volver a la pantalla clara (la oficial)':'Pantalla oscura, opcional']);
+if(esTablet())it.push(['tabmodo','📱','Pantalla de tablet',{h:'Horizontal, como computadora',v:'Vertical, como celular'}[tabModo()]||'Automático: según cómo gire la tablet']);
 if(has('optica')&&!simple()&&!isStaff())it.push(['simpleon','✨','Modo simple','Solo lo esencial: caja de hoy, pacientes, cobrar, aros y citas']);
 if(!isStaff()){it.push(['equipo','🏬','Sucursales','Varias tiendas, cada una con su inventario']);it.push(['equipo','🧑‍🤝‍🧑','Multiusuario','Vendedores y administradores con su acceso']);if(ME&&ME.admin)it.push(['admin','🛡️','Panel administrativo','Negocios, usuarios y suscripciones']);it.push(['ajustes','⚙️','Ajustes','Negocio, respaldo y datos'])}else it.push(['salir','🚪','Cerrar sesión',esc(ME.name||EMAIL)]);
 return it.filter(i=>permOk(i[0]))}
 function vMas(){
-let it=masItems();if(simple())it=it.filter(i=>['hc','cuenta','vdia','gasto','ayuda','tema'].includes(i[0])).map(x=>x[0]==='hc'?['hc','📝','Receta rápida e historial','Ficha de examen visual y receta en PDF']:x).concat([['cuentas','🤝','Saldos por cobrar','Quién debe y cuánto'],['simpleoff','🔓','Ver todas las opciones','Muestra todos los módulos del sistema']]);
-return`<div class="top"><h1>Más</h1></div><div class="card pad0">${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls','apk','simpleon','simpleoff','tema'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}${FEAT[i[0]]&&!feat(i[0])?' 🔒':''}</b><div class="sub">${i[3]}</div></div>›</button>`).join('')}</div>`;
+let it=masItems();if(simple())it=it.filter(i=>['hc','cuenta','vdia','gasto','ayuda','tema','tabmodo'].includes(i[0])).map(x=>x[0]==='hc'?['hc','📝','Receta rápida e historial','Ficha de examen visual y receta en PDF']:x).concat([['cuentas','🤝','Saldos por cobrar','Quién debe y cuánto'],['simpleoff','🔓','Ver todas las opciones','Muestra todos los módulos del sistema']]);
+return`<div class="top"><h1>Más</h1></div><div class="card pad0">${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls','apk','simpleon','simpleoff','tema','tabmodo'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}${FEAT[i[0]]&&!feat(i[0])?' 🔒':''}</b><div class="sub">${i[3]}</div></div>›</button>`).join('')}</div>`;
 }
 function vAjustes(){return dkOn()?vCfgDk():vAjustesRaw()}
 function vAjustesRaw(){
@@ -4091,6 +4102,9 @@ const pw=$('#rc_pw').value;if(!pw)return toast('Escriba su contraseña');
 try{const j=await api('/api/recovery/new',{method:'POST',body:JSON.stringify({password:pw})});recoverySheet(j.recovery,'Su nuevo código de recuperación')}catch(e){toast(e.message)}
 },
 recok(){try{localStorage.setItem('nf_rec_'+EMAIL,'1')}catch(e){}closeSheet();render()},
+tabmodo(){const m=tabModo(),o=(k,ic,t,d)=>`<button class="li" data-a="tabset" data-v="${k}"><div class="ic">${ic}</div><div class="sp"><b>${t}${m===k?' ✓':''}</b><div class="sub">${d}</div></div></button>`;
+ sheet(`<h2>📱 Pantalla de tablet</h2><p class="sub">Elija cómo quiere usar Dioptrik en esta tablet.</p><div class="card pad0">${o('h','🖥️','Horizontal','Se ve como en computadora, con el menú al lado')}${o('v','📱','Vertical','Se ve como en celular, con el menú abajo')}${o('auto','🔄','Automático','Cambia según cómo gire la tablet')}</div><button class="btn sec" data-a="close">Cerrar</button>`)},
+tabset(el){try{localStorage.setItem('nf_tab',el.dataset.v);localStorage.setItem('nf_tabq','1')}catch(e){}closeSheet();tabAplicar();setTimeout(()=>{try{render()}catch(e){}},300);toast({h:'Listo: pantalla horizontal',v:'Listo: pantalla vertical',auto:'Listo: gira según la tablet'}[el.dataset.v])},
 tema(){const d=document.documentElement,on=!d.hasAttribute('data-dark');if(on)d.setAttribute('data-dark','');else d.removeAttribute('data-dark');try{localStorage.setItem('nf_tema',on?'oscuro':'claro')}catch(e){}try{applyBrand()}catch(e){}render();toast(on?'Modo oscuro activado':'Modo claro activado')},
 simpleon(){S.biz.simple=true;save('biz');UI.view='home';render();toast('Modo simple activado')},
 simpleoff(){S.biz.simple=false;save('biz');UI.view='home';render();toast('Ahora ve todas las opciones')},
@@ -5202,6 +5216,7 @@ let PWA_EVT=null;
  if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();PWA_EVT=e});
  window.addEventListener('appinstalled',()=>{PWA_EVT=null;try{toast('✅ Instalada: busca el icono de Dioptrik en tu escritorio')}catch(_){}});
+ setTimeout(function tq(){try{let q=null;try{q=localStorage.getItem('nf_tabq')}catch(e){}if(!esTablet()||q)return;const inst=(matchMedia('(display-mode: standalone)').matches||navigator.standalone||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()));if(!inst)return;if(!document.querySelector('#app .card,#app .dh-hero')||$('#ov').classList.contains('on')){setTimeout(tq,3000);return}A.tabmodo()}catch(e){}},3500);
 })();
 async function pwaInstall(){
  if(PWA_EVT){PWA_EVT.prompt();try{await PWA_EVT.userChoice}catch(_){}PWA_EVT=null;return}
