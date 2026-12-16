@@ -495,9 +495,9 @@ body.dk .card{border-radius:12px}
 :root[data-dark] .mh h1{color:#e6eef7}
 .mtb{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .mtb input,.mtb select{margin:0;height:44px}.mtb .ms{flex:1 1 280px;max-width:560px}.mtb select{flex:0 1 220px}
-.mtb .mb{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
-.mtb .mb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
-.mtb .mb.p{background:#1d64c8;color:#fff;border-color:#1d64c8}.mtb .mb.g{background:#15923f;color:#fff;border-color:#15923f}.mtb .mb.on{background:var(--dk);color:#fff;border-color:var(--dk)}
+.mb{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
+.mb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.mb.p{background:#1d64c8;color:#fff;border-color:#1d64c8}.mb.g{background:#15923f;color:#fff;border-color:#15923f}.mb.on{background:var(--dk);color:#fff;border-color:var(--dk)}
 .mtb .rt{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
 .mk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .mk>*{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;align-items:center;gap:14px;text-align:left;color:var(--ink);box-shadow:0 2px 10px #0b25500d;cursor:pointer}
@@ -559,6 +559,21 @@ body.dk .card{border-radius:12px}
  .mt td[data-l]:before{content:attr(data-l);flex:0 0 96px;color:var(--mut);font-size:12.5px}
  .mt .num{text-align:left}.mtb .rt{margin-left:0}.mtb .ms{flex-basis:100%}
 }
+.mk.mk5{grid-template-columns:repeat(5,minmax(0,1fr))}.mk5 b{font-size:clamp(17px,1.5vw,22px)!important}.mk5 .ci{width:44px!important;height:44px!important}.mk5 .ci svg{width:22px!important;height:22px!important}.mk5>*{gap:10px;padding:12px}
+.cg.crx{grid-template-columns:minmax(0,1fr) 250px}.mrx td,.mrx th{padding:8px 6px}.mrx .ac button,.mrx .ac a{font-size:12px;padding:4px 8px;text-align:center}
+.mth2{padding:14px 14px 4px;font-weight:700;font-size:18px}
+.dnt{width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}.dnt>div{width:88px;height:88px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}.dnt b{font-size:24px}.dnt span{font-size:12px;color:var(--mut)}
+.dlg p{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px;flex-wrap:wrap}.dlg i{width:12px;height:12px;border-radius:50%;flex:none}.dlg span{color:var(--mut)}
+.cck{display:flex;gap:8px;align-items:center;font-weight:500;margin:0;font-size:14.5px}.cck input{width:18px;height:18px;margin:0;accent-color:#16a34a}
+.cdt .n2{background:var(--dk);color:#fff;border-color:var(--dk)}
+.mrx td.eye div{padding:3px 0}.mrx td.eye div+div{border-top:1px solid var(--line)}.mrx tr.sel{background:#eef4fc}:root[data-dark] .mrx tr.sel{background:#13304a}
+.mt .ac .n{background:var(--dk);color:#fff;border-color:var(--dk)}
+.rxp .hrx th,.rxp .hrx td{padding:4px 3px;font-size:11.5px}.rxp{overflow:hidden;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px}.rxp small{display:block;color:var(--mut);margin-top:6px}.rxph{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}.rxph img{width:36px;height:36px;object-fit:contain}.rxph b{display:block}.rxsg{margin-top:10px;border-top:1px dashed var(--line);padding-top:4px}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rch{display:flex;align-items:flex-end;gap:10px;height:210px;padding-top:8px}.rch div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:12px}.rch i{display:block;width:60%;min-height:2px;background:linear-gradient(180deg,#2f9ee0,#0b4f9c);border-radius:3px 3px 0 0}.rch em{font-style:normal;font-weight:700;font-size:11.5px}
+.rtop{margin:8px 0}.rtop>div{display:flex;gap:12px;font-size:14.5px}.rtop>div span{flex:1}.rtop>i{display:block;height:9px;background:#e5e7eb;border-radius:9px;margin-top:4px;overflow:hidden}.rtop u{display:block;height:100%;background:#2563eb;border-radius:9px}
+@media(max-width:1100px){.mk.mk5{grid-template-columns:repeat(2,minmax(0,1fr))}.rg{grid-template-columns:1fr}}
+@media(max-width:899px){.rg{margin:0 12px}.mrx td.eye{display:none}}
 </style>
 </head>
 <body>
@@ -569,7 +584,7 @@ body.dk .card{border-radius:12px}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.64.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.65.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -849,7 +864,7 @@ if(!S.biz){$('#nav').innerHTML='';$('#app').innerHTML=vOnboard();return}
 const FORB=isStaff()?(ME.role==='admin'?['ajustes','equipo','admin','tarifa']:['ajustes','equipo','admin','rep','ger','compra','libros','tarifa','micas']):(ME&&ME.admin?[]:['admin']);
 if(FORB.includes(UI.view))UI.view='home';
 if(!permOk(UI.view))UI.view='home';
-const V={tarifa:vTarifa,micas:vMicas,demo:vDemo,libros:vLibros,blank:vBlank,catl:vCatl,emp:vEmp,empd:vEmpD,cat:vCat,invg:vInvG,trf:vTrf,vdia:vVdia,bday:vBday,cuenta:vCuenta,equipo:vEquipo,admin:vAdmin,wauto:vWa,ia:vIa,home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,ger:vGer,mesas:vMesas,pedidos:vPedidos,cotiz:vCotiz,ayuda:vAyuda,vitrina:vVitrina,ajustes:vAjustes};
+const V={tarifa:vTarifa,micas:vMicas,demo:vDemo,libros:vLibros,blank:vBlank,catl:vCatl,emp:vEmp,empd:vEmpD,cat:vCat,invg:vInvG,trf:vTrf,vdia:vVdia,bday:vBday,cuenta:vCuenta,equipo:vEquipo,admin:vAdmin,wauto:vWa,ia:vIa,home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,ger:vGer,rx:vRxDk,mesas:vMesas,pedidos:vPedidos,cotiz:vCotiz,ayuda:vAyuda,vitrina:vVitrina,ajustes:vAjustes};
 const LKV={cotiz:1,catl:1,vitrina:1,ia:1};$('#app').innerHTML=(LKV[UI.view]&&!feat(UI.view)?()=>vLock(UI.view):(V[UI.view]||vHome))();
 if(UI.view!=='home'&&UI.view!=='hcform'&&has('optica')){const lb=listosBar();if(lb)$('#app').insertAdjacentHTML('afterbegin',lb)}
 const SM=simple(),items=(SM?[['home','🏠','Caja hoy'],['opt','👥','Pacientes','pac'],['pos','🛒','Cobrar'],['inv','📦','Aros'],['opt','📅','Citas','cita']]:[['home','🏠','Inicio'],['pos','🛒','POS'],['inv','📦','Productos'],['cuentas','👥','Cuentas'],['mas','☰','Más']]).filter(i=>permOk(i[0]));
@@ -1374,7 +1389,7 @@ ${ban}
 ${rec}${low?`<button class="card" style="width:100%;text-align:left;margin:0" data-a="go" data-v="inv"><b>⚠️ ${low} producto${low>1?'s':''} con stock bajo</b></button>`:''}
 <div class="dh-ft"><span><span class="gd"></span>dioptrikgt.com</span><span>|</span><span>${navigator.onLine===false?'Sin conexión':'Sistema en línea'}</span><span>|</span><span>Respaldos diarios</span><span class="sp2">Dioptrik • Gestión inteligente para tu óptica</span></div></div>`}
 function dkSide(){
- const it=[['home','home','Inicio'],['hc','clip','Historia clínica'],['opt','cal','Citas','cita'],['pos','cart','Vender'],['opt','flask','Laboratorio','lab'],['inv','box','Inventario'],['caja','cash','Caja'],['opt','rx','Recetas','pac'],['rep','bars','Reportes'],['ajustes','gear','Configuración'],['mas','menu','Más opciones']].filter(i=>permOk(i[0])&&!(isStaff()&&ME.role!=='admin'&&['rep','ajustes'].includes(i[0]))&&!(isStaff()&&['ajustes'].includes(i[0])));
+ const it=[['home','home','Inicio'],['hc','clip','Historia clínica'],['opt','cal','Citas','cita'],['pos','cart','Vender'],['opt','flask','Laboratorio','lab'],['inv','box','Inventario'],['caja','cash','Caja'],['rx','rx','Recetas'],['rep','bars','Reportes'],['ajustes','gear','Configuración'],['mas','menu','Más opciones']].filter(i=>permOk(i[0])&&!(isStaff()&&ME.role!=='admin'&&['rep','ajustes'].includes(i[0]))&&!(isStaff()&&['ajustes'].includes(i[0])));
  const on=i=>UI.view===i[0]&&(!i[3]||(UI.otab||'pac')===i[3]);
  return`<div class="dkl"><img src="/icon-192.png" alt="">Dioptrik</div><div class="dkn">${esc((S.biz&&S.biz.name)||'')}</div>`+it.map(i=>`<button class="${on(i)?'on':''}" data-a="go" data-v="${i[0]}" data-o="${i[3]||''}">${svgIcon(i[1])}${i[2]}</button>`).join('')+`<div class="dkt">Tecnología que<br>impulsa tu óptica${dkSwoosh(150)}</div><div class="dkw">${svgIcon('globe')} dioptrikgt.com</div><button class="dko" data-a="logout">Cerrar sesión</button>`}
 function dkTop(){
@@ -1512,6 +1527,66 @@ function vHCDk(){
  return mHead('<button class="btn sm ghost" data-a="hcback" style="width:auto;display:inline;padding:2px 8px">‹</button> Historia Clínica','Ficha de Examen Visual')+`<div class="hcp"><div style="flex:1;min-width:240px"><h2>${esc(c.name)}</h2><div class="tg2">${hcAge(c,d)!==''?`<span>Edad: ${esc(String(hcAge(c,d)))} años</span>`:''}${c.dpi?`<span>DPI: ${esc(c.dpi)}</span>`:''}${c.phone?`<span>Tel: ${esc(c.phone)}</span>`:''}${ult?`<span>Última visita: ${esc(ult.split('-').reverse().join('/'))}</span>`:''}</div></div><div class="mtb" style="margin:0"><button class="mb p" data-a="hcnewp" data-v="${c.id}">${svgIcon('plus')} Nueva Historia Clínica</button>${f?`<button class="mb" data-a="fhopen" data-v="${c.id}" data-i="${f.id}">${svgIcon('edit')} Editar ficha</button><button class="mb" data-a="hcpdf" data-v="${c.id}">${svgIcon('print')} Imprimir Ficha</button>${c.phone?`<a class="mb g" target="_blank" rel="noopener" href="${phoneLink(c.phone,rxw)}">${svgIcon('wa')} Enviar por WhatsApp</a>`:''}`:''}</div></div>
 <div class="mtabs">${tabs.map(x=>`<button class="${tab===x[0]?'on':''}" data-a="hctab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${body}`}
 
+/* ===== Módulos 2.65: Caja, Recetas, Reportes y Configuración con el mismo formato ===== */
+function donut(parts){const T=parts.reduce((s,p)=>s+p[1],0)||1;let a=0;const st=parts.map(p=>{const b=a+p[1]/T*360;const x=`${p[2]} ${a}deg ${b}deg`;a=b;return x}).join(',');return`<div class="dnt" style="background:conic-gradient(${st||'#e5e7eb 0deg 360deg'})"><div><b>${Math.round((parts[0][1]||0)/T*100)}%</b><span>${parts[0][0]}</span></div></div>`}
+function vCajaDk(){
+ const r=cajaRes(),H=S.cash.history||[],o=S.cash.open;
+ const head=mHead('Caja','Control de Caja y Apertura/Cierre').replace('</div>',`<div class="rt" style="margin-left:auto;display:flex;gap:10px;flex-wrap:wrap">${r?'':`<button class="mb" data-a="cajaopen">${svgIcon('plus')} Apertura de Caja</button>`}<button class="mb" data-a="gasto">${svgIcon('plus')} Registrar Gasto</button>${r?`<button class="mb on" data-a="cajaclose">${svgIcon('lock')} Cerrar Caja (Corte del Día)</button>`:''}</div></div>`);
+ if(!r)return head+`<div class="hcc" style="text-align:center;padding:30px"><p style="font-size:17px">La caja está cerrada.</p><p class="sub">Ábrala con su fondo inicial para controlar el efectivo, la tarjeta y las transferencias del día.</p><button class="btn" data-a="cajaopen" style="width:auto;margin-top:10px">Apertura de Caja</button></div>`+cajaHist(H);
+ const eg=r.ga.cash+r.ga.card+r.ga.transfer+r.co.cash+r.co.card+r.co.transfer;
+ const L=allTx().filter(x=>x.t>=o.t&&cajaOwn(x)).sort((a,b)=>a.t-b.t);
+ const tipo=x=>x.type==='sale'?'Venta':x.type==='payment'?'Abono':x.type==='expense'?(x.dev?'Devolución':'Gasto'):'Compra';
+ const amt=x=>x.type==='sale'?txDue(x):x.total,neg=x=>x.type==='expense'||x.type==='purchase';
+ const ck=o.ck||{};
+ const rows=`<tr><td data-l="Hora">${hhmm(o.t)}</td><td data-l="Concepto">Apertura de caja</td><td data-l="Método">Efectivo</td><td data-l="Tipo">Ingreso</td><td data-l="Monto" class="num"><b>${money(r.start)}</b></td><td data-l="Usuario">${esc(o.by||'')}</td><td></td></tr>`+L.map(x=>{const m=movInfo(x);return`<tr><td data-l="Hora">${hhmm(x.t)}</td><td data-l="Concepto">${x.type==='sale'?'Venta #'+esc(String(nro(x))):esc(m.t)}${x.type==='sale'?`<br><span class="sub">${esc((x.cust?cname(x.cust)+' · ':'')+(x.lines||[]).map(l=>l.name).slice(0,2).join(', '))}</span>`:''}</td><td data-l="Método">${METH[x.method]||''}</td><td data-l="Tipo">${tipo(x)}</td><td data-l="Monto" class="num"><b class="${neg(x)?'neg':''}">${neg(x)?'−':''}${money(amt(x))}</b></td><td data-l="Usuario">${esc(x.by||'')}</td><td data-l="Acciones"><div class="ac"><button data-a="mvd" data-v="${x.id}">${x.type==='sale'||x.type==='payment'?'Ver detalle':'Ver recibo'}</button></div></td></tr>`}).join('');
+ const ci=r.ing,tot=ci.cash+ci.card+ci.transfer;
+ return head+`<div class="mk mk5">${mK('cash','#0b2550','Saldo Inicial',money(r.start),'Apertura '+hhmm(o.t))}${mK('cash','#0b2550','Ventas en Efectivo',money(r.ve.cash+r.ab.cash),r.nv+' venta'+(r.nv===1?'':'s'))}${mK('card','#0b2550','Tarjetas / Transferencias',money(ci.card+ci.transfer),'Tarjeta '+money(ci.card))}${mK('warn','#0b2550','Egresos / Gastos',money(eg),'Efectivo '+money(r.ga.cash+r.co.cash))}${mK('ok','#16a34a','Efectivo Estimado en Caja',money(r.expected),'Lo que debe haber')}</div>
+<div class="cg"><div class="mtw"><div class="mth2">Movimientos del Día · ${esc(S.biz.branch||'Caja Principal')}</div><table class="mt"><thead><tr><th>Hora</th><th>Concepto / Documento</th><th>Método</th><th>Tipo</th><th class="num">Monto</th><th>Usuario</th><th>Acciones</th></tr></thead><tbody>${rows}</tbody></table></div>
+<div class="cdt"><h3>Resumen de Cierre de Caja</h3><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${donut([['Efectivo',ci.cash,'#0b2550'],['Tarjeta',ci.card,'#2f7fc4'],['Transferencia',ci.transfer,'#a8b4c4']])}<div class="dlg">${[['Efectivo',ci.cash,'#0b2550'],['Tarjeta',ci.card,'#2f7fc4'],['Transferencia',ci.transfer,'#a8b4c4']].map(p=>`<p><i style="background:${p[2]}"></i><b>${p[0]}</b><span>(${money(p[1])})</span></p>`).join('')}</div></div>
+${[['ef','Efectivo contado'],['bo','Vouchers de tarjeta revisados'],['tr','Transferencias confirmadas en el banco']].map(k=>`<label class="cck"><input type="checkbox" data-a="cjck" data-v="${k[0]}" ${ck[k[0]]?'checked':''}> ${k[1]}</label>`).join('')}
+<hr style="border:0;border-top:1px solid var(--line);margin:4px 0"><b>Acción rápida</b><button data-a="arqueo">Corte Parcial / Arqueo rápido</button><button data-a="cajaclose">Hacer corte y cerrar caja</button></div></div>`+cajaHist(H)}
+function cajaHist(H){return H.length?`<div class="mtw" style="margin-top:14px"><div class="mth2">Cortes anteriores</div><table class="mt"><thead><tr><th>Fecha</th><th>Efectivo</th><th>Tarjeta</th><th>Transferencia</th><th>Resultado</th><th>Acciones</th></tr></thead><tbody>${H.map((h,i)=>({h,i})).reverse().slice(0,15).map(({h,i})=>`<tr><td data-l="Fecha">${fdate(h.t)} · ${hhmm(h.t)}</td><td data-l="Efectivo">${h.ing?money(h.ing.cash):money(h.expected)}</td><td data-l="Tarjeta">${h.ing?money(h.ing.card):'—'}</td><td data-l="Transf.">${h.ing?money(h.ing.transfer):'—'}</td><td data-l="Resultado"><span class="mpl" style="background:${Math.abs(h.diff)<0.01?'#d1fae5':'#fde2e1'};color:${Math.abs(h.diff)<0.01?'#065f46':'#9f1c13'}">${Math.abs(h.diff)<0.01?'Cuadra':(h.diff>0?'Sobra ':'Falta ')+money(Math.abs(h.diff))}</span></td><td data-l="Acciones"><div class="ac"><button data-a="ccver" data-v="${i}">Ver corte</button></div></td></tr>`).join('')}</tbody></table></div>`:''}
+/* Recetas */
+function rxAll(){const o=[];optPac().forEach(c=>rxList(c).forEach(r=>o.push({c,r})));o.sort((a,b)=>(a.r.date||'').localeCompare(b.r.date||'')||a.r.t-b.r.t);o.forEach((x,i)=>x.fol='REC-'+String(i+1).padStart(4,'0'));return o.reverse()}
+const rxLC=r=>/contact/i.test(String(r.lente||''));
+function rxMini(x){const r=x.r,e=(o,k)=>esc(String((r[o]||{})[k]||'—'));return`<div class="rxp"><div class="rxph"><img src="${esc(S.biz.logo||'/icon-192.png')}" alt=""><div><b>${esc(S.biz.name||'')}</b><small>${esc(S.biz.addr||'')}</small></div></div><small>Paciente</small><div>${esc(x.c.name)}</div><small>Fecha</small><div>${esc((r.date||'').split('-').reverse().join('/'))}</div><table class="hrx" style="margin-top:8px;font-size:13px"><tr><th></th><th>Esfera</th><th>Cilindro</th><th>Eje</th><th>Adición</th></tr>${['od','oi'].map(o=>`<tr><td><b>${o.toUpperCase()}</b></td><td>${e(o,'esf')}</td><td>${e(o,'cil')}</td><td>${r[o]&&r[o].eje?esc(r[o].eje)+'°':'—'}</td><td>${e(o,'add')}</td></tr>`).join('')}</table>${r.dp?`<div style="margin-top:6px">DP: ${esc(r.dp)} mm</div>`:''}${r.lente?`<div>Lente: ${esc(r.lente)}</div>`:''}<div class="rxsg"><small>Firma</small><div>${esc(r.dr||S.biz.dr||'')}</div></div></div>`}
+function rxWa(x){const r=x.r,e=o=>{const y=r[o]||{};return`${y.esf||''} ${y.cil||''}${y.eje?' × '+y.eje+'°':''}${y.add?' Add '+y.add:''}`};return`Hola ${x.c.name}, le compartimos su receta de ${S.biz.name} (${(r.date||'').split('-').reverse().join('/')}):\nOD: ${e('od')}\nOI: ${e('oi')}${r.dp?'\nDP: '+r.dp+' mm':''}${r.lente?'\nLente: '+r.lente:''}`}
+function vRxDk(){
+ const A=rxAll(),q=(UI.rq||'').toLowerCase(),f=UI.rf||'',m0=today().slice(0,8)+'01';
+ const L=A.filter(x=>(!q||(x.c.name+' '+x.fol+' '+(x.c.dpi||'')).toLowerCase().includes(q))&&(!f||(f==='lc'?rxLC(x.r):!rxLC(x.r))));
+ const sel=A.find(x=>x.r.id===UI.rsel)||L[0];
+ const e=(r,o,k)=>esc(String((r[o]||{})[k]||'')),ac=x=>`<div class="ac" style="flex-direction:column"><button class="n" data-a="rxpdf" data-v="${x.c.id}" data-i="${x.r.id}">Ver / Imprimir</button>${x.c.phone?`<a class="w" target="_blank" rel="noopener" href="${phoneLink(x.c.phone,rxWa(x))}">Enviar WhatsApp</a>`:''}<button class="n" data-a="jobnew" data-v="${x.c.id}">Crear Orden Lab</button></div>`;
+ return mHead('Recetas','Historial de Recetas Ópticas')+`<div class="mtb"><input class="ms" id="rq" data-i="rq" placeholder="Buscar por paciente, DPI o folio…" value="${esc(UI.rq||'')}"><select data-i="rf"><option value="">Tipo de receta (todas)</option><option value="of" ${f==='of'?'selected':''}>Lentes oftálmicos</option><option value="lc" ${f==='lc'?'selected':''}>Lentes de contacto</option></select><div class="rt"><button class="mb on" data-a="fhnew">${svgIcon('plus')} Nueva Receta</button>${sel?`<button class="mb" data-a="rxpdf" data-v="${sel.c.id}" data-i="${sel.r.id}">${svgIcon('down')} Exportar PDF / Imprimir</button>`:''}</div></div>
+<div class="mk">${mK('file','#0b2550','Total Recetas Generadas',A.length.toLocaleString('es-GT'))}${mK('cal','#0b2550','Recetas este mes',A.filter(x=>(x.r.date||'')>=m0).length)}${mK('eye','#0b2550','Lentes de contacto',A.filter(x=>rxLC(x.r)).length)}${mK('glasses','#0b2550','Lentes oftálmicos',A.filter(x=>!rxLC(x.r)).length)}</div>
+<div class="cg crx"><div class="mtw"><table class="mt mrx"><thead><tr><th>Folio</th><th>Fecha</th><th>Paciente</th><th>Ojo</th><th>Esfera</th><th>Cilindro</th><th>Eje</th><th>Adición</th><th>Tipo Lente</th><th>Óptico / Dr.</th><th>Acciones</th></tr></thead><tbody>${L.length?L.slice(0,120).map(x=>{const r=x.r,on=sel&&sel.r.id===r.id;return`<tr class="${on?'sel':''}" data-a="rxsel" data-v="${r.id}" style="cursor:pointer"><td data-l="Folio">${x.fol}</td><td data-l="Fecha">${esc((r.date||'').split('-').reverse().join('/'))}</td><td data-l="Paciente"><b style="font-weight:600">${esc(x.c.name)}</b></td><td data-l="Ojo" class="eye"><div>OD</div><div>OI</div></td><td data-l="Esfera" class="eye"><div>${e(r,'od','esf')||'—'}</div><div>${e(r,'oi','esf')||'—'}</div></td><td data-l="Cilindro" class="eye"><div>${e(r,'od','cil')||'—'}</div><div>${e(r,'oi','cil')||'—'}</div></td><td data-l="Eje" class="eye"><div>${e(r,'od','eje')?e(r,'od','eje')+'°':'—'}</div><div>${e(r,'oi','eje')?e(r,'oi','eje')+'°':'—'}</div></td><td data-l="Adición" class="eye"><div>${e(r,'od','add')||'—'}</div><div>${e(r,'oi','add')||'—'}</div></td><td data-l="Tipo lente">${esc(r.lente||'—')}</td><td data-l="Dr.">${esc(r.dr||'—')}</td><td data-l="Acciones">${ac(x)}</td></tr>`}).join(''):'<tr><td colspan="11" class="mem">Aún no hay recetas. Se generan al registrar el examen visual del paciente.</td></tr>'}</tbody></table></div>
+${sel?`<div class="cdt"><h3>Vista Previa de Receta<br>#${sel.fol}</h3>${rxMini(sel)}<button class="n2" data-a="rxpdf" data-v="${sel.c.id}" data-i="${sel.r.id}">Imprimir Receta</button>${sel.c.phone?`<a class="w" target="_blank" rel="noopener" href="${phoneLink(sel.c.phone,rxWa(sel))}">Enviar por WhatsApp</a>`:''}<button data-a="jobnew" data-v="${sel.c.id}">Vincular a Orden</button></div>`:''}</div>`}
+/* Reportes */
+function repRange(p){const t=today(),m0=t.slice(0,8)+'01';if(p==='hoy')return[t,t,'Hoy',[addDays(t,-1),addDays(t,-1)]];if(p==='7d')return[addDays(t,-6),t,'Últimos 7 días',[addDays(t,-13),addDays(t,-7)]];if(p==='prev'||p==='mes'){const g=gerRange(p);return[g[0],g[1],g[2],g[3]||(()=>{const d=new Date(g[0]+'T12:00');d.setMonth(d.getMonth()-1);const f=ymd(d.getTime());return[f,addDays(g[0],-1)]})()]}const y0=t.slice(0,4)+'-01-01';return[y0,t,'Este año',[(+t.slice(0,4)-1)+'-01-01',(+t.slice(0,4)-1)+t.slice(4)]]}
+function vRepDk(){
+ const p=UI.rp||'mes',[f,t,lbl,pv]=repRange(p),s=sums(f,t),ps=sums(pv[0],pv[1]);
+ const dl=(a,b)=>b?`<span class="${a>=b?'pos':'neg'}" style="font-size:13px">${a>=b?'↗ +':'↘ '}${((a-b)/Math.abs(b)*100).toFixed(1)}% vs periodo anterior</span>`:'';
+ const ex=[];optPac().forEach(c=>rxList(c).forEach(r=>{if(r.date>=f&&r.date<=t)ex.push({c,r})}));
+ const exP=[];optPac().forEach(c=>rxList(c).forEach(r=>{if(r.date>=pv[0]&&r.date<=pv[1])exP.push(1)}));
+ const ms=d=>new Date(d+'T00:00:00').getTime(),a=ms(f),b=ms(t)+864e5,J=allJobs().filter(x=>x.j.t>=a&&x.j.t<b),JP=allJobs().filter(x=>x.j.t>=ms(pv[0])&&x.j.t<ms(pv[1])+864e5);
+ const sales=txRange(f,t).filter(x=>x.type==='sale'),tick=s.n?s.ventas/s.n:0;
+ const kc={};sales.forEach(x=>(x.lines||[]).forEach(l=>{const pr=S.products.find(p=>p.id===l.pid);if(!(isRxLine(l)||(pr&&invKind(pr)==='len')))return;const k=/progres/i.test(l.name)?'Progresivos':/bifoc/i.test(l.name)?'Bifocales':/contact/i.test(l.name)?'De contacto':'Monofocales';kc[k]=(kc[k]||0)+l.qty}));
+ const kt=Object.values(kc).reduce((x,y)=>x+y,0),kb=Object.entries(kc).sort((x,y)=>y[1]-x[1])[0];
+ // semanas
+ const W=[];let d=f;while(d<=t&&W.length<60){const e=addDays(d,p==='año'?30:6)>t?t:addDays(d,p==='año'?30:6);W.push([d,e,sums(d,e).ventas]);d=addDays(e,1)}
+ const mx=Math.max(1,...W.map(w=>w[2]));
+ const top=Object.entries(s.top).sort((x,y)=>y[1].v-x[1].v).slice(0,5),tmx=top.length?top[0][1].v:1;
+ const dr={};ex.forEach(({c,r})=>{const k=(r.dr||'Sin nombre').trim();const o=dr[k]||(dr[k]={n:0,cl:new Set()});o.n++;o.cl.add(c.id)});
+ const buy={};sales.forEach(x=>{if(x.cust)buy[x.cust]=(buy[x.cust]||0)+x.total});
+ const pm=s.m,pt=(pm.cash||0)+(pm.card||0)+(pm.transfer||0)+(pm.credit||0)||1;
+ return mHead('Reportes','Análisis y Estadísticas de la Óptica')+`<div class="mtb"><span>Rango de fechas:</span><select data-i="rp">${[['hoy','Hoy'],['7d','Últimos 7 días'],['mes','Este mes'],['prev','Mes anterior'],['año','Este año']].map(o=>`<option value="${o[0]}" ${p===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>${brList().length>1?fbBar():''}<div class="rt"><button class="mb" data-a="go" data-v="ger">${svgIcon('trend')} Panel gerencial</button><button class="mb" data-a="repcopy">${svgIcon('file')} Copiar resumen</button><button class="mb" data-a="xls">${svgIcon('down')} Exportar Excel</button></div></div>
+<div class="mk mk5">${mK('trendup','#0b2550','Ventas Totales',money(s.ventas),dl(s.ventas,ps.ventas))}${mK('users','#0b2550','Pacientes Atendidos',ex.length+' consulta'+(ex.length===1?'':'s'),dl(ex.length,exP.length))}${mK('flask','#0b2550','Trabajos de Laboratorio',J.length+(J.length===1?' orden':' órdenes'),dl(J.length,JP.length))}${mK('receipt','#0b2550','Ticket Promedio',money(tick),s.n+' venta'+(s.n===1?'':'s'))}${mK('glasses','#0b2550','Lentes Más Vendidos',kb?`${kb[0]} (${Math.round(kb[1]/kt*100)}%)`:'—',kb?kt+' lentes vendidos':'Sin lentes en el periodo')}</div>
+<div class="rg"><div class="hcc"><h3>Evolución de Ventas</h3><div class="rch">${W.map((w,i)=>`<div><em>${w[2]?dkShort(w[2]):''}</em><i style="height:${Math.round(w[2]/mx*100)}%"></i><span>${p==='año'?new Date(w[0]+'T12:00').toLocaleDateString('es-GT',{month:'short'}):p==='hoy'?'Hoy':'Sem. '+(i+1)}</span></div>`).join('')}</div></div>
+<div class="hcc"><h3>Productos y Armazones Más Vendidos</h3>${top.length?top.map(([n,o],i)=>`<div class="rtop"><div><span>${i+1}. ${esc(n)}</span><b>${o.q} uds</b><b>${money(o.v)}</b></div><i><u style="width:${Math.round(o.v/tmx*100)}%"></u></i></div>`).join(''):'<p class="sub">Sin ventas en el periodo.</p>'}</div>
+<div class="hcc"><h3>Desempeño de Médicos / Optometristas</h3><table class="mt"><thead><tr><th>Optometrista</th><th>Consultas</th><th>Conversión a Venta</th><th class="num">Ingreso Generado</th></tr></thead><tbody>${Object.keys(dr).length?Object.entries(dr).sort((x,y)=>y[1].n-x[1].n).map(([k,o])=>{const cl=[...o.cl],cv=cl.filter(id=>buy[id]).length;return`<tr><td data-l="Optometrista">${esc(k)}</td><td data-l="Consultas">${o.n}</td><td data-l="Conversión">${cl.length?Math.round(cv/cl.length*100):0}%</td><td data-l="Ingreso" class="num">${money(cl.reduce((z,id)=>z+(buy[id]||0),0))}</td></tr>`}).join(''):'<tr><td colspan="4" class="mem">Sin consultas registradas en el periodo.</td></tr>'}</tbody></table></div>
+<div class="hcc"><h3>Métodos de Pago</h3><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">${donut([['Efectivo',pm.cash||0,'#0b4f9c'],['Tarjeta',pm.card||0,'#2f9ee0'],['Transferencia',pm.transfer||0,'#7dd3e8'],['Crédito',pm.credit||0,'#c7d2fe']])}<div class="dlg" style="flex:1">${[['Efectivo',pm.cash||0,'#0b4f9c'],['Tarjeta',pm.card||0,'#2f9ee0'],['Transferencia',pm.transfer||0,'#7dd3e8'],['Crédito / saldo',pm.credit||0,'#c7d2fe']].filter(x=>x[1]>0||x[0]!=='Crédito / saldo').map(x=>`<p><i style="background:${x[2]}"></i><b>${x[0]}</b><span style="margin-left:auto">${Math.round(x[1]/pt*100)}% · ${money(x[1])}</span></p>`).join('')}</div></div>${s.abonos?`<p class="sub" style="margin-top:8px">Abonos de saldos recibidos: <b>${money(s.abonos)}</b></p>`:''}</div></div>`}
+/* Configuración */
+function cfgTabs(on){return mHead('Configuración','Ajustes del Sistema')+`<div class="mtabs">${[['ajustes','General'],['equipo','Sucursales y Equipos'],['tkedit','Plantillas de Receta y Recibo'],['stkedit','Laboratorios Externos'],['wauto','Notificaciones WhatsApp'],['libros','Facturación y Libros'],['cuenta','Licencia y Respaldos']].filter(x=>permOk(x[0])).map(x=>`<button class="${on===x[0]?'on':''}" data-a="${['tkedit','stkedit'].includes(x[0])?x[0]:'go'}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`}
+
 function mRe(id){const e=document.activeElement,p=e&&e.id===id?e.selectionStart:null;render();const n=$('#'+id);if(n&&p!=null){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}
 function invAdj(p){sheet(`<h2>Ajustar stock</h2><div class="sub">${esc(p.name)} · en sistema: <b>${p.stock}</b></div><label>Cantidad real que hay</label><input id="aj_q" inputmode="numeric" value="${p.stock}"><label>Motivo</label><select id="aj_m"><option>Conteo físico</option><option>Producto dañado</option><option>Pérdida o robo</option><option>Devolución a proveedor</option><option>Otro</option></select><div style="height:12px"></div><button class="btn" data-a="invadjok" data-v="${p.id}">Guardar</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Cancelar</button>`)}
 function horSheet(){const H=horCfg(),o=a=>a.map(h=>`<option value="${h}">${hFmt(h)}</option>`).join(''),hs=[...Array(24).keys()];sheet(`<h2>Configurar horarios</h2><p class="sub">Así se arma la agenda de citas.</p><div class="row"><div class="sp"><label>Abre</label><select id="hr_i">${o(hs).replace('value="'+H.ini+'"','value="'+H.ini+'" selected')}</select></div><div class="sp"><label>Cierra</label><select id="hr_f">${o(hs).replace('value="'+H.fin+'"','value="'+H.fin+'" selected')}</select></div></div><label>Hora de almuerzo</label><select id="hr_a"><option value="-1">Sin almuerzo</option>${o(hs).replace('value="'+H.alm+'"','value="'+H.alm+'" selected')}</select><label>Duración normal de una cita</label><select id="hr_d">${[15,20,30,45,60].map(m=>`<option value="${m}" ${H.dur===m?'selected':''}>${m} minutos</option>`).join('')}</select><label>Días de atención</label><div class="row" style="flex-wrap:wrap;gap:10px">${[[1,'Lun'],[2,'Mar'],[3,'Mié'],[4,'Jue'],[5,'Vie'],[6,'Sáb'],[0,'Dom']].map(d=>`<label style="display:flex;gap:6px;align-items:center;font-weight:400;margin:0"><input type="checkbox" data-hd="${d[0]}" ${H.dias.includes(d[0])?'checked':''} style="width:auto"> ${d[1]}</label>`).join('')}</div><div style="height:14px"></div><button class="btn" data-a="horsave">Guardar</button>`)}
@@ -1537,6 +1612,7 @@ S.tx[d].splice(i,1);save('tx_'+d);save('products');return true;
 }
 }
 function vCaja(){
+if(dkOn())return vCajaDk();
 const r=cajaRes(),H=S.cash.history||[];
 const head=`<div class="top"><h1>Caja</h1>${r?'<button class="btn sm sec" data-a="gasto">💸 Gasto de caja chica</button>':''}</div>`;
 let body;
@@ -1554,6 +1630,7 @@ ${CJM.map(([k,ic,n])=>`<div class="cjr"><span>${ic} ${n}</span><span>${money(r.v
 return head+body+`<div class="top"><h1 style="font-size:16px">Cortes anteriores</h1></div>${H.length?`<div class="card pad0">${H.map((h,i)=>({h,i})).reverse().slice(0,20).map(({h,i})=>`<button class="li" data-a="ccver" data-v="${i}"><div class="ic">🧾</div><div class="sp"><b>${fdate(h.t)} · ${hhmm(h.t)}</b><div class="sub">${h.ing?`Efectivo ${money(h.ing.cash)} · Tarjeta ${money(h.ing.card)} · Transf. ${money(h.ing.transfer)}`:`Esperado ${money(h.expected)} · Contado ${money(h.counted)}`}</div></div><span class="tag ${Math.abs(h.diff)<0.01?'':'r'}">${Math.abs(h.diff)<0.01?'Cuadra':(h.diff>0?'Sobra ':'Falta ')+money(Math.abs(h.diff))}</span></button>`).join('')}</div>`:'<p class="pad sub">Aún no hay cortes.</p>'}`;
 }
 function vRep(){
+if(dkOn())return vRepDk();
 const [f,t,lbl]=range(UI.period),s=sums(f,t),bal=balances();
 const days=[];for(let i=6;i>=0;i--){const d=addDays(today(),-i);days.push([d,sums(d,d).ventas])}
 const mx=Math.max(...days.map(d=>d[1]),1);
@@ -1645,7 +1722,7 @@ return`<div class="top"><h1>Más</h1></div><div class="card pad0">${it.map(i=>`<
 }
 function vAjustes(){
 const b=S.biz;
-return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>Ajustes</h1></div>
+return`${dkOn()?cfgTabs('ajustes'):`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>Ajustes</h1></div>`}
 <div class="card"><label style="margin-top:0">Nombre del negocio</label><input id="s_name" value="${esc(b.name)}">
 <label>Tipo de negocio</label><select id="s_type">${Object.entries(TYPES).filter(([k])=>k==='optica'||k===b.type).map(([k,t])=>`<option value="${k}" ${b.type===k?'selected':''}>${t.n}</option>`).join('')}</select>
 <div class="row"><div class="sp"><label>Moneda</label><input id="s_cur" value="${esc(b.cur)}" maxlength="4"></div><div class="sp"><label>Código país</label><input id="s_cc" value="${esc(b.cc||'502')}"></div></div>
@@ -5156,6 +5233,10 @@ jobmv(el){const cid=el.dataset.v,jid=el.dataset.i,d=+el.dataset.d,c=S.contacts.f
 joborden(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(!j||!j.rx)return;const f=(c.fichas||[]).find(f=>f.id===j.rx.id);if(!f)return toast('No se encontró la ficha del examen');if(!f.ol){f.ol=j.n}j.fid=f.id;save('contacts');closeSheet();ordenEdit(c.id,f.id)},
 jobav(el){jobAviso(el.dataset.v,el.dataset.i)},
 lsf(el){UI.lst=el.dataset.v;render()},
+rxsel(el){if(event&&event.target.closest('.ac'))return;UI.rsel=el.dataset.v;render()},
+rxpdf(el){const c=S.contacts.find(c=>c.id===el.dataset.v),r=c&&rxList(c).find(x=>x.id===el.dataset.i);if(!r)return;toast('Generando PDF…');pdfRecetaRx(c,r).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},
+cjck(el){const o=S.cash.open;if(!o)return;(o.ck||(o.ck={}))[el.dataset.v]=el.checked;save('cash')},
+arqueo(){const r=cajaRes();if(!r)return;sheet(`<h2>Arqueo rápido</h2><p class="sub">Cuente el efectivo sin cerrar la caja.</p><div class="card" style="margin:8px 0"><div class="sub">Efectivo que debe haber</div><div class="big">${money(r.expected)}</div></div><label>Efectivo contado</label><input id="aq_c" inputmode="decimal" placeholder="0.00" data-i="aqc"><div class="sub" id="aq_r" style="margin-top:8px"></div><div style="height:10px"></div><button class="btn ghost" data-a="close">Cerrar</button>`)},
 itab(el){UI.itab=el.dataset.v;render()},
 invadj(el){const p=S.products.find(p=>p.id===el.dataset.v);if(p)invAdj(p)},
 invadjok(el){const p=S.products.find(p=>p.id===el.dataset.v);if(!p)return;const q=Math.round(num($('#aj_q').value));if(!(q>=0))return toast('Escriba la cantidad');const d=q-p.stock;p.stock=q;(p.adj||(p.adj=[])).push({t:Date.now(),d,m:$('#aj_m').value,by:(ME&&ME.name)||''});if(p.adj.length>30)p.adj.splice(0,p.adj.length-30);save('products');closeSheet();render();toast('Stock actualizado ('+(d>=0?'+':'')+d+')')},
@@ -5873,6 +5954,10 @@ tkw2(el){try{localStorage.setItem('nf_tk',el.dataset.v)}catch(e){}document.query
 tksave(){const c=UI.tkc;if(!c)return;S.biz.tk={w:c.w,logo:!!c.logo,lema:!!c.lema,dir:!!c.dir,tel:!!c.tel,nit:!!c.nit,by:!!c.by,lab:!!c.lab,qr:c.qr||'portal',pie:(c.pie||'').trim(),pol:(c.pol||'').trim()};save('biz');try{localStorage.setItem('nf_tk',c.w)}catch(e){}closeSheet();toast('Diseño del ticket guardado')}
 });
 Object.assign(I,{
+aqc(el){const r=cajaRes();if(!r)return;const d=num(el.value)-r.expected,o=$('#aq_r');if(o)o.innerHTML=el.value===''?'':Math.abs(d)<0.01?'<b class="pos">✓ Cuadra exacto</b>':`<b class="${d>0?'pos':'neg'}">${d>0?'Sobran':'Faltan'} ${money(Math.abs(d))}</b>`},
+rq(el){UI.rq=el.value;mRe('rq')},
+rf(el){UI.rf=el.value;render()},
+rp(el){UI.rp=el.value;render()},
 lq(el){UI.lq=el.value;mRe('lq')},
 lst(el){UI.lst=el.value;render()},
 icat(el){UI.icat=el.value;render()},
