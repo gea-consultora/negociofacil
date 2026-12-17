@@ -1,9 +1,8 @@
 {
- "version": "2.95.0.0",
+ "version": "2.96.0.0",
  "fecha": "2026-12-17",
  "cambios": [
-  "Nueva «Revisión del proceso» (Más): Diop revisa de la recepción a la entrega y avisa de errores en datos del paciente, graduaciones, fichas incompletas, órdenes de laboratorio atrasadas, cobros, saldos y lentes sin avisar",
-  "Al guardar una ficha clínica, Diop advierte si algo no cuadra (eje faltante, valores imposibles, teléfono incompleto, fecha futura…)",
-  "Pregúntele a Diop: «revisa el proceso» o «hay errores en la documentación»"
+  "Diop ahora detiene el paso cuando detecta un error grave (guardar una ficha con graduación imposible, enviar al laboratorio sin precio o laboratorio, entregar con saldo o sin venta, vender lentes graduados sin paciente)",
+  "Para continuar, quien usa el sistema debe autorizar y escribir el motivo; queda en la «Bitácora de autorizaciones» con nombre, fecha y hora (Más → Revisión del proceso)"
  ]
 }
