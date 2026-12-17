@@ -1,8 +1,8 @@
 {
- "version": "2.92.0.0",
+ "version": "2.93.0.0",
  "fecha": "2026-12-17",
  "cambios": [
-  "La burbuja de Diop está siempre visible en todo el sistema, incluso con formularios abiertos; puede moverla arrastrándola y recuerda dónde la dejó",
-  "Diop le da sugerencias según la pantalla: caja sin abrir, lentes listos sin avisar, productos por agotarse, consejos de venta y más. Para apagarlas, dígale «desactiva las sugerencias»"
+  "Hable con Diop: toque 🎤 en la ventana de Diop o mantenga presionada su burbuja y diga lo que necesita, por ejemplo «abre el inventario» o «registra un gasto de 150 de luz»",
+  "Cuando le habla, Diop también le responde en voz alta (si su equipo lo permite). Para apagarlo diga «no me hables»"
  ]
 }

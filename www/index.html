@@ -664,6 +664,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 @media(max-width:899px),(max-height:499px){nav{overflow:hidden}nav button,body.dk nav button{flex:1 1 0!important;min-width:0!important;padding:7px 2px 9px!important;font-size:12px!important;gap:2px!important;white-space:nowrap}body.dk nav button.on span{padding:2px 10px!important}}
 #gcoach{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:96;max-width:560px;margin:0 auto;background:#0b2550;color:#fff;border-radius:14px;padding:10px 12px 12px;box-shadow:0 12px 32px #0007;border:2px solid #e3121b}#gcoach .gch{display:flex;align-items:center;gap:8px;font-size:13px}#gcoach .gch b{flex:1;font-size:13.5px}#gcoach .gch span{opacity:.75;white-space:nowrap}#gcoach .gch button{background:#ffffff22;color:#fff;border:0;border-radius:50%;width:28px;height:28px}#gcoach .gct{font-size:15px;line-height:1.4;margin:8px 0 10px}#gcoach .gcb{display:flex;justify-content:space-between;gap:8px}#gcoach .gcb button{border:0;border-radius:10px;padding:9px 14px;font-weight:700;background:#ffffff22;color:#fff}#gcoach .gcb button.p{background:#e3121b}.gpulse{outline:3px solid #e3121b!important;outline-offset:3px;animation:gpul 1.1s ease-in-out infinite;position:relative;z-index:5}@keyframes gpul{50%{outline-color:#e3121b33;outline-offset:6px}}#goff{position:fixed;left:12px;bottom:calc(122px + env(safe-area-inset-bottom));z-index:45;border:0;border-radius:14px;padding:10px 14px;background:#0b2550;color:#fff;font-weight:700;font-size:13.5px;box-shadow:0 8px 20px #0004;max-width:260px;text-align:left}@media(min-width:900px) and (min-height:500px){#gcoach{left:256px;right:auto;width:440px}#goff{left:256px;bottom:72px}}
 #iab{z-index:97!important;touch-action:none;user-select:none}#iaw{z-index:98!important}#dtip{position:fixed;z-index:97;max-width:min(300px,calc(100vw - 16px));background:#0b2550;color:#fff;border-radius:14px;box-shadow:0 10px 26px #0005;padding:10px 30px 10px 12px;animation:dtin .25s ease-out}#dtip .dtb{background:none;border:0;color:#fff;text-align:left;font-size:13.5px;line-height:1.35;padding:0;font-weight:600;cursor:pointer}#dtip .dtx{position:absolute;right:6px;top:6px;background:#ffffff22;border:0;color:#fff;border-radius:50%;width:22px;height:22px;font-size:11px;line-height:22px;padding:0}@keyframes dtin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.vzb.vzon{background:#e3121b!important;color:#fff!important;border-color:#e3121b!important;animation:vzp 1s ease-in-out infinite;white-space:nowrap}@keyframes vzp{50%{box-shadow:0 0 0 6px #e3121b33}}
 </style>
 </head>
 <body>
@@ -674,7 +675,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.92.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.93.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -4337,6 +4338,8 @@ function dmUser(raw,q0){const m=dmGet();m.n=(m.n||0)+1;m.last=Date.now();dmSet(m
  if(DIOP.ctx.last!=='redactar'&&/\b(respuestas (mas )?(cortas|breves)|se mas breve|se mas corto|responde corto|resume(lo)?|menos texto)\b/.test(q0)){m.pref='corto';dmSet(m);return dR(`Entendido${dmNom(1)}. Desde ahora le respondo de forma breve y directa. Si algún día quiere más detalle, dígame «respuestas detalladas».`)}
  if(/\b(respuestas (mas )?(largas|detalladas|completas)|con mas detalle siempre|explicame todo|quiero mas detalle)\b/.test(q0)){m.pref='largo';dmSet(m);return dR(`Con gusto${dmNom(1)}. Le daré respuestas completas, con explicación, consejos y detalle técnico.`)}
  if(/\b(olvida (lo que sabes de mi|todo de mi|mi nombre)|borra (lo que sabes|mis datos de diop))\b/.test(q0)){try{localStorage.removeItem(dmK())}catch(e){}return dR('Listo, olvidé lo que había aprendido de usted en este equipo. Empezamos de nuevo cuando guste. 😊')}
+ if(/^(no me hables|no hables|no leas|silencio|callate|deja de hablar|sin voz|no me leas)\b/.test(q0)){m.voz=false;dmSet(m);try{speechSynthesis.cancel()}catch(e){}return dR('Entendido, ya no leeré mis respuestas en voz alta. Puede seguir hablándome con 🎤; para volver a escucharme, diga «léeme las respuestas».')}
+ if(/\b(leeme las respuestas|lee las respuestas|hablame|respondeme en voz|con voz|lee en voz alta)\b/.test(q0)){m.voz=true;dmSet(m);return dR(`¡Con gusto${dmNom(1)}! Cuando me hable con 🎤, le responderé también en voz alta.`)}
  if(/\b(desactiva|quita|apaga|no (me )?(muestres|des)|sin)\b.*\bsugerencias\b/.test(q0)){m.sug=false;dmSet(m);dtipOff();return dR('Listo, ya no le mostraré sugerencias junto a la burbuja. Sigo aquí siempre que me toque; para volver a activarlas, dígame «activa las sugerencias».')}
  if(/\b(activa|enciende|muestra|vuelve a mostrar)\b.*\bsugerencias\b/.test(q0)){m.sug=true;dmSet(m);return dR(`¡Con gusto${dmNom(1)}! Volveré a darle sugerencias según la pantalla en la que esté.`)}
  if(/\b(que sabes de mi|que recuerdas de mi|me conoces|quien soy)\b/.test(q0)){const T=Object.keys(m.temas||{}).map(id=>(gFind(id)||{}).t).filter(Boolean);
@@ -4402,9 +4405,9 @@ var DB={v:'',seen:{},last:Date.now()-60000};
 function dbOn(){return!!(TOKEN&&ME&&UI.loaded&&!UI.auth&&!UI.gate&&S&&S.biz&&iaCan()&&UI.view!=='ia')}
 function dbPos(b){try{const p=JSON.parse(localStorage.getItem('nf_iabpos')||'null');if(p&&p.x>=0&&p.y>=0){b.style.left=Math.min(p.x,innerWidth-70)+'px';b.style.top=Math.min(p.y,innerHeight-50)+'px';b.style.bottom='auto';b.style.right='auto'}}catch(e){}}
 function dbDrag(b){let sx,sy,ox,oy,on=false;
- b.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;const r=b.getBoundingClientRect();ox=r.left;oy=r.top;on=true;b._drag=false},{passive:true});
- addEventListener('pointermove',e=>{if(!on)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!b._drag&&Math.hypot(dx,dy)<8)return;b._drag=true;b.style.left=Math.max(4,Math.min(innerWidth-b.offsetWidth-4,ox+dx))+'px';b.style.top=Math.max(4,Math.min(innerHeight-b.offsetHeight-4,oy+dy))+'px';b.style.bottom='auto';b.style.right='auto';dtipOff()},{passive:true});
- addEventListener('pointerup',()=>{if(!on)return;on=false;if(b._drag){try{localStorage.setItem('nf_iabpos',JSON.stringify({x:parseInt(b.style.left),y:parseInt(b.style.top)}))}catch(e){}setTimeout(()=>{b._drag=false},50)}});
+ b.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;const r=b.getBoundingClientRect();ox=r.left;oy=r.top;on=true;b._drag=false;clearTimeout(b._lp);b._lp=setTimeout(()=>{if(on&&!b._drag){b._drag=true;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}vzStart()}},650)},{passive:true});
+ addEventListener('pointermove',e=>{if(!on)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!b._drag&&Math.hypot(dx,dy)<8)return;clearTimeout(b._lp);b._drag=true;b.style.left=Math.max(4,Math.min(innerWidth-b.offsetWidth-4,ox+dx))+'px';b.style.top=Math.max(4,Math.min(innerHeight-b.offsetHeight-4,oy+dy))+'px';b.style.bottom='auto';b.style.right='auto';dtipOff()},{passive:true});
+ addEventListener('pointerup',()=>{clearTimeout(b._lp);if(!on)return;on=false;if(b._drag){try{localStorage.setItem('nf_iabpos',JSON.stringify({x:parseInt(b.style.left),y:parseInt(b.style.top)}))}catch(e){}setTimeout(()=>{b._drag=false},50)}});
  b.addEventListener('click',e=>{if(b._drag){e.stopPropagation();e.preventDefault();b._drag=false}},true)}
 function dbEnsure(){let b=document.getElementById('iab');if(!dbOn()){if(b)b.style.display='none';dtipOff();return null}
  if(!b){b=document.createElement('button');b.id='iab';b.setAttribute('data-a','iatog');b.setAttribute('aria-label','Diop, asistente inteligente');b.textContent='✨ Diop';document.body.appendChild(b)}
@@ -4436,6 +4439,28 @@ setInterval(()=>{const b=dbEnsure();if(!b)return;const v=UI.view||'home';
  const ov=document.getElementById('ov');if(ov&&ov.classList.contains('on'))return;
  if(DB.seen[v]||Date.now()-DB.t0<4000||Date.now()-DB.last<90000)return;
  DB.seen[v]=1;dTipShow(dTipFor(v))},1000);
+
+/* ===== Diop por voz ===== */
+var VZ={on:false,last:0};
+function vzNat(){try{return!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.SpeechRecognition)}catch(e){return false}}
+function vzOK(){return vzNat()||!!(window.SpeechRecognition||window.webkitSpeechRecognition)}
+function vzUI(){document.querySelectorAll('[data-a=iavoz]').forEach(b=>{b.classList.toggle('vzon',VZ.on);b.innerHTML=VZ.on?'⏺ Escuchando…':'🎤'});const i=document.getElementById('iain');if(i)i.placeholder=VZ.on?'Le escucho… hable ahora':'Escriba o toque 🎤 para hablar…'}
+async function vzStart(){if(VZ.on)return;if(!vzOK()){toast('Este equipo no permite el dictado aquí. Puede usar el micrófono de su teclado.');return}
+ if(!IAS.open&&UI.view!=='ia'){IAS.open=true;iaDraw()}VZ.on=true;vzUI();try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+ try{
+  if(vzNat()){const P=Capacitor.Plugins.SpeechRecognition;const a=await P.available();if(!a||!a.available)throw new Error('nodisp');
+   let pm=await P.checkPermissions();if(pm.speechRecognition!=='granted'){pm=await P.requestPermissions();if(pm.speechRecognition!=='granted')throw new Error('perm')}
+   const r=await P.start({language:'es-MX',maxResults:1,prompt:'Hable con Diop',partialResults:false,popup:true});vzDone((r&&r.matches&&r.matches[0])||'')}
+  else{const R=new(window.SpeechRecognition||window.webkitSpeechRecognition)();VZ.r=R;VZ.fin='';VZ.err=null;R.lang='es-MX';R.interimResults=true;R.maxAlternatives=1;
+   R.onresult=e=>{let t='',f=false;for(const x of e.results){t+=x[0].transcript;f=x.isFinal}const i=document.getElementById('iain');if(i)i.value=t;if(f)VZ.fin=t};
+   R.onerror=e=>{VZ.err=e.error};R.onend=()=>{const i=document.getElementById('iain');vzDone(VZ.fin||(i&&i.value)||'',VZ.err)};R.start()}
+ }catch(e){VZ.on=false;vzUI();const m=String(e&&e.message||e);toast(m==='perm'?'Para hablar con Diop, permita el uso del micrófono.':m==='nodisp'?'El reconocimiento de voz no está disponible en este celular.':'No pude usar el micrófono; intente de nuevo.')}}
+function vzStop(){try{VZ.r&&VZ.r.stop()}catch(e){}try{vzNat()&&Capacitor.Plugins.SpeechRecognition.stop()}catch(e){}}
+function vzDone(t,err){VZ.on=false;vzUI();t=String(t||'').trim();const i=document.getElementById('iain');if(i)i.value='';
+ if(t){VZ.last=Date.now();iaSend(t);return}
+ if(err==='not-allowed'||err==='service-not-allowed')toast('Para hablar con Diop, permita el uso del micrófono.');else if(err!=='aborted')toast('No le escuché bien; toque 🎤 e intente de nuevo.')}
+function vzSay(t){try{if(!window.speechSynthesis||dmGet().voz===false)return;let x=String(t||'').replace(/\*\*/g,'').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').replace(/[•→«»]/g,' ');const P=x.split(/\n\s*\n/);x=P.slice(0,2).join('. ').replace(/\n/g,'. ');if(x.length>420)x=x.slice(0,420).replace(/[^.]*$/,'')+' Le dejé los detalles en la pantalla.';
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='es-MX';u.rate=1.02;const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function gVista(){const v=UI.view||'home';return(typeof USO_VN!=='undefined'&&USO_VN[v])||v}
 function gDiag(){const L=[];
  L.push(navigator.onLine===false?'⚠️ Su equipo está **sin internet**. Puede seguir trabajando: todo se sube solo cuando vuelva la conexión.':'✅ Tiene internet.');
@@ -5373,22 +5398,22 @@ function iaFmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(
 function dMsgs(){const n=IAS.msgs.length;return IAS.msgs.map((m,i)=>{let h=`<div class="iamsg ${m.role==='user'?'u':'a'}${m.err?' e':''}">${iaFmt(m.content)}</div>`;
  if(m.role!=='user'&&i===n-1&&!IAS.wait){if(m.ac&&m.ac.length)h+=`<div class="iasg">${m.ac.map((a,j)=>`<button class="chip" style="border-color:#0b2550;font-weight:700" data-a="dact" data-i="${i}" data-j="${j}">${esc(a.l)}</button>`).join('')}</div>`;
   if(m.ch&&m.ch.length)h+=`<div class="iasg">${m.ch.map(t=>`<button class="chip" data-a="iasug" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>`}return h}).join('')+(IAS.wait?'<div class="iamsg a">Diop está analizando…</div>':'')}
-function dHello(){const full=iaFull(),dm=dmGet(),pe=dmPend(),hr=new Date().getHours(),sal=hr<12?'Buenos días':hr<19?'Buenas tardes':'Buenas noches',sg=['¿Cómo uso esta pantalla?','Tengo un problema'].concat(pe.slice(0,2),full?dSug().slice(0,2):[],['Ver el manual']);return`<div class="sub" style="padding:10px"><b>${sal}${dm.nom?', '+esc(dm.nom):''}.</b> ${dm.n>3?'Qué gusto verle de nuevo. ':''}Soy <b>Diop</b>, la IA propia de Dioptrik. ${full?'Pregúnteme por sus ventas, inventario, clientes, citas o laboratorio; le doy análisis estratégico, calculo inversiones y redacto mensajes. ':''}También soy su <b>guía y soporte</b>: le explico paso a paso cómo usar el sistema, le acompaño sobre la pantalla y reviso qué pasa cuando algo falla. Además le asesoro en optometría, oftalmología, lentes de contacto y técnicas de venta. Y puedo hacer cosas por usted: pídame, por ejemplo, «registra un gasto de Q150 de luz» o «abre la ficha de Juan Pérez». ${dm.nom?'':'Si me dice su nombre («me llamo …»), le atenderé de forma más personal. '}Funciono dentro de su sistema, sin enviar sus datos a servicios externos.</div><div class="iasg">${sg.map(s=>`<button class="chip" data-a="iasug" data-t="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
+function dHello(){const full=iaFull(),dm=dmGet(),pe=dmPend(),hr=new Date().getHours(),sal=hr<12?'Buenos días':hr<19?'Buenas tardes':'Buenas noches',sg=['¿Cómo uso esta pantalla?','Tengo un problema'].concat(pe.slice(0,2),full?dSug().slice(0,2):[],['Ver el manual']);return`<div class="sub" style="padding:10px"><b>${sal}${dm.nom?', '+esc(dm.nom):''}.</b> ${dm.n>3?'Qué gusto verle de nuevo. ':''}Soy <b>Diop</b>, la IA propia de Dioptrik. ${full?'Pregúnteme por sus ventas, inventario, clientes, citas o laboratorio; le doy análisis estratégico, calculo inversiones y redacto mensajes. ':''}También soy su <b>guía y soporte</b>: le explico paso a paso cómo usar el sistema, le acompaño sobre la pantalla y reviso qué pasa cuando algo falla. Además le asesoro en optometría, oftalmología, lentes de contacto y técnicas de venta. Y puedo hacer cosas por usted: pídame, por ejemplo, «registra un gasto de Q150 de luz» o «abre la ficha de Juan Pérez». 🎤 También puede hablarme: toque el micrófono o mantenga presionada mi burbuja. ${dm.nom?'':'Si me dice su nombre («me llamo …»), le atenderé de forma más personal. '}Funciono dentro de su sistema, sin enviar sus datos a servicios externos.</div><div class="iasg">${sg.map(s=>`<button class="chip" data-a="iasug" data-t="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
 function iaPageChat(){const n=dTier();return`<div class="iapgh"><span class="ci">${svgIcon('star')}</span><div><b>Diop · IA propia de Dioptrik</b><div class="sub">${D_TIERN[n]||''} · funciona sin internet</div></div><span class="mpl" style="margin-left:auto;background:#dcfce7;color:#166534">● Activo</span></div>
 <div class="iam" id="iam">${IAS.msgs.length?'':dHello()}${dMsgs()}</div>
-<div class="iai"><input id="iain" placeholder="Pregúntele a Diop: ventas, estrategia, inventario, pacientes, inversión…" maxlength="600" autocomplete="off"><button class="mb p" data-a="iasend">${svgIcon('arrow')} Preguntar</button></div>`}
+<div class="iai"><input id="iain" placeholder="Pregúntele a Diop: ventas, estrategia, inventario, pacientes, inversión…" maxlength="600" autocomplete="off"><button class="mb vzb" data-a="iavoz" aria-label="Hablar con Diop">🎤</button><button class="mb p" data-a="iasend">${svgIcon('arrow')} Preguntar</button></div>`}
 function iaDraw(){const pg=document.getElementById('iapg');if(pg&&iaCan()){pg.innerHTML=iaPageChat();const m=document.getElementById('iam');if(m)m.scrollTop=m.scrollHeight;const i=document.getElementById('iain');if(i){i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();iaSend()}};if(!IAS.wait&&innerWidth>700)i.focus()}return}
  let w=document.getElementById('iaw');if(!IAS.open){if(w)w.remove();return}
  if(!w){w=document.createElement('div');w.id='iaw';w.setAttribute('role','dialog');w.setAttribute('aria-label','Diop, asistente inteligente');document.body.appendChild(w)}
  w.innerHTML=`<div class="iah"><b>✨ Diop</b><span class="sub">${D_TIERN[dTier()]||''}</span><button class="btn sm ghost" data-a="iatog" aria-label="Cerrar">✕</button></div>
 <div class="iam" id="iam">${IAS.msgs.length?'':dHello()}${dMsgs()}</div>
-<div class="iai"><input id="iain" placeholder="Escriba su pregunta…" maxlength="600" autocomplete="off"><button class="btn sm" data-a="iasend">Enviar</button></div>`;
+<div class="iai"><input id="iain" placeholder="Escriba o toque 🎤 para hablar…" maxlength="600" autocomplete="off"><button class="btn sm ghost vzb" data-a="iavoz" aria-label="Hablar con Diop">🎤</button><button class="btn sm" data-a="iasend">Enviar</button></div>`;vzUI();
  const m=document.getElementById('iam');if(m)m.scrollTop=m.scrollHeight;
  const i=document.getElementById('iain');if(i){i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();iaSend()}};if(!IAS.wait&&innerWidth>700)i.focus()}}
 function iaSend(t){const i=document.getElementById('iain'),q=String(t||(i&&i.value)||'').trim();if(!q||IAS.wait)return;usoEv('a:diop');
  IAS.msgs.push({role:'user',content:q.slice(0,600)});IAS.wait=true;iaDraw();
  setTimeout(()=>{let r;try{r=diopAsk(q)}catch(e){console.error('Diop',e);r=dR('Tuve un problema con esa pregunta. Intente escribirla de otra forma.',dSug())}
-  IAS.msgs.push({role:'assistant',content:r.t,ch:r.ch,ac:r.ac});if(IAS.msgs.length>80)IAS.msgs.splice(0,IAS.msgs.length-80);IAS.wait=false;iaDraw()},260+Math.min(600,q.length*5))}
+  IAS.msgs.push({role:'assistant',content:r.t,ch:r.ch,ac:r.ac});if(IAS.msgs.length>80)IAS.msgs.splice(0,IAS.msgs.length-80);IAS.wait=false;iaDraw();if(Date.now()-VZ.last<20000)vzSay(r.t)},260+Math.min(600,q.length*5))}
 function dAct(el){const m=IAS.msgs[+el.dataset.i],a=m&&m.ac&&m.ac[+el.dataset.j];if(!a)return;
  if(a.a==='go'){IAS.open=false;iaDraw();if(a.o)UI.otab=a.o;go(a.v);return}
  if(a.a==='copy'){const ok=()=>toast('Texto copiado');try{navigator.clipboard.writeText(a.txt).then(ok,()=>{prompt('Copie el texto:',a.txt)})}catch(e){prompt('Copie el texto:',a.txt)}return}
@@ -6355,7 +6380,7 @@ async fbsend(){const v=id=>(($('#'+id)||{}).value||'').trim();const b={nota:UI.f
  try{await api('/api/fb',{method:'POST',body:JSON.stringify(b)});closeSheet();toast('¡Gracias por su opinión!')}catch(e){toast(e.message)}},
 fbsnooze(){if(!UI.fbMan)api('/api/fb',{method:'POST',body:JSON.stringify({snooze:1})}).catch(()=>{});closeSheet()},
 opinar(){UI.fbMan=1;fbSheet()},
-dtipx(){dtipOff()},dtipgo(){const d=document.getElementById('dtip'),q=d&&d._q;dtipOff();if(!q)return;IAS.open=true;iaDraw();iaSend(q)},
+dtipx(){dtipOff()},iavoz(){VZ.on?vzStop():vzStart()},dtipgo(){const d=document.getElementById('dtip'),q=d&&d._q;dtipOff();if(!q)return;IAS.open=true;iaDraw();iaSend(q)},
 guiago(el){gGo(gDest(gFind(el.dataset.v)))},guiastart(el){gStart(el.dataset.v)},gnext(){const g=gFind(GUIAC.id);if(g&&GUIAC.i<g.p.length-1){GUIAC.i++;GUIAC.sc=0;gStep(true)}},gprev(){if(GUIAC.i>0){GUIAC.i--;GUIAC.sc=0;gStep(true)}},gend(){gEnd()},
 goffer(){const o=document.getElementById('goff');if(o)o.remove();IAS.open=true;iaDraw();iaSend('Tengo un problema')},mandiop(){IAS.open=true;iaDraw()},
 admopi(){UI.admopi=null;go('admopi');admopiLoad()},
