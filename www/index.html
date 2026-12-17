@@ -676,7 +676,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.96.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.97.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -3597,10 +3597,11 @@ if(apr)G.push(['Verificación del optómetra',[['ok_ver','Verifiqué la receta, 
 v.ok_ver=false;
 const sub=rev?'La app preparó esta orden con los datos del examen. Lo marcado como «sugerido» lo propuso la app: confírmelo o cámbielo. La orden pasa a «Por enviar» solo cuando usted la aprueba.':'Revise y corrija lo que haga falta. Lo que marque aquí es lo que se resalta en el formato.';
 const pre=olResumen(c,fd,f.olo)+`<div id="ol_al">${olAlertHtml(olCheck(Object.assign({},fd,v)))}</div><div id="ol_rt">${olRutaHtml(olRuta(Object.assign({},fd,v)),Object.assign({__rev:1},fd,v))}</div><div id="ol_pr">${olPrecioHtml(olPrecio(Object.assign({},fd,v)))}</div><div id="ol_tl">${olTallerHtml(olTaller(Object.assign({},fd,v)))}</div>`;
-edSheet(rev?'🔎 Revisar orden de laboratorio':'🧪 Orden de laboratorio',sub,G,v,apr?'Aprobar y generar orden':'Generar PDF',async o=>{
+edSheet(rev?'🔎 Revisar orden de laboratorio':'🧪 Orden de laboratorio',sub,G,v,apr?'Aprobar y generar orden':'Generar PDF',async function olCbF(o){
  const m=Object.assign({},fd,o),ck=olCheck(m);
  if(apr&&ck.B.length){const el=$('#ol_al');if(el){el.innerHTML=olAlertHtml(ck);el.scrollIntoView({behavior:'smooth',block:'center'})}return toast('Corrija lo marcado en rojo antes de aprobar')}
  if(apr&&!o.ok_ver){const el=document.querySelector('#sheet [data-e="ok_ver"]');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});return toast('Marque la verificación del optómetra')}
+ if(!UI.pgok){const df=procRxDiff(fd,m);if(df.length){const o2=Object.assign({},o);return procGateShow({et:'Orden de laboratorio vs. receta',c:{id:c.id,name:c.name},items:df},()=>{UI.pgok=1;try{olCbF(o2)}finally{UI.pgok=0}},()=>ordenEdit(cid,fid,next))}}
  const by=(ME&&ME.name)||o.optometra||'';delete o.ok_ver;if(apr||(f.olo&&f.olo._ok))o._ok=1;if(f.olo&&f.olo._trx)o._trx=f.olo._trx;f.olo=o;if(apr)f.olv={t:Date.now(),by};
  const jj=olJob(c,f);if(jj){if(jj.st==='rev'){jj.st='nuevo';(jj.hist||(jj.hist=[])).push({st:'nuevo',t:Date.now(),by})}const ar=jj.sale&&/ · Aro: .*/.exec(jj.desc||'');jj.desc=olDesc(m)+(ar?ar[0]:'');if(o.lab)jj.lab=o.lab;const rt=olRuta(m);jj.ruta=rt.stock?'stock':'lab';jj.mb=rt.mb||null;if(!jj.sale)jj.prom=addBiz(today(),rt.stock?rt.k.dstk:rt.k.dlab);const z=olPrecio(m);if(z.ok){if(!jj.sale)jj.precio=String(z.p);if(z.c&&(!num(jj.costo)||!jj.sale))jj.costo=String(z.c)}}
  save('contacts');closeSheet();toast(apr?'Orden aprobada · Por enviar':'Generando orden…');
@@ -4531,7 +4532,7 @@ function procRxCheck(od,oi,dp){
   if(!v.length)o.push({s:'medio',m:'La distancia pupilar «'+sd+'» no se entiende.'});
   else if(v.length===1&&(v[0]<50||v[0]>78))o.push({s:'medio',m:'La distancia pupilar '+v[0]+' mm es poco usual (lo normal es 54 a 72).'});
   else if(v.length>=2&&v.slice(0,2).some(z=>z<22||z>42))o.push({s:'medio',m:'La DP por ojo «'+sd+'» es poco usual (lo normal es 25 a 36 mm cada ojo).'})}
- return o}
+ o.forEach(x=>{if(x.s==='alto')x.g='praxis'});return o}
 function procFichaChk(d){
  const o=[],t=today(),ph=String(d.tel||d.cel||'').replace(/\D/g,'');
  const ey=k=>({esf:d['rf_'+k+'_esf'],cil:d['rf_'+k+'_cyl'],eje:d['rf_'+k+'_eje'],add:d['rf_'+k+'_add']});
@@ -4545,7 +4546,7 @@ function procFichaChk(d){
  return o}
 function procRev(){
  const F=[],now=Date.now(),t=today(),D=864e5,pm=payMap(),bal=balances(),P=optPac();
- const add=(s,et,c,m,act)=>F.push({s,et,c:c?{id:c.id,name:c.name}:null,m,act:act||'pac'});
+ const add=(s,et,c,m,act,g)=>F.push({s,et,c:c?{id:c.id,name:c.name}:null,m,act:act||'pac',g:g||''});
  const TXI={};for(const k in S.tx)for(const x of S.tx[k])TXI[x.id]=x;
  const byId={};P.forEach(c=>byId[c.id]=c);
  const seen={};
@@ -4557,7 +4558,7 @@ function procRev(){
   if(nm.split(/\s+/).length<2)add('bajo','Recepción',c,'Solo tiene un nombre; escriba nombre y apellido para que salga bien en recetas y recibos.');
   if(c.nac){const a=(now-new Date(c.nac+'T12:00').getTime())/(365.25*D);if(a<0||a>110)add('alto','Recepción',c,'La fecha de nacimiento no es posible.')}
   const R=rxList(c),r0=R[0];
-  if(r0)procRxCheck(r0.od,r0.oi,r0.dp).forEach(x=>add(x.s,'Examen',c,x.m+' (examen del '+r0.date+')'));
+  if(r0)procRxCheck(r0.od,r0.oi,r0.dp).forEach(x=>add(x.s,'Examen',c,x.m+' (examen del '+r0.date+')','pac',x.g));
   (c.fichas||[]).forEach(f=>{const d=f.d||{};if(now-(f.t||0)>120*D)return;
    const m=hcMiss(d);if(m.length)add('medio','Documentación',c,'La ficha del '+(d.fecha||ymd(f.t))+' está incompleta: falta '+m.join(', ')+'.','hc');
    if(d.fecha&&d.fecha>t)add('alto','Documentación',c,'La ficha tiene fecha futura ('+d.fecha+').','hc')});
@@ -4568,7 +4569,8 @@ function procRev(){
    const pre=j.precio!==''&&j.precio!=null,cos=j.costo!==''&&j.costo!=null;
    if(['enviado','proceso','listo','entregado'].includes(j.st)&&!String(j.lab||'').trim())add('medio','Orden de laboratorio',c,nn+': no tiene anotado el laboratorio.','lab');
    if(['enviado','proceso','listo','entregado'].includes(j.st)&&!pre)add('medio','Orden de laboratorio',c,nn+': no tiene precio, no se sabe cuánto cobrar.','lab');
-   if(pre&&cos&&num(j.precio)<num(j.costo))add('alto','Orden de laboratorio',c,nn+': el precio (Q'+num(j.precio)+') es menor que el costo (Q'+num(j.costo)+'): se vende perdiendo.','lab');
+   if(pre&&cos&&num(j.precio)<num(j.costo))add('alto','Orden de laboratorio',c,nn+': el precio (Q'+num(j.precio)+') es menor que el costo (Q'+num(j.costo)+'): se vende perdiendo.','lab','desfalco');
+   if(j.fid&&j.st!=='entregado'){const f0=(c.fichas||[]).find(f=>f.id===j.fid);if(f0&&f0.olo)procRxDiff(f0.d||{},Object.assign({},f0.d||{},f0.olo)).forEach(x=>add(x.s,'Orden de laboratorio',c,nn+': '+x.m,'lab',x.g))}
    if(j.fid&&!(c.fichas||[]).some(f=>f.id===j.fid))add('medio','Orden de laboratorio',c,nn+': la ficha de donde salió ya no existe; verifique la receta.','lab');
    if(j.st==='rev'&&since>=2)add('medio','Orden de laboratorio',c,nn+': lleva '+since+' días «por revisar» sin confirmarse.','lab');
    if(j.st==='nuevo'&&since>=3)add('medio','Orden de laboratorio',c,nn+': lleva '+since+' días sin enviarse al laboratorio.','lab');
@@ -4579,14 +4581,14 @@ function procRev(){
    if(j.st==='entregado'){
     if(!j.sale&&!j.fid)add('bajo','Cobro',c,nn+': entregada sin venta enlazada; confirme que se cobró.','lab');
     else if(!j.sale)add('medio','Cobro',c,nn+': entregada sin una venta registrada; confirme que se cobró.','lab');
-    if(sal>0)add('alto','Cobro',c,nn+': se entregó con saldo pendiente de Q'+sal.toFixed(2)+'.','lab');
+    if(sal>0)add('alto','Cobro',c,nn+': se entregó con saldo pendiente de Q'+sal.toFixed(2)+'.','lab','desfalco');
     if(!j.ent)add('bajo','Entrega',c,nn+': entregada sin fecha de entrega.','lab')}
   });
  });
  const lim=addDays(t,-120);
  for(const k in S.tx){if(k<lim)continue;for(const x of S.tx[k]){if(x.type!=='sale')continue;
   const c=x.cust&&byId[x.cust],rx=(x.items||[]).some(l=>l.rx),sal=saleSaldo(x,pm,bal),age=Math.floor((now-(x.t||new Date(k+'T12:00').getTime()))/D),nm=c?c.name:'';
-  if(!(x.total>0))add('alto','Cobro',c,'Venta del '+k+' con total en cero o negativo.','pos');
+  if(!(x.total>0))add('alto','Cobro',c,'Venta del '+k+' con total en cero o negativo.','pos','desfalco');
   if(rx&&!x.cust)add('medio','Cobro',null,'Venta del '+k+' de lentes graduados sin paciente asignado (Q'+num(x.total).toFixed(2)+').','pos');
   if(rx&&c&&!rxList(c).length&&!(c.jobs||[]).length)add('medio','Documentación',c,'Se vendieron lentes graduados el '+k+' pero el paciente no tiene receta ni ficha registrada.','pac');
   if(sal>0&&age>=30)add('medio','Cobro',c,'Saldo de Q'+sal.toFixed(2)+' con '+age+' días sin pagar (venta del '+k+').','cuentas')}}
@@ -4601,8 +4603,8 @@ function vProc(){
  const ets=['Recepción','Examen','Documentación','Examen → orden','Orden de laboratorio','Laboratorio','Cobro','Entrega'];
  const gr=ets.map(e=>({e,l:L.map((x,i)=>({x,i})).filter(o=>o.x.et===e)})).filter(g=>g.l.length);
  return`<div class="top"><div class="sp"><h1>🛡️ Revisión del proceso</h1><div class="sub">Diop revisa de la recepción a la entrega</div></div></div>
-<div class="card"><b>${k.n?`Encontré ${k.n} punto${k.n>1?'s':''} para revisar`:'✅ Todo en orden'}</b><div class="sub">${k.n?`${k.a} urgente${k.a===1?'':'s'} · ${k.m} por revisar · ${k.b} menor${k.b===1?'':'es'}`:'No encontré errores en pacientes, exámenes, órdenes, cobros ni entregas.'}</div><div class="sub" style="margin-top:6px">Diop solo avisa: nunca cambia una graduación ni da diagnósticos. La corrección la hace usted o su optómetra.</div></div>
-${gr.map(g=>`<div class="top" style="padding:10px 0 4px"><h1 style="font-size:15px">${g.e}</h1></div><div class="card pad0">${g.l.map(({x,i})=>{const c=PROC_C[x.s];return`<div class="li" style="align-items:flex-start;gap:8px"><div class="ic" style="font-size:16px">${c[1]}</div><div class="sp"><b style="font-size:14px">${x.c?esc(x.c.name):'Sin paciente'}</b><div class="sub" style="color:${c[0]}">${esc(x.m)}</div><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm sec" data-a="procgo" data-v="${i}">Abrir</button><button class="btn sm ghost" data-a="procign" data-v="${i}">Ignorar</button></div></div></div>`}).join('')}</div>`).join('')}
+${procAdm()&&procGraves().length?`<div class="card" style="background:#fde8e8;border:2px solid #c0392b"><b style="color:#a11">🚨 ${procGraves().length} autorización(es) grave(s) por revisar</b><div class="sub" style="color:#7a1a1a">Alguien continuó un paso con posible desfalco o mala praxis. Revíselo abajo en la bitácora.</div></div>`:''}<div class="card"><b>${k.n?`Encontré ${k.n} punto${k.n>1?'s':''} para revisar`:'✅ Todo en orden'}</b><div class="sub">${k.n?`${k.a} urgente${k.a===1?'':'s'} · ${k.m} por revisar · ${k.b} menor${k.b===1?'':'es'}`:'No encontré errores en pacientes, exámenes, órdenes, cobros ni entregas.'}</div><div class="sub" style="margin-top:6px">Diop solo avisa: nunca cambia una graduación ni da diagnósticos. La corrección la hace usted o su optómetra.</div></div>
+${gr.map(g=>`<div class="top" style="padding:10px 0 4px"><h1 style="font-size:15px">${g.e}</h1></div><div class="card pad0">${g.l.map(({x,i})=>{const c=PROC_C[x.s];return`<div class="li" style="align-items:flex-start;gap:8px"><div class="ic" style="font-size:16px">${c[1]}</div><div class="sp"><b style="font-size:14px">${x.c?esc(x.c.name):'Sin paciente'}</b>${x.g?`<div style="color:#a11;font-weight:800;font-size:12px">🚨 ${PROC_G[x.g]}</div>`:''}<div class="sub" style="color:${c[0]}">${esc(x.m)}</div><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm sec" data-a="procgo" data-v="${i}">Abrir</button><button class="btn sm ghost" data-a="procign" data-v="${i}">Ignorar</button></div></div></div>`}).join('')}</div>`).join('')}
 ${procBitaHtml()}<div style="height:18px"></div>`}
 function dProcesoQ(q){
  if(/\b(bitacora|quien autorizo|autorizaciones)\b/.test(q))return 2;
@@ -4626,39 +4628,78 @@ function procJobChk(c,j,nst){
  if(nst==='enviado'||nst==='proceso'){
   const f=(c.fichas||[]).find(x=>x.id===j.fid);let r=null;
   if(f){const d=f.d||{},ey=k=>({esf:d['rf_'+k+'_esf'],cil:d['rf_'+k+'_cyl'],eje:d['rf_'+k+'_eje'],add:d['rf_'+k+'_add']});r={od:ey('od'),oi:ey('oi'),dp:d.dp}}else{const x=rxList(c)[0];if(x)r={od:x.od,oi:x.oi,dp:x.dp}}
-  if(r)procRxCheck(r.od,r.oi,r.dp).filter(x=>x.s==='alto').forEach(x=>o.push({s:'alto',m:nn+' · receta: '+x.m}));
+  if(r)procRxCheck(r.od,r.oi,r.dp).filter(x=>x.s==='alto').forEach(x=>o.push({s:'alto',g:'praxis',m:nn+' · receta: '+x.m}));
+  if(f&&f.olo)procRxDiff(f.d||{},Object.assign({},f.d||{},f.olo)).forEach(x=>o.push({s:'alto',g:x.g,m:nn+' · '+x.m}));
   if(!String(j.lab||'').trim())o.push({s:'alto',m:nn+': no tiene anotado el laboratorio.'});
   if(j.precio===''||j.precio==null)o.push({s:'alto',m:nn+': no tiene precio.'});
-  else if(j.costo!==''&&j.costo!=null&&num(j.precio)<num(j.costo))o.push({s:'alto',m:nn+': el precio (Q'+num(j.precio)+') es menor que el costo (Q'+num(j.costo)+').'});
+  else if(j.costo!==''&&j.costo!=null&&num(j.precio)<num(j.costo))o.push({s:'alto',g:'desfalco',m:nn+': el precio (Q'+num(j.precio)+') es menor que el costo (Q'+num(j.costo)+').'});
  }
  if(nst==='entregado'){
   const sx=j.sale&&txById(j.sale);
-  if(!sx)o.push({s:'alto',m:nn+': no hay una venta registrada; se entregaría sin cobro registrado.'});
-  else{const sl=saleSaldo(sx);if(sl>0)o.push({s:'alto',m:nn+': se entregaría con saldo pendiente de Q'+sl.toFixed(2)+'.'})}
+  if(!sx)o.push({s:'alto',g:'desfalco',m:nn+': no hay una venta registrada; se entregaría sin cobro registrado.'});
+  else{const sl=saleSaldo(sx);if(sl>0)o.push({s:'alto',g:'desfalco',m:nn+': se entregaría con saldo pendiente de Q'+sl.toFixed(2)+'.'})}
  }
  return o}
 function procSaleChk(L,ck,T){
  const o=[],rx=L.some(isRxLine),nm=String((ck&&ck.name)||'').trim();
  if(rx&&!(UI.cart&&UI.cart.cust)&&!nm)o.push({s:'alto',m:'Es una venta de lentes graduados y no tiene paciente. Sin paciente no se puede enlazar la receta ni avisar cuando estén listos.'});
- if(rx&&UI.cart&&UI.cart.cust){const c=S.contacts.find(x=>x.id===UI.cart.cust);if(c&&!rxList(c).length)o.push({s:'alto',m:'«'+c.name+'» no tiene receta ni ficha registrada y se están vendiendo lentes graduados.'})}
- if(T&&!(T.total>0))o.push({s:'alto',m:'El total de la venta es cero o negativo.'});
+ if(rx&&UI.cart&&UI.cart.cust){const c=S.contacts.find(x=>x.id===UI.cart.cust);if(c&&!rxList(c).length)o.push({s:'alto',g:'praxis',m:'«'+c.name+'» no tiene receta ni ficha registrada y se están vendiendo lentes graduados.'})}
+ if(T&&!(T.total>0))o.push({s:'alto',g:'desfalco',m:'El total de la venta es cero o negativo.'});
  return o}
 function procGateShow(o,fn,back){
  UI.procFn=fn;UI.procBack=back||null;UI.procCtx=o;const w=procWho();
  sheet(`<h2>⛔ Diop detuvo este paso</h2><div class="sub">${esc(o.et)}${o.c?' · '+esc(o.c.name):''}</div>
-<div class="card" style="margin:10px 0">${o.items.map(x=>`<div style="padding:4px 0;color:#b03a2e;font-size:14px">🔴 ${esc(x.m)}</div>`).join('')}</div>
+${(()=>{const gs=[...new Set(o.items.filter(x=>x.g).map(x=>PROC_G[x.g]))];return gs.length?`<div class="card" style="margin:10px 0;background:#fde8e8;border:2px solid #c0392b"><b style="color:#a11">🚨 Considerado MUY GRAVE: ${gs.join(' y ').toLowerCase()}</b><div class="sub" style="color:#7a1a1a">Puede continuar bajo su responsabilidad, pero quedará registrado como autorización grave a su nombre y la administración lo revisará.</div></div>`:''})()}<div class="card" style="margin:10px 0">${o.items.map(x=>`<div style="padding:4px 0;color:#b03a2e;font-size:14px">${x.g?'🚨':'🔴'} ${esc(x.m)}${x.g?` <b>(${PROC_G[x.g]})</b>`:''}</div>`).join('')}</div>
 <div class="sub">Lo recomendable es corregirlo antes de seguir. Si usted decide continuar, quedará registrado en la bitácora a nombre de <b>${esc(w.by)}</b>${w.email?' ('+esc(w.email)+')':''}, con fecha y hora.</div>
-<label>Motivo para continuar (obligatorio)</label><textarea id="pg_m" rows="2" placeholder="Ej.: el paciente confirmó la graduación por teléfono"></textarea>
+<label>Motivo para continuar (obligatorio)</label><textarea id="pg_m" rows="2" placeholder="Ej.: el paciente confirmó la graduación por teléfono"></textarea>${o.items.some(x=>x.g)?'<label>Para confirmar, escriba ASUMO</label><input id="pg_g" autocomplete="off" placeholder="ASUMO">':''}
 <div style="height:12px"></div><button class="btn" data-a="procback">Corregir ahora</button><div style="height:8px"></div><button class="btn red" data-a="procok">Autorizo continuar bajo mi responsabilidad</button>`)}
 function procLog(o,motivo){
  const w=procWho(),b=S.biz;b.bita=b.bita||[];
- b.bita.push({id:uid(),t:Date.now(),by:w.by,email:w.email,role:w.role,et:o.et,cid:o.c?o.c.id:'',name:o.c?o.c.name:'',items:o.items.map(x=>x.m).slice(0,8),motivo:motivo,br:b.branch||''});
+ b.bita.push({id:uid(),t:Date.now(),by:w.by,email:w.email,role:w.role,et:o.et,cid:o.c?o.c.id:'',name:o.c?o.c.name:'',items:o.items.map(x=>x.m).slice(0,8),motivo:motivo,br:b.branch||'',grave:o.items.some(x=>x.g)?1:0,tipo:[...new Set(o.items.filter(x=>x.g).map(x=>PROC_G[x.g]))],rev:null});
  if(b.bita.length>600)b.bita.splice(0,b.bita.length-600);
- save('biz');audit('proceso','Autorizó continuar con errores · '+o.et+(o.c?' · '+o.c.name:'')+' · '+motivo.slice(0,60))}
+ save('biz');audit('proceso',(o.items.some(x=>x.g)?'🚨 GRAVE · ':'')+'Autorizó continuar con errores · '+o.et+(o.c?' · '+o.c.name:'')+' · '+motivo.slice(0,60))}
 function procBitaHtml(){
  const L=((S.biz&&S.biz.bita)||[]).slice().reverse().slice(0,40);
  if(isStaff()&&!(ME&&ME.role==='admin'))return'';
- return`<div class="top" style="padding:14px 0 4px"><h1 style="font-size:15px">📒 Bitácora de autorizaciones</h1></div>${L.length?`<div class="card pad0">${L.map(e=>`<div class="li" style="align-items:flex-start"><div class="ic" style="font-size:16px">✍️</div><div class="sp"><b style="font-size:14px">${esc(e.by)}${e.role?' · '+esc(e.role):''}</b><div class="sub">${esc(new Date(e.t).toLocaleString('es-GT',{dateStyle:'medium',timeStyle:'short'}))} · ${esc(e.et)}${e.name?' · '+esc(e.name):''}</div><div class="sub" style="color:#b03a2e">${e.items.map(esc).join('<br>')}</div><div class="sub"><b>Motivo:</b> ${esc(e.motivo)}</div></div></div>`).join('')}</div>`:`<div class="card"><div class="sub">Aún no hay autorizaciones. Aquí aparecerá quién autorizó continuar cuando Diop detenga un paso por un error.</div></div>`}`}
+ return`<div class="top" style="padding:14px 0 4px"><h1 style="font-size:15px">📒 Bitácora de autorizaciones</h1></div>${L.length?`<div class="card pad0">${L.map(e=>`<div class="li" style="align-items:flex-start${e.grave&&!e.rev?';background:#fde8e8':''}"><div class="ic" style="font-size:16px">${e.grave?'🚨':'✍️'}</div><div class="sp">${e.grave?`<div style="color:#a11;font-weight:800;font-size:12.5px">GRAVE · ${esc((e.tipo||[]).join(' y '))}</div>`:''}<b style="font-size:14px">${esc(e.by)}${e.role?' · '+esc(e.role):''}</b><div class="sub">${esc(new Date(e.t).toLocaleString('es-GT',{dateStyle:'medium',timeStyle:'short'}))} · ${esc(e.et)}${e.name?' · '+esc(e.name):''}</div><div class="sub" style="color:#b03a2e">${e.items.map(esc).join('<br>')}</div><div class="sub"><b>Motivo:</b> ${esc(e.motivo)}</div>${e.email?`<div class="sub">${esc(e.email)}</div>`:''}${e.grave?(e.rev?`<div class="sub" style="color:#15803d">✓ Revisada por ${esc(e.rev.by)} · ${esc(new Date(e.rev.t).toLocaleString('es-GT',{dateStyle:'short',timeStyle:'short'}))}</div>`:`<button class="btn sm sec" style="margin-top:6px" data-a="procrevok" data-v="${e.id}">Marcar como revisada</button>`):''}</div></div>`).join('')}</div>`:`<div class="card"><div class="sub">Aún no hay autorizaciones. Aquí aparecerá quién autorizó continuar cuando Diop detenga un paso por un error.</div></div>`}`}
+
+/* ===== Receta vs orden, gravedad y alertas del día ===== */
+function procNorm(e,c,x){let s=rxNum(e)||0,cy=rxNum(c)||0,ax=rxNum(x);if(cy>0){s=s+cy;cy=-cy;ax=ax==null?null:(ax+90)}if(ax!=null)ax=((ax%180)+180)%180;return{s:Math.round(s*100)/100,c:Math.round(cy*100)/100,a:cy===0?null:ax}}
+function procRxFmt(d,k){const e=String(d['rf_'+k+'_esf']||'').trim()||'0.00',c=String(d['rf_'+k+'_cyl']||'').trim(),x=String(d['rf_'+k+'_eje']||'').trim(),a=String(d['rf_'+k+'_add']||'').trim();return e+(c&&rxNum(c)?' '+c+(x?' x '+x+'°':''):'')+(a&&rxNum(a)?' ADD '+a:'')}
+function procRxDiff(a,b){const o=[];
+ ['od','oi'].forEach(k=>{const A=procNorm(a['rf_'+k+'_esf'],a['rf_'+k+'_cyl'],a['rf_'+k+'_eje']),B=procNorm(b['rf_'+k+'_esf'],b['rf_'+k+'_cyl'],b['rf_'+k+'_eje']),ad=rxNum(a['rf_'+k+'_add'])||0,bd=rxNum(b['rf_'+k+'_add'])||0,dif=[];
+  if(Math.abs(A.s-B.s)>0.01)dif.push('esfera');if(Math.abs(A.c-B.c)>0.01)dif.push('cilindro');
+  if(A.c!==0&&B.c!==0&&A.a!=null&&B.a!=null){const d=Math.abs(A.a-B.a);if(Math.min(d,180-d)>2)dif.push('eje')}
+  if(Math.abs(ad-bd)>0.01)dif.push('adición');
+  if(dif.length)o.push({s:'alto',g:'praxis',m:k.toUpperCase()+': la orden no coincide con el examen ('+dif.join(', ')+'). Examen: '+procRxFmt(a,k)+' · Orden: '+procRxFmt(b,k)+'.'})});
+ const hasAdd=['od','oi'].some(k=>(rxNum(b['rf_'+k+'_add'])||0)>0);
+ if((b.tl_prog||b.tl_bif)&&!hasAdd)o.push({s:'alto',g:'praxis',m:'La orden pide '+(b.tl_prog?'progresivo':'bifocal')+' pero la receta no tiene adición.'});
+ return o}
+const PROC_G={desfalco:'Posible desfalco',praxis:'Posible mala praxis'};
+function procGraves(){return((S.biz&&S.biz.bita)||[]).filter(e=>e.grave&&!e.rev)}
+function procAdm(){return !isStaff()||(ME&&ME.role==='admin')}
+function dAlertas(){
+ const t=today(),o=[],J=allJobs(),L=procRev();
+ const late=J.filter(x=>x.j.st!=='listo'&&x.j.st!=='entregado'&&x.j.prom&&x.j.prom<t).length;
+ const sinAv=J.filter(x=>x.j.st==='listo'&&!x.j.notif).length;
+ let citas=0;optPac().forEach(c=>(c.citas||[]).forEach(ci=>{if(ci.st==='pendiente'&&ci.date===t)citas++}));
+ const sald=L.filter(x=>/sin pagar/.test(x.m)).length,urg=L.filter(x=>x.s==='alto').length,gv=procAdm()?procGraves().length:0;
+ if(gv)o.push(['🚨',gv+' autorización'+(gv>1?'es':'')+' grave'+(gv>1?'s':'')+' (posible desfalco o mala praxis) por revisar','proc']);
+ if(late)o.push(['⏰',late+' orden'+(late>1?'es':'')+' de laboratorio atrasada'+(late>1?'s':''),'opt','lab']);
+ if(sinAv)o.push(['📲',sinAv+' paciente'+(sinAv>1?'s':'')+' con lentes listos sin avisar','opt','lab']);
+ if(citas)o.push(['📅',citas+' cita'+(citas>1?'s':'')+' para hoy','opt','cita']);
+ if(sald)o.push(['💵',sald+' saldo'+(sald>1?'s':'')+' con más de 30 días sin pagar','cuentas']);
+ if(urg)o.push(['🔴',urg+' error'+(urg>1?'es':'')+' urgente'+(urg>1?'s':'')+' en el proceso','proc']);
+ return o}
+function dAlertShow(force){
+ if(!S.biz||!has('optica'))return false;
+ const key='nf_dal_'+(EMAIL||'')+'_'+today(),gv=procAdm()?procGraves().length:0;let seen=null;try{seen=localStorage.getItem(key)}catch(e){}
+ if(!force&&seen!=null&&gv<=+seen)return false;
+ const L=dAlertas();try{localStorage.setItem(key,String(gv))}catch(e){}
+ if(!L.length){if(force)toast('✅ No hay nada urgente hoy');return false}
+ const h=new Date().getHours(),sal=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches',nm=(typeof dmGet==='function'&&dmGet().nom)?', '+dmGet().nom.split(' ')[0]:'';
+ sheet(`<h2>✨ ${sal}${esc(nm)}: lo urgente de hoy</h2><div class="sub">Diop revisó su óptica</div><div class="card pad0" style="margin:10px 0">${L.map(x=>`<button class="li" data-a="dalgo" data-v="${x[2]}" data-o="${x[3]||''}"><div class="ic">${x[0]}</div><div class="sp"><b style="font-size:14px">${esc(x[1])}</b></div>›</button>`).join('')}</div><button class="btn" data-a="dalgo" data-v="proc">🛡️ Ver la revisión completa</button><div style="height:8px"></div><button class="btn ghost" data-a="dalok">Entendido</button>`);return true}
+setInterval(()=>{try{if(!dAlertShow.done&&typeof LOADOK!=='undefined'&&LOADOK&&S.biz&&!(typeof CMD!=='undefined'&&CMD)&&!UI.auth&&!UI.gate&&!$('#ov').classList.contains('on')&&TOKEN){dAlertShow.done=1;dAlertShow()}}catch(e){}},4000);
 
 function gVista(){const v=UI.view||'home';return(typeof USO_VN!=='undefined'&&USO_VN[v])||v}
 function gDiag(){const L=[];
@@ -5552,6 +5593,7 @@ function diopAsk(raw){raw=String(raw||'').trim().slice(0,600);const q0=dN(raw);i
    if(/^(llevame|llevame ahi|abrelo|abre|ir alli|ir ahi|vamos ahi)\b/.test(q0)&&g0&&gDest(g0)){setTimeout(()=>gGo(gDest(g0)),900);return dR('¡Listo! Le llevo a esa pantalla. Si necesita algo más, toque ✨ Diop.')}
    if(/^(no entend\w*|no le entiendo|no comprendo|explica\w* (mejor|otra vez|de nuevo)|mas detalle\w*|mas despacio|no me quedo claro|como asi)\b/.test(q0)&&g0)return gAns(g0,'No se preocupe, se lo explico de nuevo con más calma. Lo más fácil es que le acompañe sobre la pantalla: toque «🧭 Guíame paso a paso» y le señalo cada botón.')}
   if(/^(gracias|muchas gracias|mil gracias|excelente gracias|ok gracias)\b/.test(q0)&&DIOP.ctx.last==='guia')return dR('¡Con mucho gusto! Me alegra poder ayudarle. Recuerde que puede preguntarme lo que necesite, a cualquier hora. 😊',['¿Cómo uso esta pantalla?','Ver el manual'])
+  if(/\b(lo urgente|que hay urgente|alertas del dia|alertas de hoy|urgencias de hoy|que es urgente)\b/.test(q0)){IAS.open=false;try{iaDraw()}catch(e){}setTimeout(()=>dAlertShow(true),300);return dR('Le muestro lo urgente de hoy.')}
   {const pq=dProcesoQ(q0);if(pq)return dProcesoR(pq)}
   {const sx=dSint(q0);if(sx)return dSintR(sx,raw)}
   if(gSoporteQ(q0))return gSoporte({raw,q:qg,q0});
@@ -6177,7 +6219,10 @@ else if(el.dataset.pdf!=='1'){toast('Ficha guardada');if(has('optica')&&feat('ro
 }catch(e){console.error(e);toast('No se pudo generar el documento')}
 })();
 },
-procok(){const m=($('#pg_m')||{}).value||'';if(m.trim().length<5)return toast('Escriba el motivo (mínimo 5 letras) para poder continuar');const o=UI.procCtx,f=UI.procFn;if(!o||!f)return closeSheet();procLog(o,m.trim());UI.procFn=null;closeSheet();toast('Autorizado y registrado en la bitácora');f()},
+procok(){const m=($('#pg_m')||{}).value||'';if(m.trim().length<5)return toast('Escriba el motivo (mínimo 5 letras) para poder continuar');const o=UI.procCtx,f=UI.procFn;if(o&&o.items.some(x=>x.g)&&String(($('#pg_g')||{}).value||'').trim().toUpperCase()!=='ASUMO')return toast('Es un error muy grave: escriba ASUMO para confirmar');if(!o||!f)return closeSheet();procLog(o,m.trim());UI.procFn=null;closeSheet();toast('Autorizado y registrado en la bitácora');f()},
+procrevok(el){if(!procAdm())return toast('Solo el dueño o un administrador');const e=((S.biz&&S.biz.bita)||[]).find(x=>x.id===el.dataset.v);if(!e)return;const w=procWho();e.rev={by:w.by,email:w.email,t:Date.now()};save('biz');audit('proceso','Revisó autorización grave de '+e.by);toast('Marcada como revisada');render()},
+dalgo(el){closeSheet();const v=el.dataset.v,o=el.dataset.o;if(o)UI.otab=o;go(v)},
+dalok(){closeSheet()},
 procback(){const b=UI.procBack;UI.procFn=null;UI.procBack=null;closeSheet();if(b)b()},
 procgo(el){const x=(UI.procL||[])[+el.dataset.v];if(!x)return;if(x.act==='lab'){UI.otab='lab';go('opt')}else if(x.act==='hc')go('hc');else if(x.act==='pos')go('pos');else if(x.act==='cuentas')go('cuentas');else if(x.c){UI.otab='pac';go('opt');setTimeout(()=>{try{optSheet(x.c.id)}catch(e){}},250)}},
 procign(el){const x=(UI.procL||[])[+el.dataset.v];if(!x)return;S.biz.procIgn=S.biz.procIgn||{};S.biz.procIgn[x.key]=1;save('biz');toast('Aviso ignorado');render()},
@@ -8225,7 +8270,7 @@ sdm(el){if(UI.sd)UI.sd.m=el.dataset.v;document.querySelectorAll('#sdm button').f
 sdgo(){const d=UI.sd;if(!d)return;const x=txById(d.sid);if(!x)return;const s=saleSaldo(x),a=Math.round(num($('#sd_amt').value)*100)/100;if(a<=0)return toast('Escriba el monto');if(a>s+0.004)return toast('El monto supera el saldo ('+money(s)+')');
  const y={id:uid(),t:Date.now(),type:'payment',n:nextN(),method:d.m||'cash',cust:x.cust,total:a,sale:x.id,branch:S.biz.branch||null};if(x.job)y.job=x.job;if(ME&&ME.name)y.by=ME.name;addTx(y);
  if(d.ent)jobMoveTo(d.ent.cid,d.ent.jid,'entregado');UI.sd=null;render();showRecibo(y);if(d.ent)toast('Saldo cobrado y orden entregada')},
-sdent(){const d=UI.sd;if(d&&d.ent&&!UI.pgok){const x=txById(d.sid),sl=x?saleSaldo(x):0;if(sl>0){const c=S.contacts.find(z=>z.id===d.ent.cid);return procGateShow({et:'Entrega con saldo pendiente',c:c?{id:c.id,name:c.name}:null,items:[{s:'alto',m:'Se entregarán los lentes con saldo pendiente de Q'+sl.toFixed(2)+'.'}]},()=>{UI.pgok=1;try{A.sdent()}finally{UI.pgok=0}})}}if(d&&d.ent)jobMoveTo(d.ent.cid,d.ent.jid,'entregado');UI.sd=null;closeSheet();render();toast('Orden entregada')},
+sdent(){const d=UI.sd;if(d&&d.ent&&!UI.pgok){const x=txById(d.sid),sl=x?saleSaldo(x):0;if(sl>0){const c=S.contacts.find(z=>z.id===d.ent.cid);return procGateShow({et:'Entrega con saldo pendiente',c:c?{id:c.id,name:c.name}:null,items:[{s:'alto',g:'desfalco',m:'Se entregarán los lentes con saldo pendiente de Q'+sl.toFixed(2)+'.'}]},()=>{UI.pgok=1;try{A.sdent()}finally{UI.pgok=0}})}}if(d&&d.ent)jobMoveTo(d.ent.cid,d.ent.jid,'entregado');UI.sd=null;closeSheet();render();toast('Orden entregada')},
 pacsaldo(el){const id=el.dataset.v,L=saldosPend().filter(o=>o.x.cust===id);if(L.length===1)return saldoSheet(L[0].x.id);if(L.length>1)return saldosSheet(cname(id));abonoSheet(id)},
 ccver(el){corteSheet(+el.dataset.v)},
 ccpdf(el){const h=(S.cash.history||[])[+el.dataset.v];if(h)pdfCorte(h).catch(e=>{console.error(e);toast('No se pudo generar el PDF')})},

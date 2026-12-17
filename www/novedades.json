@@ -1,8 +1,9 @@
 {
- "version": "2.96.0.0",
+ "version": "2.97.0.0",
  "fecha": "2026-12-17",
  "cambios": [
-  "Diop ahora detiene el paso cuando detecta un error grave (guardar una ficha con graduación imposible, enviar al laboratorio sin precio o laboratorio, entregar con saldo o sin venta, vender lentes graduados sin paciente)",
-  "Para continuar, quien usa el sistema debe autorizar y escribir el motivo; queda en la «Bitácora de autorizaciones» con nombre, fecha y hora (Más → Revisión del proceso)"
+  "Al abrir la app, Diop muestra lo urgente del día: órdenes atrasadas, lentes listos sin avisar, citas de hoy, saldos viejos y errores urgentes (también al preguntarle «¿qué hay urgente?»)",
+  "Diop compara la orden de laboratorio con la receta del examen (esfera, cilindro, eje y adición, aceptando la transposición) y detiene la orden si no coinciden o si pide progresivo/bifocal sin adición",
+  "Los errores muy graves (posible desfalco o posible mala praxis) se pueden continuar bajo responsabilidad escribiendo ASUMO; quedan marcados en rojo en la bitácora y el dueño o administrador los revisa y marca como revisados"
  ]
 }
