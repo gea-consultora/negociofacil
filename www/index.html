@@ -671,7 +671,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.85.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.86.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -703,6 +703,31 @@ const METH={cash:'Efectivo',card:'Tarjeta (POS)',transfer:'Transferencia en lín
 let S={biz:null,products:[],contacts:[],cash:{open:null,history:[]},tables:[],orders:[],tx:{},trf:{},cat:null,emp:null,cp:null};
 let UI={view:'home',cat:'Todos',q:'',cart:{lines:[],cust:null,tableId:null,orderId:null},period:'hoy',ctab:'cliente',mf:'todo',ptab:'pendiente',ck:null,invq:'',loaded:false};
 let MODE='server',writeFail=false,TOKEN=null,EMAIL='';
+/* ===== Estadísticas de uso: solo conteos de funciones y errores. Nunca se envían datos de pacientes, ventas ni montos ===== */
+var USO={ev:{},err:{},ses:1,off:0,lv:''};
+try{const u=JSON.parse(localStorage.getItem('nf_uso')||'null');if(u&&u.ev){USO.ev=u.ev;USO.err=u.err||{}}}catch(e){}
+function usoOn(){return !!TOKEN&&!(typeof ME!=='undefined'&&ME&&ME.admin)}
+function usoSave(){try{localStorage.setItem('nf_uso',JSON.stringify({ev:USO.ev,err:USO.err}))}catch(e){}}
+function usoEv(k){if(!usoOn())return;k=String(k||'').toLowerCase().replace(/[^a-z0-9_.:-]/g,'').slice(0,40);if(!k)return;USO.ev[k]=(USO.ev[k]||0)+1;if(!USO.dirty){USO.dirty=1;setTimeout(()=>{USO.dirty=0;usoSave()},3000)}}
+function usoAct(n){if(n&&n!=='go'&&n!=='close')usoEv('a:'+n)}
+function usoView(){if(UI.loaded&&!UI.auth&&UI.view&&UI.view!==USO.lv){USO.lv=UI.view;usoEv('v:'+UI.view)}}
+function usoErr(m){if(!usoOn())return;m=String(m||'').trim();if(!m||/^script error/i.test(m))return;m=m.slice(0,140);if(USO.err[m]||Object.keys(USO.err).length<20)USO.err[m]=(USO.err[m]||0)+1}
+async function usoFlush(fin){
+ if(!usoOn()||USO.busy)return;const ks=Object.keys(USO.ev),es=Object.keys(USO.err);
+ if(!ks.length&&!es.length&&!USO.off)return;
+ if(!navigator.onLine){USO.off=1;usoSave();return}
+ const body={ev:USO.ev,err:es.map(m=>({m,n:USO.err[m]})),ver:VERSION_APP,dev:innerWidth<800?'m':'pc',off:USO.off?1:0,ses:USO.ses};
+ const ev0=USO.ev,er0=USO.err,s0=USO.ses,o0=USO.off;USO.ev={};USO.err={};USO.ses=0;USO.off=0;USO.busy=1;
+ try{const r=await fetch(API_BASE+'/api/uso',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+TOKEN},body:JSON.stringify(body),keepalive:!!fin});if(!r.ok&&r.status>=500)throw 0;usoSave()}
+ catch(e){Object.keys(ev0).forEach(k=>USO.ev[k]=(USO.ev[k]||0)+ev0[k]);Object.keys(er0).forEach(k=>USO.err[k]=(USO.err[k]||0)+er0[k]);USO.ses+=s0;USO.off=USO.off||o0;usoSave()}
+ USO.busy=0}
+window.addEventListener('error',e=>usoErr(e.message));
+window.addEventListener('unhandledrejection',e=>usoErr(e.reason&&e.reason.message||e.reason));
+window.addEventListener('offline',()=>{USO.off=1});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)usoFlush(true)});
+window.addEventListener('pagehide',()=>usoFlush(true));
+setInterval(()=>usoFlush(),90000);setTimeout(()=>usoFlush(),25000);
+
 let ME=null;const SNAP={},RAWSTK={};
 const PREM=()=>!!(ME&&ME.premium&&ME.premium.on);
 const TIERN={negocio:1,esencial:1,clinica:2,total:3,plus:4},TIERNOM={negocio:'Negocio',esencial:'Óptica Esencial',clinica:'Óptica Clínica',total:'Óptica Total',plus:'Óptica Plus'};
@@ -1475,6 +1500,7 @@ const DESK=matchMedia('(min-width:900px) and (min-height:500px)');
 DESK.addEventListener&&DESK.addEventListener('change',()=>{try{render()}catch(e){}});
 function render(){
 if(UI.view==='hcform'&&UI.hcLive&&S.biz&&!UI.auth)return;
+usoView();
 applyBrand();document.body.dataset.tema=(S.biz&&S.biz.type)||'';
 if(!UI.loaded){$('#app').innerHTML='<div class="empty"><div class="e">⏳</div><p>Cargando tu negocio…</p></div>';$('#nav').innerHTML='';return}
 if(UI.auth){$('#nav').innerHTML='';$('#app').innerHTML=vAuth();return}
@@ -1485,7 +1511,7 @@ if(!S.biz){$('#nav').innerHTML='';$('#app').innerHTML=vOnboard();return}
 const FORB=isStaff()?(ME.role==='admin'?['ajustes','equipo','admin','tarifa']:['ajustes','equipo','admin','rep','ger','compra','libros','tarifa','micas']):(ME&&ME.admin?[]:['admin']);
 if(FORB.includes(UI.view))UI.view='home';
 if(!permOk(UI.view))UI.view='home';
-const V={servicios:vServicios,rostro:vRostro,tarifa:vTarifa,micas:vMicas,demo:vDemo,libros:vLibros,blank:vBlank,catl:vCatl,emp:vEmp,empd:vEmpD,cat:vCat,invg:vInvG,trf:vTrf,vdia:vVdia,bday:vBday,cuenta:vCuenta,equipo:vEquipo,admin:vAdmin,wauto:vWa,ia:vIa,home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,ger:vGer,rx:vRxDk,rcb:vRcbDk,portal:vPortalDk,wa:vWaDk,team:vTeamDk,suc:vSucDk,xlsx:vXlsDk,mesas:vMesas,pedidos:vPedidos,cotiz:vCotiz,ayuda:vAyuda,vitrina:vVitrina,ajustes:vAjustes};
+const V={admuso:vAdmUso,servicios:vServicios,rostro:vRostro,tarifa:vTarifa,micas:vMicas,demo:vDemo,libros:vLibros,blank:vBlank,catl:vCatl,emp:vEmp,empd:vEmpD,cat:vCat,invg:vInvG,trf:vTrf,vdia:vVdia,bday:vBday,cuenta:vCuenta,equipo:vEquipo,admin:vAdmin,wauto:vWa,ia:vIa,home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,ger:vGer,rx:vRxDk,rcb:vRcbDk,portal:vPortalDk,wa:vWaDk,team:vTeamDk,suc:vSucDk,xlsx:vXlsDk,mesas:vMesas,pedidos:vPedidos,cotiz:vCotiz,ayuda:vAyuda,vitrina:vVitrina,ajustes:vAjustes};
 const LKV={cotiz:1,catl:1,vitrina:1,ia:1,rostro:1};$('#app').innerHTML=(LKV[UI.view]&&!feat(UI.view)?()=>vLock(UI.view):(V[UI.view]||vHome))();
 if(UI.view!=='home'&&UI.view!=='hcform'&&has('optica')){const lb=listosBar();if(lb)$('#app').insertAdjacentHTML('afterbegin',lb)}
 const SM=simple(),items=(SM?[['home','🏠','Caja hoy'],['opt','👥','Pacientes','pac'],['pos','🛒','Cobrar'],['inv','📦','Aros'],['opt','📅','Citas','cita']]:[['home','🏠','Inicio'],['pos','🛒','POS'],['inv','📦','Productos'],['cuentas','👥','Cuentas'],['mas','☰','Más']]).filter(i=>permOk(i[0]));
@@ -5094,7 +5120,7 @@ function iaDraw(){const pg=document.getElementById('iapg');if(pg&&iaCan()){pg.in
 <div class="iai"><input id="iain" placeholder="Escriba su pregunta…" maxlength="600" autocomplete="off"><button class="btn sm" data-a="iasend">Enviar</button></div>`;
  const m=document.getElementById('iam');if(m)m.scrollTop=m.scrollHeight;
  const i=document.getElementById('iain');if(i){i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();iaSend()}};if(!IAS.wait&&innerWidth>700)i.focus()}}
-function iaSend(t){const i=document.getElementById('iain'),q=String(t||(i&&i.value)||'').trim();if(!q||IAS.wait)return;
+function iaSend(t){const i=document.getElementById('iain'),q=String(t||(i&&i.value)||'').trim();if(!q||IAS.wait)return;usoEv('a:diop');
  IAS.msgs.push({role:'user',content:q.slice(0,600)});IAS.wait=true;iaDraw();
  setTimeout(()=>{let r;try{r=diopAsk(q)}catch(e){console.error('Diop',e);r=dR('Tuve un problema con esa pregunta. Intente escribirla de otra forma.',dSug())}
   IAS.msgs.push({role:'assistant',content:r.t,ch:r.ch,ac:r.ac});if(IAS.msgs.length>80)IAS.msgs.splice(0,IAS.msgs.length-80);IAS.wait=false;iaDraw()},260+Math.min(600,q.length*5))}
@@ -5794,6 +5820,38 @@ ${u?`<label class="ckl" style="margin-top:10px"><input type="checkbox" id="tm_ac
 ${u?`<div style="height:8px"></div><button class="btn red" data-a="tmdel" data-v="${u.id}">Eliminar usuario</button>`:''}`);
 }
 /* --- panel administrativo --- */
+/* ---- Panel administrativo: uso del sistema (solo conteos, sin datos de las ópticas) ---- */
+const USO_VN={home:'Inicio',pos:'Vender',inv:'Inventario',cuentas:'Cuentas',mas:'Más',opt:'Óptica',hc:'Historia clínica',hcform:'Ficha clínica (examen)',mov:'Movimientos',caja:'Caja',rep:'Reportes',ger:'Gerencia',rx:'Recetas',rcb:'Recibos y PDF',portal:'Portal del paciente',wa:'WhatsApp',vitrina:'Sitio web',ia:'Diop',equipo:'Lector de equipos',rostro:'Mapa facial y asesor de rostro',servicios:'Todos los servicios',libros:'Libros contables',cotiz:'Cotizaciones',catl:'Catálogo de monturas',xlsx:'Excel',suc:'Sucursales',team:'Equipo',ajustes:'Ajustes',ayuda:'Ayuda',cat:'Catálogo',micas:'Micas',tarifa:'Tarifas',pedidos:'Pedidos',cuenta:'Mi cuenta',wauto:'WhatsApp automático',demo:'Demo',bday:'Cumpleaños',tryv:'Probador'};
+const USO_AN={diop:'Preguntas a Diop',rstry:'Probó una montura virtual',rsfoto:'Tomó foto para mapa facial',rsexam:'Mapa facial desde el examen',fhsave:'Guardó ficha clínica',rxscan:'Leyó graduación de un equipo',olpdf:'Orden de laboratorio',admuso:'Panel de uso'};
+const USO_FUN=[['Mapa facial y probador',['v:rostro','a:rsfoto','a:rstry','a:rsexam']],['Diop (IA)',['a:diop','v:ia']],['Ficha clínica / examen',['v:hcform','a:fhsave']],['Vender (POS)',['v:pos']],['Libros contables',['v:libros']],['Sitio web',['v:vitrina']],['Portal del paciente',['v:portal']],['Lector de equipos',['v:equipo','a:rxscan']],['WhatsApp',['v:wa','v:wauto']],['Reportes y gerencia',['v:rep','v:ger']]];
+const usoNom=k=>k.startsWith('v:')?(USO_VN[k.slice(2)]||k.slice(2)):k.startsWith('a:')?(USO_AN[k.slice(2)]||k.slice(2)):k;
+async function admusoLoad(){try{UI.admuso=await api('/api/admin/uso?dias='+(UI.admusoD||30))}catch(e){UI.admuso={fail:e.message}}render()}
+function vAdmUso(){
+const back=`<div class="top"><button class="btn sm ghost" data-a="go" data-v="admin">‹</button><div class="sp"><h1>Uso del sistema</h1><div class="sub">Solo conteos de uso y errores; nunca datos de pacientes, ventas ni montos</div></div></div>`;
+const d=UI.admuso,D=UI.admusoD||30;
+if(!d)return back+`<p class="pad sub">Cargando…</p>`;if(d.fail)return back+`<p class="pad sub">${esc(d.fail)}</p>`;
+const now=d.now,own=d.own,act=o=>o.plan==='premium'&&o.until>now,tier=o=>o.tier||'total',em={};own.forEach(o=>em[o.id]=o);
+const hoy=new Date(now-6*3600e3).toISOString().slice(0,10),ult=d.dia.length?d.dia[d.dia.length-1]:null;
+const mx=Math.max(1,...d.dia.map(x=>x.a)),usan=new Set(d.ofi.map(o=>o.uid)),activos=own.filter(act);
+const sin=activos.filter(o=>{const x=d.ofi.find(y=>y.uid===o.id);return !x||x.ult<new Date(now-6*3600e3-14*864e5).toISOString().slice(0,10)});
+const byU={};d.vistas.forEach(v=>{(byU[v.uid]=byU[v.uid]||{})[v.ev]=v.n});
+const ses={};d.ses.forEach(x=>ses[x.uid]=x);
+const per=(btn)=>[7,30,90].map(n=>`<button class="btn sm ${n===D?'':'ghost'}" data-a="admusod" data-v="${n}" style="width:auto;display:inline-block;margin-right:6px">${n} días</button>`).join('');
+const TI=['esencial','clinica','total','plus'],TN={esencial:'Esencial',clinica:'Clínica',total:'Total',plus:'Plus'};
+const fn=USO_FUN.map(f=>{const row=TI.map(t=>{const os=activos.filter(o=>tier(o)===t),u=os.filter(o=>f[1].some(k=>(byU[o.id]||{})[k]));return[u.length,os.length]});return[f[0],row,activos.filter(o=>f[1].some(k=>(byU[o.id]||{})[k])).length]});
+const vers={},devs={m:0,pc:0};let offn=0;d.ses.forEach(x=>{vers[x.ver||'?']=(vers[x.ver||'?']||0)+1;devs[x.dev==='m'?'m':'pc']++;if(x.off)offn++});
+const top=d.ev.filter(e=>e.ev.startsWith('v:')).slice(0,12),mt=Math.max(1,...top.map(e=>e.n));
+const bar=(n,m)=>`<div style="height:6px;border-radius:4px;background:#e6edf4;margin-top:3px"><div style="height:6px;border-radius:4px;background:var(--pri,#0b4f9c);width:${Math.max(3,Math.round(n/m*100))}%"></div></div>`;
+return back+`<div class="pad">${per()}<div class="sub" style="margin-top:6px">Período: desde ${esc(d.desde)}. Lo que cada óptica escribe en el sistema no se lee ni se guarda aquí.</div></div>
+<div class="grid2"><div class="card kpi"><div class="l">Ópticas con uso</div><div class="v">${usan.size}</div></div><div class="card kpi"><div class="l">Activas hoy</div><div class="v">${ult&&ult.day===hoy?ult.a:0}</div></div>
+<div class="card kpi"><div class="l">Con plan y sin uso (14 días)</div><div class="v">${sin.length}</div></div><div class="card kpi"><div class="l">Errores distintos</div><div class="v">${d.err.length}</div></div></div>
+<div class="card"><b>📈 Ópticas activas por día</b><div style="display:flex;align-items:flex-end;gap:2px;height:70px;margin-top:8px">${d.dia.map(x=>`<div title="${esc(x.day)}: ${x.a}" style="flex:1;min-width:2px;background:var(--pri,#0b4f9c);border-radius:2px 2px 0 0;height:${Math.max(4,Math.round(x.a/mx*100))}%"></div>`).join('')||'<span class="sub">Aún sin datos: se llenan a medida que las ópticas usan la versión nueva.</span>'}</div></div>
+<div class="card"><b>🧭 Pantallas más usadas</b>${top.map(e=>`<div style="margin-top:8px"><div class="row"><span class="sp">${esc(usoNom(e.ev))}</span><b>${e.n}</b><span class="sub" style="margin-left:8px">${e.o} óptica${e.o===1?'':'s'}</span></div>${bar(e.n,mt)}</div>`).join('')||'<div class="sub">Sin datos todavía.</div>'}</div>
+<div class="card"><b>✅ Quién usa lo que paga</b><div class="sub">Ópticas con plan activo que usaron cada función (usan / total del paquete)</div><div style="overflow-x:auto"><table class="rxt" style="min-width:420px"><tr><th></th>${TI.map(t=>`<th>${TN[t]}</th>`).join('')}</tr>${fn.map(f=>`<tr><td style="text-align:left">${esc(f[0])}</td>${f[1].map(c=>`<td>${c[1]?c[0]+'/'+c[1]:'—'}</td>`).join('')}</tr>`).join('')}</table></div></div>
+<div class="card"><b>⚠️ Con plan y sin actividad</b><div class="sub">Riesgo de baja: conviene llamarlas</div>${sin.slice(0,25).map(o=>{const x=d.ofi.find(y=>y.uid===o.id);return`<div class="li"><div class="sp"><b>${esc(o.email)}</b><div class="sub">${TN[tier(o)]} · ${x?'última actividad '+esc(x.ult):'sin actividad en el período'}</div></div></div>`}).join('')||'<div class="sub">Todas las ópticas con plan tuvieron actividad. 🎉</div>'}</div>
+<div class="card"><b>🏪 Actividad por óptica</b>${d.ofi.slice(0,40).map(o=>{const e=em[o.uid],s=ses[o.uid]||{},u=Object.entries(byU[o.uid]||{}).filter(x=>x[0].startsWith('v:')).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>usoNom(x[0])).join(', ');return`<div class="li" style="align-items:flex-start"><div class="sp"><b>${esc(e?e.email:'(cuenta eliminada)')}</b><div class="sub">${e?TN[tier(e)]+' · ':''}${o.dias} día${o.dias===1?'':'s'} activa · ${o.n} acciones · última ${esc(o.ult)}</div><div class="sub">${s.ver?'v'+esc(s.ver)+' · ':''}${s.dev==='m'?'celular':'computadora'}${s.off?' · trabajó sin internet':''}${u?' · usa: '+esc(u):''}</div></div></div>`}).join('')||'<div class="sub">Sin datos todavía.</div>'}</div>
+<div class="card"><b>🐞 Errores</b><div class="sub">Mensajes técnicos, sin datos de las ópticas</div>${d.err.map(e=>`<div class="li" style="align-items:flex-start"><div class="sp"><b style="word-break:break-word">${esc(e.msg)}</b><div class="sub">v${esc(e.ver)} · ${e.n} vez${e.n===1?'':'es'} · ${e.o} óptica${e.o===1?'':'s'} · última ${esc(e.ult)}</div></div></div>`).join('')||'<div class="sub">Sin errores registrados. 🎉</div>'}</div>
+<div class="card"><b>📱 Versiones y equipos</b><div class="sub" style="margin-top:6px">${Object.entries(vers).sort((a,b)=>b[1]-a[1]).map(x=>'v'+esc(x[0])+': '+x[1]+' óptica'+(x[1]===1?'':'s')).join(' · ')||'Sin datos'}</div><div class="sub">Celular: ${devs.m} · Computadora: ${devs.pc} · Trabajaron sin internet: ${offn}</div></div>`}
 function vAdmin(){
 const d=UI.adm;
 if(!d)return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">‹</button><h1>Panel administrativo</h1></div><p class="pad sub">Cargando…</p>`;
@@ -5806,6 +5864,7 @@ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">�
 <div class="card kpi"><div class="l">Por vencer (7 días)</div><div class="v">${por.length}</div></div><div class="card kpi"><div class="l">Vencidos</div><div class="v">${ven.length}</div></div></div>
 <div class="pad"><div class="row"><button class="btn sec sp" data-a="admgen">🎟️ Generar códigos</button><button class="btn sec sp" data-a="admcodes">Ver códigos</button></div></div>
 <div class="pad"><button class="btn sec" data-a="go" data-v="demo">🎬 Cuenta demo para visitas</button><div class="sub" style="margin-top:4px">Prepara la cuenta de demostración con los datos de la óptica que va a visitar.</div></div>
+<div class="pad"><button class="btn sec" data-a="admuso">📊 Uso del sistema</button><div class="sub" style="margin-top:4px">Qué funciones se usan, errores y versiones, sin ver datos de las ópticas.</div></div>
 <div class="pad"><button class="btn sec" data-a="admbackup">💾 Respaldar ahora (copia en R2)</button><div class="sub" style="margin-top:4px">Se hace sola cada noche y se guardan 30 días.</div></div>
 <div class="pad"><input id="aq" data-i="admq" placeholder="Buscar por correo…" value="${esc(UI.admq||'')}"></div>
 <div class="card pad0">${L.map(o=>{const t=st(o);return`<button class="li" data-a="admopen" data-v="${o.id}"><div class="ic">🏪</div><div class="sp"><b>${esc(o.email)}</b><div class="sub">Desde ${fdateL(o.created)} · ${o.staff} usuario${o.staff===1?'':'s'} del equipo${o.last?' · activo '+fdateL(o.last):''}${o.plan==='premium'?' · vence '+fdateL(o.until):''}</div></div><span class="tag ${t[1]}">${t[0]}</span></button>`}).join('')||'<p class="pad sub">Sin resultados</p>'}</div>`;
@@ -5934,7 +5993,7 @@ closeSheet();toast(id?'Usuario actualizado':'Usuario creado. Entrará con su cor
 }catch(e){toast(e.message)}
 },
 async tmdel(el){if(!confirm('¿Eliminar este usuario? Sus ventas anteriores se conservan.'))return;try{await api('/api/team/'+el.dataset.v,{method:'DELETE'});closeSheet();loadTeam()}catch(e){toast(e.message)}},
-admopen(el){admSheet(el.dataset.v)},
+admopen(el){admSheet(el.dataset.v)},admuso(){UI.admuso=null;go('admuso');admusoLoad()},admusod(el){UI.admusoD=+el.dataset.v||30;UI.admuso=null;render();admusoLoad()},
 admgen(){sheet(`<h2>🎟️ Generar códigos de suscripción</h2><label>Paquete</label><select id="cg_t"><option value="esencial">Óptica Esencial (Q199)</option><option value="clinica" selected>Óptica Clínica (Q299)</option><option value="total">Óptica Total (Q449)</option><option value="plus">Óptica Plus (Q649)</option><option value="negocio">Negocio (Q99)</option></select><label style="display:flex;gap:10px;align-items:center;color:inherit"><input type="checkbox" id="cg_w" style="width:20px;height:20px;margin:0"> Incluye sitio web (extra)</label><label>Duración</label><select id="cg_m"><option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses</option></select><label>Cantidad</label><input id="cg_n" type="number" min="1" max="50" value="1"><label>Nota (para quién es)</label><input id="cg_note" placeholder="Ej. Óptica Darieliz"><div style="height:12px"></div><button class="btn" data-a="admgen2">Generar</button>`)},
 async admgen2(){try{const j=await api('/api/admin/codes',{method:'POST',body:JSON.stringify({months:+$('#cg_m').value,count:+$('#cg_n').value,note:$('#cg_note').value,tier:$('#cg_t').value,web:$('#cg_w').checked})});const t=j.codes.join('\n');sheet(`<h2>Códigos ${TIERNOM[j.tier]||''}${j.web?' + sitio web':''} (${j.months} mes${j.months>1?'es':''})</h2><div class="card" style="font-size:18px;font-weight:800;letter-spacing:1px;white-space:pre-line;user-select:all;text-align:center">${esc(t)}</div><div style="height:10px"></div><button class="btn" data-a="copytxt" data-t="${esc(t)}">Copiar</button><p class="sub">Cada código se usa una sola vez.</p>`)}catch(e){toast(e.message)}},
 async admtier(el){try{await api('/api/admin/tier',{method:'POST',body:JSON.stringify({user_id:el.dataset.v,tier:$('#adm_t').value,web:$('#adm_w').checked,suc:+$('#adm_s').value})});toast('Paquete guardado');closeSheet();await loadAdmin();admSheet(el.dataset.v)}catch(e){toast(e.message)}},
@@ -6997,7 +7056,7 @@ document.addEventListener('change',async e=>{
 document.addEventListener('click',e=>{
 if(e.target.id==='ov'){closeSheet();return}
 const el=e.target.closest('[data-a]');
-if(el&&A[el.dataset.a]){try{A[el.dataset.a](el)}catch(err){console.error(err);toast('Ocurrió un error')}}
+if(el&&A[el.dataset.a]){usoAct(el.dataset.a);try{A[el.dataset.a](el)}catch(err){console.error(err);toast('Ocurrió un error')}}
 });
 document.addEventListener('change',async e=>{
 if(e.target.id==='f_img'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';const pv=$('#pimg_pv');if(pv)pv.innerHTML='<span class="sub">Mejorando…</span>';try{const d=await imgMejorar(f,520,{min:360,lim:150000,aviso:300});const j=await api('/api/pimg',{method:'POST',body:JSON.stringify({img:d})});UI.pimg=j.url;if(pv)pv.innerHTML=`<img src="${j.url}" alt="">`;toast('Foto lista. Toque Guardar')}catch(x){if(pv)pv.innerHTML=svgIcon('image');toast('No se pudo subir la foto: '+(x.message||x))}return}

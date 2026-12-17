@@ -1,8 +1,7 @@
 {
- "version": "2.85.0.0",
+ "version": "2.86.0.0",
  "fecha": "2026-12-16",
  "cambios": [
-  "Mapa facial en el examen: dentro de la ficha clínica aparece «Hacer el mapa facial» y, al guardar el examen, el sistema le ofrece hacerlo. Los datos del examen se conservan al volver",
-  "El mapa queda ligado al paciente: se guardan solo la forma del rostro, el calibre y el ancho, nunca la foto"
+  "Mejoras internas para detectar errores y ver qué funciones se usan más, sin leer datos de pacientes, ventas ni montos"
  ]
 }
