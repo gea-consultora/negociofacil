@@ -1,8 +1,8 @@
 {
- "version": "2.93.1.0",
+ "version": "2.94.0.0",
  "fecha": "2026-12-17",
  "cambios": [
-  "Pídale a Diop: «prepárame el recibo a nombre de Blanca un paquete económico, el primero». Diop busca a la paciente y el paquete o producto, arma la venta (también con anticipo y forma de pago) y le deja el cobro listo para confirmar e imprimir el recibo",
-  "Hable con Diop con 🎤 o manteniendo presionada su burbuja"
+  "Diop orienta cuando un paciente tiene una molestia en los ojos (luz, ver de noche, borroso, cansancio, ardor, picazón, ojo rojo, párpado, lentes nuevos, niños y más): explica las causas comunes, qué hacer, cuándo es urgente, qué revisar en la clínica y qué ofrecer",
+  "En el portal web de su óptica, Diop también orienta a los pacientes y les invita a agendar su revisión"
  ]
 }
