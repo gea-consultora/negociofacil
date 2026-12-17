@@ -676,7 +676,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.94.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.95.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1532,7 +1532,7 @@ if(!S.biz){$('#nav').innerHTML='';$('#app').innerHTML=vOnboard();return}
 const FORB=isStaff()?(ME.role==='admin'?['ajustes','equipo','admin','tarifa']:['ajustes','equipo','admin','rep','ger','compra','libros','tarifa','micas']):(ME&&ME.admin?[]:['admin']);
 if(FORB.includes(UI.view))UI.view='home';
 if(!permOk(UI.view))UI.view='home';
-const V={manual:vManual,admopi:vAdmOpi,admuso:vAdmUso,servicios:vServicios,rostro:vRostro,tarifa:vTarifa,micas:vMicas,demo:vDemo,libros:vLibros,blank:vBlank,catl:vCatl,emp:vEmp,empd:vEmpD,cat:vCat,invg:vInvG,trf:vTrf,vdia:vVdia,bday:vBday,cuenta:vCuenta,equipo:vEquipo,admin:vAdmin,wauto:vWa,ia:vIa,home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,ger:vGer,rx:vRxDk,rcb:vRcbDk,portal:vPortalDk,wa:vWaDk,team:vTeamDk,suc:vSucDk,xlsx:vXlsDk,mesas:vMesas,pedidos:vPedidos,cotiz:vCotiz,ayuda:vAyuda,vitrina:vVitrina,ajustes:vAjustes};
+const V={proc:vProc,manual:vManual,admopi:vAdmOpi,admuso:vAdmUso,servicios:vServicios,rostro:vRostro,tarifa:vTarifa,micas:vMicas,demo:vDemo,libros:vLibros,blank:vBlank,catl:vCatl,emp:vEmp,empd:vEmpD,cat:vCat,invg:vInvG,trf:vTrf,vdia:vVdia,bday:vBday,cuenta:vCuenta,equipo:vEquipo,admin:vAdmin,wauto:vWa,ia:vIa,home:vHome,pos:vPOS,inv:vInv,cuentas:vCuentas,mas:vMas,opt:vOpt,hc:vHC,hcform:vHCForm,mov:vMov,caja:vCaja,rep:vRep,ger:vGer,rx:vRxDk,rcb:vRcbDk,portal:vPortalDk,wa:vWaDk,team:vTeamDk,suc:vSucDk,xlsx:vXlsDk,mesas:vMesas,pedidos:vPedidos,cotiz:vCotiz,ayuda:vAyuda,vitrina:vVitrina,ajustes:vAjustes};
 const LKV={cotiz:1,catl:1,vitrina:1,ia:1,rostro:1};$('#app').innerHTML=(LKV[UI.view]&&!feat(UI.view)?()=>vLock(UI.view):(V[UI.view]||vHome))();
 if(UI.view!=='home'&&UI.view!=='hcform'&&has('optica')){const lb=listosBar();if(lb)$('#app').insertAdjacentHTML('afterbegin',lb)}
 const SM=simple(),items=(SM?[['home','🏠','Caja hoy'],['opt','👥','Pacientes','pac'],['pos','🛒','Cobrar'],['inv','📦','Aros'],['opt','📅','Citas','cita']]:[['home','🏠','Inicio'],['pos','🛒','POS'],['inv','📦','Productos'],['cuentas','👥','Cuentas'],['mas','☰','Más']]).filter(i=>permOk(i[0]));
@@ -2577,7 +2577,7 @@ ${segCard()}
 }
 function masItems(){
 const it=[['servicios','🧩','Todos los servicios','Lo que incluye su paquete y lo que puede activar'],['cuenta','👤','Mi cuenta','Suscripción, tiempo restante y soporte'],['vitrina','🌐','Portal y vitrina digital','Su página con promociones, paquetes, servicios y citas en línea'],['manual','📘','Manual de uso','Pasos para cada función y guía en vivo de Diop'],['ayuda','❓','Ayuda y preguntas frecuentes','Manual de usuario en PDF y respuestas rápidas'],['vdia','🧾','Ventas del día','Por efectivo, POS y en línea, con detalle y total'],['cotiz','🧮','Cotizaciones','Presupuestos en PDF que se convierten en venta'],['xls','📊','Exportar a Excel','Ventas, compras, gastos y libro de ventas para su contador'],['libros','📒','Libros contables','Ventas, compras y servicios, y caja, listos para su contador'],['blank','📄','Formatos en blanco','Imprime o descarga cada formato vacío para llenarlo a mano'],['catl','📖','Catálogo de ventas','Monturas y accesorios para mostrar al paciente'],['rostro','🙂','Asesor de rostro','Forma de la cara y monturas sugeridas de su inventario'],['emp','🏢','Empresas asociadas','Convenios y jornadas: examinados, compras y saldos'],['cat','📑','Registro de inventario','Lista de artículos y precios, con formato PDF'],...(isMulti()?[['invg','🌐','Inventario global','Existencias de todas las sucursales y solicitud de traslados'],['trf','🚚','Traslados','Solicitudes enviadas y recibidas']]:[]),['mov','🧾','Movimientos','Ventas, gastos, compras y abonos'],['caja','💵','Caja','Abrir y cerrar turno']];if(!(isStaff()&&ME.role!=='admin'))it.push(['rep','📊','Reportes','Ventas, utilidad y más vendidos'],['ger','📈','Panel gerencial','Mes contra mes, vendedores, comisiones, rentabilidad, garantías']);if(has('optica')&&(olStk().taller||micaTipos().length)&&!(isStaff()&&ME.role!=='admin'))it.push(['micas','🔍','Micas terminadas','Existencias por graduación para su taller']);
-if(has('optica')){it.unshift(['opt','👓','Clínica óptica','Pacientes, citas y controles']);it.unshift(['hc','🗂️','Historial clínico','Ficha de examen visual (2 caras) y PDF']);it.splice(2,0,['wauto','📲','WhatsApp automático','Recordatorios de citas, controles y lentes listos que salen solos']);}else if(ME&&ME.admin)it.push(['wauto','📲','WhatsApp automático','Conexión con Meta y uso por óptica']);
+if(has('optica')){it.unshift(['opt','👓','Clínica óptica','Pacientes, citas y controles']);it.unshift(['hc','🗂️','Historial clínico','Ficha de examen visual (2 caras) y PDF']);it.splice(2,0,['proc','🛡️','Revisión del proceso','Diop revisa errores de la recepción a la entrega']);it.splice(2,0,['wauto','📲','WhatsApp automático','Recordatorios de citas, controles y lentes listos que salen solos']);}else if(ME&&ME.admin)it.push(['wauto','📲','WhatsApp automático','Conexión con Meta y uso por óptica']);
 if(!NATIVE&&!PWA_STANDALONE&&/^https?:/.test(location.protocol))it.push(['instalar','⬇️','Instalar como programa','Icono en el escritorio; se abre en su propia ventana']);
 if(!NATIVE&&/^https?:/.test(location.protocol))it.push(['apk','🤖','App para Android','Descarga el programa de Dioptrik para tu celular Android']);
 if(has('optica'))it.push(['bday','🎂','Cumpleaños','Pacientes que cumplen años y mensajes para felicitarlos']);
@@ -4500,6 +4500,122 @@ var D_SINT=[{"id": "lc", "re": "\\b(me molestan los lentes de contacto|lentes de
 function dSint(q){if(/^(que es|que son|como se|para que|cual es la diferencia)\b/.test(q))return null;q=q.replace(/\bno ve\b/g,'no veo').replace(/\bve\b/g,'veo').replace(/\ble (arden|pican|lloran|duelen|duele|molesta|molestan|tiembla|brinca|salta|cansan|raspan|cuesta)\b/g,'me $1').replace(/\bse le (cansa|hincho|puso|va|desvia)\b/g,'se me $1').replace(/\bno puede\b/g,'no puedo').replace(/\baleja el\b/g,'alejo el').replace(/\bsu (hijo|hija)\b/g,'mi $1').replace(/\bsus ojos\b/g,'mis ojos').replace(/\btiene (el|los) ojos?\b/g,'tengo $1 ojo');for(const x of D_SINT){if(!x._r)x._r=new RegExp(x.re);if(x._r.test(q))return x}return null}
 function dSintR(x,raw){const pac=/\b(paciente|cliente|senora|senor|persona|nino|nina|se queja|dice que|le duele|le arden|le molesta|su hijo|su hija|no ve|no puede)\b/.test(dN(raw));
  return dR(`${pac?'Con gusto le ayudo a orientar a su paciente.':'Lamento la molestia; con gusto le oriento.'}\n\n**${x.t}**\n${x.info.map(y=>'• '+y).join('\n')}${x.al?'\n\n⚠️ **Referir de inmediato al oftalmólogo o a emergencias si** '+x.al:''}\n\n🔎 **En la clínica:**\n${x.st.map(y=>'• '+y).join('\n')}\n\n💬 Lo ideal es invitar${pac?'le':'se'} a un **examen en la clínica** para encontrar la causa. Si quiere, lo agendo: dígame, por ejemplo, «agenda una cita a [nombre] mañana a las 10».\n\nℹ️ Diop da información general; el diagnóstico y el tratamiento son del profesional.`,['Hacer el examen de la vista (ficha clínica)'],[{l:'📅 Agendar cita',a:'gogo',v:'!cinew'}])}
+/* ===== Revisión del proceso: Diop detecta errores de recepción a entrega ===== */
+function procRxCheck(od,oi,dp){
+ const o=[],n=rxNum,has=e=>e&&['esf','cil','add'].some(k=>String(e[k]==null?'':e[k]).trim()!=='');
+ [['OD',od],['OI',oi]].forEach(([nm,e])=>{
+  if(!has(e))return;
+  const es=n(e.esf),ci=n(e.cil),ej=n(e.eje),ad=n(e.add),sE=String(e.esf==null?'':e.esf).trim(),sC=String(e.cil==null?'':e.cil).trim(),sJ=String(e.eje==null?'':e.eje).trim();
+  if(sE!==''&&es==null)o.push({s:'medio',m:nm+': la esfera «'+sE+'» no se entiende como número.'});
+  if(es!=null&&Math.abs(es)>20)o.push({s:'alto',m:nm+': esfera '+es+' fuera de lo posible (máximo ±20). ¿Punto decimal o signo equivocado?'});
+  else if(es!=null&&Math.abs(es)>10)o.push({s:'medio',m:nm+': esfera '+es+' muy alta; confirme el valor.'});
+  if(sC!==''&&ci==null)o.push({s:'medio',m:nm+': el cilindro «'+sC+'» no se entiende como número.'});
+  if(ci!=null&&ci!==0){
+   if(Math.abs(ci)>8)o.push({s:'alto',m:nm+': cilindro '+ci+' fuera de lo usual (máximo ±8). ¿Se equivocó al digitarlo?'});
+   else if(Math.abs(ci)>6)o.push({s:'medio',m:nm+': cilindro '+ci+' muy alto; confirme el valor.'});
+   if(sJ===''||ej==null)o.push({s:'alto',m:nm+': tiene cilindro pero falta el eje.'});
+   else if(ej<0||ej>180)o.push({s:'alto',m:nm+': el eje '+ej+' debe estar entre 0 y 180.'});
+  }else if(sJ!==''&&ej>0&&(sC===''||ci===0))o.push({s:'medio',m:nm+': tiene eje '+ej+' pero no cilindro.'});
+  if(ad!=null){if(ad<0)o.push({s:'alto',m:nm+': la adición no puede ser negativa ('+ad+').'});else if(ad>4)o.push({s:'alto',m:nm+': adición '+ad+' fuera de lo usual (máximo +4.00).'});else if(ad>0&&ad<0.5)o.push({s:'medio',m:nm+': adición '+ad+' muy baja; lo usual es desde +0.75.'})}
+ });
+ if(has(od)&&!has(oi))o.push({s:'medio',m:'Falta la graduación del ojo izquierdo (OI).'});
+ if(has(oi)&&!has(od))o.push({s:'medio',m:'Falta la graduación del ojo derecho (OD).'});
+ if(has(od)&&has(oi)){
+  const a=n(od.esf),b=n(oi.esf);if(a!=null&&b!=null&&Math.abs(a-b)>=4)o.push({s:'medio',m:'Hay '+Math.abs(a-b).toFixed(2)+' de diferencia de esfera entre los dos ojos: confirme que no hay un error de digitación.'});
+  const x=n(od.add),y=n(oi.add);if(x!=null&&y!=null&&x!==y)o.push({s:'medio',m:'La adición es distinta en cada ojo (OD '+x+' / OI '+y+'); normalmente es igual.'});
+  else if((x!=null)!==(y!=null))o.push({s:'medio',m:'La adición está en un solo ojo.'});
+ }
+ const sd=String(dp==null?'':dp).trim();
+ if(sd!==''){const v=(sd.match(/\d+(?:[.,]\d+)?/g)||[]).map(z=>parseFloat(z.replace(',','.')));
+  if(!v.length)o.push({s:'medio',m:'La distancia pupilar «'+sd+'» no se entiende.'});
+  else if(v.length===1&&(v[0]<50||v[0]>78))o.push({s:'medio',m:'La distancia pupilar '+v[0]+' mm es poco usual (lo normal es 54 a 72).'});
+  else if(v.length>=2&&v.slice(0,2).some(z=>z<22||z>42))o.push({s:'medio',m:'La DP por ojo «'+sd+'» es poco usual (lo normal es 25 a 36 mm cada ojo).'})}
+ return o}
+function procFichaChk(d){
+ const o=[],t=today(),ph=String(d.tel||d.cel||'').replace(/\D/g,'');
+ const ey=k=>({esf:d['rf_'+k+'_esf'],cil:d['rf_'+k+'_cyl'],eje:d['rf_'+k+'_eje'],add:d['rf_'+k+'_add']});
+ procRxCheck(ey('od'),ey('oi'),d.dp).forEach(x=>o.push(x));
+ if(d.fecha&&d.fecha>t)o.push({s:'alto',m:'La fecha de la ficha ('+d.fecha+') es futura.'});
+ if(d.nac){const a=(Date.now()-new Date(d.nac+'T12:00').getTime())/(365.25*864e5);if(a<0||a>110)o.push({s:'alto',m:'La fecha de nacimiento no es posible.'})}
+ if(ph&&ph.length!==8&&!(ph.length===11&&ph.slice(0,3)==='502'))o.push({s:'medio',m:'El teléfono no parece completo (deben ser 8 números).'});
+ if(!ph)o.push({s:'medio',m:'Falta el teléfono: no podrá avisarle cuando estén sus lentes.'});
+ if(!String(d.optometra||'').trim())o.push({s:'medio',m:'Falta el nombre del optómetra que firma la ficha.'});
+ if(!String(d.mot||'').trim())o.push({s:'bajo',m:'Falta el motivo de la consulta.'});
+ return o}
+function procRev(){
+ const F=[],now=Date.now(),t=today(),D=864e5,pm=payMap(),bal=balances(),P=optPac();
+ const add=(s,et,c,m,act)=>F.push({s,et,c:c?{id:c.id,name:c.name}:null,m,act:act||'pac'});
+ const TXI={};for(const k in S.tx)for(const x of S.tx[k])TXI[x.id]=x;
+ const byId={};P.forEach(c=>byId[c.id]=c);
+ const seen={};
+ P.forEach(c=>{
+  const ph=String(c.phone||'').replace(/\D/g,''),nm=String(c.name||'').trim();
+  if(!ph)add('medio','Recepción',c,'No tiene teléfono: no se le podrá avisar cuando estén listos sus lentes.');
+  else{if(ph.length!==8&&!(ph.length===11&&ph.slice(0,3)==='502'))add('medio','Recepción',c,'El teléfono «'+c.phone+'» no parece completo (deben ser 8 números).');
+   const k=ph.slice(-8);if(seen[k]&&seen[k]!==c.id&&byId[seen[k]])add('medio','Recepción',c,'Mismo teléfono que «'+byId[seen[k]].name+'»: puede ser un paciente repetido.');else seen[k]=c.id}
+  if(nm.split(/\s+/).length<2)add('bajo','Recepción',c,'Solo tiene un nombre; escriba nombre y apellido para que salga bien en recetas y recibos.');
+  if(c.nac){const a=(now-new Date(c.nac+'T12:00').getTime())/(365.25*D);if(a<0||a>110)add('alto','Recepción',c,'La fecha de nacimiento no es posible.')}
+  const R=rxList(c),r0=R[0];
+  if(r0)procRxCheck(r0.od,r0.oi,r0.dp).forEach(x=>add(x.s,'Examen',c,x.m+' (examen del '+r0.date+')'));
+  (c.fichas||[]).forEach(f=>{const d=f.d||{};if(now-(f.t||0)>120*D)return;
+   const m=hcMiss(d);if(m.length)add('medio','Documentación',c,'La ficha del '+(d.fecha||ymd(f.t))+' está incompleta: falta '+m.join(', ')+'.','hc');
+   if(d.fecha&&d.fecha>t)add('alto','Documentación',c,'La ficha tiene fecha futura ('+d.fecha+').','hc')});
+  if(r0&&r0.src==='fi'){const f=(c.fichas||[]).find(x=>x.id===r0.id),d=(f&&f.d)||{},dd=Math.floor((now-new Date(r0.date+'T12:00').getTime())/D);
+   if(dd>=3&&dd<=45&&!d.cd_con&&!d.cd_ref&&!(c.jobs||[]).some(j=>j.st!=='anulado'))add('bajo','Examen → orden',c,'Examen de hace '+dd+' días con graduación y sin orden de laboratorio ni venta de lentes. Si no los necesitaba, ignore este aviso.')}
+  (c.jobs||[]).forEach(j=>{if(j.st==='anulado')return;
+   const nn=nroFmt(j.n),last=(j.hist||[]).slice(-1)[0],since=Math.floor((now-(last?last.t:j.t))/D),sx=j.sale&&TXI[j.sale],sal=sx?saleSaldo(sx,pm,bal):0;
+   const pre=j.precio!==''&&j.precio!=null,cos=j.costo!==''&&j.costo!=null;
+   if(['enviado','proceso','listo','entregado'].includes(j.st)&&!String(j.lab||'').trim())add('medio','Orden de laboratorio',c,nn+': no tiene anotado el laboratorio.','lab');
+   if(['enviado','proceso','listo','entregado'].includes(j.st)&&!pre)add('medio','Orden de laboratorio',c,nn+': no tiene precio, no se sabe cuánto cobrar.','lab');
+   if(pre&&cos&&num(j.precio)<num(j.costo))add('alto','Orden de laboratorio',c,nn+': el precio (Q'+num(j.precio)+') es menor que el costo (Q'+num(j.costo)+'): se vende perdiendo.','lab');
+   if(j.fid&&!(c.fichas||[]).some(f=>f.id===j.fid))add('medio','Orden de laboratorio',c,nn+': la ficha de donde salió ya no existe; verifique la receta.','lab');
+   if(j.st==='rev'&&since>=2)add('medio','Orden de laboratorio',c,nn+': lleva '+since+' días «por revisar» sin confirmarse.','lab');
+   if(j.st==='nuevo'&&since>=3)add('medio','Orden de laboratorio',c,nn+': lleva '+since+' días sin enviarse al laboratorio.','lab');
+   if((j.st==='enviado'||j.st==='proceso')&&since>=10)add('medio','Laboratorio',c,nn+': '+since+' días en «'+jobSt(j.st)[1]+'». Pregunte al laboratorio.','lab');
+   if(j.st!=='listo'&&j.st!=='entregado'&&j.prom&&j.prom<t){const dl=Math.floor((now-new Date(j.prom+'T12:00').getTime())/D);add(dl>=3?'alto':'medio','Laboratorio',c,nn+': atrasada '+dl+' día'+(dl>1?'s':'')+' (prometida para el '+j.prom+').','lab')}
+   if(j.st==='listo'&&!j.notif&&since>=1)add('medio','Entrega',c,nn+': los lentes están listos desde hace '+since+' día'+(since>1?'s':'')+' y no se ha avisado al paciente.','lab');
+   if(j.st==='listo'&&since>=14)add('medio','Entrega',c,nn+': listos hace '+since+' días y sin recoger.','lab');
+   if(j.st==='entregado'){
+    if(!j.sale&&!j.fid)add('bajo','Cobro',c,nn+': entregada sin venta enlazada; confirme que se cobró.','lab');
+    else if(!j.sale)add('medio','Cobro',c,nn+': entregada sin una venta registrada; confirme que se cobró.','lab');
+    if(sal>0)add('alto','Cobro',c,nn+': se entregó con saldo pendiente de Q'+sal.toFixed(2)+'.','lab');
+    if(!j.ent)add('bajo','Entrega',c,nn+': entregada sin fecha de entrega.','lab')}
+  });
+ });
+ const lim=addDays(t,-120);
+ for(const k in S.tx){if(k<lim)continue;for(const x of S.tx[k]){if(x.type!=='sale')continue;
+  const c=x.cust&&byId[x.cust],rx=(x.items||[]).some(l=>l.rx),sal=saleSaldo(x,pm,bal),age=Math.floor((now-(x.t||new Date(k+'T12:00').getTime()))/D),nm=c?c.name:'';
+  if(!(x.total>0))add('alto','Cobro',c,'Venta del '+k+' con total en cero o negativo.','pos');
+  if(rx&&!x.cust)add('medio','Cobro',null,'Venta del '+k+' de lentes graduados sin paciente asignado (Q'+num(x.total).toFixed(2)+').','pos');
+  if(rx&&c&&!rxList(c).length&&!(c.jobs||[]).length)add('medio','Documentación',c,'Se vendieron lentes graduados el '+k+' pero el paciente no tiene receta ni ficha registrada.','pac');
+  if(sal>0&&age>=30)add('medio','Cobro',c,'Saldo de Q'+sal.toFixed(2)+' con '+age+' días sin pagar (venta del '+k+').','cuentas')}}
+ const ign=(S.biz&&S.biz.procIgn)||{};
+ const key=f=>(f.c?f.c.id:'')+'|'+f.m.slice(0,70);
+ const R=F.filter(f=>!ign[key(f)]);R.forEach(f=>f.key=key(f));
+ const ord={alto:0,medio:1,bajo:2};return R.sort((a,b)=>ord[a.s]-ord[b.s])}
+function procCnt(L){L=L||procRev();return{a:L.filter(x=>x.s==='alto').length,m:L.filter(x=>x.s==='medio').length,b:L.filter(x=>x.s==='bajo').length,n:L.length}}
+const PROC_C={alto:['#c0392b','🔴','Urgente'],medio:['#d97706','🟠','Revisar'],bajo:['#6b7280','⚪','Menor']};
+function vProc(){
+ const L=procRev(),k=procCnt(L);UI.procL=L;
+ const ets=['Recepción','Examen','Documentación','Examen → orden','Orden de laboratorio','Laboratorio','Cobro','Entrega'];
+ const gr=ets.map(e=>({e,l:L.map((x,i)=>({x,i})).filter(o=>o.x.et===e)})).filter(g=>g.l.length);
+ return`<div class="top"><div class="sp"><h1>🛡️ Revisión del proceso</h1><div class="sub">Diop revisa de la recepción a la entrega</div></div></div>
+<div class="card"><b>${k.n?`Encontré ${k.n} punto${k.n>1?'s':''} para revisar`:'✅ Todo en orden'}</b><div class="sub">${k.n?`${k.a} urgente${k.a===1?'':'s'} · ${k.m} por revisar · ${k.b} menor${k.b===1?'':'es'}`:'No encontré errores en pacientes, exámenes, órdenes, cobros ni entregas.'}</div><div class="sub" style="margin-top:6px">Diop solo avisa: nunca cambia una graduación ni da diagnósticos. La corrección la hace usted o su optómetra.</div></div>
+${gr.map(g=>`<div class="top" style="padding:10px 0 4px"><h1 style="font-size:15px">${g.e}</h1></div><div class="card pad0">${g.l.map(({x,i})=>{const c=PROC_C[x.s];return`<div class="li" style="align-items:flex-start;gap:8px"><div class="ic" style="font-size:16px">${c[1]}</div><div class="sp"><b style="font-size:14px">${x.c?esc(x.c.name):'Sin paciente'}</b><div class="sub" style="color:${c[0]}">${esc(x.m)}</div><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm sec" data-a="procgo" data-v="${i}">Abrir</button><button class="btn sm ghost" data-a="procign" data-v="${i}">Ignorar</button></div></div></div>`}).join('')}</div>`).join('')}
+<div style="height:18px"></div>`}
+function dProcesoQ(q){
+ if(!/\b(proceso|documentacion|documentos|fichas|ordenes|recepcion|entrega|recetas|expedientes|cobros|todo el flujo|flujo)\b/.test(q))return null;
+ if(!/\b(revis\w*|errores?|verific\w*|audit\w*|advert\w*|alertas?|inconsisten\w*|mal hecho|esta mal|falta\w*|pendientes?|fallas?|equivocaciones|detect\w*|chequ\w*|control de calidad)\b/.test(q))return null;
+ if(/\b(app|sistema|pantalla|boton|no abre|no carga|no funciona|se traba)\b/.test(q)&&!/\b(proceso|documentacion|recepcion|entrega)\b/.test(q))return null;
+ return 1}
+function dProcesoR(){
+ if(!iaFull())return dR('La revisión del proceso muestra datos de pacientes y del negocio, así que la ve el administrador o quien tenga acceso a ellos. Pídale que abra Más → Revisión del proceso.');
+ if(!has('optica'))return dR('La revisión del proceso es para ópticas (pacientes, exámenes y órdenes de laboratorio). En su cuenta no está activa la clínica óptica.');
+ const L=procRev(),k=procCnt(L);
+ if(!k.n)return dR('✅ Revisé todo el proceso (recepción, examen, documentación, laboratorio, cobro y entrega) y **no encontré errores**. ¡Buen trabajo'+dmNom()+'!',['Qué más puedo revisar'],[dGo('🛡️ Abrir la revisión','proc')]);
+ const top=L.slice(0,6).map(x=>`${PROC_C[x.s][1]} **${x.et}**${x.c?' · '+x.c.name:''}: ${x.m}`).join('\n');
+ return dR(`Revisé todo el proceso, desde la recepción hasta la entrega, y encontré **${k.n} punto${k.n>1?'s':''}**: ${k.a} urgente${k.a===1?'':'s'}, ${k.m} por revisar y ${k.b} menor${k.b===1?'':'es'}.\n\n${top}${L.length>6?`\n\n…y ${L.length-6} más en la pantalla de revisión.`:''}\n\nYo solo aviso: la graduación y cualquier corrección clínica las confirma su optómetra.`,['Ver pacientes con atraso','Lentes listos sin avisar'],[dGo('🛡️ Ver todos y corregir','proc')])}
+
 function gVista(){const v=UI.view||'home';return(typeof USO_VN!=='undefined'&&USO_VN[v])||v}
 function gDiag(){const L=[];
  L.push(navigator.onLine===false?'⚠️ Su equipo está **sin internet**. Puede seguir trabajando: todo se sube solo cuando vuelva la conexión.':'✅ Tiene internet.');
@@ -5392,6 +5508,7 @@ function diopAsk(raw){raw=String(raw||'').trim().slice(0,600);const q0=dN(raw);i
    if(/^(llevame|llevame ahi|abrelo|abre|ir alli|ir ahi|vamos ahi)\b/.test(q0)&&g0&&gDest(g0)){setTimeout(()=>gGo(gDest(g0)),900);return dR('¡Listo! Le llevo a esa pantalla. Si necesita algo más, toque ✨ Diop.')}
    if(/^(no entend\w*|no le entiendo|no comprendo|explica\w* (mejor|otra vez|de nuevo)|mas detalle\w*|mas despacio|no me quedo claro|como asi)\b/.test(q0)&&g0)return gAns(g0,'No se preocupe, se lo explico de nuevo con más calma. Lo más fácil es que le acompañe sobre la pantalla: toque «🧭 Guíame paso a paso» y le señalo cada botón.')}
   if(/^(gracias|muchas gracias|mil gracias|excelente gracias|ok gracias)\b/.test(q0)&&DIOP.ctx.last==='guia')return dR('¡Con mucho gusto! Me alegra poder ayudarle. Recuerde que puede preguntarme lo que necesite, a cualquier hora. 😊',['¿Cómo uso esta pantalla?','Ver el manual'])
+  if(dProcesoQ(q0))return dProcesoR();
   {const sx=dSint(q0);if(sx)return dSintR(sx,raw)}
   if(gSoporteQ(q0))return gSoporte({raw,q:qg,q0});
   {const o=dOrden(raw,q0);if(o)return o}
@@ -5986,6 +6103,7 @@ fhdel(){const f=UI.hcf,c=S.contacts.find(c=>c.id===f.cid);if(!confirm('¿Elimina
 async fhsave(el){
 const d=hcCollect(),sel=$('#hc_pat').value;
 if(!d.nombre)return toast('Escriba el nombre del paciente');
+{const w=procFichaChk(d),al=w.filter(x=>x.s==='alto');if(al.length&&!confirm('⚠️ Diop revisó la ficha y encontró:\n\n'+al.map(x=>'• '+x.m).join('\n')+'\n\n¿Guardar de todos modos?'))return;UI.pw=w.filter(x=>x.s!=='alto')}
 let c=sel?S.contacts.find(c=>c.id===sel):(UI.hcf.cid?S.contacts.find(c=>c.id===UI.hcf.cid):null);
 if(d.nac&&!d.edad)d.edad=String(Math.floor((Date.now()-new Date(d.nac+'T12:00:00'))/31557600000));
 const datos={name:d.nombre,phone:d.tel||d.cel||'',nac:d.nac||'',ocu:d.ocu||''};
@@ -5997,7 +6115,7 @@ if(d.optometra)S.biz.dr=d.optometra;
 const fs=c.fichas||(c.fichas=[]);let f=UI.hcf.fid?fs.find(x=>x.id===UI.hcf.fid):null;
 if(f)f.d=d;else{f={id:uid(),t:Date.now(),d};fs.push(f)}
 UI.hcf={cid:c.id,fid:f.id,d};
-save('contacts');save('biz');usoEv('r:examen');fbSoon();
+save('contacts');save('biz');usoEv('r:examen');fbSoon();if(UI.pw&&UI.pw.length){const pw=UI.pw;setTimeout(()=>toast('⚠️ Diop: '+pw[0].m+(pw.length>1?' (+'+(pw.length-1)+' más en Revisión del proceso)':'')),2700)}
 const oj=olAuto(c,f);
 const faltaOL=()=>{const f=[];if(!(String(d.rf_od_esf||'').trim()||String(d.rf_oi_esf||'').trim()))f.push('RX final');if(!['tl_vs','tl_vsd','tl_prog','tl_bif','mat_pol','mat_tl','mat_cr','mat_vi'].some(k=>d[k]))f.push('tipo de lente o material');return f};
 (async()=>{
@@ -6015,6 +6133,8 @@ else if(el.dataset.pdf!=='1'){toast('Ficha guardada');if(has('optica')&&feat('ro
 }catch(e){console.error(e);toast('No se pudo generar el documento')}
 })();
 },
+procgo(el){const x=(UI.procL||[])[+el.dataset.v];if(!x)return;if(x.act==='lab'){UI.otab='lab';go('opt')}else if(x.act==='hc')go('hc');else if(x.act==='pos')go('pos');else if(x.act==='cuentas')go('cuentas');else if(x.c){UI.otab='pac';go('opt');setTimeout(()=>{try{optSheet(x.c.id)}catch(e){}},250)}},
+procign(el){const x=(UI.procL||[])[+el.dataset.v];if(!x)return;S.biz.procIgn=S.biz.procIgn||{};S.biz.procIgn[x.key]=1;save('biz');toast('Aviso ignorado');render()},
 olpdf(el){ordenLabHacer(el.dataset.v,el.dataset.i)},
 async edgo(){if(ED&&ED.cid)empSave(ED.cid);if(ED&&ED.cb)await ED.cb(edCollect())},
 lprice(el){const l=lines()[+el.dataset.v];sheet(`<h2>Precio de ${esc(l.name)}</h2><label>Precio por unidad</label><input id="lp_v" inputmode="decimal" value="${esc(l.price)}"><div style="height:14px"></div><button class="btn" data-a="lpricesave" data-v="${el.dataset.v}">Cambiar precio</button>`)},

@@ -1,7 +1,9 @@
 {
- "version": "2.94.1.0",
+ "version": "2.95.0.0",
  "fecha": "2026-12-17",
  "cambios": [
-  "Corregida la barra inferior del Centro de mando en el celular: los botones ya no se encimaban y ahora se deslizan hacia el lado"
+  "Nueva «Revisión del proceso» (Más): Diop revisa de la recepción a la entrega y avisa de errores en datos del paciente, graduaciones, fichas incompletas, órdenes de laboratorio atrasadas, cobros, saldos y lentes sin avisar",
+  "Al guardar una ficha clínica, Diop advierte si algo no cuadra (eje faltante, valores imposibles, teléfono incompleto, fecha futura…)",
+  "Pregúntele a Diop: «revisa el proceso» o «hay errores en la documentación»"
  ]
 }
