@@ -676,7 +676,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.97.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.98.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1017,8 +1017,9 @@ function fmAnchor(M,rot){var iris=M.length>=478,a,b,yaw=rot&&rot.yaw||0,cy=Math.
  /* 1) iris: 11.7 mm de diámetro en casi todos los adultos */
  if(iris){[[469,471,eR],[474,476,eL]].forEach(function(t){var dd=fmD(fmPt(M,t[0]),fmPt(M,t[1])),q=dd/(t[2]||1);if(q>.32&&q<.52){C.push(dd/FM_IRIS);used.push('iris')}})}
  /* 2) ancho del ojo (unos 29 mm) y 3) distancia entre pupilas promedio (63 mm), corregidos por el giro */
- C.push(Math.max(eR,eL)/29);C.push(fmD(a,b)/cy/63);
- C.sort(function(x,y){return x-y});var k=C.length%2?C[(C.length-1)/2]:(C[C.length/2-1]+C[C.length/2])/2,kp=fmD(a,b)/cy/63;k=Math.max(kp*.88,Math.min(kp*1.12,k));
+ var k;if(used.length===2){k=(C[0]+C[1])/2;if(Math.abs(C[0]-C[1])/k>.15){C.push(Math.max(eR,eL)/29);C.sort(function(x,y){return x-y});k=C[1]}}
+ else{C.push(Math.max(eR,eL)/29);C.push(fmD(a,b)/cy/63);
+ C.sort(function(x,y){return x-y});k=C.length%2?C[(C.length-1)/2]:(C[C.length/2-1]+C[C.length/2])/2;var kp=fmD(a,b)/cy/63;k=Math.max(kp*.88,Math.min(kp*1.12,k))}
  var e=a.x<b.x?[a,b]:[b,a];return{eR:e[0],eL:e[1],k:k,src:used.length?'iris':'ojo',ang:Math.atan2(e[1].y-e[0].y,e[1].x-e[0].x),faceW:fmD(fmPt(M,234),fmPt(M,454)),yaw:yaw,nas:fmPt(M,168)}}
 function fmAng(M,i,j,l){var a=fmPt(M,i),b=fmPt(M,j),c=fmPt(M,l),ux=a.x-b.x,uy=a.y-b.y,vx=c.x-b.x,vy=c.y-b.y;return Math.acos(Math.max(-1,Math.min(1,(ux*vx+uy*vy)/((Math.hypot(ux,uy)*Math.hypot(vx,vy))||1))))*180/Math.PI}
 /* medidas en milímetros (distancias 3D para compensar un poco el giro) */
@@ -1045,6 +1046,57 @@ function fmCal(W){var c=(W*.92-34)/2;return Math.round(Math.max(46,Math.min(58,c
 /* recorte alrededor de la cara (mantiene la malla en coordenadas del recorte) */
 function fmCrop(cv,M,box,maxD){var pad=box.width*.4,x0=Math.max(0,box.x-pad),y0=Math.max(0,box.y-pad*1.15),x1=Math.min(cv.width,box.x+box.width+pad),y1=Math.min(cv.height,box.y+box.height+pad*.6),w=x1-x0,h=y1-y0,k=Math.min(1.8,(maxD||760)/Math.max(w,h)),c=document.createElement('canvas');
  c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(cv,x0,y0,w,h,0,0,c.width,c.height);return{c:c,M:M.map(function(p){return[(p[0]-x0)*k,(p[1]-y0)*k,p[2]*k]})}}
+/* ===== Medición precisa: video en vivo (promedio de cuadros), postura y calibración con tarjeta ===== */
+var FM_CARD=85.6;
+function fmMed(a){a=a.filter(function(x){return isFinite(x)}).sort(function(x,y){return x-y});if(!a.length)return NaN;var m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
+function fmPost(r,cw){var R=r.rot||{},o=[];if(r.box.width<cw*.28)o.push('Acérquese un poco más');else if(r.box.width>cw*.75)o.push('Aléjese un poco');
+ if(Math.abs(R.yaw)>.1)o.push('Tiene la cara girada: mire de frente a la cámara');
+ if(Math.abs(R.pitch)>.13)o.push('Ponga la barbilla recta, ni arriba ni abajo');
+ if(Math.abs(R.roll)>.08)o.push('Enderece la cabeza (no la incline de lado)');return o}
+function fmDnp(M,me){var A=me.A,co=Math.cos(-A.ang),si=Math.sin(-A.ang),rx=function(p){return p.x*co-p.y*si},n=rx(A.nas);return{d:Math.abs(n-rx(A.eR))/A.k,i:Math.abs(rx(A.eL)-n)/A.k}}
+var FMV=null;
+function fmVivoStop(){if(!FMV)return;FMV.on=false;try{FMV.st&&FMV.st.getTracks().forEach(function(t){t.stop()})}catch(e){}var o=document.getElementById('fmv');if(o)o.remove();FMV=null}
+function fmVivo(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('Este equipo no permite usar la cámara aquí. Use «Tomar foto».');
+ fmVivoStop();var ov=document.createElement('div');ov.id='fmv';ov.style.cssText='position:fixed;inset:0;z-index:200;background:#0b1220;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui,sans-serif';
+ ov.innerHTML='<div style="position:relative;width:min(96vw,520px)"><video id="fmv_v" playsinline muted autoplay style="width:100%;border-radius:14px;transform:scaleX(-1);background:#000"></video><div id="fmv_box" style="position:absolute;left:22%;right:22%;top:10%;bottom:10%;border:3px dashed rgba(255,255,255,.55);border-radius:50%"></div></div><div id="fmv_t" style="font-size:18px;font-weight:800;margin:14px 12px 4px;text-align:center">Preparando la cámara…</div><div id="fmv_s" style="font-size:13px;opacity:.8;text-align:center;margin:0 16px">Mire de frente a la cámara, sin lentes, con buena luz.</div><div style="width:min(80vw,420px);height:8px;background:rgba(255,255,255,.18);border-radius:9px;margin:14px 0"><div id="fmv_p" style="height:100%;width:0;background:#22c55e;border-radius:9px;transition:width .2s"></div></div><button id="fmv_x" style="padding:10px 22px;border-radius:99px;border:0;background:#e3121b;color:#fff;font-weight:700">Cancelar</button>';
+ document.body.appendChild(ov);document.getElementById('fmv_x').onclick=function(){fmVivoStop()};
+ var V=document.getElementById('fmv_v'),T=function(id,x){var e=document.getElementById(id);if(e)e.textContent=x};
+ FMV={on:true,fr:[],best:null,t0:0,need:24,max:30000};
+ Promise.all([fmLoad(),navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}}})]).then(function(x){if(!FMV||!FMV.on){x[1].getTracks().forEach(function(t){t.stop()});return}FMV.st=x[1];V.srcObject=x[1];return V.play()}).then(function(){if(!FMV)return;FMV.t0=Date.now();loop()})['catch'](function(e){fmVivoStop();toast(/Permission|NotAllowed/i.test(String(e&&e.name||e))?'Permita el uso de la cámara para medir en vivo':(e.message||'No se pudo abrir la cámara'))});
+ var cv=document.createElement('canvas');
+ function loop(){if(!FMV||!FMV.on)return;if(!V.videoWidth){return setTimeout(loop,120)}
+  var k=Math.min(1,960/Math.max(V.videoWidth,V.videoHeight));cv.width=Math.round(V.videoWidth*k);cv.height=Math.round(V.videoHeight*k);cv.getContext('2d').drawImage(V,0,0,cv.width,cv.height);
+  fmDetect(cv).then(function(r){if(!FMV||!FMV.on)return;var el=Date.now()-FMV.t0;
+   if(!r){T('fmv_t','No veo su rostro');T('fmv_s','Colóquese dentro del óvalo, de frente y con buena luz.')}
+   else{var P=fmPost(r,cv.width);if(P.length){T('fmv_t',P[0]);T('fmv_s',FMV.fr.length?('Cuadros buenos: '+FMV.fr.length+' de '+FMV.need):'Mire de frente a la cámara.')}
+    else{var me=fmMeasure(r.mesh,r.rot);if(me.A.src==='iris'){var dn=fmDnp(r.mesh,me),R=r.rot||{},q=Math.abs(R.yaw)+Math.abs(R.pitch)+Math.abs(R.roll);
+      FMV.fr.push({mm:me.mm,f:me.f,dn:dn,k:me.A.k});
+      if(!FMV.best||q<FMV.best.q){var c2=document.createElement('canvas');c2.width=cv.width;c2.height=cv.height;c2.getContext('2d').drawImage(cv,0,0);FMV.best={q:q,cv:c2,r:r}}
+      T('fmv_t','✓ Quédese quieto…');T('fmv_s','Midiendo: '+FMV.fr.length+' de '+FMV.need)}else{T('fmv_t','Abra bien los ojos');T('fmv_s','Necesito ver el iris de los dos ojos.')}}}
+   var pe=document.getElementById('fmv_p');if(pe)pe.style.width=Math.min(100,FMV.fr.length/FMV.need*100)+'%';
+   if(FMV.fr.length>=FMV.need||(el>FMV.max&&FMV.fr.length>=8))return fmVivoFin();
+   if(el>FMV.max+15000){fmVivoStop();return toast('No logré medir bien. Revise la luz y que la cara esté de frente, e intente de nuevo.')}
+   setTimeout(loop,30)})['catch'](function(){setTimeout(loop,300)})}}
+function fmVivoFin(){var F=FMV.fr,b=FMV.best;fmVivoStop();if(!b)return;
+ var ks=['W','L','F','T','J','J2','PD','nose'],mm={},sd={};ks.forEach(function(k){mm[k]=fmMed(F.map(function(x){return x.mm[k]}))});
+ var fk=Object.keys(F[0].f),f={};fk.forEach(function(k){f[k]=fmMed(F.map(function(x){return x.f[k]}))});
+ var pds=F.map(function(x){return x.mm.PD}),mu=pds.reduce(function(a,c){return a+c},0)/pds.length,dev=Math.sqrt(pds.reduce(function(a,c){return a+(c-mu)*(c-mu)},0)/pds.length);
+ var dn={d:fmMed(F.map(function(x){return x.dn.d})),i:fmMed(F.map(function(x){return x.dn.i})),};
+ var cr=fmCrop(b.cv,b.r.mesh,b.r.box),me=fmMeasure(cr.M,b.r.rot);me.mm=mm;me.f=f;me.dn=dn;me.n=F.length;me.dev=dev;me.kref=fmMed(F.map(function(x){return x.k}))*(cr.M[468]&&b.r.mesh[468]?fmD(fmPt(cr.M,234),fmPt(cr.M,454))/fmD(fmPt(b.r.mesh,234),fmPt(b.r.mesh,454)):1);
+ var train=rsTrain(),c=fmClassify(f,train);
+ UI.rs={st:'ok',base:{c:cr.c,M:cr.M,A:me.A},me:me,f:f,forma:c.forma,segunda:c.segunda,conf:c.conf,apr:c.aprendido,av:[],cal:fmCal(mm.W),mmW:Math.round(mm.W),map:true,vivo:1};rsSavePat();go('rostro');render()}
+/* calibración con tarjeta: el usuario marca los dos bordes de una tarjeta (85.6 mm) puesta en la frente */
+function fmCardStart(){var r=UI.rs;if(!r||!r.base)return;var M=r.base.M,a=M[54],b=M[284];r.card={a:{x:a[0],y:a[1]-r.base.A.k*12},b:{x:b[0],y:b[1]-r.base.A.k*12},on:1};r.map=false;render()}
+function fmCardApply(){var r=UI.rs;if(!r||!r.card)return;var px=Math.hypot(r.card.a.x-r.card.b.x,r.card.a.y-r.card.b.y);if(px<20)return toast('Mueva los dos marcadores a los bordes de la tarjeta');
+ var kc=px/FM_CARD,ko=r.me.kref||r.me.A.k,q=ko/kc;if(q<.7||q>1.4)return toast('La tarjeta no coincide con la escala del rostro. Revise que los marcadores estén en los bordes de la tarjeta.');
+ var mm=r.me.mm;Object.keys(mm).forEach(function(k){mm[k]=mm[k]*q});if(r.me.dn){r.me.dn.d*=q;r.me.dn.i*=q}r.me.A.k=r.me.A.k/q;r.me.kref=kc;r.me.cardOk=1;r.card=null;r.cal=fmCal(mm.W);r.mmW=Math.round(mm.W);r.map=true;rsSavePat();render();toast('Calibrado con la tarjeta')}
+function fmCardDraw(g){var r=UI.rs,cd=r&&r.card;if(!cd)return;var w=g.canvas.width,s=Math.max(8,w*.025);g.save();g.strokeStyle='#facc15';g.lineWidth=s*.35;g.beginPath();g.moveTo(cd.a.x,cd.a.y);g.lineTo(cd.b.x,cd.b.y);g.stroke();
+ [cd.a,cd.b].forEach(function(p){g.fillStyle='rgba(250,204,21,.35)';g.beginPath();g.arc(p.x,p.y,s*2.2,0,Math.PI*2);g.fill();g.fillStyle='#facc15';g.beginPath();g.arc(p.x,p.y,s*.6,0,Math.PI*2);g.fill();g.strokeStyle='#facc15';g.lineWidth=s*.25;g.beginPath();g.moveTo(p.x,p.y-s*4);g.lineTo(p.x,p.y+s*4);g.stroke()});g.restore()}
+function fmCardBind(c){var r=UI.rs;if(!r||!r.card||c.__fb)return;c.__fb=1;c.style.touchAction='none';var drag=null,pt=function(e){var b=c.getBoundingClientRect();return{x:(e.clientX-b.left)*c.width/b.width,y:(e.clientY-b.top)*c.height/b.height}};
+ c.addEventListener('pointerdown',function(e){var R=UI.rs;if(!R||!R.card)return;var p=pt(e),da=Math.hypot(p.x-R.card.a.x,p.y-R.card.a.y),db=Math.hypot(p.x-R.card.b.x,p.y-R.card.b.y);drag=da<db?'a':'b';R.card[drag]=p;c.setPointerCapture(e.pointerId);rsPaintMap()});
+ c.addEventListener('pointermove',function(e){var R=UI.rs;if(!drag||!R||!R.card)return;R.card[drag]=pt(e);rsPaintMap()});
+ c.addEventListener('pointerup',function(){drag=null})}
+
 /* dibujo del mapa facial: malla, contornos, iris y medidas */
 function fmMap(g,M,me,o){o=o||{};var k=me.A.k,lw=Math.max(.6,k*.12);g.save();g.lineJoin='round';
  if(o.malla!==false&&typeof FM_TRI!=='undefined'){g.strokeStyle='rgba(56,189,248,.28)';g.lineWidth=lw*.6;g.beginPath();for(var i=0;i<FM_TRI.length;i+=3){var a=M[FM_TRI[i]],b=M[FM_TRI[i+1]],c=M[FM_TRI[i+2]];g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(a[0],a[1])}g.stroke()}
@@ -1179,7 +1231,7 @@ function rsSuggest(forma,cal){const F=RS_FORM[forma],L=(S.products||[]).filter(p
   if(cal>=49&&/infantil|nino|nina|kids|junior/i.test(p.name||''))s-=2;const mg=p.price>0&&p.cost>0?(p.price-p.cost)/p.price:0;return{p,f,s:s+mg*.4,tal}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
  return{top:R.slice(0,5),sinForma:L.filter(p=>!rsAroF(p)).length,total:L.length}}
 async function rsAnalyze(file){UI.rs={st:'run',msg:'Preparando el mapa facial…'};render();tryLoad().then(()=>{if(UI.view==='rostro'&&UI.rs&&UI.rs.st==='ok')render()});if(typeof CATIDX!=='undefined'&&!CATIDX)catLoad();
- try{const cv=await rsImg(file);UI.rs.msg='Creando el mapa facial (468 puntos)…';render();const r=await fmDetect(cv);
+ try{const cv=await rsImg(file);UI.rs.msg='Creando el mapa facial (478 puntos)…';render();const r=await fmDetect(cv);
   if(!r){UI.rs={st:'err',msg:'No encontré un rostro en la foto. Tómela de frente, con buena luz, sin lentes ni gorra y con la cara completa.'};return render()}
   const cr=fmCrop(cv,r.mesh,r.box),me=fmMeasure(cr.M,r.rot),train=rsTrain(),c=fmClassify(me.f,train),av=[];
   if(Math.abs(me.yaw)>.22)av.push('La cara está girada; para medidas más precisas, tome la foto de frente.');if(Math.abs(me.pitch)>.3)av.push('La cabeza está inclinada hacia arriba o hacia abajo; mire de frente a la cámara.');
@@ -1195,7 +1247,7 @@ function rsExamCard(cid){if(!has('optica'))return'';const c=cid?S.contacts.find(
 function rsOffer(cid){const c=S.contacts.find(x=>x.id===cid);if(!c)return;sheet(`<h2>🙂 Mapa facial de ${esc(c.name)}</h2><div class="sub">El examen quedó guardado. Con una foto de frente, Diop mide el rostro y sugiere monturas para este paciente. Pida su permiso antes de tomarla.</div><div style="height:10px"></div><button class="btn" data-a="rsfromc" data-v="${cid}">Hacer el mapa facial</button><div style="height:8px"></div><button class="btn ghost" data-a="close">Ahora no</button>`)}
 function rsTrain(){return(S.biz&&S.biz.rsTrain)||[]}
 function rsLearn(y){const r=UI.rs;if(!r||!r.f||!RS_FORM[y])return;S.biz.rsTrain=rsTrain().concat([{f:Object.assign({},r.f),y,t:Date.now()}]).slice(-300);save('biz');r.ok=y;if(y!==r.forma){r.forma0=r.forma;r.forma=y;r.conf=1}rsSavePat();render();toast(y===r.forma0||!r.forma0?'Gracias: Diop aprende de cada confirmación':'Corregido: Diop aprenderá de esta corrección')}
-function rsPaintMap(){const c=document.getElementById('rsmap'),r=UI.rs;if(!c||!r||!r.base)return;c.width=r.base.c.width;c.height=r.base.c.height;const g=c.getContext('2d');g.drawImage(r.base.c,0,0);if(r.map)fmMap(g,r.base.M,r.me)}
+function rsPaintMap(){const c=document.getElementById('rsmap'),r=UI.rs;if(!c||!r||!r.base)return;c.width=r.base.c.width;c.height=r.base.c.height;const g=c.getContext('2d');g.drawImage(r.base.c,0,0);if(r.map)fmMap(g,r.base.M,r.me);if(r.card){fmCardDraw(g);fmCardBind(c)}}
 function rsPick(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','user');i.style.display='none';i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(f)rsAnalyze(f)};document.body.appendChild(i);i.click()}
 function rsGal(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.style.display='none';i.onchange=()=>{const f=i.files&&i.files[0];i.remove();if(f)rsAnalyze(f)};document.body.appendChild(i);i.click()}
 function vRostro(){if(UI.rs&&UI.rs.st==='ok'&&UI.rs.tryv)return vTryOn();const r=UI.rs||{},pt=UI.rsPat?S.contacts.find(x=>x.id===UI.rsPat):null,back=`<div class="top"><button class="btn sm ghost" data-a="${UI.rsBack==='hcform'?'rsexback':'go'}" data-v="${UI.rsBack||'home'}">‹</button><div class="sp"><h1>🙂 Asesor de rostro</h1>${pt?`<div class="sub">Paciente: ${esc(pt.name)}</div>`:''}</div></div>`;
@@ -1203,7 +1255,7 @@ function vRostro(){if(UI.rs&&UI.rs.st==='ok'&&UI.rs.tryv)return vTryOn();const r
 <p class="sub">Diop crea un mapa facial de 468 puntos con una foto de frente, mide el rostro, identifica su forma, sugiere 5 monturas de su inventario con la talla aproximada y se las prueba virtualmente con fotos reales de los catálogos.</p>
 <div class="card" style="text-align:left;background:var(--bg2,#f6f8fb);margin:12px 0"><b>Antes de tomar la foto</b><div class="sub">• Pida permiso al cliente.<br>• De frente, con buena luz, sin lentes ni gorra y con el cabello fuera de la cara.<br>• La foto se analiza en este equipo y no se guarda ni se envía a ningún lado.</div></div>
 <label class="tkck" style="justify-content:center"><input type="checkbox" id="rs_ok" ${UI.rsOk?'checked':''}> El cliente aceptó que se le tome la foto</label>
-<button class="btn" data-a="rsfoto" style="margin-top:10px">📷 Tomar foto</button><button class="btn ghost" data-a="rsgal" style="margin-top:8px">🖼️ Elegir una foto</button></div>`;
+<button class="btn" data-a="rsvivo" style="margin-top:10px">🎥 Medición en vivo (más precisa)</button><div class="sub" style="margin-top:4px">Promedia unos 24 cuadros y le indica cómo colocarse.</div><button class="btn ghost" data-a="rsfoto" style="margin-top:8px">📷 Tomar foto</button><button class="btn ghost" data-a="rsgal" style="margin-top:8px">🖼️ Elegir una foto</button></div>`;
  if(r.st==='run')return back+`<div class="card" style="text-align:center;padding:30px 16px"><div class="spin" style="margin:0 auto 12px"></div><b>${esc(r.msg||'Analizando…')}</b><p class="sub">La primera vez descarga unos 6 MB; después funciona sin internet.</p></div>`;
  if(r.st==='err')return back+`<div class="card" style="text-align:center;padding:22px 16px"><div style="font-size:40px">🤔</div><p>${esc(r.msg)}</p><button class="btn" data-a="rsfoto">📷 Intentar de nuevo</button><button class="btn ghost" data-a="rsnew" style="margin-top:8px">Volver</button></div>`;
  const F=RS_FORM[r.forma],F2=RS_FORM[r.segunda],pc=Math.round(r.conf*100),sg=rsSuggest(r.forma,r.cal),best=Object.entries(F.ok).filter(x=>x[1]>=2).map(x=>ARO_F[x[0]]);
@@ -1217,9 +1269,10 @@ function vRostro(){if(UI.rs&&UI.rs.st==='ok'&&UI.rs.tryv)return vTryOn();const r
 <div style="text-align:left;margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#e5e7eb)"><b>${r.ok?'✅ Forma confirmada por el óptico':'¿La forma es correcta?'}</b><div class="sub">${r.ok?'Diop aprende de cada confirmación o corrección.':'Confírmela o corríjala: Diop aprende de su criterio.'}</div>
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${Object.keys(RS_FORM).map(k=>`<button data-a="rslearn" data-v="${k}" style="padding:6px 11px;border-radius:99px;border:1px solid ${k===r.forma?'var(--pri,#1d64c8)':'var(--line,#e5e7eb)'};background:${k===r.forma?'var(--pri,#1d64c8)':'#fff'};color:${k===r.forma?'#fff':'inherit'};font-weight:600;font-size:13px">${k===r.forma&&!r.ok?'✓ ':''}${RS_FORM[k].n}</button>`).join('')}</div>
 <div class="sub" style="margin-top:6px">${nT?`Diop ha aprendido de ${nT} rostro${nT>1?'s':''} confirmado${nT>1?'s':''} en su óptica${r.apr?` (influye ${Math.round(r.apr*100)}% en el resultado)`:' (empieza a influir desde 4)'}.`:'Aún no hay rostros confirmados en su óptica.'}</div></div></div>
-<div class="card"><b>📐 Medidas del rostro</b> <span class="sub">(aprox.)</span><div class="sub" style="margin:2px 0 8px">Mapa de 468 puntos con el iris como regla (${r.me.A.src==='iris'?'iris detectado':'sin iris: medida por el ojo'}).</div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${[['Ancho del rostro',mm.W],['Largo (frente a mentón)',mm.L],['Ancho de frente',mm.F],['Mandíbula',mm.J2],['Distancia pupilar',mm.PD],['Ancho de nariz',mm.nose]].map(x=>`<div style="background:var(--bg2,#f6f8fb);border-radius:10px;padding:8px"><div class="sub">${x[0]}</div><b>${Math.round(x[1])} mm</b></div>`).join('')}</div>
-<div class="sub" style="margin-top:8px">Son medidas de referencia para elegir la montura. La distancia pupilar para fabricar lentes se toma con pupilómetro o regla.</div></div>
+<div class="card"><b>📐 Medidas del rostro</b> <span class="sub">(aprox.)</span><div class="sub" style="margin:2px 0 8px">Mapa de 478 puntos (468 + iris) · regla: ${r.me.cardOk?'💳 tarjeta':r.me.A.src==='iris'?'iris':'ancho del ojo'}${r.me.n?` · promedio de ${r.me.n} cuadros (variación ±${(r.me.dev||0).toFixed(1)} mm)`:' · una sola foto'}.</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${[['Ancho del rostro',mm.W],['Largo (frente a mentón)',mm.L],['Ancho de frente',mm.F],['Mandíbula',mm.J2],['Distancia pupilar',mm.PD],['Ancho de nariz',mm.nose]].concat(r.me.dn?[['DNP ojo derecho (OD)',r.me.dn.d],['DNP ojo izquierdo (OI)',r.me.dn.i]]:[]).map(x=>`<div style="background:var(--bg2,#f6f8fb);border-radius:10px;padding:8px"><div class="sub">${x[0]}</div><b>${Math.round(x[1])} mm</b></div>`).join('')}</div>
+${r.card?`<div class="card" style="margin-top:8px;background:#fff8db"><b>💳 Calibrar con tarjeta</b><div class="sub">Arrastre los dos marcadores amarillos sobre la foto a los bordes izquierdo y derecho de la tarjeta (de 85.6 mm, como una tarjeta de banco o carné) que el paciente sostuvo en la frente.</div><button class="btn sm" data-a="fmcardok" style="margin-top:8px;width:auto">Aplicar calibración</button> <button class="btn sm ghost" data-a="fmcardx" style="margin-top:8px;width:auto">Cancelar</button></div>`:`<button class="btn sm ghost" data-a="fmcard" style="margin-top:8px;width:auto">💳 ${r.me.cardOk?'Volver a calibrar':'Calibrar con una tarjeta en la frente (más exacto)'}</button>`}
+<div class="sub" style="margin-top:8px">Son medidas de referencia. Antes de fabricar lentes, confirme la distancia pupilar y la DNP con pupilómetro o regla.</div></div>
 <div class="card"><b>✅ Le favorecen</b><div class="sub" style="margin:4px 0 8px">${esc(best.join(', '))}</div><div>${esc(F.tip)}</div><div style="margin-top:8px"><b>✋ Mejor evitar:</b> ${esc(F.evit)}</div>
 <div style="margin-top:8px"><b>📏 Talla aproximada:</b> calibre ${r.cal-2}–${r.cal+2} mm (rostro de unos ${r.mmW} mm de ancho). Es una referencia; confírmela probándole la montura.</div></div>
 ${(()=>{const cs=rsCatSug(r.forma,r.cal),p0=sg.top.find(x=>tryCatOf(x.p)),dv=p0?p0.p.id:cs[0]?'c:'+cs[0].f:sg.top[0]?sg.top[0].p.id:'st:'+Object.keys(F.ok).sort((a,b)=>F.ok[b]-F.ok[a])[0];
@@ -7512,6 +7565,8 @@ oltal(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find
 olsend2(el){const c=S.contacts.find(x=>x.id===el.dataset.v),j=c&&(c.jobs||[]).find(x=>x.id===el.dataset.i);if(j)olSend(c,j,true)},
 rxcable(el){const t=el.dataset.v;rxSerial(t,t==='ru'?'lenso':t==='rt'?'auto':'')},
 rxfile(el){const t=el.dataset.v;rxFilePick(t,t==='ru'?'lenso':t==='rt'?'auto':'')},
+rsvivo(){if(!UI.rs||!UI.rs.st){const c=$('#rs_ok');if(c&&!c.checked)return toast('Primero confirme que el cliente aceptó la medición');UI.rsOk=true}fmVivo()},
+fmcard(){fmCardStart()},fmcardok(){fmCardApply()},fmcardx(){if(UI.rs){UI.rs.card=null;UI.rs.map=true}render()},
 rsfoto(){if(!UI.rs||!UI.rs.st){const c=$('#rs_ok');if(c&&!c.checked)return toast('Primero confirme que el cliente aceptó la foto');UI.rsOk=true}rsPick()},rsgal(){if(!UI.rs||!UI.rs.st){const c=$('#rs_ok');if(c&&!c.checked)return toast('Primero confirme que el cliente aceptó la foto');UI.rsOk=true}rsGal()},rsnew(){UI.rs=null;render()},rsexam(){const sel=$('#hc_pat').value;UI.hcf.d=hcCollect();UI.hcf.cid=sel||UI.hcf.cid||null;UI.rsPat=UI.hcf.cid;UI.rsBack='hcform';UI.rs=null;UI.view='rostro';render();window.scrollTo(0,0)},rsexback(){UI.rsBack=null;UI.rs=null;UI.view='hcform';UI.hcLive=false;render();UI.hcLive=true;window.scrollTo(0,0);hcUpdPct()},rsfromc(el){UI.rsPat=el.dataset.v;UI.rsBack=null;UI.rs=null;closeSheet();UI.view='rostro';render();window.scrollTo(0,0)},rsmap(){if(UI.rs){UI.rs.map=!UI.rs.map;render()}},rslearn(el){rsLearn(el.dataset.v)},async rstry(el){if(!UI.rs||!UI.rs.base)return;let v=el.dataset.v;await tryLoad();if(!CATIDX)catLoad();const p0=S.products.find(x=>x.id===v);if(v.indexOf('st:')===0||p0&&!tryCatOf(p0)){const f=tryItems()[0];if(f&&v.indexOf('st:')===0)v='c:'+f.f}UI.rs.tryv=v;UI.rs.tcol='';UI.rs.tsc=1;UI.rs.tdy=0;render();scrollTo(0,0)},trysel(el){UI.rs.tryv=el.dataset.v;UI.rs.tcol='';render()},trycol(el){UI.rs.tcol=el.dataset.v;render()},trysz(el){UI.rs.tsc=Math.max(.7,Math.min(1.4,(UI.rs.tsc||1)+(+el.dataset.v)*.05));tryPaint()},trydy(el){UI.rs.tdy=(UI.rs.tdy||0)+(+el.dataset.v)*1.5;tryPaint()},trycs(el){UI.rs.tcs=el.dataset.v;render()},tryback(){UI.rs.tryv='';render()},tryshare(){const c=document.getElementById('tocv');if(c)toShare(c,'Prueba de montura '+(S.biz&&S.biz.name||''))},rsnewx(){try{localStorage.setItem('nf_rsnew','1')}catch(e){}render()},rsadd(el){const p=S.products.find(x=>x.id===el.dataset.v);if(!p)return;addToCart(p);toast('Agregada a la venta: '+p.name);go('pos')},
 rxscan(el){const t=el.dataset.v;rxPick(t,t==='ru'?'lenso':t==='rt'?'auto':'')},
 hccopy(el){const id=el.dataset.v;let n=0;['esf','cyl','eje','add'].forEach(k=>{const a=document.querySelector('[data-h="'+id+'_od_'+k+'"]'),b=document.querySelector('[data-h="'+id+'_oi_'+k+'"]');if(a&&b){b.value=a.value;n++}});hcUpdPct();toast('OD copiado a OI')},
