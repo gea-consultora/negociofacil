@@ -1,7 +1,7 @@
 {
- "version": "2.88.1.0",
+ "version": "2.88.2.0",
  "fecha": "2026-12-16",
  "cambios": [
-  "La prueba gratis ahora dura 30 días"
+  "Corregido: el menú de abajo ahora se ve completo (incluye «Más») aunque el celular tenga letra grande"
  ]
 }
