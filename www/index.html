@@ -671,7 +671,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.87.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.87.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1550,7 +1550,7 @@ sheet(`<h2>🔑 ${esc(title)}</h2><p class="sub">Si olvida su contraseña, este 
 <div class="row"><button class="btn sec sp" data-a="copytxt" data-t="${esc(code)}">Copiar</button><a class="btn sec sp" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Código de recuperación de Dioptrik: '+code)}">Enviarme por WhatsApp</a></div><div style="height:8px"></div>
 <button class="btn" data-a="recok">Ya lo guardé</button>`);
 }
-var CMD=/^\/admin\/?$/.test(location.pathname),CM={tab:'res',d:null,t:0,busy:false,q:'',sf:'pend'};
+var CMD=/^\/admin\/?$/.test(location.pathname)||(function(){try{return sessionStorage.getItem('nf_cmd')==='1'}catch(e){return false}})(),CM={tab:'res',d:null,t:0,busy:false,q:'',sf:'pend'};
 try{const d=JSON.parse(localStorage.getItem('nf_dm_draft')||'{}');CM.dmn=d.n||'';CM.dmLogo=d.l||'';CM.dmImg=d.i||''}catch(e){}
 let AU={mode:/[?&]registro/.test(location.search)?'register':'login',busy:false};
 function vAuth(){
@@ -2586,11 +2586,12 @@ it.push(['tema',document.documentElement.hasAttribute('data-dark')?'☀️':'�
 if(FS_OK())it.push(['fullscr','⛶',FS_ON()?'Salir de pantalla completa':'Pantalla completa','Oculta la barra del navegador: se ve como programa']);
 if(esTablet())it.push(['tabmodo','📱','Pantalla de tablet',{h:'Horizontal, como computadora',v:'Vertical, como celular'}[tabModo()]||'Automático: según cómo gire la tablet']);
 if(has('optica')&&!simple()&&!isStaff())it.push(['simpleon','✨','Modo simple','Solo lo esencial: caja de hoy, pacientes, cobrar, aros y citas']);
-if(!isStaff()){it.push(['equipo','🏬','Sucursales','Varias tiendas, cada una con su inventario']);it.push(['equipo','🧑‍🤝‍🧑','Multiusuario','Vendedores y administradores con su acceso']);if(ME&&ME.admin)it.push(['admin','🛡️','Panel administrativo','Negocios, usuarios y suscripciones']);it.push(['ajustes','⚙️','Ajustes','Negocio, respaldo y datos'])}else it.push(['salir','🚪','Cerrar sesión',esc(ME.name||EMAIL)]);
+if(!isStaff()){it.push(['equipo','🏬','Sucursales','Varias tiendas, cada una con su inventario']);it.push(['equipo','🧑‍🤝‍🧑','Multiusuario','Vendedores y administradores con su acceso']);if(ME&&ME.admin)it.push(['cmdopen','📊','Centro de mando','Como en la web: resumen, uso del sistema, opiniones, pagos y soporte']);
+if(ME&&ME.admin)it.push(['admin','🛡️','Panel administrativo','Negocios, usuarios y suscripciones']);it.push(['ajustes','⚙️','Ajustes','Negocio, respaldo y datos'])}else it.push(['salir','🚪','Cerrar sesión',esc(ME.name||EMAIL)]);
 return it.filter(i=>permOk(i[0]))}
 function vMas(){
 let it=masItems();if(simple())it=it.filter(i=>['hc','cuenta','vdia','gasto','ayuda','tema','tabmodo','fullscr'].includes(i[0])).map(x=>x[0]==='hc'?['hc','📝','Receta rápida e historial','Ficha de examen visual y receta en PDF']:x).concat([['cuentas','🤝','Saldos por cobrar','Quién debe y cuánto'],['simpleoff','🔓','Ver todas las opciones','Muestra todos los módulos del sistema']]);
-return`<div class="top"><h1>Más</h1></div><div class="card pad0">${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls','apk','simpleon','simpleoff','tema','tabmodo','fullscr','opinar'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}${FEAT[i[0]]&&!feat(i[0])?' 🔒':''}</b><div class="sub">${FEAT[i[0]]&&!feat(i[0])?`<span style="color:#b45309;font-weight:600">Disponible en ${featDisp(i[0])}</span> · `:''}${i[3]}</div></div>›</button>`).join('')}</div>`;
+return`<div class="top"><h1>Más</h1></div><div class="card pad0">${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls','apk','simpleon','simpleoff','tema','tabmodo','fullscr','opinar','cmdopen'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}${FEAT[i[0]]&&!feat(i[0])?' 🔒':''}</b><div class="sub">${FEAT[i[0]]&&!feat(i[0])?`<span style="color:#b45309;font-weight:600">Disponible en ${featDisp(i[0])}</span> · `:''}${i[3]}</div></div>›</button>`).join('')}</div>`;
 }
 function vAjustes(){return dkOn()?vCfgDk():vAjustesRaw()}
 function vAjustesRaw(){
@@ -5993,7 +5994,7 @@ function cmdNav(){const T=[['res','chart','Resumen'],['uso','trend','Uso del sis
 const ns=CM.d?(CM.d.soporte||[]).filter(x=>x.st==='pend').length:0,np=CM.d?(CM.d.pagos||[]).filter(x=>x.st==='revisar').length:0;
 const badge=k=>k==='sop'&&ns?` <span class="cmb">${ns}</span>`:k==='pag'&&np?` <span class="cmb">${np}</span>`:'';
 if(DESK.matches)return`<div class="dkl"><svg viewBox="0 0 64 40" width="54" height="34" aria-hidden="true"><path d="M3 20C12 7 22 3 32 3s20 4 29 17c-9 13-19 17-29 17S12 33 3 20z" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="20" r="11" fill="#e3121b"/><circle cx="32" cy="20" r="5" fill="#0b2550"/><path d="M6 33c16 9 38 8 54-6" fill="none" stroke="#e3121b" stroke-width="3" stroke-linecap="round"/></svg>Dioptrik</div><div class="dkn">Centro de mando · ${esc(EMAIL||'')}</div>`+T.map(t=>`<button class="${CM.tab===t[0]?'on':''}" data-a="cmtab" data-v="${t[0]}">${svgIcon(t[1])}${t[2]}${badge(t[0])}</button>`).join('')+`<button data-a="cmapp">${svgIcon('glasses')}Ir a mi óptica</button><div class="dkt">Tecnología que<br>impulsa tu óptica${dkSwoosh(150)}</div><div class="dkw">${svgIcon('globe')} dioptrikgt.com</div><button class="dko" data-a="salir2">Cerrar sesión</button>`;
-return T.map(t=>`<button style="flex:0 0 auto;min-width:72px" class="${CM.tab===t[0]?'on':''}" data-a="cmtab" data-v="${t[0]}"><span>${t[2]}</span>${badge(t[0])}</button>`).join('')}
+return T.map(t=>`<button style="flex:0 0 auto;min-width:72px" class="${CM.tab===t[0]?'on':''}" data-a="cmtab" data-v="${t[0]}"><span>${t[2]}</span>${badge(t[0])}</button>`).join('')+`<button style="flex:0 0 auto;min-width:72px" data-a="cmapp"><span>Mi óptica</span></button>`}
 function vCmdNo(){return`<div class="top"><h1>Centro de mando</h1></div><div class="card"><b>Esta sección es solo para el administrador de Dioptrik.</b><p class="sub">La cuenta ${esc(EMAIL||'')} no tiene acceso.</p><div style="height:10px"></div><a class="btn" href="/app">Ir a mi óptica</a><div style="height:8px"></div><button class="btn ghost" data-a="salir2">Salir</button></div>`}
 function cmdStats(){const d=CM.d,now=d.now,O=d.owners,cort=o=>o.until>=4e12;
 const act=O.filter(o=>(o.plan==='premium'||o.plan==='trial')&&o.until>now),pag=act.filter(o=>o.plan==='premium'&&!cort(o)),tri=act.filter(o=>o.plan==='trial');
@@ -6048,7 +6049,8 @@ return hd('Herramientas','')+`<div class="card"><b>💾 Respaldo</b><p class="su
 Object.assign(A,{
 cmtab(el){CM.tab=el.dataset.v;window.scrollTo(0,0);render()},
 cmref(){cmdLoad(true)},
-cmapp(){location.href='/app'},
+cmapp(){if(NATIVE){try{sessionStorage.removeItem('nf_cmd')}catch(e){}location.reload()}else location.href='/app'},
+cmdopen(){if(NATIVE){try{sessionStorage.setItem('nf_cmd','1')}catch(e){}location.reload()}else location.href='/admin'},
 async demomk(){api('/api/admin/demo',{method:'POST',body:JSON.stringify({crear:1})}).then(r=>{CM.t=0;toast('Cuenta demo creada');cmdLoad(true)}).catch(e=>toast(e.message))},
 async demoperfil(el){const sl=el.dataset.v,it=(CM.dpl||[]).find(x=>x.slug===sl);if(!it)return toast('No se encontró el prospecto');
  api('/api/admin/demo',{method:'POST',body:JSON.stringify({entrar:1})}).then(r=>{if(!r.token)return toast('La cuenta demo no existe');try{localStorage.removeItem('nf_dm_draft');localStorage.setItem('nf_demo_go',JSON.stringify({perfil:sl,name:it.name}));localStorage.setItem('nf_admin_tok',TOKEN);localStorage.setItem('nf_admin_email',EMAIL);localStorage.setItem('nf_token',r.token);localStorage.setItem('nf_email',r.email)}catch(e){return toast('No se pudo cambiar de cuenta')}location.href='/admin'}).catch(e=>toast(e.message))},

@@ -1,8 +1,7 @@
 {
- "version": "2.87.0.0",
+ "version": "2.87.1.0",
  "fecha": "2026-12-16",
  "cambios": [
-  "Ahora puede contarnos cómo le va: en Más → «Opinar sobre Dioptrik» (y de vez en cuando le preguntamos, sin molestar). Lo que le gusta, lo que le cuesta y lo que quisiera que agreguemos.",
-  "Mejoras internas para que todo funcione más fluido"
+  "Mejoras internas"
  ]
 }
