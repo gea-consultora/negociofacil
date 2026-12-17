@@ -1,7 +1,11 @@
 {
- "version": "2.83.0.0",
+ "version": "2.84.0.0",
  "fecha": "2026-12-15",
  "cambios": [
+  "Nuevo: mapa facial de 468 puntos con el iris como regla. Diop mide el rostro en milímetros (ancho, largo, frente, mandíbula y distancia pupilar aproximada) y lo muestra dibujado sobre la foto",
+  "Probador virtual con monturas reales: 393 modelos de los catálogos de proveedores, recortados de sus fotos y colocados sobre la cara a su tamaño, con sugerencias según la forma del rostro",
+  "Diop aprende de su criterio: confirme o corrija la forma del rostro y las siguientes sugerencias se ajustan a su óptica",
+  "Sus clientes también usan el mapa facial y el probador con monturas reales en su sitio web y en el portal del paciente",
   "Nuevo: Probador virtual. En el Asesor de rostro toque «👓 Probar» y la montura aparece sobre la foto del cliente, alineada con los ojos y con sus medidas; cambie estilo, color, tamaño y altura, y comparta la imagen por WhatsApp",
   "Sus clientes también pueden probarse monturas virtualmente en su sitio web y en el portal del paciente",
   "Productos: nuevo campo Color del aro para que la prueba virtual se vea como la montura real",
