@@ -1,8 +1,9 @@
 {
- "version": "2.89.2.0",
+ "version": "2.90.0.0",
  "fecha": "2026-12-17",
  "cambios": [
-  "Diop responde de forma más completa y amable: para qué sirve cada función, los pasos, consejos y detalles técnicos",
-  "Diop sigue la conversación: responda «sí» para que le guíe, «no entendí» para que se lo explique de nuevo, o «llévame» para ir a la pantalla"
+  "Diop le conoce: dígale «me llamo …» y le atiende por su nombre; recuerda los temas que ya vieron y si prefiere respuestas breves o detalladas",
+  "Diop sabe más de optometría y oftalmología: urgencias, enfermedades de los ojos, estudios, lentes de contacto, niños y embarazo",
+  "Nuevo: asesoría de ventas para ópticas (cómo presentar precios, responder «está caro» o «lo voy a pensar», segundo par, seguimiento)"
  ]
 }
