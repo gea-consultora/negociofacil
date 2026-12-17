@@ -1,9 +1,7 @@
 {
- "version": "2.90.0.0",
+ "version": "2.91.0.0",
  "fecha": "2026-12-17",
  "cambios": [
-  "Diop le conoce: dígale «me llamo …» y le atiende por su nombre; recuerda los temas que ya vieron y si prefiere respuestas breves o detalladas",
-  "Diop sabe más de optometría y oftalmología: urgencias, enfermedades de los ojos, estudios, lentes de contacto, niños y embarazo",
-  "Nuevo: asesoría de ventas para ópticas (cómo presentar precios, responder «está caro» o «lo voy a pensar», segundo par, seguimiento)"
+  "Diop hace lo que le pide: abra pantallas, fichas, recetas y Excel con una frase; registre gastos, productos y pacientes (le deja el formulario lleno para que usted confirme); venda, cobre saldos, avise lentes listos, abra o cierre caja y agende citas"
  ]
 }
