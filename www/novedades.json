@@ -1,7 +1,9 @@
 {
- "version": "2.88.2.0",
- "fecha": "2026-12-16",
+ "version": "2.89.0.0",
+ "fecha": "2026-12-17",
  "cambios": [
-  "Corregido: el menú de abajo ahora se ve completo (incluye «Más») aunque el celular tenga letra grande"
+  "Diop ahora es su guía y soporte: pregúntele cómo hacer cualquier cosa y le explica paso a paso, le lleva a la pantalla y le acompaña con «Guíame paso a paso»",
+  "Si algo falla, Diop revisa su sistema en ese momento y le prepara el reporte para soporte",
+  "Nuevo: Manual de uso dentro de la app (Más → Manual de uso)"
  ]
 }
