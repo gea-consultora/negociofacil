@@ -673,7 +673,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.89.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.89.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -4319,6 +4319,7 @@ function gScore(q){const Q=gToks(q);if(!Q.length)return null;let best=null,bs=0;
  gIx().forEach(x=>{let b=0;x.P.forEach(P=>{const m=P.filter(t=>Q.includes(t)).length;let sc=0;if(m===P.length)sc=0.5+0.12*P.length;else if(P.length>=2&&m)sc=0.25*m/P.length+(m>=2?0.15:0);if(sc>b)b=sc});
   const cov=Q.filter(t=>x.U.has(t)).length/Q.length,s=b+0.3*cov;if(s>bs){bs=s;best=x.g}});
  return best?{d:{g:best},s:bs}:null}
+function gNota(tag,q){try{if(!usoOn())return;const k=('['+tag+'] '+String(q||'').replace(/\s+/g,' ')).slice(0,140);if(USO.err[k]||Object.keys(USO.err).length<20)USO.err[k]=(USO.err[k]||0)+1}catch(e){}}
 function gVista(){const v=UI.view||'home';return(typeof USO_VN!=='undefined'&&USO_VN[v])||v}
 function gDiag(){const L=[];
  L.push(navigator.onLine===false?'⚠️ Su equipo está **sin internet**. Puede seguir trabajando: todo se sube solo cuando vuelva la conexión.':'✅ Tiene internet.');
@@ -4328,7 +4329,7 @@ function gDiag(){const L=[];
  try{const p=ME&&ME.premium;if(p&&p.on){const d=subDays();L.push(`✅ ${p.plan==='trial'?'Prueba gratis':'Paquete '+(TIERNOM[tier()]||'')} activo${d>0?' (quedan '+d+' día'+(d===1?'':'s')+')':''}.`)}else if(!(ME&&ME.admin))L.push('⚠️ Su suscripción no está activa: algunas funciones pueden estar bloqueadas.')}catch(e){}
  const E=(USO.lastE||[]).filter(x=>Date.now()-x.t<3600e3);if(E.length)L.push(`⚠️ Detecté ${E.length===1?'un error':E.length+' errores'} en la última hora, el último en: ${E[E.length-1].m.replace(/\d{3,}/g,'#').slice(0,90)}`);
  return L}
-function gSoporte(c){const k=gScore(c.q);let g=k&&k.s>=0.45&&!/^(tengo (un )?problemas?|hay un problema|algo no funciona|ayuda|necesito ayuda|tengo un problema con el sistema)$/.test(dN(c.raw))?k.d.g:gFind('nofunc');
+function gSoporte(c){gNota('diop-problema '+(UI.view||''),c.raw);const k=gScore(c.q);let g=k&&k.s>=0.45&&!/^(tengo (un )?problemas?|hay un problema|algo no funciona|ayuda|necesito ayuda|tengo un problema con el sistema)$/.test(dN(c.raw))?k.d.g:gFind('nofunc');
  const D=gDiag(),txt=`Hola, necesito ayuda con Dioptrik.\nNegocio: ${(S.biz&&S.biz.name)||''}\nPantalla: ${gVista()}\nLo que pasa: ${c.raw}\n\nRevisión de Diop:\n${D.map(x=>x.replace(/\*\*/g,'')).join('\n')}`;
  const ac=gAcs(g).filter(a=>a.a!=='man');ac.push({l:'🛠 Reportar a soporte',a:'sop',txt},{l:'💬 WhatsApp de soporte',a:'wa',tel:'50242794894',txt});
  DIOP.ctx.last='guia';DIOP.ctx.guia=g.id;
@@ -5151,7 +5152,7 @@ const D_INT=[
 ];
 function dEsClin(q){return /\b(cambia\w*|modifica\w*|ajusta\w*|corrig\w*|sube\w*|baja\w*|pon\w*|actualiza\w*|edita\w*|escrib\w*)\b.{0,30}\b(graduacion|receta|esfera|cilindro|eje|adicion|rx)\b.{0,20}\b(de|del|a|al|para)\b/.test(q)&&!/\b(como|que es|significa|transpon)\w*/.test(q)
  ||/\b(diagnostic\w*|que (enfermedad|padece|tiene el paciente)|recet\w* (gotas|medicamento\w*|pastillas)|que medicamento|que gotas)\b/.test(q)&&!/\b(estrateg\w*|negocio|optica|ventas|del negocio)\b/.test(q)}
-function dFallback(c,sc,kb){const ids=sc.filter(x=>x.s>0.6).slice(0,3).map(x=>(D_INT.find(i=>i.id===x.id)||{}).lb).filter(Boolean),ch=ids.concat(kb&&kb.s>0.12?[kb.d.tit]:[]);
+function dFallback(c,sc,kb){gNota('diop-sin-respuesta',c&&c.raw);const ids=sc.filter(x=>x.s>0.6).slice(0,3).map(x=>(D_INT.find(i=>i.id===x.id)||{}).lb).filter(Boolean),ch=ids.concat(kb&&kb.s>0.12?[kb.d.tit]:[]);
  return dR(`No estoy seguro de haber entendido.${ch.length?' ¿Se refiere a alguna de estas opciones?':''}\n\nPuedo ayudarle con ventas, inventario, clientes, cobros, citas, laboratorio, análisis estratégico, inversiones, mensajes y dudas de óptica. Pruebe con una pregunta corta, por ejemplo: «¿cuánto vendí este mes?».`,ch.length?ch:dSug())}
 function diopAsk(raw){raw=String(raw||'').trim().slice(0,600);const q0=dN(raw);if(!q0)return dR('¿En qué le ayudo?',dSug());const q=dFix(q0);
  if(DIOP.pend&&/^(si|confirmo|confirmar|dale|ok|okay|de acuerdo|hazlo|adelante|claro|correcto)\b/.test(q))return diopConfirm(true);
@@ -5231,7 +5232,7 @@ function dAct(el){const m=IAS.msgs[+el.dataset.i],a=m&&m.ac&&m.ac[+el.dataset.j]
  if(a.a==='guia'){gStart(a.v);return}
  if(a.a==='man'){IAS.open=false;iaDraw();UI.mano=a.v||null;UI.manq='';go('manual');if(a.v)setTimeout(()=>{const d=document.getElementById('man_'+a.v);if(d)d.scrollIntoView({block:'start',behavior:'smooth'})},120);return}
  if(a.a==='pdf'){window.open(MANUAL_URL,'_blank');return}
- if(a.a==='sop'){IAS.open=false;iaDraw();sopForm();setTimeout(()=>{const t=document.getElementById('sp_m');if(t)t.value=a.txt;const x=document.getElementById('sp_a');if(x)x.value='Algo no funciona'},60);return}
+ if(a.a==='sop'){m.ac=m.ac.filter(x=>x!==a);api('/api/soporte',{method:'POST',body:JSON.stringify({asunto:'Algo no funciona (reportado con Diop)',msg:a.txt,biz:(S.biz&&S.biz.name)||'',ver:VERSION_APP+(NATIVE?' app':' web')})}).then(()=>{IAS.msgs.push({role:'assistant',content:'✅ Listo, ya envié su reporte al equipo de Dioptrik con la revisión de su sistema. La respuesta le llega en Más → Ayuda → Mis solicitudes. Mientras tanto, ¿le ayudo con algo más?',ch:['¿Cómo uso esta pantalla?','Ver el manual']});iaDraw();try{sopLoad(true)}catch(e){}}).catch(e=>{IAS.msgs.push({role:'assistant',content:'No pude enviar el reporte ahora ('+e.message+'). Abra Más → Ayuda → «Reportar un problema» o use el botón de WhatsApp.',ac:[{l:'💬 WhatsApp de soporte',a:'wa',tel:'50242794894',txt:a.txt}]});iaDraw()});return}
  if(a.a==='up'){IAS.open=false;iaDraw();paySheet(a.v);return}}
 function vIaDk(){
  const t=today(),s=dAgg(addDays(t,-6),t),p=dAgg(addDays(t,-13),addDays(t,-7)),top=Object.entries(s.prod).sort((a,b)=>b[1].q-a[1].q)[0],op=has('optica'),lis=op?allJobs().filter(x=>x.j.st==='listo').length:0,low=S.products.filter(x=>x.track!==false&&x.stock<=x.min).length,n=dTier();

@@ -1,9 +1,8 @@
 {
- "version": "2.89.0.0",
+ "version": "2.89.1.0",
  "fecha": "2026-12-17",
  "cambios": [
-  "Diop ahora es su guía y soporte: pregúntele cómo hacer cualquier cosa y le explica paso a paso, le lleva a la pantalla y le acompaña con «Guíame paso a paso»",
-  "Si algo falla, Diop revisa su sistema en ese momento y le prepara el reporte para soporte",
-  "Nuevo: Manual de uso dentro de la app (Más → Manual de uso)"
+  "Diop envía su reporte a soporte con un solo toque, junto con la revisión de su sistema",
+  "Diop avisa a nuestro equipo de las fallas que detecta para corregirlas"
  ]
 }
