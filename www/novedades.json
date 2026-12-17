@@ -1,8 +1,8 @@
 {
- "version": "2.89.1.0",
+ "version": "2.89.2.0",
  "fecha": "2026-12-17",
  "cambios": [
-  "Diop envía su reporte a soporte con un solo toque, junto con la revisión de su sistema",
-  "Diop avisa a nuestro equipo de las fallas que detecta para corregirlas"
+  "Diop responde de forma más completa y amable: para qué sirve cada función, los pasos, consejos y detalles técnicos",
+  "Diop sigue la conversación: responda «sí» para que le guíe, «no entendí» para que se lo explique de nuevo, o «llévame» para ir a la pantalla"
  ]
 }
