@@ -1,8 +1,7 @@
 {
- "version": "2.94.0.0",
+ "version": "2.94.1.0",
  "fecha": "2026-12-17",
  "cambios": [
-  "Diop orienta cuando un paciente tiene una molestia en los ojos (luz, ver de noche, borroso, cansancio, ardor, picazón, ojo rojo, párpado, lentes nuevos, niños y más): explica las causas comunes, qué hacer, cuándo es urgente, qué revisar en la clínica y qué ofrecer",
-  "En el portal web de su óptica, Diop también orienta a los pacientes y les invita a agendar su revisión"
+  "Corregida la barra inferior del Centro de mando en el celular: los botones ya no se encimaban y ahora se deslizan hacia el lado"
  ]
 }
