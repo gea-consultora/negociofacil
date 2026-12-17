@@ -1,5 +1,5 @@
 {
- "version": "2.86.0.0",
+ "version": "2.86.1.0",
  "fecha": "2026-12-16",
  "cambios": [
   "Mejoras internas para detectar errores y ver qué funciones se usan más, sin leer datos de pacientes, ventas ni montos"
