@@ -40,6 +40,8 @@ jobs:
           </vector>
           XML
       - run: npx cap sync android
+      - name: Quitar modelos antiguos no usados (rompen el empaquetado)
+        run: rm -rf android/app/src/main/assets/public/ocr/v8
       - name: Plugin nativo de impresión
         run: |
           D=android/app/src/main/java/com/gea/negociofacil
