@@ -671,7 +671,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.87.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.88.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -2551,7 +2551,7 @@ const owner=ME&&ME.role==='owner',pl=(ME&&ME.premium)||{on:false};
 let sub='';
 if(owner&&ME.admin)sub=`<div class="card"><b>🛡️ Cuenta administradora</b><div class="sub">Tu suscripción no vence.</div></div>`;
 else if(owner){
- const d=subDays(),tr=pl.plan==='trial',tot=tr?14:30;
+ const d=subDays(),tr=pl.plan==='trial',tot=Math.max(tr?14:30,d);
  const pct=pl.on?Math.max(4,Math.min(100,Math.round(d/tot*100))):0;
  sub=`<div class="card"><div class="row"><b class="sp">${tr?'🎁 Prueba gratis':'⭐ Mi suscripción'}</b><span class="tag ${pl.on?(d<=2?'r':''):'r'}">${pl.on?(d<=2?'Por vencer':'Activa'):'Vencida'}</span></div>
  ${pl.on?`<div style="font-size:30px;font-weight:800;margin:6px 0 2px">${d<=0?'Vence hoy':d+' día'+(d===1?'':'s')}</div><div class="sub">Vence el ${fdateL(pl.until)}</div><div style="height:8px;border-radius:6px;background:var(--line);margin:10px 0;overflow:hidden"><div style="height:100%;width:${pct}%;background:${d<=2?'#c0392b':'var(--pri)'}"></div></div>`:`<div class="sub" style="margin:6px 0">Tu suscripción venció${pl.until?' el '+fdateL(pl.until):''}.</div>`}
@@ -5781,6 +5781,7 @@ function subBar(){
 if(!ME||ME.role!=='owner'||ME.admin||!(ME.premium&&ME.premium.on))return '';
 const d=subDays(),tr=ME.premium.plan==='trial';
 if(d>2&&!tr)return '';
+if(tr&&d>7)return`<div class="pad"><div class="card" style="margin:0"><b>🎁 Prueba gratis: quedan ${d} días</b><div class="sub">Úselo con calma y con sus datos reales. Si le sirve, después hablamos de su plan; no tiene que pagar nada ahora.</div></div></div>`;
 return`<div class="pad"><div class="card" style="border-color:${d<=2?'#c0392b':'var(--pri)'};margin:0"><b>${tr?'🎁 Prueba gratis':'⏰ Suscripción'}: ${d<=0?'vence hoy':'quedan '+d+' día'+(d===1?'':'s')}</b><div class="sub">${tr?'Para seguir usando la app, ':'Para renovar, '}haz tu transferencia y reporta tu pago.</div><div class="row" style="margin-top:8px"><button class="btn sm sp" data-a="paysheet">Reportar pago</button><button class="btn sm sec sp" data-a="codesheet">Ingresar código</button></div></div></div>`;
 }
 function subRemind(){
@@ -5976,8 +5977,10 @@ let team=[];try{team=(await api('/api/admin/team?owner='+id)).team}catch(e){}
 const now=UI.adm.now,on=o.plan==='premium'&&o.until>now;
 sheet(`<h2>${esc(o.email)}</h2>
 <div class="sub">Registrado el ${fdateL(o.created)} · ${o.ndocs} documentos</div>
-<div class="card" style="margin:10px 0"><b>${on?'⭐ Premium hasta '+fdateL(o.until):o.plan==='premium'?'Premium vencido el '+fdateL(o.until):'Plan gratuito'}</b>${o.note?`<div class="sub">${esc(o.note)}</div>`:''}</div>
+<div class="card" style="margin:10px 0"><b>${on?'⭐ Premium hasta '+fdateL(o.until):o.plan==='trial'&&o.until>now?'🎁 Prueba gratis hasta '+fdateL(o.until)+' (quedan '+Math.ceil((o.until-now)/864e5)+' días)':o.plan==='trial'?'Prueba gratis terminada el '+fdateL(o.until):o.plan==='premium'?'Premium vencido el '+fdateL(o.until):'Plan gratuito'}</b>${o.note?`<div class="sub">${esc(o.note)}</div>`:''}</div>
 <label>Paquete</label><div class="row"><select id="adm_t" class="sp">${Object.keys(TIERNOM).map(k=>`<option value="${k}" ${(o.tier||'total')===k?'selected':''}>${TIERNOM[k]}</option>`).join('')}</select><input id="adm_s" type="number" min="0" max="20" value="${o.suc||0}" title="Sucursales extra" style="width:80px;flex:0 0 auto"></div><label style="display:flex;gap:10px;align-items:center;color:inherit"><input type="checkbox" id="adm_w" ${o.web?'checked':''} style="width:20px;height:20px;margin:0"> Sitio web extra · el número es sucursales extra</label><button class="btn sm sec" data-a="admtier" data-v="${id}">Guardar paquete</button>
+<label>Prueba gratis: dar o alargar días</label>
+<div class="row"><button class="btn sm sec sp" data-a="admdias" data-v="${id}" data-d="15">+15 días</button><button class="btn sm sec sp" data-a="admdias" data-v="${id}" data-d="30">+30</button><button class="btn sm sec sp" data-a="admdias" data-v="${id}" data-d="60">+60</button></div>
 <label>Extender / activar Premium</label>
 <div class="row"><button class="btn sm sec sp" data-a="admplan" data-v="${id}" data-m="1">+1 mes</button><button class="btn sm sec sp" data-a="admplan" data-v="${id}" data-m="3">+3</button><button class="btn sm sec sp" data-a="admplan" data-v="${id}" data-m="6">+6</button><button class="btn sm sec sp" data-a="admplan" data-v="${id}" data-m="12">+12</button></div>
 <label>Nota (cobro, referencia…)</label><input id="adm_note" value="${esc(o.note||'')}">
@@ -6109,6 +6112,8 @@ async admgen2(){try{const j=await api('/api/admin/codes',{method:'POST',body:JSO
 async admtier(el){try{await api('/api/admin/tier',{method:'POST',body:JSON.stringify({user_id:el.dataset.v,tier:$('#adm_t').value,web:$('#adm_w').checked,suc:+$('#adm_s').value})});toast('Paquete guardado');closeSheet();await loadAdmin();admSheet(el.dataset.v)}catch(e){toast(e.message)}},
 async admcodes(){try{const j=await api('/api/admin/codes');sheet(`<h2>Códigos (últimos 100)</h2>${j.codes.map(c=>`<div class="row" style="padding:6px 0;border-top:1px solid var(--line)"><div class="sp"><b style="letter-spacing:1px">${esc(c.code)}</b><div class="sub">${TIERNOM[c.tier]||'Óptica Total'}${c.web?' + web':''} · ${c.months} mes${c.months>1?'es':''}${c.note?' · '+esc(c.note):''}</div></div><span class="tag ${c.used_at?'':'a'}">${c.used_at?'Usado: '+esc(c.used_email||''):'Disponible'}</span></div>`).join('')||'<p class="sub">Aún no hay códigos.</p>'}`)}catch(e){toast(e.message)}},
 async admbackup(){toast('Respaldando…');try{const j=await api('/api/admin/backup',{method:'POST'});toast('Respaldo listo: '+j.filas+' registros')}catch(e){toast(e.message)}},
+async admdias(el){const o=UI.adm.owners.find(x=>x.id===el.dataset.v);if(!o)return;const pay=o.plan==='premium'&&o.until>UI.adm.now;
+ try{await api('/api/admin/plan',{method:'POST',body:JSON.stringify({user_id:o.id,plan:pay?'premium':'trial',days:+el.dataset.d,note:($('#adm_note')||{}).value||o.note||''})});toast('Prueba alargada '+el.dataset.d+' días');closeSheet();await loadAdmin();admSheet(o.id)}catch(e){toast(e.message)}},
 async admplan(el){try{await api('/api/admin/plan',{method:'POST',body:JSON.stringify({user_id:el.dataset.v,plan:'premium',months:+el.dataset.m,note:($('#adm_note')||{}).value||''})});toast('Premium actualizado');closeSheet();await loadAdmin();admSheet(el.dataset.v)}catch(e){toast(e.message)}},
 async admuntil(el){const d=$('#adm_until').value;if(!d)return toast('Elige la fecha');try{await api('/api/admin/plan',{method:'POST',body:JSON.stringify({user_id:el.dataset.v,plan:'premium',until:new Date(d+'T23:59:59').getTime(),note:$('#adm_note').value})});toast('Fecha fijada');closeSheet();await loadAdmin();admSheet(el.dataset.v)}catch(e){toast(e.message)}},
 async admfree(el){if(!confirm('¿Quitar el Premium a este negocio? Su equipo no podrá entrar.'))return;try{await api('/api/admin/plan',{method:'POST',body:JSON.stringify({user_id:el.dataset.v,plan:'free',note:$('#adm_note').value})});closeSheet();await loadAdmin();admSheet(el.dataset.v)}catch(e){toast(e.message)}},
@@ -6942,9 +6947,9 @@ pwsheet(){pwSheet('')},
 pwgo(){cambiarPw()}
 });
 // acciones importantes: piden huella o rostro antes de continuar
-['reset','void','cajaclosesave','tmdel','brdel','admplan','admuntil','admfree','admstaff','admgen2','admbackup'].forEach(n=>{
+['reset','void','cajaclosesave','tmdel','brdel','admplan','admdias','admuntil','admfree','admstaff','admgen2','admbackup'].forEach(n=>{
 const f=A[n];if(typeof f!=='function')return;
-const m={reset:'Borrar todos los datos',void:'Anular este movimiento',cajaclosesave:'Cerrar la caja',tmdel:'Eliminar usuario',brdel:'Eliminar sucursal',admplan:'Cambiar la suscripción',admuntil:'Cambiar la suscripción',admfree:'Quitar suscripción',admstaff:'Cambiar usuario',admgen2:'Generar códigos',admbackup:'Respaldar datos'}[n];
+const m={reset:'Borrar todos los datos',void:'Anular este movimiento',cajaclosesave:'Cerrar la caja',tmdel:'Eliminar usuario',brdel:'Eliminar sucursal',admplan:'Cambiar la suscripción',admdias:'Alargar la prueba gratis',admuntil:'Cambiar la suscripción',admfree:'Quitar suscripción',admstaff:'Cambiar usuario',admgen2:'Generar códigos',admbackup:'Respaldar datos'}[n];
 A[n]=async function(el){if(!(await seguro(m)))return;return f.call(this,el)};
 });
 
