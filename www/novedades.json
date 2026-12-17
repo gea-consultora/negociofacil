@@ -1,8 +1,7 @@
 {
- "version": "2.88.0.0",
+ "version": "2.88.1.0",
  "fecha": "2026-12-16",
  "cambios": [
-  "Mejoras internas",
-  "Durante la prueba gratis el aviso es más tranquilo: el pago solo se menciona cuando faltan 7 días o menos"
+  "La prueba gratis ahora dura 30 días"
  ]
 }

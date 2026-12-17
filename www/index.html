@@ -671,7 +671,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.88.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.88.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1563,7 +1563,7 @@ if(rst)return`<div class="top"><button class="btn sm ghost" data-a="authmode" da
 <div style="height:14px"></div><button class="btn" data-a="resetgo">Cambiar contraseña</button>
 <p class="sub" style="margin-top:10px">¿No tiene su código? Escriba a soporte de GEA Consultora y compruebe su identidad con el administrador.</p></div>`;
 return`<div class="top"><h1 style="display:flex;align-items:center"><svg width="34" height="34" viewBox="0 0 512 512" style="vertical-align:middle;margin-right:8px;border-radius:9px"><defs><linearGradient id="lgE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12b3c4"/><stop offset="1" stop-color="#0b4f9c"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#lgE)"/><g fill="#fff"><rect x="150" y="96" width="44" height="220" rx="6"/><rect x="150" y="96" width="210" height="44" rx="6"/><rect x="150" y="184" width="170" height="44" rx="6"/><rect x="150" y="272" width="210" height="44" rx="6"/></g></svg>Dioptrik</h1></div>
-<p class="pad sub">${reg?'Cree su cuenta y pruebe Dioptrik 14 días gratis en su óptica.':'Software para ópticas: pacientes, recetas, citas, ventas y laboratorio desde cualquier dispositivo.'}</p>
+<p class="pad sub">${reg?'Cree su cuenta y pruebe Dioptrik 30 días gratis en su óptica.':'Software para ópticas: pacientes, recetas, citas, ventas y laboratorio desde cualquier dispositivo.'}</p>
 ${reg?'':authDevBtns()}<div class="card"><label style="margin-top:0">Correo electrónico</label><input id="au_email" type="email" autocomplete="email" inputmode="email">
 <label>Contraseña ${reg?'(mínimo 8 caracteres)':''}</label><input id="au_pass" type="password" autocomplete="${reg?'new-password':'current-password'}">
 <div style="height:14px"></div><button class="btn" data-a="authgo">${reg?'Crear cuenta':'Entrar'}</button>
@@ -2551,7 +2551,7 @@ const owner=ME&&ME.role==='owner',pl=(ME&&ME.premium)||{on:false};
 let sub='';
 if(owner&&ME.admin)sub=`<div class="card"><b>🛡️ Cuenta administradora</b><div class="sub">Tu suscripción no vence.</div></div>`;
 else if(owner){
- const d=subDays(),tr=pl.plan==='trial',tot=Math.max(tr?14:30,d);
+ const d=subDays(),tr=pl.plan==='trial',tot=Math.max(30,d);
  const pct=pl.on?Math.max(4,Math.min(100,Math.round(d/tot*100))):0;
  sub=`<div class="card"><div class="row"><b class="sp">${tr?'🎁 Prueba gratis':'⭐ Mi suscripción'}</b><span class="tag ${pl.on?(d<=2?'r':''):'r'}">${pl.on?(d<=2?'Por vencer':'Activa'):'Vencida'}</span></div>
  ${pl.on?`<div style="font-size:30px;font-weight:800;margin:6px 0 2px">${d<=0?'Vence hoy':d+' día'+(d===1?'':'s')}</div><div class="sub">Vence el ${fdateL(pl.until)}</div><div style="height:8px;border-radius:6px;background:var(--line);margin:10px 0;overflow:hidden"><div style="height:100%;width:${pct}%;background:${d<=2?'#c0392b':'var(--pri)'}"></div></div>`:`<div class="sub" style="margin:6px 0">Tu suscripción venció${pl.until?' el '+fdateL(pl.until):''}.</div>`}
