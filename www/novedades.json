@@ -1,7 +1,8 @@
 {
- "version": "2.91.0.0",
+ "version": "2.92.0.0",
  "fecha": "2026-12-17",
  "cambios": [
-  "Diop hace lo que le pide: abra pantallas, fichas, recetas y Excel con una frase; registre gastos, productos y pacientes (le deja el formulario lleno para que usted confirme); venda, cobre saldos, avise lentes listos, abra o cierre caja y agende citas"
+  "La burbuja de Diop está siempre visible en todo el sistema, incluso con formularios abiertos; puede moverla arrastrándola y recuerda dónde la dejó",
+  "Diop le da sugerencias según la pantalla: caja sin abrir, lentes listos sin avisar, productos por agotarse, consejos de venta y más. Para apagarlas, dígale «desactiva las sugerencias»"
  ]
 }

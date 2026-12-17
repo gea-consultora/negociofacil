@@ -663,6 +663,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 @media(min-width:900px) and (min-height:500px){.dh-hero{min-height:190px}}
 @media(max-width:899px),(max-height:499px){nav{overflow:hidden}nav button,body.dk nav button{flex:1 1 0!important;min-width:0!important;padding:7px 2px 9px!important;font-size:12px!important;gap:2px!important;white-space:nowrap}body.dk nav button.on span{padding:2px 10px!important}}
 #gcoach{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:96;max-width:560px;margin:0 auto;background:#0b2550;color:#fff;border-radius:14px;padding:10px 12px 12px;box-shadow:0 12px 32px #0007;border:2px solid #e3121b}#gcoach .gch{display:flex;align-items:center;gap:8px;font-size:13px}#gcoach .gch b{flex:1;font-size:13.5px}#gcoach .gch span{opacity:.75;white-space:nowrap}#gcoach .gch button{background:#ffffff22;color:#fff;border:0;border-radius:50%;width:28px;height:28px}#gcoach .gct{font-size:15px;line-height:1.4;margin:8px 0 10px}#gcoach .gcb{display:flex;justify-content:space-between;gap:8px}#gcoach .gcb button{border:0;border-radius:10px;padding:9px 14px;font-weight:700;background:#ffffff22;color:#fff}#gcoach .gcb button.p{background:#e3121b}.gpulse{outline:3px solid #e3121b!important;outline-offset:3px;animation:gpul 1.1s ease-in-out infinite;position:relative;z-index:5}@keyframes gpul{50%{outline-color:#e3121b33;outline-offset:6px}}#goff{position:fixed;left:12px;bottom:calc(122px + env(safe-area-inset-bottom));z-index:45;border:0;border-radius:14px;padding:10px 14px;background:#0b2550;color:#fff;font-weight:700;font-size:13.5px;box-shadow:0 8px 20px #0004;max-width:260px;text-align:left}@media(min-width:900px) and (min-height:500px){#gcoach{left:256px;right:auto;width:440px}#goff{left:256px;bottom:72px}}
+#iab{z-index:97!important;touch-action:none;user-select:none}#iaw{z-index:98!important}#dtip{position:fixed;z-index:97;max-width:min(300px,calc(100vw - 16px));background:#0b2550;color:#fff;border-radius:14px;box-shadow:0 10px 26px #0005;padding:10px 30px 10px 12px;animation:dtin .25s ease-out}#dtip .dtb{background:none;border:0;color:#fff;text-align:left;font-size:13.5px;line-height:1.35;padding:0;font-weight:600;cursor:pointer}#dtip .dtx{position:absolute;right:6px;top:6px;background:#ffffff22;border:0;color:#fff;border-radius:50%;width:22px;height:22px;font-size:11px;line-height:22px;padding:0}@keyframes dtin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -673,7 +674,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.91.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.92.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -4336,6 +4337,8 @@ function dmUser(raw,q0){const m=dmGet();m.n=(m.n||0)+1;m.last=Date.now();dmSet(m
  if(DIOP.ctx.last!=='redactar'&&/\b(respuestas (mas )?(cortas|breves)|se mas breve|se mas corto|responde corto|resume(lo)?|menos texto)\b/.test(q0)){m.pref='corto';dmSet(m);return dR(`Entendido${dmNom(1)}. Desde ahora le respondo de forma breve y directa. Si algún día quiere más detalle, dígame «respuestas detalladas».`)}
  if(/\b(respuestas (mas )?(largas|detalladas|completas)|con mas detalle siempre|explicame todo|quiero mas detalle)\b/.test(q0)){m.pref='largo';dmSet(m);return dR(`Con gusto${dmNom(1)}. Le daré respuestas completas, con explicación, consejos y detalle técnico.`)}
  if(/\b(olvida (lo que sabes de mi|todo de mi|mi nombre)|borra (lo que sabes|mis datos de diop))\b/.test(q0)){try{localStorage.removeItem(dmK())}catch(e){}return dR('Listo, olvidé lo que había aprendido de usted en este equipo. Empezamos de nuevo cuando guste. 😊')}
+ if(/\b(desactiva|quita|apaga|no (me )?(muestres|des)|sin)\b.*\bsugerencias\b/.test(q0)){m.sug=false;dmSet(m);dtipOff();return dR('Listo, ya no le mostraré sugerencias junto a la burbuja. Sigo aquí siempre que me toque; para volver a activarlas, dígame «activa las sugerencias».')}
+ if(/\b(activa|enciende|muestra|vuelve a mostrar)\b.*\bsugerencias\b/.test(q0)){m.sug=true;dmSet(m);return dR(`¡Con gusto${dmNom(1)}! Volveré a darle sugerencias según la pantalla en la que esté.`)}
  if(/\b(que sabes de mi|que recuerdas de mi|me conoces|quien soy)\b/.test(q0)){const T=Object.keys(m.temas||{}).map(id=>(gFind(id)||{}).t).filter(Boolean);
   return dR(`Esto es lo que he aprendido de usted en este equipo${m.nom?', '+m.nom:''}:\n• **Nombre:** ${m.nom||'aún no me lo ha dicho (dígame «me llamo …»)'}\n• **Rol:** ${ME&&ME.admin?'administrador del sistema':typeof isStaff==='function'&&isStaff()?'colaborador de la óptica':'dueño o encargado de la óptica'}\n• **Conversaciones conmigo:** ${m.n}\n• **Cómo prefiere mis respuestas:** ${m.pref==='corto'?'breves':m.pref==='largo'?'detalladas':'normales'}\n• **Temas que ya vimos:** ${T.length?T.slice(-8).join(', '):'todavía ninguno'}\n\nLo guardo solo en este equipo y lo uso para adaptar mis respuestas. Si quiere que lo olvide, dígame «olvida lo que sabes de mí».`,['Ver el manual'])}
  return null}
@@ -4393,6 +4396,46 @@ function dOrden(raw,q0){
  if(/^(abre|abrir|abreme|ve a|vete a|ir a|llevame|muestrame|muestra|ensename|quiero ver|dame|saca)\b/.test(q)){const t=q.replace(/^(abre|abrir|abreme|ve a|vete a|ir a|llevame( a)?|muestrame|muestra|ensename|quiero ver|dame|saca)\s*/,'');const n=D_NAV.find(x=>x[0].test(t));
   if(n){if(!dPerm(n[1]))return dR(`Su usuario no tiene permiso para ${n[2]}; pídaselo al administrador.`);return dHaz(()=>gGo(n[1]),`Con gusto, le llevo ${('a '+n[2]).replace(/^a el /,'al ')}.`)}}
  return null}
+
+/* ===== Burbuja de Diop siempre visible, movible y con sugerencias ===== */
+var DB={v:'',seen:{},last:Date.now()-60000};
+function dbOn(){return!!(TOKEN&&ME&&UI.loaded&&!UI.auth&&!UI.gate&&S&&S.biz&&iaCan()&&UI.view!=='ia')}
+function dbPos(b){try{const p=JSON.parse(localStorage.getItem('nf_iabpos')||'null');if(p&&p.x>=0&&p.y>=0){b.style.left=Math.min(p.x,innerWidth-70)+'px';b.style.top=Math.min(p.y,innerHeight-50)+'px';b.style.bottom='auto';b.style.right='auto'}}catch(e){}}
+function dbDrag(b){let sx,sy,ox,oy,on=false;
+ b.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;const r=b.getBoundingClientRect();ox=r.left;oy=r.top;on=true;b._drag=false},{passive:true});
+ addEventListener('pointermove',e=>{if(!on)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!b._drag&&Math.hypot(dx,dy)<8)return;b._drag=true;b.style.left=Math.max(4,Math.min(innerWidth-b.offsetWidth-4,ox+dx))+'px';b.style.top=Math.max(4,Math.min(innerHeight-b.offsetHeight-4,oy+dy))+'px';b.style.bottom='auto';b.style.right='auto';dtipOff()},{passive:true});
+ addEventListener('pointerup',()=>{if(!on)return;on=false;if(b._drag){try{localStorage.setItem('nf_iabpos',JSON.stringify({x:parseInt(b.style.left),y:parseInt(b.style.top)}))}catch(e){}setTimeout(()=>{b._drag=false},50)}});
+ b.addEventListener('click',e=>{if(b._drag){e.stopPropagation();e.preventDefault();b._drag=false}},true)}
+function dbEnsure(){let b=document.getElementById('iab');if(!dbOn()){if(b)b.style.display='none';dtipOff();return null}
+ if(!b){b=document.createElement('button');b.id='iab';b.setAttribute('data-a','iatog');b.setAttribute('aria-label','Diop, asistente inteligente');b.textContent='✨ Diop';document.body.appendChild(b)}
+ b.style.display='';if(!b._dg){b._dg=1;dbPos(b);dbDrag(b)}return b}
+function dtipOff(){const t=document.getElementById('dtip');if(t)t.remove()}
+function dTipFor(v){const full=iaFull(),m=dmGet(),nm=m.nom?m.nom.split(' ')[0]+', ':'';
+ try{
+  if(v==='home'){const L=typeof listosPend==='function'?listosPend():[];if(L.length)return{t:`${nm}tiene ${L.length} paciente${L.length===1?'':'s'} con lentes listos sin avisar. ¿Le ayudo a avisarles?`,q:'Avisar que los lentes están listos'};
+   if(S.cash&&!S.cash.open&&new Date().getHours()<14)return{t:`${nm}la caja de hoy no está abierta. ¿La abrimos?`,q:'abre la caja'};
+   if(full)return{t:`${nm}¿quiere saber cómo van las ventas de hoy?`,q:'¿Cuánto vendí hoy?'}}
+  if(v==='inv'){const low=(S.products||[]).filter(p=>!p.mica&&p.track!==false&&(+p.stock<=0||(+p.min>0&&+p.stock<=+p.min)));if(low.length)return{t:`${low.length} producto${low.length===1?' está':'s están'} agotado${low.length===1?'':'s'} o por agotarse. ¿Le digo cuáles reabastecer?`,q:full?'¿Qué debo reabastecer?':'Registrar una compra a proveedor'};
+   return{t:'¿Quiere agregar un producto? Dígame, por ejemplo: «agrega la montura Ray-Ban precio 850».',q:'Registrar un producto o montura'}}
+  if(v==='pos')return{t:'💡 Consejo de venta: ofrezca el segundo par o lentes de sol graduados. ¿Le cuento cómo?',q:'Venta del segundo par'};
+  if(v==='cuentas')return{t:'¿Quiere ver quién le debe y cómo registrar un abono?',q:full?'¿Quién me debe?':'Cobrar un saldo o registrar un abono'};
+  if(v==='opt')return{t:'¿Le ayudo a recordar citas o controles por WhatsApp?',q:full?'Controles vencidos':'Recordar citas por WhatsApp'};
+  if(v==='hcform')return{t:'Al guardar el examen puedo preparar la orden de laboratorio. ¿Le explico?',q:'Crear una orden de laboratorio'};
+  if(v==='caja')return{t:S.cash&&S.cash.open?'¿Le explico cómo hacer el corte del día?':'¿Abrimos la caja? Solo dígame «abre la caja».',q:S.cash&&S.cash.open?'Abrir caja y hacer el corte del día':'abre la caja'};
+  if(v==='rostro')return{t:'Pida permiso y tome la foto de frente, sin lentes y con buena luz. ¿Le guío?',q:'Mapa facial, asesor de rostro y probador virtual'};
+  if(v==='ajustes')return{t:'¿Le ayudo a poner su logo y sus datos en los documentos?',q:'Poner su logo, nombre y colores en los documentos'};
+ }catch(e){}
+ return{t:`¿Necesita ayuda en ${gVista()}? Estoy aquí.`,q:'¿Cómo uso esta pantalla?'}}
+function dTipShow(tp){const b=document.getElementById('iab');if(!b||!tp)return;tp={t:tp.t.charAt(0).toUpperCase()+tp.t.slice(1),q:tp.q};dtipOff();const r=b.getBoundingClientRect(),d=document.createElement('div');d.id='dtip';d.setAttribute('role','status');
+ d.innerHTML=`<button class="dtx" data-a="dtipx" aria-label="Cerrar">✕</button><button class="dtb" data-a="dtipgo">${esc(tp.t)}</button>`;d._q=tp.q;document.body.appendChild(d);
+ const w=d.offsetWidth,h=d.offsetHeight;let x=Math.max(8,Math.min(innerWidth-w-8,r.left)),y=r.top-h-10;if(y<8)y=r.bottom+10;d.style.left=x+'px';d.style.top=y+'px';
+ DB.last=Date.now();setTimeout(()=>{if(document.getElementById('dtip')===d)d.remove()},9000)}
+setInterval(()=>{const b=dbEnsure();if(!b)return;const v=UI.view||'home';
+ if(v!==DB.v){DB.v=v;DB.t0=Date.now();dtipOff()}
+ if(dmGet().sug===false||IAS.open||GUIAC.id||document.getElementById('goff')||document.getElementById('dtip'))return;
+ const ov=document.getElementById('ov');if(ov&&ov.classList.contains('on'))return;
+ if(DB.seen[v]||Date.now()-DB.t0<4000||Date.now()-DB.last<90000)return;
+ DB.seen[v]=1;dTipShow(dTipFor(v))},1000);
 function gVista(){const v=UI.view||'home';return(typeof USO_VN!=='undefined'&&USO_VN[v])||v}
 function gDiag(){const L=[];
  L.push(navigator.onLine===false?'⚠️ Su equipo está **sin internet**. Puede seguir trabajando: todo se sube solo cuando vuelva la conexión.':'✅ Tiene internet.');
@@ -6312,6 +6355,7 @@ async fbsend(){const v=id=>(($('#'+id)||{}).value||'').trim();const b={nota:UI.f
  try{await api('/api/fb',{method:'POST',body:JSON.stringify(b)});closeSheet();toast('¡Gracias por su opinión!')}catch(e){toast(e.message)}},
 fbsnooze(){if(!UI.fbMan)api('/api/fb',{method:'POST',body:JSON.stringify({snooze:1})}).catch(()=>{});closeSheet()},
 opinar(){UI.fbMan=1;fbSheet()},
+dtipx(){dtipOff()},dtipgo(){const d=document.getElementById('dtip'),q=d&&d._q;dtipOff();if(!q)return;IAS.open=true;iaDraw();iaSend(q)},
 guiago(el){gGo(gDest(gFind(el.dataset.v)))},guiastart(el){gStart(el.dataset.v)},gnext(){const g=gFind(GUIAC.id);if(g&&GUIAC.i<g.p.length-1){GUIAC.i++;GUIAC.sc=0;gStep(true)}},gprev(){if(GUIAC.i>0){GUIAC.i--;GUIAC.sc=0;gStep(true)}},gend(){gEnd()},
 goffer(){const o=document.getElementById('goff');if(o)o.remove();IAS.open=true;iaDraw();iaSend('Tengo un problema')},mandiop(){IAS.open=true;iaDraw()},
 admopi(){UI.admopi=null;go('admopi');admopiLoad()},
