@@ -675,7 +675,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.93.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.93.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -4355,10 +4355,11 @@ function dFill(m){setTimeout(()=>{Object.keys(m).forEach(k=>{const el=document.g
 function dMtoX(t){const m=String(t).replace(/,/g,'').match(/(?:q\.?\s*|quetzales?\s*)?(\d+(?:\.\d{1,2})?)(?:\s*(?:quetzales?|q))?/i);return m?m[1]:''}
 function dOrden(raw,q0){
  let q=q0.replace(/^(diop|oye|hey)\s+/,'').replace(/^(por favor|porfa)\s+/,'').replace(/^(quiero que|necesito que|puedes|podrias|me puedes|me podrias|ayudame a|quisiera)\s+/,'').replace(/\s+por favor$/,'').trim();
- if(!/^(abre|abrir|abreme|ve a|vete a|ir a|llevame|muestrame|muestra|ensename|quiero ver|registra|registrar|registrame|agrega|agregar|anota|apunta|crea|crear|haz|hacer|hazme|genera|generar|imprime|imprimir|envia|enviar|manda|mandar|avisa|avisale|notifica|cobra|cobrale|cobrar|vende|vendele|nuevo|nueva|exporta|exportar|descarga|descargar|cierra|cerrar|dame|saca|ingresa|ingresar|da de alta|inicia|empieza|borra|elimina|anula|cancela|restaura|cambia|modifica|reembolsa|devuelve)\b/.test(q))return null;
+ if(!/^(prepara|preparame|preparale|arma|armame|hazle|abre|abrir|abreme|ve a|vete a|ir a|llevame|muestrame|muestra|ensename|quiero ver|registra|registrar|registrame|agrega|agregar|anota|apunta|crea|crear|haz|hacer|hazme|genera|generar|imprime|imprimir|envia|enviar|manda|mandar|avisa|avisale|notifica|cobra|cobrale|cobrar|vende|vendele|nuevo|nueva|exporta|exportar|descarga|descargar|cierra|cerrar|dame|saca|ingresa|ingresar|da de alta|inicia|empieza|borra|elimina|anula|cancela|restaura|cambia|modifica|reembolsa|devuelve)\b/.test(q))return null;
  if(/\b(cita|recordatorio|recuerdame|informe|mensaje para|redacta|escribe un mensaje)\b/.test(q)&&!/\b(abre|muestrame|llevame|ve a)\b.*\bcitas\b/.test(q))return null;
  if(/\b(graduacion|receta|esfera|cilindro|eje|adicion)\b/.test(q)&&/^(cambia|modifica|ajusta|corrige|sube|baja|pon)\b/.test(q))return null;
  if(/^(borra|elimina|anula|cancela|restaura|reembolsa|devuelve)\b|\bborrar todo\b/.test(q))return dR(`Por seguridad${dmNom()}, borrar, anular, devolver dinero o restaurar datos lo hace usted directamente: así nada se pierde por un malentendido. Le explico dónde hacerlo:\n• **Anular una venta:** Más → Ventas del día o Movimientos → abra la venta.\n• **Eliminar un producto:** Productos → ✏️ → «Eliminar producto».\n• **Eliminar un paciente:** ábralo → Editar → «Eliminar paciente y su historial».\n• **Restaurar respaldo:** Más → Ajustes → Respaldo.\n\n¿Quiere que le lleve a alguna de esas pantallas?`,['Llévame a las ventas del día','Abre el inventario','Abre los pacientes']);
+ if(/\b(recibo|factura|comprobante|ticket)\b/.test(q)||(/^(vende|vendele|cobra|cobrale|prepara|preparame|arma|armame|haz|hazme|registra)\b/.test(q)&&/\b(venta|vende|vendele|paquete|combo|promocion|montura|aro|lente|lentes|estuche|producto)\b/.test(q)&&!/\b(saldo|abono|gasto|compra)\b/.test(q)&&!/^(registra|agrega)\b.*\b(producto|montura)\b/.test(q)))return dRecibo(raw,q);
  const c=dCust(q,raw);
  if(/\b(paciente|cliente)\b/.test(q)&&/^(registra|registrame|agrega|crea|ingresa|da de alta|nuevo|nueva|anota)/.test(q)){if(!dPerm('opt'))return dR('Su usuario no tiene permiso para pacientes; pídaselo al administrador.');
   const tel=(raw.replace(/[\s-]/g,'').match(/(?:\+?502)?(\d{8})(?!\d)/)||[])[1]||'';
@@ -4461,6 +4462,39 @@ function vzDone(t,err){VZ.on=false;vzUI();t=String(t||'').trim();const i=documen
  if(err==='not-allowed'||err==='service-not-allowed')toast('Para hablar con Diop, permita el uso del micrófono.');else if(err!=='aborted')toast('No le escuché bien; toque 🎤 e intente de nuevo.')}
 function vzSay(t){try{if(!window.speechSynthesis||dmGet().voz===false)return;let x=String(t||'').replace(/\*\*/g,'').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').replace(/[•→«»]/g,' ');const P=x.split(/\n\s*\n/);x=P.slice(0,2).join('. ').replace(/\n/g,'. ');if(x.length>420)x=x.slice(0,420).replace(/[^.]*$/,'')+' Le dejé los detalles en la pantalla.';
  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang='es-MX';u.rate=1.02;const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+
+/* ===== Diop arma ventas y recibos ===== */
+const D_ORD={primer:0,primero:0,primera:0,segundo:1,segunda:1,tercer:2,tercero:2,tercera:2,cuarto:3,cuarta:3,quinto:4,quinta:4};
+function dTit(t){return t.split(' ').filter(Boolean).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ')}
+function dRecibo(raw,q){if(!dPerm('pos'))return dR('Su usuario no tiene permiso para vender; pídaselo al administrador.');q=dN(String(raw).replace(/[:;,]/g,' zsepz '));
+ let t=q.replace(/^.*?\b(recibo|factura|comprobante|ticket|venta|vende(le)?|cobra(le)?)\b(\s+de)?/,' ').trim();
+ // forma de pago y anticipo
+ let met=null,paid=null;if(/\befectivo\b/.test(t))met='cash';else if(/\btarjeta\b/.test(t))met='card';else if(/\btransferencia|deposito\b/.test(t))met='transfer';
+ const an=t.match(/\b(?:anticipo|abono|adelanto|deja|paga|pago)\s+(?:de\s+)?q?\s*(\d+(?:\.\d+)?)/);if(an)paid=+an[1];
+ t=t.replace(/\b(con |en |por )?(efectivo|tarjeta|transferencia|deposito)\b/g,' ').replace(/\b(con |y )?(un |una )?(anticipo|abono|adelanto|deja|paga|pago)\s+(de\s+)?q?\s*\d+(\.\d+)?( quetzales)?/g,' ');
+ // cliente
+ let nm='',c=null;const mc=t.match(/\b(?:a nombre de|para el paciente|para la paciente|para|a la paciente|al paciente|a)\s+([a-zñ ]+?)(?=\s+(?:un|una|unos|unas|el|la|los|las|\d+|dos|tres|con|y|de|zsepz)\b|$)/);
+ if(mc){nm=mc[1].trim();t=t.replace(mc[0],' ');const tk=nm.split(' ').filter(w=>w.length>1);const C=S.contacts.filter(x=>x.kind==='cliente'&&x.name&&tk.every(w=>dN(x.name).split(' ').includes(w)));c=C.find(x=>dN(x.name)===nm)||C[0]||null}
+ // productos y paquetes
+ const PK=posPkgs(),PR=(S.products||[]).filter(p=>!p.mica&&p.name);
+ const segs=t.split(/\bzsepz\b|\s+y\s+(?=(?:un|una|el|la|\d|dos|tres|otro|otra)\b)/).map(x=>x.trim()).filter(x=>x&&/[a-z]/.test(x));
+ const got=[],amb=[],miss=[];
+ for(let sg of segs){let qty=1,ord=null;const mq=sg.match(/^(\d+|un|una|uno|dos|tres|cuatro|cinco|seis)\b/);if(mq){qty=+mq[1]||D_NUM[mq[1]]||1;sg=sg.slice(mq[0].length)}
+  const mo=sg.match(/\b(?:el |la )?(primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|ultim[oa])\b/);if(mo){ord=/^ultim/.test(mo[1])?-1:D_ORD[mo[1]];sg=sg.replace(mo[0],' ')}
+  const isPk=/\bpaquete|combo|promocion|promo\b/.test(sg);const tk=gToks(sg.replace(/\b(paquete|paquetes|combo|promocion|promo|producto|de|del|con|el|la|los|las|un|una)\b/g,' '));
+  const pool=(isPk?PK.map(p=>({k:'pk',p,n:p.titulo})):[]).concat(isPk&&PK.length?[]:PR.map(p=>({k:'pr',p,n:p.name})),!isPk?PK.map(p=>({k:'pk',p,n:p.titulo})):[]);
+  let best=0,C=[];if(tk.length){pool.forEach(x=>{const xt=gToks(x.n);const sc=tk.filter(w=>xt.includes(w)).length;if(sc>best){best=sc;C=[x]}else if(sc&&sc===best)C.push(x)})}else if(isPk){C=PK.map(p=>({k:'pk',p,n:p.titulo}))}
+  if(!C.length){miss.push(sg.trim());continue}
+  if(C.length>1&&ord==null){amb.push({sg:sg.trim(),C});continue}
+  const x=ord==null?C[0]:ord<0?C[C.length-1]:C[Math.min(ord,C.length-1)];got.push({x,qty})}
+ const rw=String(raw).split(/[\s,:;]+/),who=c?c.name:nm?nm.split(' ').map(w=>{const r=rw.find(x=>dN(x)===w);return r?r.charAt(0).toUpperCase()+r.slice(1):dTit(w)}).join(' '):'';
+ if(amb.length&&!got.length){const a=amb[0];return dR(`Encontré varias opciones para «${esc(a.sg)}»${who?' para **'+esc(who)+'**':''}. ¿Cuál prepara?\n`+a.C.slice(0,6).map((x,i)=>`${i+1}. ${esc(x.n)} — ${money(x.k==='pk'?num(x.p.precio):num(x.p.price))}`).join('\n'),a.C.slice(0,4).map(x=>`Prepárame el recibo${who?' a nombre de '+who:''}: ${x.n}`))}
+ if(!got.length){const L=PK.slice(0,4).map(p=>`Prepárame el recibo${who?' a nombre de '+who:''}: ${p.titulo}`);return dR(`No encontré ${miss.length?'«'+esc(miss[0])+'»':'el producto'} en sus productos ni paquetes${who?' para **'+esc(who)+'**':''}. ${PK.length?'Estos son sus paquetes activos; toque uno y lo preparo:':'Dígame el nombre como aparece en Productos.'}`,L)}
+ let tot=0;const det=got.map(g=>{const pr=g.x.k==='pk'?num(g.x.p.precio):(typeof tierPrice==='function'?tierPrice(g.x.p,c?c.id:null):num(g.x.p.price));tot+=pr*g.qty;return`• ${g.qty>1?g.qty+' × ':''}${esc(g.x.n)} — ${money(pr*g.qty)}`});
+ const had=lines().length;
+ return dHaz(()=>{closeSheet();UI.cart.lines=[];UI.cart.cust=c?c.id:null;got.forEach(g=>{for(let i=0;i<g.qty;i++){if(g.x.k==='pk')addPkg(g.x.p);else addToCart(g.x.p)}});reprice();go('pos');
+   setTimeout(()=>{A.posfin();if(UI.ck){if(who&&!c)UI.ck.name=who;if(met)UI.ck.method=met;if(paid!=null)UI.ck.paid=String(paid);ckSheet()}},350)},
+  `¡Listo${dmNom()}! Le preparé la venta${who?' a nombre de **'+esc(who)+'**':''}${c?'':who?' (no está en sus pacientes; va con ese nombre en el recibo)':''}:\n${det.join('\n')}\n**Total: ${money(tot)}**${paid!=null?'\nAnticipo: '+money(paid)+' · saldo '+money(Math.max(0,tot-paid)):''}${had?'\n\nReemplacé lo que había en el carrito.':''}${amb.length?'\n\nNo agregué «'+esc(amb[0].sg)+'» porque hay varias opciones; dígame cuál.':''}${miss.length?'\n\nNo encontré: '+miss.map(esc).join(', ')+'.':''}\n\nLe abrí el cobro: revise el método de pago y toque «Confirmar venta». Ahí se genera el recibo para imprimir o enviar por WhatsApp.`)}
 function gVista(){const v=UI.view||'home';return(typeof USO_VN!=='undefined'&&USO_VN[v])||v}
 function gDiag(){const L=[];
  L.push(navigator.onLine===false?'⚠️ Su equipo está **sin internet**. Puede seguir trabajando: todo se sube solo cuando vuelva la conexión.':'✅ Tiene internet.');

@@ -1,8 +1,8 @@
 {
- "version": "2.93.0.0",
+ "version": "2.93.1.0",
  "fecha": "2026-12-17",
  "cambios": [
-  "Hable con Diop: toque 🎤 en la ventana de Diop o mantenga presionada su burbuja y diga lo que necesita, por ejemplo «abre el inventario» o «registra un gasto de 150 de luz»",
-  "Cuando le habla, Diop también le responde en voz alta (si su equipo lo permite). Para apagarlo diga «no me hables»"
+  "Pídale a Diop: «prepárame el recibo a nombre de Blanca un paquete económico, el primero». Diop busca a la paciente y el paquete o producto, arma la venta (también con anticipo y forma de pago) y le deja el cobro listo para confirmar e imprimir el recibo",
+  "Hable con Diop con 🎤 o manteniendo presionada su burbuja"
  ]
 }
