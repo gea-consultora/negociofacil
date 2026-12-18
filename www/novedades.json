@@ -1,8 +1,7 @@
 {
- "version": "2.98.0.0",
+ "version": "2.98.1.0",
  "fecha": "2026-12-17",
  "cambios": [
-  "Nuevo diseño del Panel de Administración (solo para el administrador de Dioptrik): tema azul oscuro, menú lateral, indicadores, gráfica de cuentas y cobros, estado del sistema, distribución de suscripciones, Dioptrik IA, alertas y accesos rápidos",
-  "Exportar la lista de clientes a Excel (CSV) desde el panel"
+  "Nuevo icono de micrófono moderno en Diop (botón redondo azul; mientras escucha muestra ondas de voz)"
  ]
 }
