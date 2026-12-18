@@ -435,6 +435,64 @@ nav .sbrand .sbn{font-size:13px}
  body.dk #app{max-width:1320px}
 }
 @media(max-width:899px),(max-height:499px){body.dk nav{background:var(--dk);border-top:0}body.dk nav button{color:#c7d3e5}body.dk nav button.on{color:#fff}body.dk nav button.on span{background:var(--rj);border-radius:10px;padding:2px 14px}}
+/* ===== Panel de Administración oscuro (Centro de mando) ===== */
+html:has(body.cmdk){background:#06142e}body.cmdk #tbar{display:none!important}body.cmdk{background:radial-gradient(1200px 600px at 70% -10%,#13336d 0%,#081a3c 55%,#06142e 100%) #06142e;min-height:100vh;color:#e8eef8}
+body.cmdk #app{color:#e8eef8}
+body.cmdk #app .card{background:linear-gradient(180deg,#0f2550,#0b1d42);border:1px solid #2a4a85;color:#e8eef8;box-shadow:0 10px 24px #0006}
+body.cmdk #app .sub,body.cmdk #app .top .sub{color:#a9bad4}
+body.cmdk #app .top h1,body.cmdk #app h1,body.cmdk #app b{color:#fff}
+body.cmdk #app .li{color:#e8eef8;border-color:#ffffff14}body.cmdk #app .li:hover{background:#ffffff0d}
+body.cmdk #app input,body.cmdk #app textarea,body.cmdk #app select{background:#081a3c;color:#fff;border-color:#2a4a85}
+body.cmdk #app .btn.sec,body.cmdk #app .btn.ghost{background:#ffffff10;color:#fff;border-color:#2a4a85}
+body.cmdk #app .kpi .l{color:#a9bad4}body.cmdk #app .kpi .v{color:#fff}
+body.cmdk #app a{color:#8fb7ff}
+body.cmdk nav{background:linear-gradient(180deg,#071a3a,#0a2350)!important;box-shadow:4px 0 24px #0005}
+body.cmdk nav button .nw{margin-left:auto;background:#e3121b;color:#fff;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px}
+body.cmdk nav .cmia{margin:18px 6px 6px;padding:14px;border:1px solid #2a4a85;border-radius:14px;background:#0b1f47;color:#fff;text-align:center;font-size:13px;line-height:1.35}
+body.cmdk nav .cmia b{display:block;font-size:16px;margin-bottom:4px}body.cmdk nav .cmia button{margin:10px auto 0;justify-content:center;border:1px solid #e3121b;border-radius:99px;padding:6px 16px;font-size:13px}
+.cmp{display:flex;flex-direction:column;gap:14px;padding:6px 2px 20px}
+.cmh{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:linear-gradient(90deg,#0c2149,#0a1c40);border:1px solid #23427a;border-radius:16px;padding:14px 18px}
+.cmh h1{margin:0;font-size:22px;color:#fff;font-weight:800}.cmh .sub{color:#a9bad4;font-size:13px}
+.cmh small{display:block;color:#a9bad4;font-size:12px}.cmh b{color:#fff;font-size:14px}
+.cmh .cmd,.cmh .cmu{display:flex;align-items:center;gap:10px;padding-left:18px;border-left:1px solid #ffffff22}
+.cmh svg{width:26px;height:26px;stroke:#cfe0ff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cmh .av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#e3121b,#8b0d13);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #ffffff55}
+.cmbell{position:relative;background:#ffffff0d;border:1px solid #2a4a85;border-radius:12px;padding:8px;cursor:pointer;display:flex}
+.cmbell em{position:absolute;top:-7px;right:-7px;background:#e3121b;color:#fff;font-style:normal;font-size:11px;font-weight:800;border-radius:99px;min-width:19px;height:19px;display:flex;align-items:center;justify-content:center}
+.cmks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.cmk{display:flex;align-items:center;gap:12px;text-align:left;background:linear-gradient(180deg,#10285a,#0b1d42);border:1px solid #2a4a85;border-radius:14px;padding:14px;color:#fff;cursor:pointer;box-shadow:0 10px 24px #0005;min-width:0}
+.cmk:hover{border-color:#4a74c4}.cmk .ki svg{width:40px;height:40px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cmk b{display:block;font-size:26px;font-weight:800;line-height:1.05;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmk small{display:block;color:#c7d3e5;font-size:13px;margin-top:2px}
+.cmk .dl{display:block;font-size:12.5px;font-weight:700;margin-top:3px}.dl.up{color:#34d399}.dl.dn{color:#ff6b6b}.dl.mut{color:#9fb2cf;font-weight:500}
+.cmk .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:4px;box-shadow:0 0 8px #22c55e}
+.cmc{background:linear-gradient(180deg,#0f2550,#0b1d42);border:1px solid #2a4a85;border-radius:16px;padding:14px 16px;box-shadow:0 10px 24px #0005;min-width:0}
+.cmt{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.cmt b{font-size:16.5px;color:#fff}
+.cmt svg{width:24px;height:24px;stroke:#cfe0ff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cmv{margin-left:auto;background:none;border:0;color:#cfe0ff;font-size:13px;cursor:pointer}
+.cmseg{margin-left:auto;display:flex;background:#ffffff0d;border-radius:99px;padding:3px}.cmseg button{background:none;border:0;color:#c7d3e5;font-size:13px;padding:5px 12px;border-radius:99px;cursor:pointer}.cmseg button.on{background:#e3121b;color:#fff;font-weight:700}
+.cmlg{display:flex;gap:16px;justify-content:flex-end;font-size:12.5px;color:#c7d3e5;margin-bottom:4px}.cmlg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.cmpill{margin-left:auto;font-size:13px;font-weight:700;padding:5px 12px;border-radius:99px}.cmpill.ok{background:#14532d;color:#bbf7d0;border:1px solid #22c55e}.cmpill.wa{background:#4a3410;color:#fde68a;border:1px solid #f59e0b}
+.cmg2{display:grid;grid-template-columns:1.55fr 1fr;gap:12px}.cmg3{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:12px}
+.cmrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 10px}.cmr{text-align:center}.cmr svg{width:100%;max-width:96px}.cmr small{display:block;color:#c7d3e5;font-size:12px;line-height:1.25}
+.cmbk{display:flex;align-items:center;gap:10px;background:#ffffff0a;border:1px solid #ffffff14;border-radius:12px;padding:9px 12px;font-size:13px;color:#dbe5f3}
+.cmbk svg{width:22px;height:22px;stroke:#22c55e;fill:none;stroke-width:1.8;flex:none}.cmbk span{flex:1}.cmbk button{background:#ffffff12;border:1px solid #2a4a85;color:#fff;border-radius:99px;padding:5px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.cmdw{display:flex;align-items:center;gap:12px}.cmdn{width:118px;flex:none}.cmdl{flex:1;display:flex;flex-direction:column;gap:7px;font-size:13.5px}
+.cmdl div{display:flex;align-items:center;gap:8px}.cmdl i{width:11px;height:11px;border-radius:50%;flex:none}.cmdl span{flex:1;color:#e8eef8}.cmdl b{color:#fff;min-width:18px;text-align:right}.cmdl small{color:#9fb2cf;min-width:32px;text-align:right}.cmdl{font-size:13px;min-width:0}
+.cmbtn{width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,#1e5ad6,#1440a3);color:#fff;border:0;border-radius:12px;padding:10px;font-weight:700;cursor:pointer}.cmbtn.ghost{background:#ffffff10;border:1px solid #2a4a85}
+.cmbtn svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8}
+.cmai{display:flex;align-items:center;gap:16px}.cmai .brain{width:120px;height:120px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#1e4fae 0%,#0b1d42 70%);box-shadow:0 0 30px #2f80ed88,inset 0 0 22px #e3121b55}
+.cmai .brain svg{width:64px;height:64px;stroke:#bfe0ff;fill:none;stroke-width:1.4}.cmai small{display:block;color:#a9bad4;font-size:12.5px;margin-top:6px}.cmai b{display:block;color:#fff;font-size:15px}
+.cmals{display:flex;flex-direction:column}.cmals button{display:flex;align-items:flex-start;gap:10px;text-align:left;background:none;border:0;border-bottom:1px solid #ffffff12;padding:9px 2px;color:#e8eef8;cursor:pointer}
+.cmals i{width:28px;height:28px;border-radius:50%;color:#fff;font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}.cmals div{flex:1;min-width:0}.cmals b{display:block;font-size:14px}
+.cmals small{display:block;color:#c7d3e5;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmals span{font-size:11.5px;color:#9fb2cf;white-space:nowrap}.cmok{padding:18px 4px;color:#bbf7d0}
+.cmqa{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.cmqa button{display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(180deg,#10285a,#0b1d42);border:1px solid #2a4a85;border-radius:14px;padding:14px 8px;color:#fff;font-size:13.5px;font-weight:600;cursor:pointer}
+.cmqa button:hover{border-color:#4a74c4}.cmqa svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cmf{text-align:right;color:#8ea2c2;font-size:12px;padding:4px 6px}
+@media(max-width:1200px){.cmks{grid-template-columns:repeat(3,minmax(0,1fr))}.cmg3{grid-template-columns:1fr 1fr}.cmg3>div:last-child{grid-column:span 2}.cmqa{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:899px){.cmh{gap:10px;padding:12px}.cmh .sp{flex:1 1 100%}.cmh h1{font-size:20px}.cmh .cmu{flex:1;min-width:0}.cmh .cmd{flex:1 1 100%;order:3}.cmh .cmu b{font-size:13px}.cmh .cmd,.cmh .cmu{border-left:0;padding-left:0}.cmh .cmd{order:3}.cmks{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cmks .cmk:last-child{grid-column:span 2}
+ .cmk{padding:11px;gap:9px}.cmk b{font-size:21px}.cmk .ki svg{width:30px;height:30px}.cmg2,.cmg3{grid-template-columns:1fr}.cmg3>div:last-child{grid-column:auto}.cmrs{grid-template-columns:repeat(2,minmax(0,1fr))}.cmrs .cmr svg{max-width:84px}
+ .cmai .brain{width:88px;height:88px}.cmai .brain svg{width:46px;height:46px}.cmdn{width:118px}.cmqa{grid-template-columns:repeat(3,minmax(0,1fr))}.cmqa button{font-size:12px;padding:11px 4px}}
+
 /* ===== POS óptica 2.63 + tema general ===== */
 body.dk{--pri:#0f2f63;--pri2:#e7edf7;--os:#0b2550}
 :root[data-dark] body.dk{--pri:#5b8fe0;--pri2:#13304a;--os:#e6eef7}
@@ -676,7 +734,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.97.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.98.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1525,7 +1583,7 @@ usoView();
 applyBrand();document.body.dataset.tema=(S.biz&&S.biz.type)||'';
 if(!UI.loaded){$('#app').innerHTML='<div class="empty"><div class="e">⏳</div><p>Cargando tu negocio…</p></div>';$('#nav').innerHTML='';return}
 if(UI.auth){$('#nav').innerHTML='';$('#app').innerHTML=vAuth();return}
-if(CMD){if(!(ME&&ME.admin)){$('#nav').innerHTML='';if((isDemo()||demoMail())&&!UI.dgo){let g=null;try{g=localStorage.getItem('nf_demo_go')}catch(e){}if(g){UI.dgo=1;demoAuto();}}$('#app').innerHTML=UI.dgo?demoMsgHtml():((isDemo()||demoMail())?vDemo():vCmdNo());return}document.body.classList.add('dk');$('#nav').innerHTML=cmdNav();if(!DESK.matches)$('#nav').style.cssText='justify-content:flex-start;overflow-x:auto';$('#app').innerHTML=vCmd();return}
+if(CMD){if(!(ME&&ME.admin)){$('#nav').innerHTML='';if((isDemo()||demoMail())&&!UI.dgo){let g=null;try{g=localStorage.getItem('nf_demo_go')}catch(e){}if(g){UI.dgo=1;demoAuto();}}$('#app').innerHTML=UI.dgo?demoMsgHtml():((isDemo()||demoMail())?vDemo():vCmdNo());return}document.body.classList.add('dk','cmdk');$('#nav').innerHTML=cmdNav();if(!DESK.matches)$('#nav').style.cssText='justify-content:flex-start;overflow-x:auto';$('#app').innerHTML=vCmd();return}
 if(UI.gate){$('#nav').innerHTML='';$('#app').innerHTML=vGate();return}
 if(TOKEN&&!LOADOK){$('#nav').innerHTML='';$('#app').innerHTML=vLoadFail();return}
 if(!S.biz){$('#nav').innerHTML='';$('#app').innerHTML=vOnboard();return}
@@ -2639,6 +2697,7 @@ ${has('optica')?`<div class="row"><div class="sp"><label>Profesional que atiende
 }
 /* ===== Iconos modernos (reemplazan los emojis) ===== */
 const P={
+ia:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M9.2 14.5l1.4-5h.8l1.4 5M9.7 13h2.6M14.6 9.5v5"/>',
 help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.7-2.5 2-2.5 3.5M12 17h.01"/>',
 share:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v8h14v-8"/>',
 print:'<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
@@ -6520,12 +6579,12 @@ ${o.plan==='premium'?`<div style="height:10px"></div><button class="btn red" dat
 
 var TPRE={esencial:199,clinica:299,total:449,plus:649,negocio:99};
 function cmdLoad(f){if(!TOKEN||CM.busy||(!f&&Date.now()-CM.t<30000))return;CM.busy=true;
-Promise.all([api('/api/admin/overview'),api('/api/admin/cmd').catch(()=>({pagos:[],soporte:[]}))]).then(([o,c])=>{CM.d=Object.assign({},o,c);CM.t=Date.now();CM.busy=false;UI.adm=o;render()}).catch(e=>{CM.busy=false;toast(e.message)})}
-function cmdNav(){const T=[['res','chart','Resumen'],['uso','trend','Uso del sistema'],['opi','chat','Opiniones'],['dem','eye','Cuenta demo'],['cli','store','Clientes'],['pag','card','Pagos'],['sop','chat','Soporte'],['con','share','Conexiones'],['her','sliders','Herramientas']];
+const t0=performance.now();Promise.all([api('/api/admin/overview'),api('/api/admin/cmd').catch(()=>({pagos:[],soporte:[]}))]).then(([o,c])=>{CM.lat=Math.round(performance.now()-t0);CM.d=Object.assign({},o,c);CM.t=Date.now();CM.busy=false;UI.adm=o;render()}).catch(e=>{CM.busy=false;toast(e.message)})}
+function cmdNav(){const T=[['res','home','Panel principal','Panel'],['pag','card','Suscripciones y pagos','Pagos'],['cli','store','Clientes'],['con','ia','IA Diop'],['uso','trend','Uso y reportes','Uso'],['opi','star','Opiniones'],['dem','eye','Cuenta demo','Demo'],['sop','help','Soporte'],['her','sliders','Configuración','Ajustes']];
 const ns=CM.d?(CM.d.soporte||[]).filter(x=>x.st==='pend').length:0,np=CM.d?(CM.d.pagos||[]).filter(x=>x.st==='revisar').length:0;
-const badge=k=>k==='sop'&&ns?` <span class="cmb">${ns}</span>`:k==='pag'&&np?` <span class="cmb">${np}</span>`:'';
-if(DESK.matches)return`<div class="dkl"><svg viewBox="0 0 64 40" width="54" height="34" aria-hidden="true"><path d="M3 20C12 7 22 3 32 3s20 4 29 17c-9 13-19 17-29 17S12 33 3 20z" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="20" r="11" fill="#e3121b"/><circle cx="32" cy="20" r="5" fill="#0b2550"/><path d="M6 33c16 9 38 8 54-6" fill="none" stroke="#e3121b" stroke-width="3" stroke-linecap="round"/></svg>Dioptrik</div><div class="dkn">Centro de mando · ${esc(EMAIL||'')}</div>`+T.map(t=>`<button class="${CM.tab===t[0]?'on':''}" data-a="cmtab" data-v="${t[0]}">${svgIcon(t[1])}${t[2]}${badge(t[0])}</button>`).join('')+`<button data-a="cmapp">${svgIcon('glasses')}Ir a mi óptica</button><div class="dkt">Tecnología que<br>impulsa tu óptica${dkSwoosh(150)}</div><div class="dkw">${svgIcon('globe')} dioptrikgt.com</div><button class="dko" data-a="salir2">Cerrar sesión</button>`;
-return T.map(t=>`<button style="flex:0 0 auto;min-width:72px" class="${CM.tab===t[0]?'on':''}" data-a="cmtab" data-v="${t[0]}"><span>${t[2]}</span>${badge(t[0])}</button>`).join('')+`<button style="flex:0 0 auto;min-width:72px" data-a="cmapp"><span>Mi óptica</span></button>`}
+const badge=k=>k==='sop'&&ns?` <span class="cmb">${ns}</span>`:k==='pag'&&np?` <span class="cmb">${np}</span>`:k==='con'&&DESK.matches?' <span class="nw">Nuevo</span>':'';
+if(DESK.matches)return`<div class="dkl"><svg viewBox="0 0 64 40" width="54" height="34" aria-hidden="true"><path d="M3 20C12 7 22 3 32 3s20 4 29 17c-9 13-19 17-29 17S12 33 3 20z" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="20" r="11" fill="#e3121b"/><circle cx="32" cy="20" r="5" fill="#0b2550"/><path d="M6 33c16 9 38 8 54-6" fill="none" stroke="#e3121b" stroke-width="3" stroke-linecap="round"/></svg>Dioptrik</div><div class="dkn">Visión que impulsa · ${esc(EMAIL||'')}</div>`+T.map(t=>`<button class="${CM.tab===t[0]?'on':''}" data-a="cmtab" data-v="${t[0]}">${svgIcon(t[1])}${t[2]}${badge(t[0])}</button>`).join('')+`<button data-a="cmapp">${svgIcon('glasses')}Ir a mi óptica</button><div class="cmia"><b>🧠 Dioptrik IA</b>Diop, asistente inteligente para una óptica más rentable.<button data-a="cmtab" data-v="con">Conocer más ›</button></div><div class="dkw">${svgIcon('globe')} dioptrikgt.com</div><button class="dko" data-a="salir2">Cerrar sesión</button>`;
+return T.map(t=>`<button style="flex:0 0 auto;min-width:72px" class="${CM.tab===t[0]?'on':''}" data-a="cmtab" data-v="${t[0]}"><span>${t[3]||t[2]}</span>${badge(t[0])}</button>`).join('')+`<button style="flex:0 0 auto;min-width:72px" data-a="cmapp"><span>Mi óptica</span></button>`}
 function vCmdNo(){return`<div class="top"><h1>Centro de mando</h1></div><div class="card"><b>Esta sección es solo para el administrador de Dioptrik.</b><p class="sub">La cuenta ${esc(EMAIL||'')} no tiene acceso.</p><div style="height:10px"></div><a class="btn" href="/app">Ir a mi óptica</a><div style="height:8px"></div><button class="btn ghost" data-a="salir2">Salir</button></div>`}
 function cmdStats(){const d=CM.d,now=d.now,O=d.owners,cort=o=>o.until>=4e12;
 const act=O.filter(o=>(o.plan==='premium'||o.plan==='trial')&&o.until>now),pag=act.filter(o=>o.plan==='premium'&&!cort(o)),tri=act.filter(o=>o.plan==='trial');
@@ -6537,17 +6596,75 @@ const cmQ=n=>'Q'+Math.round(n).toLocaleString('es-GT');
 const cmEst=(o,now)=>o.until>=4e12?['Cortesía','#475569','#eef2f6']:(o.plan==='premium'||o.plan==='trial')&&o.until>now?(o.until-now<7*864e5?['Vence pronto','#b45309','#fff3dc']:[o.plan==='trial'?'Prueba':'Activo','#0f7a43','#dcf3e6']):o.plan&&o.plan!=='free'?['Vencido','#b91c1c','#fde4e4']:['Sin plan','#64748b','#eef2f6'];
 const cmChip=e=>`<span style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;color:${e[1]};background:${e[2]};white-space:nowrap">${e[0]}</span>`;
 function cmRowCli(o,now){return`<button class="li" data-a="admopen" data-v="${o.id}"><div class="ic">🏪</div><div class="sp"><b>${esc(o.email)}</b><div class="sub">${o.plan==='trial'?'Prueba gratis · ':o.plan&&o.plan!=='free'?(TIERNOM[o.tier||'total']||'')+' · ':''}${o.until&&o.until<4e12?'hasta '+fdateL(o.until)+' · ':''}${o.staff} usuario${o.staff===1?'':'s'} · ${o.last?'activo '+fdateL(o.last):'sin uso'}</div></div>${cmChip(cmEst(o,now))}</button>`}
+/* ===== Panel de Administración (Centro de mando) · diseño oscuro con datos reales ===== */
+function cmMes(t){return new Date(t-6*36e5).toISOString().slice(0,7)}
+const CM_MESN=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+function cmChart(d,S2){const n=CM.rng||12,now=d.now,M=[];for(let i=n-1;i>=0;i--){const x=new Date(now-6*36e5);x.setUTCDate(1);x.setUTCMonth(x.getUTCMonth()-i);M.push(x.toISOString().slice(0,7))}
+ const cu=M.map(m=>S2.O.filter(o=>cmMes(o.created)===m).length),co=M.map(m=>(d.pagos||[]).filter(p=>p.st==='ok'&&cmMes(p.t)===m).reduce((a,p)=>a+(+p.monto||0),0));
+ const mob=!DESK.matches,W=mob?380:640,H=mob?220:230,l=mob?26:40,r=mob?44:54,t=18,b=30,iw=W-l-r,ih=H-t-b,mc=Math.max(4,...cu),mq=Math.max(100,...co),X=i=>l+(n<2?iw/2:i*iw/(n-1)),Yc=v=>t+ih-v/mc*ih,Yq=v=>t+ih-v/mq*ih;
+ const pth=(A,Y)=>A.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+ const grid=[0,.25,.5,.75,1].map(f=>{const y=t+ih-f*ih;return`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="#ffffff14"/><text x="${l-8}" y="${y+4}" text-anchor="end" fill="#9fb2cf" font-size="11">${Math.round(mc*f)}</text><text x="${W-r+8}" y="${y+4}" fill="#9fb2cf" font-size="11">${f?'Q'+(mq*f>=1000?(mq*f/1000).toFixed(mq*f>=1e4?0:1)+'k':Math.round(mq*f)):'0'}</text>`}).join('');
+ const xl=M.map((m,i)=>(n>8&&i%2&&i!==n-1)?'':`<text x="${X(i)}" y="${H-8}" text-anchor="middle" fill="#9fb2cf" font-size="11">${CM_MESN[+m.slice(5)-1]}</text>`).join('');
+ const lq=co[n-1],lc=cu[n-1];
+ return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Cuentas nuevas y cobros por mes"><defs><linearGradient id="cmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".28"/><stop offset="1" stop-color="#cfe0ff" stop-opacity="0"/></linearGradient></defs>${grid}${xl}
+<path d="${pth(co,Yq)} L${X(n-1)} ${t+ih} L${X(0)} ${t+ih}Z" fill="url(#cmg)"/><path d="${pth(co,Yq)}" fill="none" stroke="#e9f0ff" stroke-width="2.6" stroke-linejoin="round"/>${co.map((v,i)=>`<circle cx="${X(i)}" cy="${Yq(v)}" r="3.6" fill="#fff"><title>${M[i]}: ${cmQ(v)} cobrados</title></circle>`).join('')}
+<path d="${pth(cu,Yc)}" fill="none" stroke="#ff2d36" stroke-width="2.6" stroke-linejoin="round"/>${cu.map((v,i)=>`<circle cx="${X(i)}" cy="${Yc(v)}" r="3.6" fill="#ff2d36"><title>${M[i]}: ${v} cuenta${v===1?'':'s'} nueva${v===1?'':'s'}</title></circle>`).join('')}
+<line x1="${X(n-1)}" x2="${X(n-1)}" y1="${t}" y2="${t+ih}" stroke="#ffffff55" stroke-dasharray="3 4"/>
+<g><rect x="${X(n-1)-74}" y="${Math.max(2,Yq(lq)-30)}" width="74" height="22" rx="11" fill="#fff"/><text x="${X(n-1)-37}" y="${Math.max(2,Yq(lq)-30)+15}" text-anchor="middle" fill="#0b2550" font-size="12" font-weight="800">${cmQ(lq)}</text></g>
+<g><rect x="${X(n-1)-14}" y="${Math.min(t+ih-20,Yc(lc)+6)}" width="28" height="20" rx="10" fill="#e3121b"/><text x="${X(n-1)}" y="${Math.min(t+ih-20,Yc(lc)+6)+14}" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">${lc}</text></g></svg>`}
+function cmRing(v,max,col,txt,lab){const R=34,C=2*Math.PI*R,f=Math.max(0,Math.min(1,max?v/max:1));return`<div class="cmr"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${R}" fill="none" stroke="#ffffff18" stroke-width="7"/><circle cx="42" cy="42" r="${R}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">${txt}</text></svg><small>${lab}</small></div>`}
+function cmDonut(P,tot){const R=52,C=2*Math.PI*R;let a=0;return`<svg viewBox="0 0 140 140" class="cmdn">${P.filter(p=>p[1]).map(p=>{const L=p[1]/Math.max(1,tot)*C,s=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="${p[2]}" stroke-width="18" stroke-dasharray="${L.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-a).toFixed(1)}" transform="rotate(-90 70 70)"/>`;a+=L;return s}).join('')||`<circle cx="70" cy="70" r="${R}" fill="none" stroke="#ffffff22" stroke-width="18"/>`}<text x="70" y="72" text-anchor="middle" fill="#fff" font-size="30" font-weight="900">${tot}</text><text x="70" y="92" text-anchor="middle" fill="#c7d3e5" font-size="12">Activas</text></svg>`}
+function cmCsv(){const d=CM.d;if(!d)return;const now=d.now,R=[['Correo','Estado','Paquete','Plan','Vence','Registrada','Usuarios','Último uso']].concat(d.owners.map(o=>[o.email,cmEst(o,now)[0],o.plan==='trial'?'Prueba':(TIERNOM[o.tier||'total']||''),o.plan||'free',o.until&&o.until<4e12?new Date(o.until).toISOString().slice(0,10):'',o.created?new Date(o.created).toISOString().slice(0,10):'',o.staff||0,o.last?new Date(o.last).toISOString().slice(0,10):'']));
+ const csv='\ufeff'+R.map(r=>r.map(v=>{v=String(v==null?'':v);return/[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Clientes-Dioptrik-'+today()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Lista de clientes descargada')}
+function cmdRes(){const d=CM.d,now=d.now,S2=cmdStats(),u=UI.admuso&&!UI.admuso.fail?UI.admuso:null;
+ if(!UI.admuso&&!UI.admusoBusy){UI.admusoBusy=1;admusoLoad()}
+ const pend=(d.soporte||[]).filter(x=>x.st==='pend'),rev=(d.pagos||[]).filter(x=>x.st==='revisar'),nu7=S2.O.filter(o=>now-o.created<7*864e5);
+ const mes=cmMes(now),mp=(()=>{const x=new Date(now-6*36e5);x.setUTCDate(1);x.setUTCMonth(x.getUTCMonth()-1);return x.toISOString().slice(0,7)})(),ingP=(d.pagos||[]).filter(p=>p.st==='ok'&&cmMes(p.t)===mp).reduce((a,p)=>a+(+p.monto||0),0);
+ const dq=ingP?Math.round((S2.ing-ingP)/ingP*100):null,trend=(v,s)=>v==null?`<span class="dl mut">${s||''}</span>`:`<span class="dl ${v>=0?'up':'dn'}">${v>=0?'↑':'↓'} ${v>=0?'+':''}${v}${s||''}</span>`;
+ const AL=[];S2.por.forEach(o=>AL.push(['warn','Renovación próxima',esc(o.email)+' – vence el '+fdateL(o.until),o.until-7*864e5,'cli']));
+ rev.forEach(p=>AL.push(['card','Pago por revisar',esc(p.email||'')+(p.monto?' – '+cmQ(p.monto):''),p.t,'pag']));
+ pend.forEach(x=>AL.push(['chat','Soporte pendiente',esc(x.email||'')+' – '+esc(x.asunto||''),x.t,'sop']));
+ nu7.forEach(o=>AL.push(['info','Nueva cuenta',esc(o.email)+(o.plan==='trial'?' empezó su prueba gratis':' se registró'),o.created,'cli']));
+ S2.ven.slice(0,3).forEach(o=>AL.push(['x','Suscripción vencida',esc(o.email)+' – venció el '+fdateL(o.until),o.until,'cli']));
+ AL.sort((a,b)=>b[3]-a[3]);
+ const AI={warn:['#f59e0b','!'],card:['#22c55e','Q'],chat:['#e3121b','?'],info:['#2f80ed','i'],x:['#b91c1c','×']};
+ const tiers=[['Esencial','esencial','#60a5fa'],['Clínica','clinica','#22c55e'],['Total','total','#2f80ed'],['Plus','plus','#e3121b']],paid=S2.act.filter(o=>o.plan==='premium'&&!S2.cort(o));
+ const P=tiers.map(t=>[t[0],paid.filter(o=>(o.tier||'total')===t[1]).length,t[2]]).concat([['Prueba gratis',S2.tri.length,'#cbd5e1'],['Cortesía',S2.act.filter(S2.cort).length,'#a78bfa']]),tot=S2.act.length;
+ const lat=CM.lat||0,errN=u?u.err.reduce((a,e)=>a+(+e.n||0),0):null,errD=u?u.err.length:null,ok=lat<1500&&!pend.length&&!rev.length;
+ const nom=(ME&&ME.name)||'Manolo Esaú Armas Marroquín',nw=nom.split(/\s+/).filter(Boolean),ini=((nw[0]||'A')[0]+((nw.length>=3?nw[2]:nw[1])||'')[0]||'').toUpperCase();
+ const dt=new Date(now),fch=dt.toLocaleDateString('es-GT',{weekday:'short',day:'2-digit',month:'short',year:'numeric',timeZone:'America/Guatemala'}),hr=dt.toLocaleTimeString('es-GT',{hour:'2-digit',minute:'2-digit',timeZone:'America/Guatemala'});
+ const k=(ic,v,l,ex,tab,col)=>`<button class="cmk" data-a="cmtab" data-v="${tab}"><span class="ki" style="color:${col||'#cfe0ff'}">${svgIcon(ic)}</span><div><b>${v}</b><small>${l}</small>${ex||''}</div></button>`;
+ return`<div class="cmp">
+<header class="cmh"><div class="sp"><h1>Panel de Administración</h1><div class="sub">Control total del ecosistema Dioptrik</div></div>
+<div class="cmd">${svgIcon('cal')}<div><b>${esc(fch.charAt(0).toUpperCase()+fch.slice(1))}</b><small>${esc(hr)} (UTC-6)</small></div></div>
+<div class="cmu"><span class="av">${esc(ini)}</span><div><b>${esc(DESK.matches?nom:nw[0]+' '+((nw.length>=3?nw[2]:nw[1])||''))}</b><small>Administrador general</small></div></div>
+<button class="cmbell" data-a="cmalert" aria-label="Alertas">${svgIcon('alarm')}${AL.length?`<em>${AL.length>9?'9+':AL.length}</em>`:''}</button><button class="cmbell" data-a="cmref" aria-label="Actualizar">${svgIcon('refresh')}</button></header>
+<section class="cmks">${k('store',S2.act.length,'Ópticas activas',`<span class="dl up">${S2.tri.length} en prueba</span>`,'cli')}
+${k('users',S2.O.length,'Cuentas registradas',S2.nuevos.length?`<span class="dl up">↑ +${S2.nuevos.length} en 30 días</span>`:'<span class="dl mut">sin nuevas en 30 días</span>','cli')}
+${k('card',cmQ(S2.ing),'Cobrado este mes',trend(dq,'% vs. mes anterior'),'pag')}
+${k('cash',cmQ(S2.mrr),'Ingreso mensual recurrente',`<span class="dl mut">${S2.pag.length} suscripción${S2.pag.length===1?'':'es'} pagada${S2.pag.length===1?'':'s'}</span>`,'pag','#f6c445')}
+${k('ia','Dioptrik IA','<i class="dot"></i> Activa y en línea','<span class="dl mut">Diop · motor propio</span>','con','#cfe0ff')}</section>
+<section class="cmg2"><div class="cmc"><div class="cmt">${svgIcon('chart')}<b>Evolución de cuentas y cobros</b><div class="cmseg">${[[6,'6 meses'],[12,'12 meses']].map(x=>`<button class="${(CM.rng||12)===x[0]?'on':''}" data-a="cmrng" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+<div class="cmlg"><span><i style="background:#ff2d36"></i>Cuentas nuevas</span><span><i style="background:#fff"></i>Cobros (Q)</span></div>${cmChart(d,S2)}</div>
+<div class="cmc"><div class="cmt">${svgIcon('micro')}<b>Estado del sistema</b><span class="cmpill ${ok?'ok':'wa'}">${ok?'✓ Operativo':'● Con pendientes'}</span></div>
+<div class="cmrs">${cmRing(Math.max(0,1500-lat),1500,lat<600?'#22c55e':lat<1500?'#f59e0b':'#ef4444',lat?lat+' ms':'…','Respuesta del servidor')}${cmRing(errD==null?0:errD?Math.min(errD,10):10,10,errD?'#f59e0b':'#22c55e',errD==null?'…':errD,'Errores distintos (30 días)')}${cmRing(pend.length?Math.min(pend.length,5):5,5,pend.length?'#e3121b':'#a855f7',pend.length,'Soporte pendiente')}${cmRing(rev.length?Math.min(rev.length,5):5,5,rev.length?'#f59e0b':'#22c55e',rev.length,'Pagos por revisar')}</div>
+<div class="cmbk">${svgIcon('cloud')}<span>Respaldo automático cada noche (2:00 a. m.) · guardado 30 días${errN?` · ${errN} errores registrados en 30 días`:''}</span><button data-a="admbackup">Respaldar ahora</button></div></div></section>
+<section class="cmg3"><div class="cmc"><div class="cmt">${svgIcon('star')}<b>Gestión de suscripciones</b><button class="cmv" data-a="cmtab" data-v="cli">Ver todas ›</button></div>
+<div class="cmdw">${cmDonut(P,tot)}<div class="cmdl">${P.map(p=>`<div><i style="background:${p[2]}"></i><span>${p[0]}</span><b>${p[1]}</b><small>${tot?Math.round(p[1]/tot*100):0}%</small></div>`).join('')}</div></div><button class="cmbtn" data-a="cmtab" data-v="cli">${svgIcon('users')} Gestionar suscripciones</button></div>
+<div class="cmc"><div class="cmt">${svgIcon('ia')}<b>Dioptrik IA · Diop</b><span class="cmpill ok">✓ En línea</span></div>
+<div class="cmai"><div class="brain">${svgIcon('ia')}</div><div><small>Consultas</small><b>∞ Sin límites</b><small>Respuesta</small><b>⏱ Menos de 1 seg.</b><small>Funciona</small><b>En el equipo, sin internet</b></div></div><button class="cmbtn ghost" data-a="cmtab" data-v="con">${svgIcon('sliders')} Configurar IA</button></div>
+<div class="cmc" id="cmal"><div class="cmt">${svgIcon('alarm')}<b>Alertas y notificaciones</b><button class="cmv" data-a="cmtab" data-v="sop">Ver soporte ›</button></div>
+<div class="cmals">${AL.slice(0,5).map(a=>`<button data-a="cmtab" data-v="${a[4]}"><i style="background:${AI[a[0]][0]}">${AI[a[0]][1]}</i><div><b style="color:${a[0]==='warn'?'#f6a723':a[0]==='x'?'#ff6b6b':'#cfe0ff'}">${a[1]}</b><small>${a[2]}</small></div><span>${a[3]?fdt(a[3]):''}</span></button>`).join('')||`<div class="cmok">✅ No hay asuntos pendientes.</div>`}</div></div></section>
+<section class="cmqa">${[['trend','Reportes de uso','cmtab','uso'],['down','Exportar clientes','cmcsv',''],['users','Gestionar clientes','cmtab','cli'],['eye','Cuenta demo','cmtab','dem'],['share','Conexiones','cmtab','con'],['chat','Soporte técnico','cmtab','sop']].map(x=>`<button data-a="${x[2]}" data-v="${x[3]}">${svgIcon(x[0])}<span>${x[1]}</span></button>`).join('')}</section>
+<footer class="cmf">Dioptrik v${VERSION_APP} · Desarrollado por GEA</footer></div>`}
+
 function vCmd(){
 cmdLoad();
 const hd=(t,s)=>`<div class="top"><div class="sp"><h1>${t}</h1>${s?`<div class="sub">${s}</div>`:''}</div><button class="btn sm ghost" data-a="cmref">↻</button></div>`;
 if(!CM.d)return hd('Centro de mando','Cargando el ecosistema…')+'<p class="pad sub">⏳</p>';
 const d=CM.d,now=d.now,S2=cmdStats(),T=CM.tab;
 const kpi=(l,v,s)=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div>${s?`<div class="sub" style="font-size:12px">${s}</div>`:''}</div>`;
-if(T==='res'){
- const pend=(d.soporte||[]).filter(x=>x.st==='pend'),rev=(d.pagos||[]).filter(x=>x.st==='revisar');
- const al=[];S2.por.forEach(o=>al.push(`⏰ <b>${esc(o.email)}</b> vence el ${fdateL(o.until)}`));rev.forEach(p=>al.push(`💳 Pago en revisión de <b>${esc(p.email||'')}</b>: ${esc(p.nota||'')}`));pend.forEach(x=>al.push(`🛠 Soporte pendiente de <b>${esc(x.email||'')}</b>: ${esc(x.asunto||'')}`));
- return `<div class="dh-hero"><h1>Centro de mando.<em>${al.length?al.length+(al.length>1?' asuntos por atender.':' asunto por atender.'):'Todo en orden.'}</em></h1><p>Todo el ecosistema Dioptrik · versión ${VERSION_APP}</p>${dkSwoosh(180)}</div><div style="height:12px"></div><section class="dh-kpi" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))"><button style="--kc:#2563eb" data-a="cmtab" data-v="pag"><span class="ci">${svgIcon('cash')}</span><div><small>Ingreso mensual recurrente</small><b>${cmQ(S2.mrr)}</b><span class="dl">${S2.pag.length} suscripciones pagadas</span></div></button><button style="--kc:#16a34a" data-a="cmtab" data-v="pag"><span class="ci">${svgIcon('card')}</span><div><small>Cobrado este mes</small><b>${cmQ(S2.ing)}</b><span class="dl">pagos verificados</span></div></button><button style="--kc:#7c3aed" data-a="cmtab" data-v="cli"><span class="ci">${svgIcon('store')}</span><div><small>Ópticas activas</small><b>${S2.act.length}</b><span class="dl">${S2.tri.length} en prueba</span></div></button><button style="--kc:#f97316" data-a="cmtab" data-v="cli"><span class="ci">${svgIcon('alarm')}</span><div><small>Por vencer (7 días)</small><b>${S2.por.length}</b><span class="dl">${S2.ven.length} vencidas</span></div></button><button style="--kc:#0ea5a4" data-a="cmtab" data-v="cli"><span class="ci">${svgIcon('users')}</span><div><small>Cuentas registradas</small><b>${S2.O.length}</b><span class="dl">${S2.nuevos.length} nuevas en 30 días</span></div></button><button style="--kc:#e3121b" data-a="cmtab" data-v="sop"><span class="ci">${svgIcon('chat')}</span><div><small>Soporte pendiente</small><b>${pend.length}</b><span class="dl">${rev.length} pagos por revisar</span></div></button></section><div style="height:12px"></div>`+`<div class="card"><b>Requiere su atención</b>${al.length?al.map(a=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:14px">${a}</div>`).join(''):'<p class="sub" style="margin-top:6px">✅ Todo en orden.</p>'}</div>
-<div class="card pad0"><div style="padding:12px 14px"><b>Últimas cuentas</b></div>${S2.O.slice(0,5).map(o=>cmRowCli(o,now)).join('')}</div>`}
+if(T==='res')return cmdRes();
 if(T==='opi')return hd('Opiniones de las ópticas','Lo que dicen las ópticas en la encuesta; solo usted lo ve')+opiBody();
 if(T==='uso')return hd('Uso del sistema','Solo conteos de uso y errores; nunca datos de pacientes, ventas ni montos')+usoBody();
 if(T==='cli'){const q=CM.q.toLowerCase(),F=CM.cf||'all';
@@ -6579,7 +6696,10 @@ return hd('Herramientas','')+`<div class="card"><b>💾 Respaldo</b><p class="su
 <div class="pad"><button class="btn ghost" data-a="salir2">Cerrar sesión</button></div>`}
 Object.assign(A,{
 cmtab(el){CM.tab=el.dataset.v;window.scrollTo(0,0);render()},
-cmref(){cmdLoad(true)},
+cmref(){cmdLoad(true);UI.admuso=null},
+cmrng(el){CM.rng=+el.dataset.v;render()},
+cmcsv(){cmCsv()},
+cmalert(){const e=document.getElementById('cmal');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},
 cmapp(){if(NATIVE){try{sessionStorage.removeItem('nf_cmd')}catch(e){}location.reload()}else location.href='/app'},
 cmdopen(){if(NATIVE){try{sessionStorage.setItem('nf_cmd','1')}catch(e){}location.reload()}else location.href='/admin'},
 async demomk(){api('/api/admin/demo',{method:'POST',body:JSON.stringify({crear:1})}).then(r=>{CM.t=0;toast('Cuenta demo creada');cmdLoad(true)}).catch(e=>toast(e.message))},
