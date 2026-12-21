@@ -1,8 +1,7 @@
 {
- "version": "2.99.0.0",
+ "version": "2.99.1.0",
  "fecha": "2026-12-21",
  "cambios": [
-  "Las monturas del probador virtual funcionan sin conexión: en la app Android ya vienen incluidas",
-  "Corregido el aviso que impedía cargar la montura en la app Android"
+  "Aviso en tiempo real cuando un paciente agenda una cita desde el portal: aparece un aviso dentro de la app y una notificación en el Android"
  ]
 }

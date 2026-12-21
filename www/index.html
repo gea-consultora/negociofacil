@@ -734,7 +734,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.99.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.99.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -4166,6 +4166,33 @@ const slugOf=(s,sep)=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,
 var PREQ={t:0,L:[],busy:false};
 function preqLoad(force){if(typeof TOKEN==='undefined'||!TOKEN||PREQ.busy||(!force&&Date.now()-PREQ.t<45000))return;PREQ.busy=true;api('/api/portal/req').then(j=>{PREQ.L=j.reqs||[];PREQ.t=Date.now();PREQ.busy=false;if(UI.view==='opt')render()}).catch(()=>{PREQ.busy=false;PREQ.t=Date.now()})}
 function preqPend(){return PREQ.L.filter(r=>r.st==='pend')}
+/* Aviso en tiempo real de citas nuevas del portal: banner dentro de la app y notificacion en el Android */
+var PNOT={busy:false};
+function pnotKey(){return'nf_pn_'+(((ME&&ME.email)||EMAIL||'x').toLowerCase())}
+function pnotSeen(){try{return JSON.parse(localStorage.getItem(pnotKey())||'null')}catch(e){return null}}
+function pnotSave(a){try{localStorage.setItem(pnotKey(),JSON.stringify(a.slice(-300)))}catch(e){}}
+function pnotCheck(){
+ if(typeof TOKEN==='undefined'||!TOKEN||PNOT.busy||document.hidden)return;PNOT.busy=true;
+ api('/api/portal/req').then(function(j){PNOT.busy=false;const L=(j&&j.reqs)||[];PREQ.L=L;PREQ.t=Date.now();
+  const seen=pnotSeen();
+  if(!seen){pnotSave(L.map(x=>x.id));return}/* primera vez en este equipo: no avisar de lo anterior */
+  const nuevas=L.filter(x=>x.st==='pend'&&x.d&&x.d.tipo==='cita'&&!seen.includes(x.id));
+  if(nuevas.length){pnotSave(seen.concat(nuevas.map(x=>x.id)));nuevas.forEach(pnotAlert);if(UI.view==='opt')render()}
+ }).catch(function(){PNOT.busy=false});
+}
+function pnotAlert(x){const d=x.d||{};const cuando=[d.fecha?fechaLarga(d.fecha):'',d.hora?'a las '+d.hora:''].filter(Boolean).join(' ');
+ const txt=(d.nombre||'Paciente')+(cuando?' · '+cuando:'');
+ let b=document.getElementById('pnotb');if(b)b.remove();b=document.createElement('div');b.id='pnotb';
+ b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:98;background:#0F2942;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;max-width:92vw;font-size:15px';
+ b.innerHTML='<span>📅 <b>Nueva cita del portal:</b> '+esc(txt)+'</span><button style="border:0;border-radius:10px;padding:8px 10px;background:#E11D48;color:#fff;font-weight:800">Ver</button>';
+ document.body.appendChild(b);setTimeout(function(){if(b.isConnected)b.remove()},20000);
+ b.onclick=function(){b.remove();go('opt')};
+ pnotNative(txt);
+}
+function pnotNative(txt){try{const LNp=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(!(typeof NATIVE!=='undefined'&&NATIVE)||!LNp)return;
+ LNp.checkPermissions().then(function(pr){if(pr.display!=='granted')return;return LNp.schedule({notifications:[{id:9500+Math.floor(Math.random()*90),title:'📅 Nueva cita del portal',body:txt,schedule:{at:new Date(Date.now()+300)},allowWhileIdle:true}]})}).catch(function(){})}catch(e){}}
+setTimeout(pnotCheck,4000);setInterval(pnotCheck,30000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)pnotCheck()});
 function fechaLarga(d){if(!d)return'';const x=new Date(d+'T12:00:00');return isNaN(x)?d:x.toLocaleDateString('es-GT',{weekday:'long',day:'numeric',month:'long'})}
 function preqHtml(){
  const L=preqPend();if(!L.length)return'';
