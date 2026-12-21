@@ -734,7 +734,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.98.1.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.99.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1290,7 +1290,7 @@ function toSpecP(p){const t=[p.name,p.marca,p.cat].join(' ');return{forma:rsAroF
 function tryList(){const r=UI.rs,sg=rsSuggest(r.forma,r.cal),seen={},L=[];sg.top.forEach(x=>{seen[x.p.id]=1;L.push(x.p)});(S.products||[]).filter(p=>rsIsFrame(p)&&rsStock(p)&&!p.inactive&&!seen[p.id]).forEach(p=>L.push(p));return L}
 function trySpec(){const r=UI.rs,v=r.tryv;if(v.indexOf('c:')===0){const it=tryItem(v.slice(2));return{p:it?tryProd(it):null,M:{forma:'rect',color:'negro'},cat:it}}const p=v.indexOf('st:')===0?null:S.products.find(x=>x.id===v),M=p?toSpecP(p):{forma:v.slice(3),color:'negro',metal:/^(aviador|red)$/.test(v.slice(3))};if(r.tcol)M.color=r.tcol;const cat=p&&!r.tcol?tryCatOf(p):null;return{p,M,cat}}
 let TRYIDX=null,TRYP=null;const tryKey=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-function tryLoad(){if(TRYIDX)return Promise.resolve(TRYIDX);if(!TRYP)TRYP=fetch(CATB+'try.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{TRYIDX=j;try{localStorage.setItem('nf_tryidx',JSON.stringify(j))}catch(e){}return j}).catch(()=>{try{TRYIDX=JSON.parse(localStorage.getItem('nf_tryidx')||'null')}catch(e){}TRYP=null;return TRYIDX});return TRYP}
+function tryLoad(){if(TRYIDX)return Promise.resolve(TRYIDX);if(!TRYP)TRYP=fetch(CATB+'try.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{TRYIDX=j;try{localStorage.setItem('nf_tryidx',JSON.stringify(j))}catch(e){}catOffline(j);return j}).catch(()=>{try{TRYIDX=JSON.parse(localStorage.getItem('nf_tryidx')||'null')}catch(e){}TRYP=null;return TRYIDX});return TRYP}
 function tryItems(){const h=cpGet().hide||{};return((TRYIDX||{}).it||[]).filter(x=>!h[x.s])}
 function tryItem(f){return((TRYIDX||{}).it||[]).find(x=>x.f===f)||null}
 function tryCatOf(p){const t=tryKey([p.name,p.code,p.marca].join(' '));if(t.length<4)return null;return tryItems().find(x=>{const k=tryKey(x.m);return k.length>=4&&t.includes(k)})||null}
@@ -1300,7 +1300,7 @@ function tryThumb(it,w,h){const pg=(((CATIDX||{}).s||[]).find(x=>x.id===it.s)||{
  return`background:#fff url('${CATB+it.f}') no-repeat;background-size:${Math.round(pg.w*k)}px ${Math.round(pg.h*k)}px;background-position:${Math.round(ox-it.b[0]*k)}px ${Math.round(oy-it.b[1]*k)}px`}
 function tryPaint(){const c=document.getElementById('tocv');if(!c||!UI.rs||!UI.rs.base)return;const t=trySpec(),A={sc:UI.rs.tsc||1,dy:UI.rs.tdy||0},v=UI.rs.tryv;
  if(t.cat){c.width=UI.rs.base.c.width;c.height=UI.rs.base.c.height;const g=c.getContext('2d');g.drawImage(UI.rs.base.c,0,0);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,c.height-34,c.width,34);g.fillStyle='#fff';g.font='15px sans-serif';g.fillText('Cargando la montura…',12,c.height-12);
-  frxGet(CATB,t.cat).then(fr=>{if(!UI.rs||UI.rs.tryv!==v)return;g.drawImage(UI.rs.base.c,0,0);frxDraw(g,UI.rs.base.A,fr,t.cat.mm,A)}).catch(()=>{toast('No se pudo cargar la montura del catálogo. Revise su conexión.')});return}
+  frxGet(CATB,t.cat).then(fr=>{if(!UI.rs||UI.rs.tryv!==v)return;g.drawImage(UI.rs.base.c,0,0);frxDraw(g,UI.rs.base.A,fr,t.cat.mm,A)}).catch(()=>{toast('No se pudo cargar la montura del catálogo. Intente con otra o actualice la app.')});return}
  toRender(c,UI.rs.base,t.M,A)}
 function vTryOn(){const r=UI.rs,{p,M,cat}=trySpec(),F=RS_FORM[r.forma],L=tryList(),favs=Object.keys(F.ok).sort((a,b)=>F.ok[b]-F.ok[a]);
  requestAnimationFrame(tryPaint);if(!TRYIDX)tryLoad().then(j=>{if(j&&UI.view==='rostro')render()});if(!CATIDX)catLoad();
@@ -7168,7 +7168,13 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='rc_pac'){cons
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='em_sn'){const d=$('#em_id');if(d)d.style.display=e.target.value==='1'?'':'none'}});
 
 /* ===== Catálogo de ventas (global + personalizable) ===== */
-const CATB=API_BASE+'/catalogo/';
+/* APK: el catalogo va dentro de la app (funciona sin conexion) */
+const NATIVA=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const CATB=NATIVA?'catalogo/':API_BASE+'/catalogo/';
+/* Web: al abrir el probador se guardan las monturas en el equipo, en segundo plano */
+let CATOFF=false;
+async function catOffline(j){if(CATOFF||NATIVA||!('caches' in window)||(navigator.connection||{}).saveData)return;CATOFF=true;
+ try{const c=await caches.open('nf-v1');for(const f of ['try.json','index.json'].concat((j.it||[]).map(x=>x.f))){const u=CATB+f;if(await c.match(u))continue;const r=await fetch(u);if(r.ok)await c.put(u,r)}}catch(e){CATOFF=false}}
 let CATIDX=null,CATERR=false;
 const cpGet=()=>S.cp||(S.cp={hide:{},price:{},pp:{},prods:[]});
 async function catLoad(){if(CATIDX||CATERR==='load')return;CATERR='load';

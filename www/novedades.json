@@ -1,7 +1,8 @@
 {
- "version": "2.98.1.0",
- "fecha": "2026-12-17",
+ "version": "2.99.0.0",
+ "fecha": "2026-12-21",
  "cambios": [
-  "Nuevo icono de micrófono moderno en Diop (botón redondo azul; mientras escucha muestra ondas de voz)"
+  "Las monturas del probador virtual funcionan sin conexión: en la app Android ya vienen incluidas",
+  "Corregido el aviso que impedía cargar la montura en la app Android"
  ]
 }
