@@ -1,7 +1,13 @@
 {
- "version": "2.99.1.0",
+ "version": "2.100.0.0",
  "fecha": "2026-12-21",
  "cambios": [
-  "Aviso en tiempo real cuando un paciente agenda una cita desde el portal: aparece un aviso dentro de la app y una notificación en el Android"
+  "Menú lateral ordenado en 4 secciones: OPERACIÓN, CLÍNICA, CLIENTES & IA y ADMINISTRACIÓN. Cada sección se puede contraer.",
+  "Buscador rápido con Ctrl + K: busque pacientes, productos o pantallas.",
+  "Botón Diop IA • Asistente siempre visible en la esquina inferior derecha, y botón ? Guía de esta ventana.",
+  "Guías paso a paso al abrir cada ventana por primera vez.",
+  "Colores oficiales de Dioptrik (azul marino y rojo coral) y banner de bienvenida más compacto.",
+  "Indicadores corregidos: citas de hoy comparadas con ayer.",
+  "Al abrir desde Safari en Mac, iPhone o iPad, Dioptrik le indica cómo instalarla como programa."
  ]
 }

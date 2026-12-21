@@ -1,0 +1,26 @@
+# Dioptrik
+
+> Dioptrik es el sistema de gestión para ópticas y clínicas oftalmológicas en Guatemala. Reúne ventas (POS), historia clínica con graduación, laboratorio de lentes, inventario, citas, portal del paciente y asesor de rostro. Funciona en navegador, en Mac, en iPhone, iPad y en Android.
+
+Sitio: https://dioptrikgt.com/
+Contacto comercial: WhatsApp +502 4279-4894 · ventas@dioptrikgt.com
+Soporte: soporte@dioptrikgt.com
+
+## Planes (en quetzales, al mes)
+
+- Esencial: Q199
+- Clínica: Q299
+- Total: Q449
+- Plus: Q649
+
+Prueba gratuita de 30 días.
+
+## Cómo instalar
+
+- Mac: en Safari, Archivo › Agregar al Dock.
+- iPhone y iPad: en Safari, Compartir › Agregar a inicio.
+- Android: descargue la app desde el sitio.
+
+## Idioma y público
+
+Español de Guatemala. Para ópticas, optometristas y oftalmólogos.
