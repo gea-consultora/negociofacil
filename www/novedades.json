@@ -1,8 +1,7 @@
 {
- "version": "2.100.2.0",
+ "version": "2.100.3.0",
  "fecha": "2026-12-21",
  "cambios": [
-  "Botón ? de guía en cada ventana, para que los usuarios nuevos aprendan a usar cada módulo.",
-  "La ventana flotante de Diop vuelve a aparecer como antes."
+  "El botón ? funciona en todas las ventanas: si una ventana no tiene guía propia, explica la pantalla en la que está."
  ]
 }

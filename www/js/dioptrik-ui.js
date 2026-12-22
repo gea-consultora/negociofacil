@@ -93,8 +93,7 @@
     g.id = 'guiab'; g.type = 'button'; g.textContent = '?';
     g.setAttribute('aria-label', 'Guía de esta ventana');
     g.onclick = function () {
-      var k = window.DiopWalk && DiopWalk.viewKey();
-      if (k) DiopWalk.start(k); else toast('Esta ventana todavía no tiene guía.');
+      if (window.DiopWalk) DiopWalk.start(DiopWalk.viewKey());
     };
     document.body.appendChild(g);
   }

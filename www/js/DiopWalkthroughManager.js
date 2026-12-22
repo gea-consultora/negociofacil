@@ -56,17 +56,29 @@
     ] }
   };
 
+  /* Cada ventana de la app se asigna a un módulo. Las que no tienen guía propia usan la guía general. */
+  var VISTA = {
+    home: 'inicio',
+    pos: 'vender', mesas: 'vender', pedidos: 'vender', cotiz: 'vender', rx: 'vender',
+    hc: 'historia', hcform: 'historia',
+    rostro: 'rostro',
+    inv: 'inventario', invg: 'inventario', cat: 'inventario', catl: 'inventario', micas: 'inventario', proveedor: 'inventario', mon: 'inventario',
+    rep: 'gerencia', ger: 'gerencia', vdia: 'gerencia', mov: 'gerencia', trf: 'gerencia', caja: 'gerencia',
+    portal: 'citas', vitrina: 'citas', wa: 'citas', wauto: 'citas', cuentas: 'citas', cuenta: 'citas', cita: 'citas',
+    ia: 'ia'
+  };
+
   function viewKey() {
-    var v = window.UI && UI.view;
-    if (!v) return null;
-    if (v === 'home') return 'inicio';
-    if (v === 'pos') return 'vender';
-    if (v === 'hc') return 'historia';
-    if (v === 'rostro') return 'rostro';
+    var v = (typeof UI !== 'undefined') && UI.view;
+    if (!v) return 'generico';
     if (v === 'opt') return UI.otab === 'lab' ? 'laboratorio' : 'citas';
-    if (v === 'inv' || v === 'invg') return 'inventario';
-    if (v === 'rep' || v === 'ger') return 'gerencia';
-    return null;
+    return VISTA[v] || 'generico';
+  }
+
+  function tituloActual() {
+    var h = document.querySelector('#app h1, .top h1, h1, .mh h2, .mtb h2');
+    var t = h ? (h.innerText || '').replace(/\s+/g, ' ').trim() : '';
+    return t || 'esta pantalla';
   }
 
   function pick(list) {
@@ -95,10 +107,20 @@
   function markSeen(k) { try { localStorage.setItem('nf_gv_' + k, '1'); } catch (e) {} }
   function seen(k) { try { return !!localStorage.getItem('nf_gv_' + k); } catch (e) { return true; } }
 
+  /* Guía general para ventanas sin guía propia */
+  MOD.generico = { t: 'Esta ventana', s: [
+    { sel: ['#app'], t: 'Dónde está', d: 'Está en: {titulo}. Lea el nombre de arriba para saber en qué módulo trabaja.' },
+    { sel: ['#app'], t: 'Botones principales', d: 'Los botones azules y rojos son las acciones principales: guardar, agregar o cobrar.' },
+    { sel: ['#app'], t: 'Buscar y filtrar', d: 'Use la caja de búsqueda y los filtros para encontrar lo que necesita rápido.' },
+    { sel: ['#iab'], t: '¿Necesita más ayuda?', d: 'Toque el botón Diop para preguntar cómo hacer algo en el sistema.' }
+  ] };
+
   function start(k) {
-    if (!k || !MOD[k]) return false;
+    if (!k) k = 'generico';
+    if (!MOD[k]) return false;
     loadDriver(function () {
       var m = MOD[k];
+      var titulo = tituloActual();
       var d = window.driver.js.driver({
         showProgress: true,
         allowClose: true,
@@ -109,7 +131,7 @@
         steps: m.s.map(function (s) {
           return {
             element: pick(s.sel),
-            popover: { title: s.t, description: s.d, side: 'bottom', align: 'center', popoverClass: 'dwk' }
+            popover: { title: s.t, description: s.d.replace('{titulo}', titulo), side: 'bottom', align: 'center', popoverClass: 'dwk' }
           };
         })
       });
@@ -121,10 +143,10 @@
 
   /* Primera vez que se abre cada ventana: lanza la guía sola */
   function auto(k) {
-    if (!k || seen(k)) return;
+    if (!k || k === 'generico' || seen(k)) return;
     markSeen(k);
     setTimeout(function () { start(k) }, 1200);
   }
 
-  window.DiopWalk = { start: start, auto: auto, viewKey: viewKey, current: function () { return viewKey() } };
+  window.DiopWalk = { start: start, auto: auto, viewKey: viewKey };
 })();
