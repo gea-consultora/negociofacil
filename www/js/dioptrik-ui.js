@@ -1,7 +1,7 @@
 /* Dioptrik · interfaz de la Fase 1 (plan maestro v7, secciones 1, 1.1 y 3)
    - Menú lateral en 4 secciones colapsables
    - Buscador universal Ctrl+K
-   - Botón flotante Diop IA • Asistente y botón ? Guía de esta ventana
+   - Guías automáticas por ventana (el botón ? abre a Diop, el asistente)
    - Aviso para instalar desde Safari en Mac, iPhone y iPad */
 (function () {
   'use strict';
@@ -85,30 +85,11 @@
 
   A.ckopen = function () { ckOpen() };
 
-  /* ---------- Botones flotantes: Diop IA y guía ---------- */
-  function makeFab() {
-    if (document.getElementById('diopfab')) return;
-    var wrap = document.createElement('div');
-    wrap.id = 'diopfabs';
-    wrap.innerHTML =
-      '<button id="guiab" type="button" aria-label="Guía de esta ventana">? Guía de esta ventana</button>' +
-      '<button id="diopfab" type="button" aria-label="Diop IA, asistente">' +
-      '<span class="dfd"></span>Diop IA • Asistente</button>';
-    document.body.appendChild(wrap);
-    document.getElementById('diopfab').onclick = function () { A.go({ dataset: { v: 'ia', o: '' } }) };
-    document.getElementById('guiab').onclick = function () {
-      var k = window.DiopWalk && DiopWalk.viewKey();
-      if (k) DiopWalk.start(k); else toast('Esta ventana no tiene guía todavía.');
-    };
-  }
-
   var lastKey = null;
+  /* Guía automática la primera vez que se abre cada ventana. El botón ? (Diop) queda en la app. */
   function fabSync() {
-    makeFab();
     var nav = document.getElementById('nav');
     var on = !!(typeof TOKEN !== 'undefined' && TOKEN && S && S.biz && !CMD && !UI.auth && nav && nav.innerHTML);
-    var w = document.getElementById('diopfabs');
-    if (w) w.style.display = on ? '' : 'none';
     if (!on || !window.DiopWalk) return;
     var k = DiopWalk.viewKey();
     if (k !== lastKey) {
