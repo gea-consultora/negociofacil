@@ -1,7 +1,8 @@
 {
- "version": "2.100.1.0",
+ "version": "2.100.2.0",
  "fecha": "2026-12-21",
  "cambios": [
-  "Un solo botón de ayuda flotante: el ? abre a Diop, el asistente de dudas."
+  "Botón ? de guía en cada ventana, para que los usuarios nuevos aprendan a usar cada módulo.",
+  "La ventana flotante de Diop vuelve a aparecer como antes."
  ]
 }

@@ -1,7 +1,7 @@
 /* Dioptrik · interfaz de la Fase 1 (plan maestro v7, secciones 1, 1.1 y 3)
    - Menú lateral en 4 secciones colapsables
    - Buscador universal Ctrl+K
-   - Guías automáticas por ventana (el botón ? abre a Diop, el asistente)
+   - Botón ? de guía por ventana para usuarios nuevos, y guías automáticas la primera vez
    - Aviso para instalar desde Safari en Mac, iPhone y iPad */
 (function () {
   'use strict';
@@ -86,10 +86,27 @@
   A.ckopen = function () { ckOpen() };
 
   var lastKey = null;
-  /* Guía automática la primera vez que se abre cada ventana. El botón ? (Diop) queda en la app. */
+  /* Botón ? para usuarios nuevos: explica la ventana actual, paso a paso */
+  function makeGuia() {
+    if (document.getElementById('guiab')) return;
+    var g = document.createElement('button');
+    g.id = 'guiab'; g.type = 'button'; g.textContent = '?';
+    g.setAttribute('aria-label', 'Guía de esta ventana');
+    g.onclick = function () {
+      var k = window.DiopWalk && DiopWalk.viewKey();
+      if (k) DiopWalk.start(k); else toast('Esta ventana todavía no tiene guía.');
+    };
+    document.body.appendChild(g);
+  }
+
+  /* Muestra el ? solo con sesión iniciada; la guía de cada ventana se abre sola la primera vez */
+  var lastKey = null;
   function fabSync() {
+    makeGuia();
     var nav = document.getElementById('nav');
     var on = !!(typeof TOKEN !== 'undefined' && TOKEN && S && S.biz && !CMD && !UI.auth && nav && nav.innerHTML);
+    var g = document.getElementById('guiab');
+    if (g) g.style.display = on ? '' : 'none';
     if (!on || !window.DiopWalk) return;
     var k = DiopWalk.viewKey();
     if (k !== lastKey) {
