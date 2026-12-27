@@ -793,7 +793,7 @@ body:has(#ov.on) #iab{display:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.104.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.105.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -2217,9 +2217,9 @@ function dkSide(){
 }
 function dkTop(){
  const B=S.biz||{},nm=(ME&&ME.name)||(!isStaff()&&B.dr)||(EMAIL||'').split('@')[0]||'Usuario',rl=isStaff()?(ME.role==='admin'?(isMulti()&&ME.branch?'Gerente de sucursal':'Administrador'):'Vendedor'):'Gerente general',br=B.branch?' · '+B.branch:'';
- const n=listosPend().length+segPend().length+S.products.filter(p=>p.track!==false&&p.stock<=p.min).length;
+ const n=ntfCount();
  const fd=new Date().toLocaleDateString('es-GT',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).replace(/\./g,'');
- return`<button class="tn" data-a="go" data-v="ajustes">${svgIcon('store')}${esc(B.name||'Mi óptica')}${esc(br)} ${svgIcon('chev')}</button><span class="tdt">${svgIcon('cal')}${esc(fd.charAt(0).toUpperCase()+fd.slice(1))}</span><span class="tol ${navigator.onLine===false?'off':''}"><i></i><span id="syncchip">${navigator.onLine===false?'Sin conexión':'En línea'}</span></span><button class="tus" data-a="go" data-v="cuenta"><span class="av">${svgIcon('user')}</span><span class="tun">${esc(nm)}<small>${rl}</small></span> ${svgIcon('chev')}</button>${FS_OK()?`<button class="tin" data-a="fullscr" title="Pantalla completa">${FS_IC()}<span>${FS_ON()?'Salir de pantalla completa':'Pantalla completa'}</span></button>`:''}${(!NATIVE&&!PWA_STANDALONE&&/^https?:/.test(location.protocol))?`<button class="tin" data-a="go" data-v="instalar" title="Instalar como programa en esta computadora">${svgIcon('laptop')}<span>Instalar</span></button>`:''}${(!NATIVE&&/^https?:/.test(location.protocol))?`<button class="tin" data-a="apk" title="Descargar la app para Android">${svgIcon('phone')}<span>App Android</span></button>`:''}<button class="tbe" data-a="${listosPend().length?'avisar':'go'}" data-v="home" aria-label="Avisos">${svgIcon('bell')}${n?`<em>${n}</em>`:''}</button>`}
+ return`<button class="tn" data-a="go" data-v="ajustes">${svgIcon('store')}${esc(B.name||'Mi óptica')}${esc(br)} ${svgIcon('chev')}</button><span class="tdt">${svgIcon('cal')}${esc(fd.charAt(0).toUpperCase()+fd.slice(1))}</span><span class="tol ${navigator.onLine===false?'off':''}"><i></i><span id="syncchip">${navigator.onLine===false?'Sin conexión':'En línea'}</span></span><button class="tus" data-a="go" data-v="cuenta"><span class="av">${svgIcon('user')}</span><span class="tun">${esc(nm)}<small>${rl}</small></span> ${svgIcon('chev')}</button>${FS_OK()?`<button class="tin" data-a="fullscr" title="Pantalla completa">${FS_IC()}<span>${FS_ON()?'Salir de pantalla completa':'Pantalla completa'}</span></button>`:''}${(!NATIVE&&!PWA_STANDALONE&&/^https?:/.test(location.protocol))?`<button class="tin" data-a="go" data-v="instalar" title="Instalar como programa en esta computadora">${svgIcon('laptop')}<span>Instalar</span></button>`:''}${(!NATIVE&&/^https?:/.test(location.protocol))?`<button class="tin" data-a="apk" title="Descargar la app para Android">${svgIcon('phone')}<span>App Android</span></button>`:''}<button class="tbe" data-a="ntfopen" aria-label="Notificaciones">${svgIcon('bell')}${n?`<em>${n}</em>`:''}</button>`}
 
 /* ===== POS especializado en ópticas (2.63) ===== */
 function posKind(p){if(!p)return'acc';if(isRxProd(p))return'len';if(FR_CAT.test(String(p.cat||'')))return'mon';return'acc'}
@@ -2735,7 +2735,7 @@ if(!isStaff()){it.push(['equipo','🏬','Sucursales','Varias tiendas, cada una c
 return it.filter(i=>permOk(i[0]))}
 function vMas(){
 let it=masItems();if(simple())it=it.filter(i=>['hc','cuenta','vdia','gasto','ayuda','manual','tema','tabmodo','fullscr'].includes(i[0])).map(x=>x[0]==='hc'?['hc','📝','Receta rápida e historial','Ficha de examen visual y receta en PDF']:x).concat([['cuentas','🤝','Saldos por cobrar','Quién debe y cuánto'],['simpleoff','🔓','Ver todas las opciones','Muestra todos los módulos del sistema']]);
-return`<div class="top"><h1>Más</h1></div><div class="card pad0">${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls','apk','simpleon','simpleoff','tema','tabmodo','fullscr','opinar','cmdopen'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}${FEAT[i[0]]&&!feat(i[0])?' 🔒':''}</b><div class="sub">${FEAT[i[0]]&&!feat(i[0])?`<span style="color:#b45309;font-weight:600">Disponible en ${featDisp(i[0])}</span> · `:''}${i[3]}</div></div>›</button>`).join('')}</div>`;
+return`<div class="top"><h1>Más</h1></div><div class="card pad0"><button class="li" data-a="ntfopen"><div class="ic">🔔</div><div class="sp"><b>Notificaciones</b><div class="sub">${ntfCount()||'Sin'} pendiente${ntfCount()===1?'':'s'}</div></div></button>${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls','apk','simpleon','simpleoff','tema','tabmodo','fullscr','opinar','cmdopen'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}${FEAT[i[0]]&&!feat(i[0])?' 🔒':''}</b><div class="sub">${FEAT[i[0]]&&!feat(i[0])?`<span style="color:#b45309;font-weight:600">Disponible en ${featDisp(i[0])}</span> · `:''}${i[3]}</div></div>›</button>`).join('')}</div>`;
 }
 function vAjustes(){return dkOn()?vCfgDk():vAjustesRaw()}
 function vAjustesRaw(){
@@ -4254,7 +4254,7 @@ function pnotSeen(){try{return JSON.parse(localStorage.getItem(pnotKey())||'null
 function pnotSave(a){try{localStorage.setItem(pnotKey(),JSON.stringify(a.slice(-300)))}catch(e){}}
 function pnotCheck(){
  if(typeof TOKEN==='undefined'||!TOKEN||PNOT.busy||document.hidden)return;PNOT.busy=true;
- api('/api/portal/req').then(function(j){PNOT.busy=false;const L=(j&&j.reqs)||[];PREQ.L=L;PREQ.t=Date.now();
+ api('/api/portal/req').then(function(j){PNOT.busy=false;const L=(j&&j.reqs)||[];PREQ.L=L;PREQ.t=Date.now();ntfBadge();if(document.getElementById('ntfmark')&&$('#ov').classList.contains('on'))ntfDraw();
   const seen=pnotSeen();
   if(!seen){pnotSave(L.map(x=>x.id));return}/* primera vez en este equipo: no avisar de lo anterior */
   const nuevas=L.filter(x=>x.st==='pend'&&x.d&&x.d.tipo==='cita'&&!seen.includes(x.id));
@@ -9031,6 +9031,39 @@ function impGuardar(){if(!impPuede())return;let nw=0,sk=0;
  if(nw)save('products');closeSheet();render();toast(`${nw} producto${nw===1?'':'s'} agregado${nw===1?'':'s'}${sk?` · ${sk} ya existía${sk===1?'':'n'}, sin cambios`:''}`)}
 A.impopen=()=>impSheet();A.impgo=()=>impGuardar();
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.imp&&t.files[0]){const f=t.files[0];t.value='';impArchivo(f)}});
+/* Campana: centro de notificaciones. Se actualiza solo mientras la aplicación está abierta. */
+let NTF_ADM=null,NTF_N=-1;
+function ntfKey(){return'nf_ntf_sop_'+(((ME&&ME.email)||'x').toLowerCase())}
+function ntfSopVistos(){try{return JSON.parse(localStorage.getItem(ntfKey())||'[]')}catch(e){return[]}}
+function ntfSopId(x){return String(x.id)+':'+String(x.resp||'').length}
+function ntfList(){
+ const L=[],add=(n,ic,t,sub,v)=>{if(n>0)L.push({n,ic,t,sub,v})},pos=v=>typeof permOk!=='function'||permOk(v);
+ if(has('optica')&&pos('opt')){
+  const R=preqPend();R.slice(0,10).forEach(r=>{const d=r.d||{};add(1,d.tipo==='msg'?'✉️':'📅',d.tipo==='msg'?'Mensaje desde su web':d.tipo==='cancel'?'Piden cancelar una cita':d.tipo==='acceso'?'Piden acceso al portal':'Solicitud de cita del portal',[d.nombre,d.fecha?fechaLarga(d.fecha):'',d.hora].filter(Boolean).join(' · ')||'Toque para atender','opt')});
+  const h=today(),C=S.contacts.reduce((s,c)=>s+(c.citas||[]).filter(x=>x.date===h&&!['cancel','cancelada','atendida','hecha'].includes(x.st)).length,0);add(C,'🗓️',C+' cita'+(C>1?'s':'')+' para hoy','Ver la agenda','@citas');
+  const l=listosPend().length;add(l,'👓',l+(l>1?' trabajos listos sin avisar':' trabajo listo sin avisar'),'Toque para avisar por WhatsApp','@avisar');
+  const s=segPend().length;add(s,'💬',s+' seguimiento'+(s>1?'s':'')+' pendiente'+(s>1?'s':''),'Pacientes examinados que no han comprado','opt');
+ }
+ const b=S.products.filter(p=>p.track!==false&&p.stock<=p.min);if(pos('inv'))add(b.length,'📦',b.length+' producto'+(b.length>1?'s':'')+' con existencia baja',b.slice(0,3).map(p=>p.name).join(', '),'inv');
+ const rc=((S.biz&&S.biz.drec)||[]).filter(x=>!x.done&&x.at<=Date.now());rc.slice(0,5).forEach(x=>add(1,'⏰','Recordatorio',x.txt,'ia'));
+ const vis=ntfSopVistos();(SOP.L||[]).filter(x=>x.resp&&!vis.includes(ntfSopId(x))).slice(0,5).forEach(x=>add(1,'🛟','Soporte Dioptrik le respondió',String(x.resp).slice(0,90),'ayuda'));
+ if(ME&&ME.admin&&!isDemo()&&NTF_ADM){
+  const s=(NTF_ADM.soporte||[]).filter(x=>x.st==='pend').length,p=(NTF_ADM.pagos||[]).filter(x=>x.st==='revisar').length;
+  add(s,'🛠️',s+' caso'+(s>1?'s':'')+' de soporte por responder','De sus clientes','admin');add(p,'💳',p+' pago'+(p>1?'s':'')+' por revisar','De suscripciones','admin');
+ }
+ return L;
+}
+function ntfCount(){try{return ntfList().reduce((s,x)=>s+x.n,0)}catch(e){console.error(e);return 0}}
+function ntfBadge(){const n=ntfCount();document.querySelectorAll('.tbe').forEach(b=>{let em=b.querySelector('em');if(!n){if(em)em.remove();return}if(!em){em=document.createElement('em');b.appendChild(em)}em.textContent=n>99?'99+':n});NTF_N=n}
+function ntfDraw(){const L=ntfList();sheet('<h2>🔔 Notificaciones</h2>'+(L.length?'<div class="card pad0">'+L.map(x=>`<button class="li" data-a="ntfgo" data-v="${x.v}"><div class="ic">${x.ic}</div><div class="sp"><b>${esc(x.t)}</b><div class="sub">${esc(x.sub||'')}</div></div></button>`).join('')+'</div>':'<p class="pad sub">No tiene notificaciones pendientes. ✅</p>')+'<p class="sub" style="margin-top:8px">Se actualiza cada 30 segundos mientras la aplicación está abierta.</p><div id="ntfmark"></div>')}
+function ntfRefresh(){
+ if(typeof TOKEN==='undefined'||!TOKEN||document.hidden)return Promise.resolve();
+ const P=[];if(!isDemo()){P.push(api('/api/soporte').then(j=>{SOP.L=j.items||[];SOP.t=Date.now()}));if(ME&&ME.admin)P.push(api('/api/admin/cmd').then(j=>{NTF_ADM=j}))}
+ return Promise.all(P.map(p=>p.catch(()=>{}))).then(()=>{ntfBadge();if(document.getElementById('ntfmark')&&$('#ov').classList.contains('on'))ntfDraw()});
+}
+A.ntfopen=()=>{ntfDraw();pnotCheck();ntfRefresh()};
+A.ntfgo=el=>{const v=el.dataset.v;closeSheet();if(v==='ayuda'){try{localStorage.setItem(ntfKey(),JSON.stringify((SOP.L||[]).filter(x=>x.resp).map(ntfSopId)))}catch(e){}}if(v==='@avisar')A.avisar(el);else if(v==='@citas'){UI.otab='cita';go('opt')}else go(v);ntfBadge()};
+setTimeout(ntfRefresh,5000);setInterval(ntfRefresh,30000);
 initStore();
 buscarUpdate();avisarNovedades();
 

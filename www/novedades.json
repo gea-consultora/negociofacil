@@ -1,8 +1,7 @@
 {
- "version": "2.104.0.0",
+ "version": "2.105.0.0",
  "fecha": "2026-12-27",
  "cambios": [
-  "Mejoras de soporte y del asistente Diop",
-  "Corregido el botón de análisis estratégico de Diop en el inicio"
+  "La campana ahora abre sus notificaciones: citas y mensajes del portal, lentes listos, seguimientos, existencia baja y respuestas de soporte"
  ]
 }
