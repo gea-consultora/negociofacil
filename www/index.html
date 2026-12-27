@@ -793,7 +793,7 @@ body:has(#ov.on) #iab{display:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.103.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.104.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -5749,9 +5749,60 @@ function dEsClin(q){return /\b(cambia\w*|modifica\w*|ajusta\w*|corrig\w*|sube\w*
  ||/\b(diagnostic\w*|que (enfermedad|padece|tiene el paciente)|recet\w* (gotas|medicamento\w*|pastillas)|que medicamento|que gotas)\b/.test(q)&&!/\b(estrateg\w*|negocio|optica|ventas|del negocio)\b/.test(q)}
 function dFallback(c,sc,kb){gNota('diop-sin-respuesta',c&&c.raw);const ids=sc.filter(x=>x.s>0.6).slice(0,3).map(x=>(D_INT.find(i=>i.id===x.id)||{}).lb).filter(Boolean),ch=ids.concat(kb&&kb.s>0.12?[kb.d.tit]:[]);
  return dR(`No estoy seguro de haber entendido.${ch.length?' ¿Se refiere a alguna de estas opciones?':''}\n\nPuedo ayudarle con ventas, inventario, clientes, cobros, citas, laboratorio, análisis estratégico, inversiones, mensajes y dudas de óptica. Pruebe con una pregunta corta, por ejemplo: «¿cuánto vendí este mes?».`,ch.length?ch:dSug())}
+/* Diop asistente del administrador: solo la cuenta administradora. Prepara borradores y orienta; nunca envía ni cambia nada solo. */
+let ADMD=null,ADMDT=0;
+const ADM_TEMAS=[
+ {id:'acceso',n:'Acceso y contraseña',re:/contrasena|clave|no puedo (entrar|ingresar)|no me deja (entrar|ingresar)|inicio de sesion|olvide|codigo de recuperacion/,
+  p:['Confirmar el correo con el que se registró.','Usar «Olvidé mi contraseña» con su código de recuperación.','Si es usuario del equipo, el dueño de la óptica le asigna una clave nueva en Multiusuario.'],nunca:'Nunca pida ni escriba la contraseña del cliente.'},
+ {id:'sync',n:'Internet y sincronización',re:/sincroni|sin internet|no (se )?guarda|no aparece en|otro (telefono|dispositivo)|se borr|desapare|perdi/,
+  p:['Verificar que el equipo tenga internet y dejar la aplicación abierta unos minutos.','Revisar el indicador «Guardado» de la barra superior.','Confirmar que ambos equipos usan la misma cuenta y sucursal.','No borrar datos del navegador ni desinstalar antes de que diga «Guardado».'],nunca:'Si faltan datos, revise primero el respaldo en Ajustes, Licencia y Respaldos, antes de tocar nada.'},
+ {id:'imprimir',n:'Impresión y documentos',re:/imprim|impresora|pdf|recibo|ticket|no sale el documento/,
+  p:['Generar el documento y abrirlo para confirmar que se ve completo.','Imprimirlo desde el visor del equipo, en tamaño carta o el ancho del rollo que use.','Para impresora térmica, confirmar que esté emparejada y encendida.'],nunca:''},
+ {id:'wa',n:'WhatsApp',re:/whatsapp|mensaje(s)? a (los )?pacientes|recordatorio/,
+  p:['Confirmar que el paciente tenga el número correcto.','Tocar el botón de WhatsApp: se abre el mensaje ya escrito.','El envío es manual: la persona debe tocar «Enviar».'],nunca:''},
+ {id:'app',n:'Aplicación y actualizaciones',re:/actualiz|apk|instalar|no abre|se traba|pantalla (en )?blanc|lento|se cierra/,
+  p:['Cerrar la aplicación por completo y abrirla con internet.','Comprobar la versión; si es antigua, instalar la última desde «Más».','Si sigue igual, pedir foto de la pantalla, modelo del equipo y la hora del problema.'],nunca:'Que no desinstale sin confirmar antes que todo está «Guardado».'},
+ {id:'pago',n:'Pagos y suscripción',re:/pago|pague|deposito|transferencia|suscripcion|vence|vencio|plan|paquete|precio|factura de dioptrik/,
+  p:['Pedir la boleta o comprobante del pago.','Revisarlo en Centro de mando, Pagos.','Activar o extender el paquete desde el panel administrativo solo cuando el dinero esté confirmado.'],nunca:'No active nada solo con una promesa de pago.'},
+ {id:'inv',n:'Inventario e importación',re:/inventario|producto|excel|word|importar|existencia|stock|codigo de barras/,
+  p:['En Inventario, tocar «Importar archivo o foto».','Cada línea se escribe: nombre; precio; existencia.','Revisar el texto antes de guardar. No modifica productos existentes.'],nunca:''},
+ {id:'portal',n:'Portal y citas',re:/portal|cita|agendar|enlace|pagina web/,
+  p:['Verificar que el portal esté activado y el paquete lo incluya.','Abrir el enlace del portal en otro teléfono para probarlo.','Revisar que los horarios de atención estén configurados.'],nunca:''}
+];
+function admTema(q){return ADM_TEMAS.find(t=>t.re.test(q))}
+function admBorrador(msg,biz){
+ const t=admTema(dN(msg||''));
+ let r=`Hola${biz?', '+biz:''}. Gracias por escribirnos, con gusto le ayudamos.\n\n`;
+ if(t)r+=`Sobre su caso (${t.n.toLowerCase()}), por favor pruebe lo siguiente:\n`+t.p.filter(x=>!/panel administrativo|Centro de mando|promesa/.test(x)).map((x,i)=>(i+1)+'. '+x).join('\n');
+ else r+='Para revisarlo necesitamos saber en qué pantalla ocurre, qué estaba haciendo y, si puede, una foto de lo que aparece.';
+ if(t&&t.id==='pago')r=`Hola${biz?', '+biz:''}. Gracias por escribirnos.\n\nPor favor envíenos la boleta o comprobante del pago. En cuanto lo confirmemos, activamos su paquete y le avisamos.`;
+ return r+'\n\nQuedamos atentos.\nSoporte Dioptrik';
+}
+async function admTraer(){if(ADMD&&Date.now()-ADMDT<60000)return ADMD;const[o,c]=await Promise.all([api('/api/admin/overview'),api('/api/admin/cmd')]);ADMD={o,c};ADMDT=Date.now();return ADMD}
+function admDecir(r){IAS.msgs.push({role:'assistant',content:r.t,ch:r.ch,ac:r.ac});try{iaDraw()}catch(e){}}
+const admCh=['Resumen de administración','Soporte pendiente','¿Qué pagos debo revisar?'];
+function admAsync(fn){admTraer().then(d=>admDecir(fn(d))).catch(e=>admDecir(dR('No pude traer los datos de administración: '+e.message+'. Revise su internet e intente de nuevo.',admCh)));return dR('Un momento, reviso los datos de administración…')}
+function admResp(q,raw){
+ if(!(typeof ME!=='undefined'&&ME&&ME.admin)||isDemo())return null;
+ if(/\b(resumen de administracion|resumen del (sistema|ecosistema)|estado del (sistema|ecosistema)|como va (el|mi) (sistema|ecosistema|dioptrik)|mis (clientes|suscripciones))\b/.test(q))return admAsync(({o,c})=>{
+  const O=o.owners||[],now=o.now,a=O.filter(x=>x.plan==='premium'&&x.until>now),pv=a.filter(x=>x.until-now<7*864e5),s=(c.soporte||[]).filter(x=>x.st==='pend'),p=(c.pagos||[]).filter(x=>x.st==='revisar');
+  return dR(`**Resumen de administración**\n• Negocios: ${O.length}\n• Suscripciones activas: ${a.length}\n• Vencen en 7 días: ${pv.length}${pv.length?' ('+pv.slice(0,5).map(x=>x.email).join(', ')+')':''}\n• Soporte pendiente: ${s.length}\n• Pagos por revisar: ${p.length}`,admCh,[dGo('Abrir panel administrativo','admin')])});
+ if(/\b(soporte pendiente|casos pendientes|tickets?|responde(r)? (al |a los )?(soporte|clientes?)|prepara(r|me)? (las )?respuestas?( de soporte| pendientes)?)$/.test(q))return admAsync(({c})=>{
+  const s=(c.soporte||[]).filter(x=>x.st==='pend');if(!s.length)return dR('No hay casos de soporte pendientes. ✅',admCh);
+  const L=s.slice(0,3),ac=[];L.forEach((x,i)=>ac.push({l:'Copiar respuesta '+(i+1),a:'copy',txt:admBorrador(x.msg,x.biz)}));
+  return dR(`Hay **${s.length}** caso${s.length>1?'s':''} pendiente${s.length>1?'s':''}.\n\n`+L.map((x,i)=>`**${i+1}. ${x.email||'sin correo'}**\n«${String(x.msg||'').slice(0,160)}»\n\n_Borrador:_\n${admBorrador(x.msg,x.biz)}`).join('\n\n')+'\n\nRevise el borrador antes de enviarlo. Yo no envío nada por mi cuenta.',admCh,ac)});
+ if(/\bpagos?\b.*\b(revisar|pendientes?|confirmar)\b/.test(q))return admAsync(({c})=>{const p=(c.pagos||[]).filter(x=>x.st==='revisar');return dR(p.length?`Hay **${p.length}** pago(s) por revisar:\n`+p.slice(0,8).map(x=>'• '+(x.email||'sin correo')).join('\n')+'\n\nConfírmelos en el Centro de mando, comparando con su banco.':'No hay pagos por revisar. ✅',admCh,[dGo('Abrir panel administrativo','admin')])});
+ const m=String(raw).match(/^\s*(?:prepara(?:r|me)?|redacta(?:r|me)?|escribe|responde(?:r)?)\b[^:]{0,60}:\s*([\s\S]{5,})$/i);
+ if(m){const b=admBorrador(m[1]);return dR('Borrador de respuesta:\n\n'+b+'\n\nRevíselo antes de enviarlo.',admCh,[{l:'Copiar respuesta',a:'copy',txt:b}])}
+ const cli=/\b(un |una |el |la |mi )?(cliente|optica|usuario)\b.*\b(no |problema|error|falla|dice|reporta|tiene)\b/.test(q),fix=/\b(como (le )?(arreglo|reparo|soluciono|configuro|resuelvo)|ayudame a (arreglar|reparar|configurar|resolver))\b/.test(q);
+ if(cli||fix){const t=admTema(q);if(!t)return fix&&!cli?null:dR('Dígame qué le pasa al cliente: acceso, internet o sincronización, impresión, WhatsApp, actualización, pago, inventario o portal.',admCh);
+  return dR(`**${t.n}**: pasos para resolverlo\n`+t.p.map((x,i)=>(i+1)+'. '+x).join('\n')+(t.nunca?'\n\n⚠️ '+t.nunca:''),admCh,[{l:'Copiar respuesta para el cliente',a:'copy',txt:admBorrador(raw)}])}
+ return null;
+}
 function diopAsk(raw){raw=String(raw||'').trim().slice(0,600);const q0=dN(raw);if(!q0)return dR('¿En qué le ayudo?',dSug());const q=dFix(q0);
  if(DIOP.pend&&/^(si|confirmo|confirmar|dale|ok|okay|de acuerdo|hazlo|adelante|claro|correcto)\b/.test(q))return diopConfirm(true);
  if(DIOP.pend&&/^(no|cancela\w*|mejor no|no gracias)\b/.test(q))return diopConfirm(false);
+ {const ad=admResp(q,raw)||admResp(q0,raw);if(ad)return ad}
  {const gx=GUIA.find(g=>dN(g.t)===q0);if(gx)return gAns(gx);
   if(/\b(manual|tutorial|instructivo|capacitacion|guia de uso|ver el manual|ensename a usar|como (se )?usa(r)? (el sistema|dioptrik|la app|el programa))\b/.test(q0))return gManualR();
   if(/\b(esta pantalla|donde estoy|que hago aqui|como uso esto|como funciona esto|para que sirve esto|para que sirve esta|ayudame con esto|que puedo hacer aqui)\b/.test(q0))return gPantalla();
@@ -6657,6 +6708,7 @@ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">�
 <div class="grid2"><div class="card kpi"><div class="l">Negocios</div><div class="v">${O.length}</div></div><div class="card kpi"><div class="l">Premium activos</div><div class="v">${act.length}</div></div>
 <div class="card kpi"><div class="l">Por vencer (7 días)</div><div class="v">${por.length}</div></div><div class="card kpi"><div class="l">Vencidos</div><div class="v">${ven.length}</div></div></div>
 <div class="pad"><div class="row"><button class="btn sec sp" data-a="admgen">🎟️ Generar códigos</button><button class="btn sec sp" data-a="admcodes">Ver códigos</button></div></div>
+<div class="pad"><button class="btn sec" data-a="admdiop">✨ Diop administrador</button><div class="sub" style="margin-top:4px">Resumen, soporte pendiente, borradores de respuesta y pasos para resolver problemas.</div></div>
 <div class="pad"><button class="btn sec" data-a="cmdopen">📊 Centro de mando</button><div class="sub" style="margin-top:4px">Resumen, uso del sistema, opiniones, pagos y soporte. Solo su cuenta administradora.</div></div>
 <div class="pad"><button class="btn sec" data-a="go" data-v="demo">🎬 Cuenta demo para visitas</button><div class="sub" style="margin-top:4px">Prepara la cuenta de demostración con los datos de la óptica que va a visitar.</div></div>
 <div class="pad"><button class="btn sec" data-a="admopi">💬 Opiniones de las ópticas</button><div class="sub" style="margin-top:4px">Qué les gusta, qué no y qué quisieran que agreguemos.</div></div>
@@ -6824,7 +6876,8 @@ async demoenter(){api('/api/admin/demo',{method:'POST',body:JSON.stringify({entr
 demoback(){let t=null,e='';try{t=localStorage.getItem('nf_admin_tok');e=localStorage.getItem('nf_admin_email')||''}catch(x){}if(!t){toast('Cierre sesión y entre con su cuenta de administrador');return}try{localStorage.setItem('nf_token',t);localStorage.setItem('nf_email',e);localStorage.removeItem('nf_admin_tok');localStorage.removeItem('nf_admin_email')}catch(x){}location.href='/admin'},
 cmcf(el){CM.cf=el.dataset.v;render()},
 cmsf(el){CM.sf=el.dataset.v;render()},
-cmresp(el){const x=(CM.d.soporte||[]).find(x=>x.id===el.dataset.v);if(!x)return;sheet(`<h2>Responder a ${esc(x.email||'')}</h2><div class="sub" style="white-space:pre-wrap;margin-bottom:8px">${esc(x.msg||'')}</div><label>Respuesta (el cliente la ve en Ayuda y soporte)</label><textarea id="cm_r" rows="6">${esc(x.resp||'')}</textarea><div style="height:10px"></div><button class="btn" data-a="cmrsend" data-v="${x.id}">Enviar respuesta</button>`)},
+cmresp(el){const x=(CM.d.soporte||[]).find(x=>x.id===el.dataset.v);if(!x)return;sheet(`<h2>Responder a ${esc(x.email||'')}</h2><div class="sub" style="white-space:pre-wrap;margin-bottom:8px">${esc(x.msg||'')}</div><label>Respuesta (el cliente la ve en Ayuda y soporte)</label><textarea id="cm_r" rows="6">${esc(x.resp||'')}</textarea><div style="height:10px"></div><button class="btn sec" data-a="cmdraft" data-v="${x.id}">✨ Preparar borrador con Diop</button><div style="height:8px"></div><button class="btn" data-a="cmrsend" data-v="${x.id}">Enviar respuesta</button>`)},
+cmdraft(el){const x=(CM.d.soporte||[]).find(x=>x.id==el.dataset.v),t=$('#cm_r');if(!x||!t)return;if(t.value.trim()&&!confirm('¿Reemplazar lo que ya escribió por el borrador?'))return;t.value=admBorrador(x.msg,x.biz)},
 async cmrsend(el){const r=($('#cm_r')||{}).value||'';if(r.trim().length<2)return toast('Escriba la respuesta');try{await api('/api/admin/soporte',{method:'POST',body:JSON.stringify({id:el.dataset.v,resp:r})});closeSheet();toast('Respuesta enviada');cmdLoad(true)}catch(e){toast(e.message)}}
 });
 Object.assign(I,{dmn(el){CM.dmn=el.value;dmSaveDraft()},cmq(el){CM.q=el.value;const p=el.selectionStart;render();const n=$('[data-i="cmq"]');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}}});
@@ -8934,7 +8987,8 @@ document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(
 document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(el&&I[el.dataset.i])I[el.dataset.i](el)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.id==='au_pass'||e.target.id==='au_email'))A.authgo()});
 iconize(document.body);
-A.dhdiop=()=>{go('ia');diopAsk('Análisis estratégico')};
+A.dhdiop=()=>{go('ia');iaSend('Análisis estratégico')};
+A.admdiop=()=>{go('ia');iaSend('Resumen de administración')};
 A.dhseg=()=>{const L=segPend();if(!L.length)return toast('No hay seguimientos pendientes');sheet(`<h2>Examinados sin comprar</h2>${L.map(x=>`<div class="card" style="margin:8px 0"><div class="row"><div class="sp"><b>${esc(x.c.name)}</b><div class="sub">Se examinó ${hace(x.t)}</div></div><button class="btn sm" data-a="segav" data-v="${x.c.id}">Dar seguimiento</button></div></div>`).join('')}<button class="btn ghost" data-a="close">Cerrar</button>`)};
 /* ===== Importar productos: Excel, CSV, Word o foto, siempre con revisión antes de guardar ===== */
 async function unzipTxt(buf,nm){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=0;i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error('No es un archivo de Word (.docx) válido');

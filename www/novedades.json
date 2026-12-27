@@ -1,8 +1,8 @@
 {
- "version": "2.103.0.0",
+ "version": "2.104.0.0",
  "fecha": "2026-12-27",
  "cambios": [
-  "Documentos impresos con diseño más corporativo: recetas, recibos, comprobantes, órdenes, cotizaciones y formatos",
-  "Mismos datos y en el mismo lugar"
+  "Mejoras de soporte y del asistente Diop",
+  "Corregido el botón de análisis estratégico de Diop en el inicio"
  ]
 }
