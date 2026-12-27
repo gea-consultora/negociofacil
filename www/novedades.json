@@ -1,8 +1,8 @@
 {
- "version": "2.102.0.0",
- "fecha": "2026-12-26",
+ "version": "2.103.0.0",
+ "fecha": "2026-12-27",
  "cambios": [
-  "Importe productos desde Excel, Word o una foto de su lista, en Inventario y en Nuevo producto",
-  "La foto se convierte en texto para revisarlo antes de guardar; no cambia productos existentes"
+  "Documentos impresos con diseño más corporativo: recetas, recibos, comprobantes, órdenes, cotizaciones y formatos",
+  "Mismos datos y en el mismo lugar"
  ]
 }

@@ -33,7 +33,7 @@ class Pdf{
     const t=d.replace(/([mlc]) ([^mlcz]*)/g,(m,k,a)=>{const n=a.trim().split(/\s+/).map(Number),r=[];for(let i=0;i<n.length;i+=2){r.push(n[i].toFixed(1),Y(n[i+1]))}return r.join(' ')+' '+k+' '}).replace(/\bz\b/g,'h');
     this.ops.push('q '+(o.stroke?this.col(o.stroke,1)+' ':'')+(o.fill?this.col(o.fill)+' ':'')+(o.w||.7)+' w '+t.trim()+' '+(o.fill&&o.stroke?'B':o.fill?'f':'S')+' Q');
   }
-  rrect(x,y,w,h,r,o){r=Math.min(r,w/2,h/2);const k=r*0.4477;
+  rrect(x,y,w,h,r,o){if(Math.min(w,h)>12)r=Math.min(r,3);r=Math.min(r,w/2,h/2);const k=r*0.4477;
     this.path('m '+(x+r)+' '+y+' l '+(x+w-r)+' '+y+' c '+(x+w-k)+' '+y+' '+(x+w)+' '+(y+k)+' '+(x+w)+' '+(y+r)+' l '+(x+w)+' '+(y+h-r)+' c '+(x+w)+' '+(y+h-k)+' '+(x+w-k)+' '+(y+h)+' '+(x+w-r)+' '+(y+h)+' l '+(x+r)+' '+(y+h)+' c '+(x+k)+' '+(y+h)+' '+x+' '+(y+h-k)+' '+x+' '+(y+h-r)+' l '+x+' '+(y+r)+' c '+x+' '+(y+k)+' '+(x+k)+' '+y+' '+(x+r)+' '+y+' z',o)}
   circle(cx,cy,r,o){const k=r*0.5523;this.path('m '+(cx+r)+' '+cy+' c '+(cx+r)+' '+(cy+k)+' '+(cx+k)+' '+(cy+r)+' '+cx+' '+(cy+r)+' c '+(cx-k)+' '+(cy+r)+' '+(cx-r)+' '+(cy+k)+' '+(cx-r)+' '+cy+' c '+(cx-r)+' '+(cy-k)+' '+(cx-k)+' '+(cy-r)+' '+cx+' '+(cy-r)+' c '+(cx+k)+' '+(cy-r)+' '+(cx+r)+' '+(cy-k)+' '+(cx+r)+' '+cy+' z',o)}
   line(x1,y1,x2,y2,color,wd){this.ops.push('q '+this.col(color||'#cccccc',1)+' '+(wd||.6)+' w '+x1.toFixed(1)+' '+(this.H-y1).toFixed(1)+' m '+x2.toFixed(1)+' '+(this.H-y2).toFixed(1)+' l S Q')}
