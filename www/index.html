@@ -793,7 +793,7 @@ body:has(#ov.on) #iab{display:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.105.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.106.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1564,6 +1564,7 @@ if(!S.biz)return;
 if(PREM()){applyStk();if(isMulti())S.biz.branch=curBr().name;else if(isStaff()&&!S.biz.branch)S.biz.branch=curBr().name}
 }
 function logout(){
+ try{pushCerrar()}catch(e){}
 IAS.d=null;IAS.msgs=[];IAS.adm=null;iaBubble();
 LOADOK=false;UI.loadFail=false;ME=null;TOKEN=null;EMAIL='';try{localStorage.removeItem('nf_token');localStorage.removeItem('nf_email');localStorage.removeItem('nf_admin_tok');localStorage.removeItem('nf_admin_email')}catch(e){}
 S=emptyState();UI.cart={lines:[],cust:null,tableId:null,orderId:null};UI.auth=true;UI.view='home';closeSheet();render();
@@ -9055,7 +9056,7 @@ function ntfList(){
 }
 function ntfCount(){try{return ntfList().reduce((s,x)=>s+x.n,0)}catch(e){console.error(e);return 0}}
 function ntfBadge(){const n=ntfCount();document.querySelectorAll('.tbe').forEach(b=>{let em=b.querySelector('em');if(!n){if(em)em.remove();return}if(!em){em=document.createElement('em');b.appendChild(em)}em.textContent=n>99?'99+':n});NTF_N=n}
-function ntfDraw(){const L=ntfList();sheet('<h2>🔔 Notificaciones</h2>'+(L.length?'<div class="card pad0">'+L.map(x=>`<button class="li" data-a="ntfgo" data-v="${x.v}"><div class="ic">${x.ic}</div><div class="sp"><b>${esc(x.t)}</b><div class="sub">${esc(x.sub||'')}</div></div></button>`).join('')+'</div>':'<p class="pad sub">No tiene notificaciones pendientes. ✅</p>')+'<p class="sub" style="margin-top:8px">Se actualiza cada 30 segundos mientras la aplicación está abierta.</p><div id="ntfmark"></div>')}
+function ntfDraw(){const L=ntfList();sheet('<h2>🔔 Notificaciones</h2>'+(L.length?'<div class="card pad0">'+L.map(x=>`<button class="li" data-a="ntfgo" data-v="${x.v}"><div class="ic">${x.ic}</div><div class="sp"><b>${esc(x.t)}</b><div class="sub">${esc(x.sub||'')}</div></div></button>`).join('')+'</div>':'<p class="pad sub">No tiene notificaciones pendientes. ✅</p>')+'<p class="sub" style="margin-top:8px">Se actualiza cada 30 segundos mientras la aplicación está abierta.</p>'+pushHtml()+'<div id="ntfmark"></div>')}
 function ntfRefresh(){
  if(typeof TOKEN==='undefined'||!TOKEN||document.hidden)return Promise.resolve();
  const P=[];if(!isDemo()){P.push(api('/api/soporte').then(j=>{SOP.L=j.items||[];SOP.t=Date.now()}));if(ME&&ME.admin)P.push(api('/api/admin/cmd').then(j=>{NTF_ADM=j}))}
@@ -9064,6 +9065,32 @@ function ntfRefresh(){
 A.ntfopen=()=>{ntfDraw();pnotCheck();ntfRefresh()};
 A.ntfgo=el=>{const v=el.dataset.v;closeSheet();if(v==='ayuda'){try{localStorage.setItem(ntfKey(),JSON.stringify((SOP.L||[]).filter(x=>x.resp).map(ntfSopId)))}catch(e){}}if(v==='@avisar')A.avisar(el);else if(v==='@citas'){UI.otab='cita';go('opt')}else go(v);ntfBadge()};
 setTimeout(ntfRefresh,5000);setInterval(ntfRefresh,30000);
+/* Avisos push: llegan aunque la aplicación esté cerrada (navegador o aplicación instalada desde el navegador). */
+let PUSH_ON=false;
+function pushPuede(){return !NATIVE&&!isDemo()&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function pushKeyBytes(s){const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function pushSubActual(){const r=await navigator.serviceWorker.getRegistration('/');return r?r.pushManager.getSubscription():null}
+function pushHtml(){
+ if(typeof NATIVE!=='undefined'&&NATIVE)return'<p class="sub" style="margin-top:8px">Para recibir avisos con la aplicación cerrada, entre a dioptrikgt.com en Chrome y actívelos ahí.</p>';
+ if(!pushPuede())return'';
+ if(Notification.permission==='denied')return'<p class="sub" style="margin-top:8px">Los avisos están bloqueados. Permítalos en los ajustes del navegador para dioptrikgt.com.</p>';
+ return PUSH_ON?'<div class="row" style="margin-top:8px"><button class="btn sm sec sp" data-a="pushtest">Enviar aviso de prueba</button><button class="btn sm ghost sp" data-a="pushoff">Desactivar avisos</button></div>':'<div style="margin-top:8px"><button class="btn" data-a="pushon">🔔 Activar avisos con la aplicación cerrada</button></div>';
+}
+function pushRedibujar(){if(document.getElementById('ntfmark')&&$('#ov').classList.contains('on'))ntfDraw()}
+async function pushActivar(){
+ if(await Notification.requestPermission()!=='granted'){pushRedibujar();return toast('No se dio permiso para los avisos')}
+ await navigator.serviceWorker.register('/sw.js');const reg=await navigator.serviceWorker.ready;reg.update().catch(()=>{});
+ const k=(await api('/api/push/key')).key;
+ const sub=(await reg.pushManager.getSubscription())||(await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(k)}));
+ await api('/api/push/sub',{method:'POST',body:JSON.stringify({endpoint:sub.endpoint})});
+ PUSH_ON=true;try{localStorage.setItem('nf_push','1')}catch(e){}pushRedibujar();toast('Avisos activados');
+}
+async function pushInicio(){try{if(!TOKEN||!pushPuede()||Notification.permission!=='granted'||localStorage.getItem('nf_push')!=='1')return;const sub=await pushSubActual();if(!sub)return;await api('/api/push/sub',{method:'POST',body:JSON.stringify({endpoint:sub.endpoint})});PUSH_ON=true}catch(e){}}
+function pushCerrar(){PUSH_ON=false;try{localStorage.removeItem('nf_push')}catch(e){}if('serviceWorker' in navigator)pushSubActual().then(s=>s&&s.unsubscribe()).catch(()=>{})}
+A.pushon=()=>pushActivar().catch(e=>toast('No se pudieron activar los avisos: '+e.message));
+A.pushtest=()=>pushSubActual().then(s=>api('/api/push/test',{method:'POST',body:JSON.stringify({endpoint:s&&s.endpoint})})).then(()=>toast('Aviso de prueba enviado')).catch(e=>toast(e.message));
+A.pushoff=async()=>{try{const s=await pushSubActual();if(s)await api('/api/push/off',{method:'POST',body:JSON.stringify({endpoint:s.endpoint})})}catch(e){}pushCerrar();pushRedibujar();toast('Avisos desactivados')};
+setTimeout(pushInicio,4000);
 initStore();
 buscarUpdate();avisarNovedades();
 
