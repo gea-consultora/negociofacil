@@ -1,7 +1,7 @@
 {
- "version": "2.106.0.0",
+ "version": "2.107.0.0",
  "fecha": "2026-12-27",
  "cambios": [
-  "Avisos en su teléfono aunque la aplicación esté cerrada: actívelos en la campana"
+  "iPhone y iPad: botón «App para iPhone» con los pasos para instalar desde Safari y enlace para compartir"
  ]
 }

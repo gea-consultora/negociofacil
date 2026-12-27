@@ -793,7 +793,7 @@ body:has(#ov.on) #iab{display:none}
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.106.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.107.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -2214,7 +2214,7 @@ function dkSide(){
  let C={};try{C=JSON.parse(localStorage.getItem('nf_dksec')||'{}')||{}}catch(e){}
  const btn=i=>`<button class="${on(i)?'on':''}" data-a="go" data-v="${i[0]}" data-o="${i[3]||''}">${svgIcon(i[1])}${i[2]}</button>`;
  const nav=G.map(([nm,L])=>{const f=L.filter(ok);if(!f.length)return'';const c=!!C[nm];return `<button class="dksh${c?' c':''}" data-a="dksec" data-v="${nm}" aria-expanded="${!c}">${nm}<span>${c?'▸':'▾'}</span></button>`+(c?'':f.map(btn).join(''))}).join('');
- return`<div class="dkl"><svg viewBox="0 0 64 40" width="54" height="34" aria-hidden="true"><path d="M3 20C12 7 22 3 32 3s20 4 29 17c-9 13-19 17-29 17S12 33 3 20z" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="20" r="11" fill="#e3121b"/><circle cx="32" cy="20" r="5" fill="#0b2550"/><path d="M6 33c16 9 38 8 54-6" fill="none" stroke="#e3121b" stroke-width="3" stroke-linecap="round"/></svg>Dioptrik</div><button class="dki" data-a="ckopen">${svgIcon('search')}Buscar · Ctrl+K</button>`+nav+`${(!NATIVE&&!PWA_STANDALONE&&/^https?:/.test(location.protocol))?`<button class="dki" data-a="go" data-v="instalar">${svgIcon('laptop')}Instalar como programa</button>`:''}${FS_OK()?`<button class="dki" data-a="fullscr">${FS_IC()}${FS_ON()?'Salir de pantalla completa':'Pantalla completa'}</button>`:''}${(!NATIVE&&/^https?:/.test(location.protocol))?`<button class="dki" data-a="apk">${svgIcon('phone')}App para Android</button>`:''}<div class="dkt">Tecnología que<br>impulsa tu óptica${dkSwoosh(150)}</div><div class="dkw">${svgIcon('globe')} dioptrikgt.com</div><button class="dko" data-a="logout">Cerrar sesión</button>`
+ return`<div class="dkl"><svg viewBox="0 0 64 40" width="54" height="34" aria-hidden="true"><path d="M3 20C12 7 22 3 32 3s20 4 29 17c-9 13-19 17-29 17S12 33 3 20z" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="20" r="11" fill="#e3121b"/><circle cx="32" cy="20" r="5" fill="#0b2550"/><path d="M6 33c16 9 38 8 54-6" fill="none" stroke="#e3121b" stroke-width="3" stroke-linecap="round"/></svg>Dioptrik</div><button class="dki" data-a="ckopen">${svgIcon('search')}Buscar · Ctrl+K</button>`+nav+`${(!NATIVE&&!PWA_STANDALONE&&/^https?:/.test(location.protocol))?`<button class="dki" data-a="go" data-v="instalar">${svgIcon('laptop')}Instalar como programa</button>`:''}${FS_OK()?`<button class="dki" data-a="fullscr">${FS_IC()}${FS_ON()?'Salir de pantalla completa':'Pantalla completa'}</button>`:''}${(!NATIVE&&/^https?:/.test(location.protocol))?`<button class="dki" data-a="apk">${svgIcon('phone')}App para Android</button><button class="dki" data-a="iosapp">${svgIcon('phone')}App para iPhone</button>`:''}<div class="dkt">Tecnología que<br>impulsa tu óptica${dkSwoosh(150)}</div><div class="dkw">${svgIcon('globe')} dioptrikgt.com</div><button class="dko" data-a="logout">Cerrar sesión</button>`
 }
 function dkTop(){
  const B=S.biz||{},nm=(ME&&ME.name)||(!isStaff()&&B.dr)||(EMAIL||'').split('@')[0]||'Usuario',rl=isStaff()?(ME.role==='admin'?(isMulti()&&ME.branch?'Gerente de sucursal':'Administrador'):'Vendedor'):'Gerente general',br=B.branch?' · '+B.branch:'';
@@ -2708,6 +2708,7 @@ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">�
 ${sub}
 ${(!NATIVE&&!PWA_STANDALONE&&/^https?:/.test(location.protocol))?'<div class="card"><b>⬇️ Instalar como programa</b><p class="sub">Crea un icono de Dioptrik en tu escritorio y ábrelo en su propia ventana, como un programa instalado.</p><button class="btn" data-a="go" data-v="instalar">Instalar en esta computadora</button></div>':''}
 ${!NATIVE&&/^https?:/.test(location.protocol)?'<div class="card"><b>🤖 App para Android</b><p class="sub">Descarga el programa de Dioptrik para tu celular Android. Ábrelo desde el celular para instalarlo y entra con tu mismo correo y contraseña.</p><button class="btn" data-a="apk">Descargar app para Android</button></div>':''}
+${!NATIVE&&/^https?:/.test(location.protocol)?'<div class="card"><b>📱 App para iPhone y iPad</b><p class="sub">Se instala desde Safari, sin App Store.</p><button class="btn" data-a="iosapp">Instalar en iPhone</button></div>':''}
 <div class="card"><b>💻 Usar en computadora</b><p class="sub">Entra a tu negocio desde cualquier computadora con tu mismo correo y contraseña. Envíate el enlace por WhatsApp.</p><button class="btn" data-a="webenl">Enviar enlace por WhatsApp</button></div>
 ${segCard()}
 <div class="card"><b>🛠 Soporte técnico</b><p class="sub">¿Dudas o problemas? Repórtelo desde la app y la respuesta le llega en Ayuda.</p><button class="btn" data-a="go" data-v="ayuda">Ir a Ayuda y soporte</button><div class="sub" style="margin-top:6px">Correo: soporte@dioptrikgt.com</div></div>
@@ -2721,6 +2722,7 @@ const it=[['servicios','🧩','Todos los servicios','Lo que incluye su paquete y
 if(has('optica')){it.unshift(['opt','👓','Clínica óptica','Pacientes, citas y controles']);it.unshift(['hc','🗂️','Historial clínico','Ficha de examen visual (2 caras) y PDF']);it.splice(2,0,['proc','🛡️','Revisión del proceso','Diop revisa errores de la recepción a la entrega']);it.splice(2,0,['wauto','📲','WhatsApp automático','Recordatorios de citas, controles y lentes listos que salen solos']);}else if(ME&&ME.admin)it.push(['wauto','📲','WhatsApp automático','Conexión con Meta y uso por óptica']);
 if(!NATIVE&&!PWA_STANDALONE&&/^https?:/.test(location.protocol))it.push(['instalar','⬇️','Instalar como programa','Icono en el escritorio; se abre en su propia ventana']);
 if(!NATIVE&&/^https?:/.test(location.protocol))it.push(['apk','🤖','App para Android','Descarga el programa de Dioptrik para tu celular Android']);
+if(!NATIVE&&/^https?:/.test(location.protocol))it.push(['iosapp','📱','App para iPhone','Se instala desde Safari']);
 if(has('optica'))it.push(['bday','🎂','Cumpleaños','Pacientes que cumplen años y mensajes para felicitarlos']);
 if(!isStaff()||(ME&&ME.role==='admin'))it.push(['ia','✨','Diop · IA propia','Análisis, recomendaciones, inversión y mensajes']);
 if(has('mesas'))it.push(['mesas','🪑','Mesas y comandas','Órdenes por mesa']);
@@ -2736,7 +2738,7 @@ if(!isStaff()){it.push(['equipo','🏬','Sucursales','Varias tiendas, cada una c
 return it.filter(i=>permOk(i[0]))}
 function vMas(){
 let it=masItems();if(simple())it=it.filter(i=>['hc','cuenta','vdia','gasto','ayuda','manual','tema','tabmodo','fullscr'].includes(i[0])).map(x=>x[0]==='hc'?['hc','📝','Receta rápida e historial','Ficha de examen visual y receta en PDF']:x).concat([['cuentas','🤝','Saldos por cobrar','Quién debe y cuánto'],['simpleoff','🔓','Ver todas las opciones','Muestra todos los módulos del sistema']]);
-return`<div class="top"><h1>Más</h1></div><div class="card pad0"><button class="li" data-a="ntfopen"><div class="ic">🔔</div><div class="sp"><b>Notificaciones</b><div class="sub">${ntfCount()||'Sin'} pendiente${ntfCount()===1?'':'s'}</div></div></button>${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls','apk','simpleon','simpleoff','tema','tabmodo','fullscr','opinar','cmdopen'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}${FEAT[i[0]]&&!feat(i[0])?' 🔒':''}</b><div class="sub">${FEAT[i[0]]&&!feat(i[0])?`<span style="color:#b45309;font-weight:600">Disponible en ${featDisp(i[0])}</span> · `:''}${i[3]}</div></div>›</button>`).join('')}</div>`;
+return`<div class="top"><h1>Más</h1></div><div class="card pad0"><button class="li" data-a="ntfopen"><div class="ic">🔔</div><div class="sp"><b>Notificaciones</b><div class="sub">${ntfCount()||'Sin'} pendiente${ntfCount()===1?'':'s'}</div></div></button>${it.map(i=>`<button class="li" data-a="${['gasto','compra','xls','apk','iosapp','simpleon','simpleoff','tema','tabmodo','fullscr','opinar','cmdopen'].includes(i[0])?i[0]:'go'}" data-v="${i[0]}"><div class="ic">${i[1]}</div><div class="sp"><b>${i[2]}${FEAT[i[0]]&&!feat(i[0])?' 🔒':''}</b><div class="sub">${FEAT[i[0]]&&!feat(i[0])?`<span style="color:#b45309;font-weight:600">Disponible en ${featDisp(i[0])}</span> · `:''}${i[3]}</div></div>›</button>`).join('')}</div>`;
 }
 function vAjustes(){return dkOn()?vCfgDk():vAjustesRaw()}
 function vAjustesRaw(){
@@ -7472,6 +7474,7 @@ let PWA_EVT=null;
 })();
 async function pwaInstall(){
  if(PWA_EVT){PWA_EVT.prompt();try{await PWA_EVT.userChoice}catch(_){}PWA_EVT=null;return}
+ if(ES_IOS)return iosSheet();
  const U='https://dioptrikgt.com/app',ua=navigator.userAgent||'';let name,body,mime;
  if(/Windows/i.test(ua)){name='Instalar Dioptrik.cmd';mime='application/octet-stream';body=['@echo off','title Dioptrik','set "U='+U+'"','set "B="','for %%B in ("%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe" "%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe" "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe" "%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe" "%LocalAppData%\\Google\\Chrome\\Application\\chrome.exe") do if not defined B if exist %%B set "B=%%~B"','if not defined B (start "" "%U%" & exit /b)','powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=[Environment]::GetFolderPath(\'Desktop\');$s=(New-Object -ComObject WScript.Shell).CreateShortcut($d+\'\\Dioptrik.lnk\');$s.TargetPath=$env:B;$s.Arguments=\'--app=\'+$env:U;$s.IconLocation=$env:B+\',0\';$s.Description=\'Dioptrik - sistema para su optica\';$s.Save()"','start "" "%B%" --app=%U%','exit /b'].join('\r\n')}
  else if(/Mac OS X|Macintosh/i.test(ua)){name='Dioptrik.webloc';mime='application/xml';body='<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>URL</key><string>'+U+'</string></dict></plist>\n'}
@@ -9071,6 +9074,7 @@ function pushPuede(){return !NATIVE&&!isDemo()&&'serviceWorker' in navigator&&'P
 function pushKeyBytes(s){const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))}
 async function pushSubActual(){const r=await navigator.serviceWorker.getRegistration('/');return r?r.pushManager.getSubscription():null}
 function pushHtml(){
+ if(typeof ES_IOS!=='undefined'&&ES_IOS&&!PWA_STANDALONE)return'<div style="margin-top:8px"><button class="btn" data-a="iosapp">Instalar en iPhone para recibir avisos</button></div>';
  if(typeof NATIVE!=='undefined'&&NATIVE)return'<p class="sub" style="margin-top:8px">Para recibir avisos con la aplicación cerrada, entre a dioptrikgt.com en Chrome y actívelos ahí.</p>';
  if(!pushPuede())return'';
  if(Notification.permission==='denied')return'<p class="sub" style="margin-top:8px">Los avisos están bloqueados. Permítalos en los ajustes del navegador para dioptrikgt.com.</p>';
@@ -9091,6 +9095,20 @@ A.pushon=()=>pushActivar().catch(e=>toast('No se pudieron activar los avisos: '+
 A.pushtest=()=>pushSubActual().then(s=>api('/api/push/test',{method:'POST',body:JSON.stringify({endpoint:s&&s.endpoint})})).then(()=>toast('Aviso de prueba enviado')).catch(e=>toast(e.message));
 A.pushoff=async()=>{try{const s=await pushSubActual();if(s)await api('/api/push/off',{method:'POST',body:JSON.stringify({endpoint:s.endpoint})})}catch(e){}pushCerrar();pushRedibujar();toast('Avisos desactivados')};
 setTimeout(pushInicio,4000);
+/* iPhone/iPad: Apple no permite descargar la aplicación como archivo; se instala con «Agregar a inicio». */
+const ES_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const IOS_LINK='https://dioptrikgt.com/app?iphone=1';
+function iosSheet(){
+ let h='<h2>📱 Dioptrik en iPhone y iPad</h2>';
+ if(ES_IOS&&PWA_STANDALONE)h+='<p class="pad">✅ Ya la tiene instalada. Para recibir avisos, toque la campana y actívelos.</p>';
+ else if(ES_IOS)h+='<div class="card"><p><b>1.</b> Abra esta página en <b>Safari</b>.</p><p><b>2.</b> Toque el botón <b>Compartir</b> (cuadro con una flecha hacia arriba).</p><p><b>3.</b> Elija <b>Agregar a inicio</b> y luego <b>Agregar</b>.</p><p><b>4.</b> Abra Dioptrik desde el nuevo icono y entre con su mismo correo y contraseña.</p></div><p class="sub" style="margin-top:8px">Después toque la campana para activar los avisos. Necesita iOS 16.4 o más reciente.</p>';
+ else h+='<p class="pad">Envíe este enlace al iPhone y ábralo en Safari:</p><p class="pad"><b>'+IOS_LINK+'</b></p>';
+ if(!(ES_IOS&&PWA_STANDALONE))h+='<div class="row" style="margin-top:8px"><button class="btn sec sp" data-a="ioscopiar">Copiar enlace</button><a class="btn sp" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('Instale Dioptrik en su iPhone (abrir en Safari): '+IOS_LINK)+'">Enviar por WhatsApp</a></div>';
+ sheet(h);
+}
+A.iosapp=()=>iosSheet();
+A.ioscopiar=()=>(navigator.clipboard?navigator.clipboard.writeText(IOS_LINK):Promise.reject()).then(()=>toast('Enlace copiado')).catch(()=>toast(IOS_LINK));
+if(!NATIVE&&/[?&]iphone=1/.test(location.search))setTimeout(iosSheet,1500);
 initStore();
 buscarUpdate();avisarNovedades();
 

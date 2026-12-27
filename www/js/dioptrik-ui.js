@@ -123,7 +123,7 @@
     var mac = /Macintosh/.test(ua) && !ipad;
     var safari = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Android/.test(ua);
     var standalone = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-    if (!(iphone || ipad || mac) || !safari || standalone || window.Capacitor) return;
+    if (!(iphone || ipad || mac) || !safari || standalone || window.Capacitor || /[?&]iphone=1/.test(location.search)) return;
     try { if (localStorage.getItem('nf_apple_ok')) return } catch (e) {}
     var pasos = mac ? 'En la barra de menús elija <b>Archivo › Agregar al Dock</b>.'
       : 'Toque <b>Compartir</b> y luego <b>Agregar a inicio</b>.';
