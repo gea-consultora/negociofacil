@@ -1,9 +1,14 @@
 name: Build APK
-on: [push, workflow_dispatch]
+# Solo la rama principal publica el APK: una rama de trabajo nunca debe reemplazar la versión de los usuarios.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

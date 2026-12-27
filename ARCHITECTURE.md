@@ -22,11 +22,19 @@ Documento de referencia para auditorías y mantenimiento. Describe qué hay en e
 | `.github/workflows/apk.yml` | Compila el APK de Android y lo publica en la versión `apk-latest`. |
 | `capacitor.config.json` | Configuración de la app Android (Capacitor). |
 
-## Paleta oficial
+## Sistema de diseño V8 (rama `diseno-v8`, sin publicar)
 
-- Azul marino: `#0F2942` (variables `--os`, `--pri`, `--dk`)
-- Rojo coral: `#E11D48` (variables `--red`, `--rj`)
-- Superficies claras: `#F8FAFC` (variable `--bg`)
+Los tokens viven al inicio del `<style>` de `www/index.html`.
+
+- Marca: `--v8-navy` #142B49, `--v8-red` #D92332 (no cambian con el tema).
+- Tema: `--bg`, `--card`, `--ink`, `--mut`, `--line`, `--pri`, `--red`, `--ok`, `--amb`. El color propio de cada óptica sigue sustituyendo `--pri`.
+- Escalas: `--v8-fs-*` (letra), `--v8-s*` (espacios), `--v8-r-*` (radios), `--v8-sh-*` (sombras), `--v8-touch` (44 px).
+- Componentes base: `.btn` (`.sec`, `.red`, `.act`, `.ghost`, `.sm`), `.card`, `.badge` (`.ok`, `.warn`, `.err`), foco visible.
+- Letra Inter en `www/fonts/` (licencia OFL).
+
+Pruebas: `python3 tests/ui_smoke.py` (sin servidor; simula la API).
+
+Pendiente antes de publicar: en el Worker, servir `/fonts/`, permitir `font-src 'self'` y actualizar el color de la app instalada; subir `VERSION_APP` y `novedades.json`. Quedan colores escritos a mano dentro del JavaScript (se migran módulo por módulo).
 
 ## Infraestructura en Cloudflare
 
