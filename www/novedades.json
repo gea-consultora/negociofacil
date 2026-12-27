@@ -1,7 +1,9 @@
 {
- "version": "2.100.3.0",
- "fecha": "2026-12-21",
+ "version": "2.101.0.0",
  "cambios": [
-  "El botón ? funciona en todas las ventanas: si una ventana no tiene guía propia, explica la pantalla en la que está."
+  "Nuevo diseño Dioptrik V8: colores, letra y botones más claros",
+  "Inicio organizado en Operaciones, Gestión y Crecimiento",
+  "Indicadores de cotizaciones sin cerrar, lentes sin entregar, seguimientos y controles vencidos",
+  "Corregido el saludo ilegible en modo oscuro"
  ]
 }

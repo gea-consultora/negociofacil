@@ -22,7 +22,7 @@ Documento de referencia para auditorías y mantenimiento. Describe qué hay en e
 | `.github/workflows/apk.yml` | Compila el APK de Android y lo publica en la versión `apk-latest`. |
 | `capacitor.config.json` | Configuración de la app Android (Capacitor). |
 
-## Sistema de diseño V8 (rama `diseno-v8`, sin publicar)
+## Sistema de diseño V8 (publicado en v2.101)
 
 Los tokens viven al inicio del `<style>` de `www/index.html`.
 
@@ -34,7 +34,7 @@ Los tokens viven al inicio del `<style>` de `www/index.html`.
 
 Pruebas: `python3 tests/ui_smoke.py` (sin servidor; simula la API).
 
-Pendiente antes de publicar: en el Worker, servir `/fonts/`, permitir `font-src 'self'` y actualizar el color de la app instalada; subir `VERSION_APP` y `novedades.json`. Quedan colores escritos a mano dentro del JavaScript (se migran módulo por módulo).
+El Worker sirve `/fonts/` y permite `font-src 'self'`. Quedan colores escritos a mano dentro del JavaScript (se migran módulo por módulo).
 
 ## Infraestructura en Cloudflare
 

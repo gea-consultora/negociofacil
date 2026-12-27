@@ -45,7 +45,7 @@ def run():
                 wide = pg.evaluate("document.documentElement.scrollWidth - innerWidth")
                 views[v] = {'texto': chars, 'desborde': max(0, wide), 'errores': errs[n:]}
                 pg.evaluate(LIMPIAR)
-                if v in SHOTS: pg.screenshot(path=str(OUT / f'{name}-{v}.png'))
+                if v in SHOTS: pg.screenshot(path=str(OUT / f'{name}-{v}.png'), full_page=(v=='home'))
             # permisos de empleado, color propio de la óptica y modo oscuro
             extra = pg.evaluate("""()=>{const r=document.documentElement,css=k=>getComputedStyle(r).getPropertyValue(k).trim();
               const o={pri:css('--pri'),red:css('--red'),bg:css('--bg')};
@@ -54,6 +54,8 @@ def run():
             pg.wait_for_timeout(300); pg.evaluate(LIMPIAR); pg.screenshot(path=str(OUT / f'{name}-oscuro.png'))
             extra['permisos'] = pg.evaluate("""()=>{const keep=ME;S.biz.perms={e1:['vender']};ME={uk:'e1',role:'staff'};
               const o=[permOk('pos'),permOk('inv'),permOk('caja')];ME=keep;delete S.biz.perms;return o}""")
+            extra['zonas'] = pg.evaluate("()=>{go('home');return [...document.querySelectorAll('.dh-zn')].map(z=>z.dataset.z)}")
+            extra['zonas_vendedor'] = pg.evaluate("()=>{const k=ME;S.biz.perms={e1:['vender']};ME={uk:'e1',id:k.id,role:'staff',premium:k.premium};render();const o={z:[...document.querySelectorAll('.dh-zn')].map(z=>z.dataset.z),crec:[...document.querySelectorAll('.dh-gr small')].map(x=>x.textContent),saldo:document.getElementById('app').innerText.includes('Saldo por cobrar')};ME=k;delete S.biz.perms;render();return o}")
             res[name] = {'demo': demo, 'vistas': views, 'extra': extra, 'errores': errs}
             ctx.close()
         b.close()

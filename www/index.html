@@ -393,7 +393,20 @@ nav .sbrand .sbn{font-size:13px}
 .dh-kpi .ci svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .dh-kpi small{display:block;font-size:15px;color:var(--ink);font-weight:500}
 .dh-kpi b{display:block;font-size:clamp(24px,2.6vw,34px);font-weight:900;color:var(--dk);line-height:1.1;letter-spacing:-.5px}
-:root[data-dark] .dh-kpi b,:root[data-dark] .dh-hero h1{color:#e6eef7}
+:root[data-dark] .dh-kpi b{color:#e6eef7}
+:root[data-dark] .dh-hero h1{color:var(--v8-navy)}
+.dh-zn{display:flex;flex-direction:column;gap:12px}
+.dh-zn>*{order:0!important}
+.dh-z{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 0;border-left:4px solid var(--v8-red);padding-left:10px}
+.dh-z i{font-style:normal;font-size:var(--v8-fs-lg);font-weight:700;color:var(--ink)}
+.dh-z span{font-size:var(--v8-fs-sm);font-weight:500;color:var(--mut)}
+.dh-pan.dos{grid-template-columns:1fr 1fr}
+.dh-gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.dh-gr button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--v8-r-lg);box-shadow:var(--sh);padding:14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.dh-gr button.al{border-top:3px solid var(--v8-red)}
+.dh-gr small{font-size:var(--v8-fs-sm);font-weight:600}
+.dh-gr b{font-size:var(--v8-fs-xl);line-height:1.1}
+.dh-gr span{font-size:var(--v8-fs-sm);color:var(--mut)}
 .dh-kpi .dl{font-size:14px;font-weight:700;color:#16a34a}.dh-kpi .dl.n{color:var(--rj)}
 .dh-pan{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:12px}
 .dh-p{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
@@ -429,7 +442,8 @@ nav .sbrand .sbn{font-size:13px}
  .dh-act{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dh-act button{min-height:74px;font-size:14px}.dh-act button svg{width:26px;height:26px}
  .dh-act button:first-child{grid-column:span 2;flex-direction:row;min-height:58px;font-size:17px}
  .dh-kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dh-kpi button{padding:10px;gap:10px}.dh-kpi .ci{width:42px;height:42px}.dh-kpi .ci svg{width:22px;height:22px}.dh-kpi small{font-size:13px}
- .dh-pan{grid-template-columns:1fr}
+ .dh-pan,.dh-pan.dos{grid-template-columns:1fr}
+ .dh-gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dh-gr button{padding:10px}
  .dh-ban{order:-1}.dh .o1{order:-3}.dh .o2{order:-2}
  .dh-ban .wa{width:100%;justify-content:center}
  .dh-ft .sp2{margin-left:0}
@@ -777,7 +791,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.100.3.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.101.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -2161,18 +2175,33 @@ function vHomeDk(){
  const SG=segPend(),sban=SG.length?`<div class="dh-ban sg"><span class="ck">${svgIcon('wa')}</span><div class="tx"><b>Seguimiento de examen</b><span>${esc(SG[0].c.name)} se examinó ${hace(SG[0].t)} y aún no compra lentes${SG.length>1?` · y ${SG.length-1} más`:''}</span></div><button class="wa" data-a="segav" data-v="${SG[0].c.id}">${svgIcon('wa')} Dar seguimiento ${svgIcon('arrow')}</button></div>`:'';
  let rec='';try{if(!localStorage.getItem('nf_rec_'+EMAIL))rec=`<button class="card" style="width:100%;text-align:left;border-color:var(--amb);margin:0" data-a="recnew"><b>🔑 Genere su código de recuperación</b><div class="sub">Sin él no podrá recuperar la cuenta si olvida la contraseña. Toque aquí.</div></button>`}catch(e){}
  const low=S.products.filter(p=>p.track!==false&&p.stock<=p.min).length;
- return`<div class="dh">${brBar()}${subBar()}${trfBanner()}${bdCard()}${bannerUpdate()}
-<div class="dh-hero o1"><div class="hph" style="background-image:url('${API_BASE}/catalogo/hero/optica${innerWidth<700?'-m':''}.jpg')"></div><div class="hx"><h1>${dkGreet()}<em>Su óptica, en orden.</em></h1><p>Del examen a la entrega, todo conectado.</p>${dkSwoosh(190)}</div></div>
-<div class="dh-act o2">${acts.map(a=>`<button data-a="${a[3]}" data-v="${a[0]}">${svgIcon(a[1])}<span>${a[2]}</span></button>`).join('')}</div>
-${rsNewCard()}<div class="dh-kpi">${kp('trendup','#1d64c8','Ventas de hoy',money(s.ventas).replace('.00',''),dv!=null?`<span class="dl ${dv<0?'n':''}">${dv<0?'↓':'↑'} ${dv>=0?'+':''}${dv}%</span><em class="vsa">vs. ayer</em>`:'','vdia')}${kp('cal','#16a34a','Citas de hoy',cHoy,dCit!==0?`<span class="dl ${dCit<0?'n':''}">${dCit<0?'↓':'↑'} ${dCit>0?'+':''}${dCit}</span><em class="vsa">vs. ayer</em>`:'<em class="vsa">Sin cambio vs. ayer</em>','opt','cita')}${kp('glasses','#f97316','Lentes listos para entregar',nL,'','opt','lab')}${kp('flask','#7e22ce','Trabajos en laboratorio',lab.length,'','opt','lab')}</div>
-<div class="dh-pan">
-<div class="dh-p"><div class="ph">${svgIcon('cal')} Próximas Citas<button data-a="go" data-v="opt" data-o="cita">Ver todas →</button></div>${citas.length?citas.slice(0,4).map(({c,ci})=>`<button class="pr" data-a="go" data-v="opt" data-o="cita"><span class="hr">${fmtH(ci)}</span><span class="uc">${svgIcon('user')}</span><span class="pn"><b>${esc(c.name)}</b><span>${esc(ci.mot||'Cita')}${ci.date!==t?' · '+esc(ci.date.slice(8,10)+'/'+ci.date.slice(5,7)):''}</span></span></button>`).join(''):'<div class="em">No hay citas próximas.</div>'}</div>
+ /* Inicio V8: Operaciones, Gestión y Crecimiento, con datos reales y según permisos y plan */
+ const porCobrar=Object.values(balances()).reduce((a,b)=>a+Math.max(b,0),0);
+ const cots=feat('cotiz')&&permOk('cotiz')?(S.cotiz||[]).filter(q=>cotEstado(q)[0]==='Pendiente'):null;
+ const ctrlV=has('optica')&&permOk('opt')?optPac().filter(c=>{const e=lastRx(c);return e&&e.nxd&&e.nxd<t}).length:null;
+ const zone=(n,ti,su,body)=>`<section class="dh-zn" data-z="${n}"><h2 class="dh-z"><i>${ti}</i><span>${su}</span></h2>${body}</section>`;
+ const gr=(l,v,sub,attr,al)=>`<button ${attr} class="${al?'al':''}"><small>${l}</small><b>${v}</b><span>${sub}</span></button>`;
+ const growth=[
+  cots?gr('Cotizaciones sin cerrar',cots.length,cots.length?money(cots.reduce((a,q)=>a+q.total,0))+' por cerrar':'Nada pendiente','data-a="go" data-v="cotiz"',cots.length):'',
+  permOk('opt')?gr('Lentes listos sin entregar',nL,P0.length?P0.length+' por avisar':'Todo avisado','data-a="go" data-v="opt" data-o="lab"',nL):'',
+  permOk('opt')?gr('Examinados sin comprar',SG.length,SG.length?'Toque para dar seguimiento':'Sin seguimientos','data-a="dhseg"',SG.length):'',
+  ctrlV!=null?gr('Controles vencidos',ctrlV,ctrlV?'Pacientes por recuperar':'Al día','data-a="go" data-v="opt" data-o="ctrl"',ctrlV):''].join('');
+ const zOp=zone('op','Operaciones','Lo que necesitas hacer',`<div class="dh-act o2">${acts.map(a=>`<button data-a="${a[3]}" data-v="${a[0]}">${svgIcon(a[1])}<span>${a[2]}</span></button>`).join('')}</div>
+<div class="dh-pan dos">
+<div class="dh-p"><div class="ph">${svgIcon('cal')} Próximas Citas${cHoy?' · '+cHoy+' hoy':''}<button data-a="go" data-v="opt" data-o="cita">Ver todas →</button></div>${citas.length?citas.slice(0,4).map(({c,ci})=>`<button class="pr" data-a="go" data-v="opt" data-o="cita"><span class="hr">${fmtH(ci)}</span><span class="uc">${svgIcon('user')}</span><span class="pn"><b>${esc(c.name)}</b><span>${esc(ci.mot||'Cita')}${ci.date!==t?' · '+esc(ci.date.slice(8,10)+'/'+ci.date.slice(5,7)):''}</span></span></button>`).join(''):'<div class="em">No hay citas próximas.</div>'}</div>
 <div class="dh-p"><div class="ph">${svgIcon('flask')} Órdenes de Laboratorio<button data-a="go" data-v="opt" data-o="lab">Ver todas →</button></div>${ord.length?ord.map(({c,j})=>{const st=ST[j.st]||[j.st,'#eee','#333'];return`<button class="pr" data-a="go" data-v="opt" data-o="lab"><span class="on">#OL-${esc(String(j.n||''))}</span><span class="pn"><b style="font-weight:500">${esc(c.name)}</b></span><span class="pl" style="background:${st[1]};color:${st[2]}">${st[0]}</span></button>`}).join(''):'<div class="em">No hay órdenes pendientes.</div>'}</div>
-<div class="dh-p"><div class="ph">${svgIcon('bars')} Ventas Semanales<button data-a="go" data-v="rep">Reportes →</button></div><div class="dh-ch">${days.map(([d,v])=>`<div><em>${v?dkShort(v):''}</em><i style="height:${Math.round(v/mx*100)}%"></i>${new Date(d+'T12:00:00').toLocaleDateString('es-GT',{weekday:'short'}).replace('.','').replace(/^./,c=>c.toUpperCase()).slice(0,3)}</div>`).join('')}</div></div>
-</div>
+</div>`);
+ const zGe=zone('ge','Gestión','Lo que necesitas controlar',`<div class="dh-kpi">${kp('trendup','#1d64c8','Ventas de hoy',money(s.ventas).replace('.00',''),dv!=null?`<span class="dl ${dv<0?'n':''}">${dv<0?'↓':'↑'} ${dv>=0?'+':''}${dv}%</span><em class="vsa">vs. ayer</em>`:'','vdia')}${permOk('cuentas')?kp('cash','#16a34a','Saldo por cobrar',money(porCobrar).replace('.00',''),'','cuentas'):''}${kp('flask','#7e22ce','Trabajos en laboratorio',lab.length,'','opt','lab')}${permOk('inv')?kp('box','#f97316','Productos con stock bajo',low,'','inv'):''}</div>
+<div class="dh-p"><div class="ph">${svgIcon('bars')} Ventas Semanales<button data-a="go" data-v="rep">Reportes →</button></div><div class="dh-ch">${days.map(([d,v])=>`<div><em>${v?dkShort(v):''}</em><i style="height:${Math.round(v/mx*100)}%"></i>${new Date(d+'T12:00:00').toLocaleDateString('es-GT',{weekday:'short'}).replace('.','').replace(/^./,c=>c.toUpperCase()).slice(0,3)}</div>`).join('')}</div></div>`);
+ const zCr=growth?zone('cr','Crecimiento','Lo que puedes mejorar',`<div class="dh-gr">${growth}</div>
 ${ban}
 ${sban}
-${rec}${low?`<button class="card" style="width:100%;text-align:left;margin:0" data-a="go" data-v="inv"><b>⚠️ ${low} producto${low>1?'s':''} con stock bajo</b></button>`:''}
+${feat('ia')?`<button class="btn sec" data-a="dhdiop">✨ Pedir recomendaciones a Diop</button>`:''}`):'';
+ const vend=isStaff()&&ME.role!=='admin';
+ return`<div class="dh">${brBar()}${subBar()}${trfBanner()}${bdCard()}${bannerUpdate()}
+<div class="dh-hero o1"><div class="hph" style="background-image:url('${API_BASE}/catalogo/hero/optica${innerWidth<700?'-m':''}.jpg')"></div><div class="hx"><h1>${dkGreet()}<em>Su óptica, en orden.</em></h1><p>Del examen a la entrega, todo conectado.</p>${dkSwoosh(190)}</div></div>
+${rec}${rsNewCard()}
+${(vend?[zOp,zCr,zGe]:[zOp,zGe,zCr]).join('')}
 <div class="dh-ft"><span><span class="gd"></span>dioptrikgt.com</span><span>|</span><span>${navigator.onLine===false?'Sin conexión':'Sistema en línea'}</span><span>|</span><span>Respaldos diarios</span><span class="sp2">Dioptrik • Gestión inteligente para tu óptica</span></div></div>`}
 function dkSide(){
  const G=[['OPERACIÓN',[['home','home','Inicio'],['pos','cart','Vender'],['opt','cal','Citas','cita'],['caja','cash','Caja'],['rx','rx','Recetas']]],['CLÍNICA',[['hc','clip','Historia clínica'],['opt','flask','Laboratorio','lab'],['inv','box','Inventario']]],['CLIENTES & IA',[['ia','star','Diop IA'],['rostro','eye','Asesor de rostro'],['wa','wa','WhatsApp'],['portal','phone','Portal del Paciente'],['vitrina','globe','Sitio Web']]],['ADMINISTRACIÓN',[['rcb','receipt','Recibos y PDF'],['rep','bars','Reportes'],['ger','trend','Gerencia'],['team','users','Equipo'],['suc','store','Sucursales'],['xlsx','table','Excel'],['ajustes','gear','Configuración'],['mas','menu','Más opciones']]]];
@@ -8901,6 +8930,8 @@ document.addEventListener('change',e=>{const el=e.target.closest('[data-c]');if(
 document.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(el&&I[el.dataset.i])I[el.dataset.i](el)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.id==='au_pass'||e.target.id==='au_email'))A.authgo()});
 iconize(document.body);
+A.dhdiop=()=>{go('ia');diopAsk('Análisis estratégico')};
+A.dhseg=()=>{const L=segPend();if(!L.length)return toast('No hay seguimientos pendientes');sheet(`<h2>Examinados sin comprar</h2>${L.map(x=>`<div class="card" style="margin:8px 0"><div class="row"><div class="sp"><b>${esc(x.c.name)}</b><div class="sub">Se examinó ${hace(x.t)}</div></div><button class="btn sm" data-a="segav" data-v="${x.c.id}">Dar seguimiento</button></div></div>`).join('')}<button class="btn ghost" data-a="close">Cerrar</button>`)};
 initStore();
 buscarUpdate();avisarNovedades();
 
