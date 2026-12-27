@@ -781,6 +781,8 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 #appleg div{flex:1;display:flex;flex-direction:column;gap:4px}#appleg span{opacity:.92}
 #appleg button{border:0;border-radius:12px;background:var(--v8-red);color:#fff;font-weight:800;padding:10px 12px;flex:none}
 .driver-popover.dwk{border-top:4px solid var(--v8-red);border-radius:14px}
+.wtg{position:relative}.wtg input{width:1px;height:1px;left:0;top:0;margin:0;padding:0}
+body:has(#ov.on) #iab{display:none}
 </style>
 </head>
 <body>
@@ -791,7 +793,7 @@ body.dk nav button.dki{margin-top:6px;border:1px dashed #ffffff55!important;colo
 <script src="pdf.js"></script>
 <script>
 "use strict";
-const VERSION_APP='2.101.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
+const VERSION_APP='2.102.0.0';   // sube 0.1 en cada actualización (siempre 4 números)
 const URL_NOVEDADES='https://raw.githubusercontent.com/gea-consultora/negociofacil/main/www/novedades.json';
 const URL_APK='https://github.com/gea-consultora/negociofacil/releases/download/apk-latest/app-debug.apk';
 const $=s=>document.querySelector(s);
@@ -1915,6 +1917,7 @@ const L=S.products.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.code||'').
 const val=S.products.filter(p=>p.track!==false).reduce((s,p)=>s+Math.max(p.stock,0)*(p.cost||0),0);
 const low=S.products.filter(p=>p.track!==false&&p.stock<=p.min).length;
 return`<div class="top"><h1>${simple()?'Inventario de aros':'Productos'}</h1><button class="btn sm sec" data-a="scaninv">📟 Escanear</button><button class="btn sm sec" data-a="count">Conteo</button></div>
+<div class="pad"><button class="btn sec" data-a="impopen">📷 Importar Excel, Word o foto</button></div>
 <div class="grid2"><div class="card kpi"><div class="l">Productos</div><div class="v">${S.products.length}</div></div><div class="card kpi"><div class="l">Valor del inventario (costo)</div><div class="v">${money(val)}</div></div></div>
 ${low?`<div class="banner">⚠️ ${low} producto${low>1?'s':''} con stock bajo o agotado</div>`:''}
 <div class="search"><input id="invq" data-i="invq" placeholder="Buscar o escanear código…" value="${esc(UI.invq)}" autocomplete="off"></div>
@@ -1931,7 +1934,7 @@ return`<button class="li" data-a="pedit" data-v="${p.id}"><div class="ic">${tr?'
 function prodForm(p){
 p=p||{track:true,stock:0,min:0,price:'',cost:''};
 const cats=[...new Set(S.products.map(x=>x.cat).filter(Boolean))];
-sheet(`<h2>${p.id?'Editar':'Nuevo'} producto</h2>
+sheet(`${p.id?'':'<button class="btn sec" data-a="impopen" style="margin-bottom:8px">📷 Importar varios desde archivo o foto</button>'}<h2>${p.id?'Editar':'Nuevo'} producto</h2>
 ${(UI.pimg=p.img||'',1)?'':''}<div class="pimgw"><div id="pimg_pv" class="pimgp">${p.img?`<img src="${esc(p.img)}" alt="">`:svgIcon('image')}</div><div><label style="margin-top:0">Foto del producto</label><label class="mb" for="f_img" style="cursor:pointer;display:inline-flex">${p.img?'Cambiar foto':'Subir foto'}</label><input id="f_img" type="file" accept="image/*" style="display:none"> ${p.img?'<button class="mb" data-a="pimgdel" style="display:inline-flex">Quitar</button>':''}<div class="sub">Se mejora sola y no se deforma.</div></div></div>
 <label>Nombre</label><input id="f_name" value="${esc(p.name||'')}" placeholder="Ej. Montura Ray-Ban RX5154">
 <div class="row"><div class="sp"><label>Precio de venta</label><input id="f_price" inputmode="decimal" value="${esc(p.price)}"></div><div class="sp"><label>Costo</label><input id="f_cost" inputmode="decimal" value="${esc(p.cost)}"></div></div>
@@ -2292,7 +2295,7 @@ function vInvDk(){
  else{const L=P.filter(p=>(tab==='todo'||invKind(p)===tab)&&(!cf||p.cat===cf)&&(!q||[p.name,p.code,p.marca,p.cat].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
   body=`<table class="mt"><thead><tr><th>Código / SKU</th><th>Imagen</th><th>Producto / Modelo</th><th>Marca</th><th>Categoría</th><th class="num">Stock</th><th class="num">Precio de Venta</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${L.length?L.map(p=>{const k=invKind(p),st=p.mica?micaTot(p):p.stock,es=!tr(p)?['Servicio','#e5e7eb','#374151']:st<=0?['Agotado','#fde2e1','#9f1c13']:st<=p.min?['Stock bajo','#fdf0c2','#7a5200']:['En stock','#d1fae5','#065f46'];
    return`<tr><td data-l="Código">${esc(p.code||'—')}</td><td data-l="Imagen"><span class="mth">${p.img?`<img src="${esc(p.img)}" alt="">`:svgIcon(k==='mon'?'glasses':k==='len'||k==='lc'?'eye':'box')}</span></td><td data-l="Producto"><b style="font-weight:600">${esc(p.name)}</b></td><td data-l="Marca">${esc(p.marca||'—')}</td><td data-l="Categoría">${esc(p.cat||'—')}</td><td data-l="Stock" class="num">${tr(p)?st+' uds':'—'}</td><td data-l="Precio" class="num">${money(p.price)}</td><td data-l="Estado"><span class="mpl" style="background:${es[1]};color:${es[2]}">${es[0]}</span></td><td data-l="Acciones"><div class="ac">${p.mica?`<button data-a="micaopen" data-v="${p.id}">Ver micas</button>`:`<button data-a="pedit" data-v="${p.id}">Editar</button>${tr(p)?`<button data-a="invadj" data-v="${p.id}">Ajustar stock</button>`:''}`}</div></td></tr>`}).join(''):`<tr><td colspan="9" class="mem">${P.length?'Sin productos en esta sección.':'Agregue los productos que vende: armazones, lentes, accesorios y servicios.'}</td></tr>`}</tbody></table>`}
- return mHead('Inventario','Catálogo de Productos y Stock')+`<div class="mtb"><input class="ms" id="invq" data-i="invq" placeholder="Buscar por marca, modelo, código o categoría…" value="${esc(UI.invq||'')}" autocomplete="off"><select data-i="icat"><option value="">Todas las categorías</option>${cats.map(c=>`<option ${cf===c?'selected':''}>${esc(c)}</option>`).join('')}</select><div class="rt"><button class="mb p" data-a="go" data-v="invg">${svgIcon('store')} Stock General</button><button class="mb" data-a="scaninv">${svgIcon('scan')} Escanear</button><button class="mb" data-a="count">${svgIcon('list')} Conteo</button><button class="mb p" data-a="pnew">${svgIcon('plus')} Nuevo Producto</button><button class="mb" data-a="xls">${svgIcon('file')} Exportar Excel</button></div></div>
+ return mHead('Inventario','Catálogo de Productos y Stock')+`<div class="mtb"><input class="ms" id="invq" data-i="invq" placeholder="Buscar por marca, modelo, código o categoría…" value="${esc(UI.invq||'')}" autocomplete="off"><select data-i="icat"><option value="">Todas las categorías</option>${cats.map(c=>`<option ${cf===c?'selected':''}>${esc(c)}</option>`).join('')}</select><div class="rt"><button class="mb p" data-a="go" data-v="invg">${svgIcon('store')} Stock General</button><button class="mb" data-a="scaninv">${svgIcon('scan')} Escanear</button><button class="mb" data-a="count">${svgIcon('list')} Conteo</button><button class="mb" data-a="impopen">📷 Importar archivo o foto</button><button class="mb p" data-a="pnew">${svgIcon('plus')} Nuevo Producto</button><button class="mb" data-a="xls">${svgIcon('file')} Exportar Excel</button></div></div>
 <div class="mk">${mK('box','#1d64c8','Total Inventario',tot.toLocaleString('es-GT')+' ítems','Valor al costo: '+money(val),'data-a="itab" data-v="todo"')}${mK('glasses','#f97316','Armazones',uds('mon')+' unidades',marcas?marcas+' marca'+(marcas>1?'s':'')+' activas':'Registre la marca de cada armazón','data-a="itab" data-v="mon"')}${mK('eye','#16a34a','Lentes / Cristales',uds('len')+' unidades','Monofocales y progresivos','data-a="itab" data-v="len"')}${mK('warn','#dc2626','Stock Bajo',low+' producto'+(low===1?'':'s'),low?'Requieren reabastecimiento':'Todo en orden','data-a="itab" data-v="todo"')}</div>
 <div class="mtabs">${tabs.map(t=>`<button class="${tab===t[0]?'on':''}" data-a="itab" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>
 <div class="mtw" id="invlist">${body}</div>`}
@@ -2728,8 +2731,7 @@ it.push(['tema',document.documentElement.hasAttribute('data-dark')?'☀️':'�
 if(FS_OK())it.push(['fullscr','⛶',FS_ON()?'Salir de pantalla completa':'Pantalla completa','Oculta la barra del navegador: se ve como programa']);
 if(esTablet())it.push(['tabmodo','📱','Pantalla de tablet',{h:'Horizontal, como computadora',v:'Vertical, como celular'}[tabModo()]||'Automático: según cómo gire la tablet']);
 if(has('optica')&&!simple()&&!isStaff())it.push(['simpleon','✨','Modo simple','Solo lo esencial: caja de hoy, pacientes, cobrar, aros y citas']);
-if(!isStaff()){it.push(['equipo','🏬','Sucursales','Varias tiendas, cada una con su inventario']);it.push(['equipo','🧑‍🤝‍🧑','Multiusuario','Vendedores y administradores con su acceso']);if(ME&&ME.admin)it.push(['cmdopen','📊','Centro de mando','Como en la web: resumen, uso del sistema, opiniones, pagos y soporte']);
-if(ME&&ME.admin)it.push(['admin','🛡️','Panel administrativo','Negocios, usuarios y suscripciones']);it.push(['ajustes','⚙️','Ajustes','Negocio, respaldo y datos'])}else it.push(['salir','🚪','Cerrar sesión',esc(ME.name||EMAIL)]);
+if(!isStaff()){it.push(['equipo','🏬','Sucursales','Varias tiendas, cada una con su inventario']);it.push(['equipo','🧑‍🤝‍🧑','Multiusuario','Vendedores y administradores con su acceso']);if(ME&&ME.admin)it.push(['admin','🛡️','Panel administrativo','Negocios, usuarios y suscripciones']);it.push(['ajustes','⚙️','Ajustes','Negocio, respaldo y datos'])}else it.push(['salir','🚪','Cerrar sesión',esc(ME.name||EMAIL)]);
 return it.filter(i=>permOk(i[0]))}
 function vMas(){
 let it=masItems();if(simple())it=it.filter(i=>['hc','cuenta','vdia','gasto','ayuda','manual','tema','tabmodo','fullscr'].includes(i[0])).map(x=>x[0]==='hc'?['hc','📝','Receta rápida e historial','Ficha de examen visual y receta en PDF']:x).concat([['cuentas','🤝','Saldos por cobrar','Quién debe y cuánto'],['simpleoff','🔓','Ver todas las opciones','Muestra todos los módulos del sistema']]);
@@ -6654,6 +6656,7 @@ return`<div class="top"><button class="btn sm ghost" data-a="go" data-v="mas">�
 <div class="grid2"><div class="card kpi"><div class="l">Negocios</div><div class="v">${O.length}</div></div><div class="card kpi"><div class="l">Premium activos</div><div class="v">${act.length}</div></div>
 <div class="card kpi"><div class="l">Por vencer (7 días)</div><div class="v">${por.length}</div></div><div class="card kpi"><div class="l">Vencidos</div><div class="v">${ven.length}</div></div></div>
 <div class="pad"><div class="row"><button class="btn sec sp" data-a="admgen">🎟️ Generar códigos</button><button class="btn sec sp" data-a="admcodes">Ver códigos</button></div></div>
+<div class="pad"><button class="btn sec" data-a="cmdopen">📊 Centro de mando</button><div class="sub" style="margin-top:4px">Resumen, uso del sistema, opiniones, pagos y soporte. Solo su cuenta administradora.</div></div>
 <div class="pad"><button class="btn sec" data-a="go" data-v="demo">🎬 Cuenta demo para visitas</button><div class="sub" style="margin-top:4px">Prepara la cuenta de demostración con los datos de la óptica que va a visitar.</div></div>
 <div class="pad"><button class="btn sec" data-a="admopi">💬 Opiniones de las ópticas</button><div class="sub" style="margin-top:4px">Qué les gusta, qué no y qué quisieran que agreguemos.</div></div>
 <div class="pad"><button class="btn sec" data-a="admuso">📊 Uso del sistema</button><div class="sub" style="margin-top:4px">Qué funciones se usan, errores y versiones, sin ver datos de las ópticas.</div></div>
@@ -8932,6 +8935,47 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&(e.target.
 iconize(document.body);
 A.dhdiop=()=>{go('ia');diopAsk('Análisis estratégico')};
 A.dhseg=()=>{const L=segPend();if(!L.length)return toast('No hay seguimientos pendientes');sheet(`<h2>Examinados sin comprar</h2>${L.map(x=>`<div class="card" style="margin:8px 0"><div class="row"><div class="sp"><b>${esc(x.c.name)}</b><div class="sub">Se examinó ${hace(x.t)}</div></div><button class="btn sm" data-a="segav" data-v="${x.c.id}">Dar seguimiento</button></div></div>`).join('')}<button class="btn ghost" data-a="close">Cerrar</button>`)};
+/* ===== Importar productos: Excel, CSV, Word o foto, siempre con revisión antes de guardar ===== */
+async function unzipTxt(buf,nm){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=0;i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error('No es un archivo de Word (.docx) válido');
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+ for(let k=0;k<n;k++){const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),fl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),o=dv.getUint32(p+42,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+fl));
+  if(name===nm){const d=u.subarray(o+30+dv.getUint16(o+26,true)+dv.getUint16(o+28,true)).subarray(0,cs);if(m===0)return new TextDecoder().decode(d);return await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+  p+=46+fl+el+cl}
+ throw new Error('No se encontró el texto del documento')}
+async function docxLines(buf){const X=new DOMParser().parseFromString(await unzipTxt(buf,'word/document.xml'),'application/xml'),body=X.getElementsByTagName('w:body')[0],L=[];
+ const txt=n=>[...n.getElementsByTagName('w:t')].map(t=>t.textContent).join('').trim();
+ [...(body?body.children:[])].forEach(n=>{if(n.tagName==='w:tbl')[...n.getElementsByTagName('w:tr')].forEach(r=>L.push([...r.getElementsByTagName('w:tc')].map(txt).join('; ')));else if(n.tagName==='w:p')L.push(txt(n))});
+ return L.filter(x=>x.replace(/[;\s]/g,''))}
+/* "nombre; precio; existencia" o una línea suelta que termina en números */
+function impLinea(l){const n=x=>num(String(x||'').replace(/[Qq\s,]/g,''));l=String(l).trim();if(!l)return null;
+ if(l.includes(';')||l.includes('|')){const c=l.split(/[;|]/).map(x=>x.trim());return c[0]?{name:c[0],price:n(c[1]),stock:n(c[2])}:null}
+ const m=l.match(/^(.*?[A-Za-zÁÉÍÓÚÑáéíóúñ].*?)[\s.:\-]+Q?\s*(\d[\d,]*(?:\.\d+)?)(?:\s+(\d{1,5}))?$/);
+ return m?{name:m[1].trim(),price:n(m[2]),stock:n(m[3])}:{name:l,price:0,stock:0}}
+function impPuede(){if(!permOk('inv')){toast('Su usuario no tiene permiso de inventario');return false}if(!feat('xls')){toast('Importar archivos está disponible desde el paquete Clínica');return false}return true}
+function impSheet(){if(!impPuede())return;sheet(`<h2>Importar productos</h2><p class="sub">Excel, CSV, Word o una foto de su lista. Nada se guarda sin que usted lo revise.</p>
+<label class="btn" style="display:block;text-align:center;color:#fff;margin:10px 0">📷 Tomar foto de la lista<input type="file" accept="image/*" capture="environment" data-imp="1" style="display:none"></label>
+<label class="btn sec" style="display:block;text-align:center;margin:0 0 8px">📄 Elegir archivo (Excel, Word o imagen)<input type="file" accept=".xlsx,.csv,.docx,image/*" data-imp="1" style="display:none"></label>
+<div id="imp_st" class="sub"></div><p class="sub">La cámara lee mejor texto impreso. La letra a mano puede salir con errores.</p>
+<button class="btn ghost" data-a="close">Cerrar</button>`)}
+async function impArchivo(f){const say=t=>{const e=$('#imp_st');if(e)e.textContent=t};
+ try{
+  if(/\.(xlsx|csv)$/i.test(f.name)){if(!confirm('Se agregarán los productos nuevos y se actualizarán los que ya existen con los datos del archivo. ¿Continuar?'))return;closeSheet();return xlsImport(f)}
+  let L;
+  if(/\.docx$/i.test(f.name)){say('Leyendo el documento…');L=await docxLines(await f.arrayBuffer())}
+  else if(/^image\//.test(f.type)){say('Preparando el lector (la primera vez tarda un poco)…');const w=await ocrWorker(),im=await imgCargar(f);say('Leyendo la foto…');
+   await w.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:''});
+   try{L=((await w.recognize(ocrPrep(im,2200,false))).data.text||'').split('\n').map(x=>x.trim()).filter(x=>x.length>2)}finally{OCRW=null;OCRP=null;w.terminate()}}
+  else return say('Formato no admitido. Use Excel (.xlsx), CSV, Word (.docx) o una foto.');
+  if(!L.length)return say('No se encontró texto. Pruebe con una foto más cercana y con buena luz.');
+  const filas=L.map(impLinea).filter(Boolean).map(x=>`${x.name}; ${x.price||''}; ${x.stock||''}`).join('\n');
+  sheet(`<h2>Revise antes de guardar</h2><p class="sub">Un producto por línea: <b>nombre; precio; existencia</b>. Corrija o borre lo que no sea un producto.</p>
+<textarea id="imp_tx" rows="12" style="font-size:14px">${esc(filas)}</textarea><button class="btn" data-a="impgo" style="margin-top:8px">Agregar productos</button><button class="btn ghost" data-a="close">Cancelar</button>`);
+ }catch(e){console.error(e);say('No se pudo leer: '+(e.message||e))}}
+function impGuardar(){if(!impPuede())return;let nw=0,sk=0;
+ (($('#imp_tx')||{}).value||'').split('\n').map(impLinea).filter(Boolean).forEach(x=>{if(S.products.some(p=>p.name.trim().toLowerCase()===x.name.toLowerCase())){sk++;return}S.products.push({id:uid(),name:x.name,price:x.price,cost:0,track:true,stock:x.stock,min:0});nw++});
+ if(nw)save('products');closeSheet();render();toast(`${nw} producto${nw===1?'':'s'} agregado${nw===1?'':'s'}${sk?` · ${sk} ya existía${sk===1?'':'n'}, sin cambios`:''}`)}
+A.impopen=()=>impSheet();A.impgo=()=>impGuardar();
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.imp&&t.files[0]){const f=t.files[0];t.value='';impArchivo(f)}});
 initStore();
 buscarUpdate();avisarNovedades();
 
