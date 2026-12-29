@@ -1,0 +1,24 @@
+name: Programa para Windows
+on:
+  push:
+    branches: [escritorio]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run: {working-directory: escritorio}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm install
+      - run: npm run dist
+      - name: Publicar versión de prueba
+        shell: bash
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh release view pc-prueba >/dev/null 2>&1 || gh release create pc-prueba --prerelease --target "$GITHUB_SHA" --title "Dioptrik para Windows (prueba)" --notes "Versión de prueba del programa de escritorio."
+          gh release upload pc-prueba dist/Dioptrik-Setup.exe --clobber

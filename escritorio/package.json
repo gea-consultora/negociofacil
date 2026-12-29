@@ -1,0 +1,17 @@
+{
+  "name": "dioptrik",
+  "productName": "Dioptrik",
+  "version": "1.0.0",
+  "description": "Dioptrik para Windows",
+  "author": "GEA Technology",
+  "main": "main.js",
+  "scripts": { "dist": "electron-builder --win --publish never" },
+  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.1.8" },
+  "build": {
+    "appId": "gt.dioptrik.escritorio",
+    "productName": "Dioptrik",
+    "files": ["main.js", "limite.js", "bloqueo.html", "preload.js"],
+    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": "always", "shortcutName": "Dioptrik", "artifactName": "Dioptrik-Setup.exe", "deleteAppDataOnUninstall": false }
+  }
+}
