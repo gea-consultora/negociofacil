@@ -16,9 +16,9 @@ jobs:
         with: {node-version: 20}
       - run: npm install
       - run: npm run dist
-      - name: Publicar versión de prueba
+      - name: Publicar el programa
         shell: bash
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          gh release view pc-prueba >/dev/null 2>&1 || gh release create pc-prueba --prerelease --target "$GITHUB_SHA" --title "Dioptrik para Windows (prueba)" --notes "Versión de prueba del programa de escritorio."
-          gh release upload pc-prueba dist/Dioptrik-Setup.exe --clobber
+          gh release view pc-latest >/dev/null 2>&1 || gh release create pc-latest --latest=false --target "$GITHUB_SHA" --title "Dioptrik para Windows" --notes "Programa de escritorio de Dioptrik."
+          gh release upload pc-latest dist/Dioptrik-Setup.exe --clobber
