@@ -5,111 +5,81 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dioptrik · El sistema para su óptica</title>
 <meta name="description" content="Historia clínica, recetas, citas, ventas, laboratorio e inventario de su óptica en un solo sistema. En computadora y celular. Hecho en Guatemala.">
-<meta name="theme-color" content="#142B49"><link rel="icon" href="https://dioptrikgt.com/icon-192.png">
+<meta name="theme-color" content="#F5F2EA"><link rel="icon" href="https://dioptrikgt.com/icon-192.png">
 <link rel="canonical" href="https://dioptrikgt.com/">
 <meta property="og:type" content="website"><meta property="og:title" content="Dioptrik · El sistema para su óptica"><meta property="og:image" content="https://dioptrikgt.com/icon-512.png"><meta property="og:locale" content="es_GT">
 <script>try{if(matchMedia('(display-mode: standalone)').matches&&!/claude/.test(location.hostname))location.replace('/app')}catch(e){}</script>
 <style>
-:root{--az:#142B49;--az2:#0a1629;--ro:#D92332;--cl:#F4F6F9;--gr:#9fb0c8}
+:root{--az:#142B49;--ro:#D92332;--fo:#F5F2EA;--tx:#172033;--gr:#55627a;--li:#142B4922}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;background:var(--az2)}
-body{font-family:Inter,system-ui,sans-serif;color:var(--cl);background:var(--az2);overflow-x:hidden;line-height:1.5}
+html{scroll-behavior:smooth;background:var(--fo)}
+body{font-family:Inter,system-ui,sans-serif;color:var(--tx);background:var(--fo);overflow-x:hidden;line-height:1.5}
 a{color:inherit}
-.btn{display:inline-block;border:0;border-radius:99px;padding:13px 24px;font:700 15px inherit;font-family:inherit;background:var(--ro);color:#fff;text-decoration:none;cursor:pointer;box-shadow:0 8px 30px #d9233266}
-.btn.sec{background:#ffffff14;box-shadow:none;border:1px solid #ffffff30}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
-#bg{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:0;display:block}
-header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:linear-gradient(#0a1629ee,#0a162900)}
-header b{font-size:20px;letter-spacing:.5px}header b i{color:var(--ro);font-style:normal}
-header .btn{padding:8px 16px;font-size:13px}
-main{position:relative;z-index:1}
-.paso{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:80px 20px 48px;max-width:1100px;margin:0 auto}
-.tj{max-width:440px;background:#0f213ccc;backdrop-filter:blur(10px);border:1px solid #ffffff1f;border-radius:20px;padding:22px;opacity:0;transform:translateY(40px) rotateX(12deg);transition:.7s}
-.tj.ve{opacity:1;transform:none}
-.paso h1{font-size:clamp(34px,9vw,64px);line-height:1.05;margin-bottom:12px}
-.paso h2{font-size:clamp(24px,6vw,38px);line-height:1.15;margin-bottom:8px}
-.paso p{color:var(--gr);margin-bottom:16px}
-.et{display:block;color:#ff6b76;font-weight:700;font-size:13px;margin-bottom:6px}
-.fila{display:flex;gap:10px;flex-wrap:wrap}
-.paso.p1{text-align:center;align-items:center}.p1 .tj{background:none;border:0;backdrop-filter:none;max-width:640px;opacity:1;transform:none}.p1 .fila{justify-content:center}
-@media(min-width:800px){.paso{justify-content:center}.paso.p1{justify-content:flex-end}.paso:nth-child(odd):not(.p1){align-items:flex-end}}
-</style>
-<canvas id="bg" aria-label="Lentes en tres dimensiones"></canvas>
-<header><b>Diop<i>trik</i></b><nav class="m"><a href="#funciones">Funciones</a><a href="#como">Cómo funciona</a><a href="#diop">Diop IA</a><a href="#probador">Probador</a><a href="#paquetes">Paquetes</a><a href="#preguntas">Preguntas</a></nav><div class="d"><a class="btn sec" style="padding:8px 14px;font-size:13px" href="/app" id="nvEntrar">Entrar</a><a class="btn" href="/app?registro">Comenzar</a></div></header>
-<main>
-<section id="viaje">
-<div class="paso p1"><div class="tj"><span class="et">Hecho en Retalhuleu, para ópticas de Guatemala</span><h1>Su óptica en otra dimensión</h1><p>Del examen a la entrega en un solo sistema. 30 días gratis, sin contrato.</p><div class="fila"><a class="btn" href="#probador">Pruébese unos aros</a><a class="btn sec" href="/app?registro">Probar 30 días gratis</a></div></div></div>
-<div class="paso"><div class="tj"><span class="et">Examen</span><h2>La receta queda lista</h2><p>Registre la historia clínica y el examen visual. La receta se imprime o se envía por WhatsApp.</p></div></div>
-<div class="paso"><div class="tj"><span class="et">Venta y laboratorio</span><h2>La orden se crea sola</h2><p>Cobre completo o con anticipo. El recibo y la orden de laboratorio salen con los datos del paciente.</p></div></div>
-<div class="paso"><div class="tj"><span class="et">Entrega</span><h2>Ningún lente olvidado</h2><p>Cuando estén listos, toque “Avisar por WhatsApp”: el mensaje ya está escrito y usted lo envía.</p></div></div>
-<div class="paso"><div class="tj"><span class="et">Diop</span><h2>Su propia inteligencia artificial</h2><p>Le acompaña con pacientes, mensajes y el negocio según su paquete. Funciona junto a todo el sistema.</p></div></div>
-</section>
-<style>
-.sc{position:relative;padding:70px 20px;background:var(--az)}
-.sc .in{max-width:760px;margin:0 auto}
+h1,h2,summary,.c b,.paq b{color:var(--az)}
+.btn{display:inline-block;border:0;border-radius:99px;padding:13px 24px;font:700 15px inherit;font-family:inherit;background:var(--ro);color:#fff;text-decoration:none;cursor:pointer}
+.btn.sec{background:#fff;color:var(--az);border:1px solid var(--li)}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:var(--fo);border-bottom:1px solid var(--li)}
+header b{font-size:20px;letter-spacing:.5px;color:var(--az)}header b i{color:var(--ro);font-style:normal}
+header .btn{padding:8px 16px;font-size:13px}header .d{display:flex;gap:8px}
+nav.m{display:none;gap:18px;font-size:14px}nav.m a{text-decoration:none;color:var(--gr)}@media(min-width:820px){nav.m{display:flex}}
+.portada{text-align:center;max-width:680px;margin:0 auto;padding:56px 20px 60px}
+.portada h1{font-size:clamp(34px,9vw,60px);line-height:1.08;margin-bottom:14px}
+.portada p{color:var(--gr);margin-bottom:20px}
+.et{display:block;color:var(--ro);font-weight:700;font-size:13px;margin-bottom:8px}
+.fila{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.sc{padding:56px 20px;border-top:1px solid var(--li)}
+.sc .in{max-width:760px;margin:0 auto}.ancho .in{max-width:1040px}
 .sc h2{font-size:clamp(26px,7vw,40px);line-height:1.15;margin-bottom:8px}
 .sc>.in>p{color:var(--gr);margin-bottom:18px}
-#vista{position:relative;border-radius:20px;overflow:hidden;background:#fff;color:#111;touch-action:none;user-select:none;text-align:center;cursor:grab}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:20px 0}
+.c{background:#fff;border:1px solid var(--li);border-radius:16px;padding:16px}
+.c i{font-style:normal;font-size:26px;display:block;margin-bottom:6px}.c b{display:block;font-size:15px}.c span{font-size:13px;color:var(--gr)}
+.dolor{font-size:clamp(20px,5vw,30px);border-left:4px solid var(--ro);padding-left:16px;margin:16px 0}
+.chat{max-width:460px;margin:18px auto;background:#fff;border:1px solid var(--li);border-radius:20px;padding:18px}
+.chat .yo{background:var(--az);color:#fff;border-radius:14px;padding:8px 14px;width:fit-content;margin-left:auto;margin-bottom:10px}
+.chat p.r{margin:6px 0}
+#vista{position:relative;border-radius:20px;overflow:hidden;background:#fff;color:#111;border:1px solid var(--li);touch-action:none;user-select:none;text-align:center;cursor:grab}
 #vista .tabla{padding:22px 0;font-weight:800;line-height:1.35;letter-spacing:6px}
 #borroso{filter:blur(6px)}
 #nitido{position:absolute;inset:0;background:#fff;clip-path:circle(84px at 50% 50%)}
-#aro{position:absolute;width:176px;height:176px;border:8px solid var(--az);border-radius:50%;transform:translate(-50%,-50%);left:50%;top:50%;pointer-events:none;box-shadow:0 10px 30px #0006}
-</style><style>
-#probador{background:var(--az2)}
-#escena{position:relative;border-radius:20px;overflow:hidden;background:#10233f;border:1px solid #ffffff1f;aspect-ratio:3/4;max-width:460px;margin:0 auto 14px}
+#aro{position:absolute;width:176px;height:176px;border:8px solid var(--az);border-radius:50%;transform:translate(-50%,-50%);left:50%;top:50%;pointer-events:none}
+#escena{position:relative;border-radius:20px;overflow:hidden;background:#fff;border:1px solid var(--li);aspect-ratio:3/4;max-width:460px;margin:0 auto 14px}
 #escena canvas,#escena video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #escena.espejo canvas,#escena.espejo video{transform:scaleX(-1)}
 #vacio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--gr)}
 .ops{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
-.ops button{border:1px solid #ffffff30;background:#ffffff10;color:#fff;border-radius:99px;padding:8px 14px;font:600 13px inherit;font-family:inherit;cursor:pointer}
-.ops button[aria-pressed=true]{background:var(--cl);color:var(--az)}
-.ops .col{width:36px;height:36px;padding:0;border-width:3px}
-.ops .col[aria-pressed=true]{border-color:#fff}
+.ops button:not(.btn){border:1px solid var(--li);background:#fff;color:var(--az);border-radius:99px;padding:8px 14px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+#reales button{border-radius:14px;padding:6px 8px;width:104px;border:3px solid var(--li)}#reales button[aria-pressed=true]{border-color:var(--ro)}#reales img{width:100%;height:34px;object-fit:contain;display:block}
 #aviso{text-align:center;color:var(--gr);min-height:22px;font-size:14px;margin:8px 0}
-</style><style>
-.paq{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:24px}
-.paq div{border:1px solid #ffffff24;border-radius:18px;padding:18px;background:#0f213c;transition:transform .15s}
+.paq{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:24px}
+.paq>div{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--li);border-radius:18px;padding:18px;background:#fff}
 .paq b{display:block;font-size:28px}.paq small{color:var(--gr)}
-footer{position:relative;background:var(--az2);text-align:center;padding:30px 20px 40px;color:var(--gr);font-size:13px}
-</style><style>
-nav.m{display:none;gap:18px;font-size:14px}nav.m a{text-decoration:none;color:var(--gr)}@media(min-width:820px){nav.m{display:flex}}
-header .d{display:flex;gap:8px}
-.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:20px 0}
-.c{background:#0f213c;border:1px solid #ffffff1c;border-radius:16px;padding:16px;transition:transform .2s,border-color .2s,opacity .6s}
-.c:hover{border-color:var(--ro)}.c i{font-style:normal;font-size:26px;display:block;margin-bottom:6px}.c b{display:block;font-size:15px}.c span{font-size:13px;color:var(--gr)}
-.rv{opacity:0;transform:translateY(30px) rotateX(20deg)}.rv.ve{opacity:1;transform:none}
-.ancho .in{max-width:1040px}.osc{background:var(--az2)!important}
-.dolor{font-size:clamp(20px,5vw,30px);border-left:4px solid var(--ro);padding-left:16px;margin:16px 0}
-.chat{max-width:460px;margin:18px auto;background:#fff;color:#172033;border-radius:20px;padding:18px;box-shadow:0 30px 60px #0008}
-.chat .yo{background:var(--az);color:#fff;border-radius:14px;padding:8px 14px;width:fit-content;margin-left:auto;margin-bottom:10px}
-.chat p.r{color:#172033;margin:6px 0;opacity:0;transform:translateX(-20px);transition:.5s}.chat.ve p.r{opacity:1;transform:none}
-.chat.ve p.r:nth-of-type(2){transition-delay:.4s}.chat.ve p.r:nth-of-type(3){transition-delay:.8s}.chat.ve p.r:nth-of-type(4){transition-delay:1.2s}
-.paq{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;text-align:left}
-.paq>div{display:flex;flex-direction:column;align-items:flex-start}.paq ul{margin:10px 0 16px 18px;font-size:14px;color:var(--gr);flex:1}.paq .btn{align-self:stretch;text-align:center}
-.paq .best{border:2px solid var(--ro)!important}.paq em{font-style:normal;background:var(--ro);border-radius:9px;padding:2px 10px;font-size:12px;margin-bottom:8px}
-details{background:#0f213c;border:1px solid #ffffff1c;border-radius:14px;padding:14px 16px;margin-bottom:10px}summary{cursor:pointer;font-weight:700}details p{color:var(--gr);margin-top:8px}
-footer a{margin:0 8px}
+.paq ul{margin:10px 0 16px 18px;font-size:14px;color:var(--gr);flex:1}.paq .btn{align-self:stretch;text-align:center}
+.paq .best{border:2px solid var(--ro)}.paq em{font-style:normal;background:var(--ro);color:#fff;border-radius:9px;padding:2px 10px;font-size:12px;margin-bottom:8px}
+details{background:#fff;border:1px solid var(--li);border-radius:14px;padding:14px 16px;margin-bottom:10px}summary{cursor:pointer;font-weight:700}details p{color:var(--gr);margin-top:8px}
+footer{text-align:center;padding:30px 20px 40px;color:var(--gr);font-size:13px;border-top:1px solid var(--li)}footer a{margin:0 8px}
 </style>
-<section class="sc osc"><div class="in"><h2>Cada lente que no se recoge es dinero guardado en su estante</h2><p class="dolor rv">Hace el examen, manda al laboratorio y llegan los lentes. Se le olvida avisarle al paciente, y el paciente también se olvida.</p><p>No es culpa suya. Es que no tiene un sistema que se lo recuerde.</p></div></section>
-<section class="sc ancho" id="funciones"><div class="in"><h2>Todo lo que su óptica necesita</h2><p>El examen llena la receta, la venta crea la orden de laboratorio y el recibo se genera solo.</p><div class="g"><div class="c rv"><i>📋</i><b>Historia clínica</b><span>Ficha de examen visual completa, con firmas</span></div><div class="c rv"><i>👓</i><b>Recetas</b><span>Receta lista para imprimir o enviar</span></div><div class="c rv"><i>📅</i><b>Citas y controles</b><span>Agenda y recordatorio de control</span></div><div class="c rv"><i>🛒</i><b>Punto de venta</b><span>Escáner, anticipos y saldos</span></div><div class="c rv"><i>🔬</i><b>Laboratorio</b><span>Orden automática al vender</span></div><div class="c rv"><i>📦</i><b>Inventario</b><span>Armazones, lentes y accesorios</span></div><div class="c rv"><i>💵</i><b>Caja</b><span>Apertura, cierre y cortes</span></div><div class="c rv"><i>🧾</i><b>Recibos y PDF</b><span>Automáticos o editables</span></div><div class="c rv"><i>📊</i><b>Reportes</b><span>Ventas, pacientes y productos</span></div><div class="c rv"><i>🙋</i><b>Portal del paciente</b><span>Sus recetas y citas en línea</span></div><div class="c rv"><i>🌐</i><b>Sitio web</b><span>Su óptica en Google con citas</span></div><div class="c rv"><i>💬</i><b>WhatsApp</b><span>Avisos al paciente con un toque</span></div><div class="c rv"><i>✨</i><b>Diop · IA propia</b><span>Análisis, inversión y mensajes</span></div><div class="c rv"><i>👥</i><b>Equipo</b><span>Usuarios y permisos</span></div><div class="c rv"><i>🏬</i><b>Sucursales</b><span>Cada una con su inventario</span></div><div class="c rv"><i>📑</i><b>Excel</b><span>Exporte todo cuando quiera</span></div><div class="c rv"><i>📈</i><b>Panel gerencial</b><span>Utilidad, ticket y comisiones</span></div><div class="c rv"><i>🛡️</i><b>Garantías</b><span>Orden sin costo y reembolso</span></div><div class="c rv"><i>📱</i><b>Recetas en el celular</b><span>El paciente ve su receta</span></div><div class="c rv"><i>📥</i><b>Importar desde Excel</b><span>Su inventario en un minuto</span></div><div class="c rv"><i>🪞</i><b>Probador virtual</b><span>Monturas reales sobre la foto</span></div><div class="c rv"><i>🙂</i><b>Mapa facial</b><span>468 puntos y medidas en mm</span></div><div class="c rv"><i>📴</i><b>Sin internet</b><span>Sigue vendiendo y se sincroniza</span></div><div class="c rv"><i>🔌</i><b>Lector de equipos</b><span>Autorrefractómetro y lensómetro</span></div></div></div></section>
-<section class="sc osc ancho" id="como"><div class="in"><h2>Del examen a la entrega</h2><div class="g"><div class="c rv"><i>1️⃣</i><b>Atienda al paciente</b><span>Registre su historia clínica y examen. La receta queda lista.</span></div><div class="c rv"><i>2️⃣</i><b>Venda sus lentes</b><span>Cobre completo o con anticipo. El recibo sale solo.</span></div><div class="c rv"><i>3️⃣</i><b>Entregue a tiempo</b><span>Toque «Avisar por WhatsApp»: el mensaje ya está escrito.</span></div></div><p>En la computadora (Windows, Mac o Linux) y en el celular (Android y navegador). En iPhone y iPad <a href="/app?iphone=1">instálela desde Safari</a>. Impresión carta y ticket térmico, usuarios con permisos y respaldos diarios.</p></div></section>
+</head>
+<body>
+<header><b>Diop<i>trik</i></b><nav class="m"><a href="#funciones">Funciones</a><a href="#como">Cómo funciona</a><a href="#diop">Diop IA</a><a href="#probador">Probador</a><a href="#paquetes">Paquetes</a><a href="#preguntas">Preguntas</a></nav><div class="d"><a class="btn sec" style="padding:8px 14px;font-size:13px" href="/app" id="nvEntrar">Entrar</a><a class="btn" href="/app?registro">Comenzar</a></div></header>
+<main>
+<section class="portada"><span class="et">Hecho en Retalhuleu, para ópticas de Guatemala</span><h1>El sistema para su óptica</h1><p>Del examen a la entrega en un solo sistema. 30 días gratis, sin contrato.</p><div class="fila"><a class="btn" href="#probador">Pruébese unos aros</a><a class="btn sec" href="/app?registro">Probar 30 días gratis</a></div></section>
+<section class="sc osc"><div class="in"><h2>Cada lente que no se recoge es dinero guardado en su estante</h2><p class="dolor">Hace el examen, manda al laboratorio y llegan los lentes. Se le olvida avisarle al paciente, y el paciente también se olvida.</p><p>No es culpa suya. Es que no tiene un sistema que se lo recuerde.</p></div></section>
+<section class="sc ancho" id="funciones"><div class="in"><h2>Todo lo que su óptica necesita</h2><p>El examen llena la receta, la venta crea la orden de laboratorio y el recibo se genera solo.</p><div class="g"><div class="c"><i>📋</i><b>Historia clínica</b><span>Ficha de examen visual completa, con firmas</span></div><div class="c"><i>👓</i><b>Recetas</b><span>Receta lista para imprimir o enviar</span></div><div class="c"><i>📅</i><b>Citas y controles</b><span>Agenda y recordatorio de control</span></div><div class="c"><i>🛒</i><b>Punto de venta</b><span>Escáner, anticipos y saldos</span></div><div class="c"><i>🔬</i><b>Laboratorio</b><span>Orden automática al vender</span></div><div class="c"><i>📦</i><b>Inventario</b><span>Armazones, lentes y accesorios</span></div><div class="c"><i>💵</i><b>Caja</b><span>Apertura, cierre y cortes</span></div><div class="c"><i>🧾</i><b>Recibos y PDF</b><span>Automáticos o editables</span></div><div class="c"><i>📊</i><b>Reportes</b><span>Ventas, pacientes y productos</span></div><div class="c"><i>🙋</i><b>Portal del paciente</b><span>Sus recetas y citas en línea</span></div><div class="c"><i>🌐</i><b>Sitio web</b><span>Su óptica en Google con citas</span></div><div class="c"><i>💬</i><b>WhatsApp</b><span>Avisos al paciente con un toque</span></div><div class="c"><i>✨</i><b>Diop · IA propia</b><span>Análisis, inversión y mensajes</span></div><div class="c"><i>👥</i><b>Equipo</b><span>Usuarios y permisos</span></div><div class="c"><i>🏬</i><b>Sucursales</b><span>Cada una con su inventario</span></div><div class="c"><i>📑</i><b>Excel</b><span>Exporte todo cuando quiera</span></div><div class="c"><i>📈</i><b>Panel gerencial</b><span>Utilidad, ticket y comisiones</span></div><div class="c"><i>🛡️</i><b>Garantías</b><span>Orden sin costo y reembolso</span></div><div class="c"><i>📱</i><b>Recetas en el celular</b><span>El paciente ve su receta</span></div><div class="c"><i>📥</i><b>Importar desde Excel</b><span>Su inventario en un minuto</span></div><div class="c"><i>🪞</i><b>Probador virtual</b><span>Monturas reales sobre la foto</span></div><div class="c"><i>🙂</i><b>Mapa facial</b><span>468 puntos y medidas en mm</span></div><div class="c"><i>📴</i><b>Sin internet</b><span>Sigue vendiendo y se sincroniza</span></div><div class="c"><i>🔌</i><b>Lector de equipos</b><span>Autorrefractómetro y lensómetro</span></div></div></div></section>
+<section class="sc osc ancho" id="como"><div class="in"><h2>Del examen a la entrega</h2><div class="g"><div class="c"><i>1️⃣</i><b>Atienda al paciente</b><span>Registre su historia clínica y examen. La receta queda lista.</span></div><div class="c"><i>2️⃣</i><b>Venda sus lentes</b><span>Cobre completo o con anticipo. El recibo sale solo.</span></div><div class="c"><i>3️⃣</i><b>Entregue a tiempo</b><span>Toque «Avisar por WhatsApp»: el mensaje ya está escrito.</span></div></div><p>En la computadora (Windows, Mac o Linux) y en el celular (Android y navegador). En iPhone y iPad <a href="/app?iphone=1">instálela desde Safari</a>. Impresión carta y ticket térmico, usuarios con permisos y respaldos diarios.</p></div></section>
 <section class="sc"><div class="in"><h2>Vea la diferencia</h2><p>Arrastre el lente sobre la tabla.</p>
 <div id="vista"><div class="tabla" id="borroso"></div><div class="tabla" id="nitido"></div><div id="aro"></div></div></div></section>
 <section class="sc osc ancho" id="diop"><div class="in"><h2>Diop, la inteligencia artificial propia de Dioptrik</h2><p>Pregúntele a su sistema como le preguntaría a un consultor.</p>
-<div class="chat rv"><div class="yo">¿Cómo va mi negocio este mes?</div><p class="r">📈 Ventas: Q48,250, +12% frente al mes pasado</p><p class="r">✅ Margen bruto de 61%</p><p class="r">⚠️ 9 productos sin ventas en 90 días</p><p class="r">🗓️ Plan: escribir a 23 pacientes con control vencido</p><small>Ejemplo con datos ficticios</small></div>
-<div class="g"><div class="c rv"><i>📊</i><b>Análisis estratégico</b><span>Tendencias, proyección del mes, inventario detenido, cobros y pacientes por recuperar, con impacto estimado en quetzales.</span></div><div class="c rv"><i>💰</i><b>Inversión y finanzas</b><span>Equipo nuevo o sucursal: punto de equilibrio, préstamos, precios y descuentos con sus números.</span></div><div class="c rv"><i>👁️</i><b>Experto en óptica</b><span>Lentes, materiales, tratamientos, monturas, medidas y lentes de contacto, además de dudas del sistema.</span></div><div class="c rv"><i>📷</i><b>Lee los equipos</b><span>Foto del ticket del autorrefractómetro o lensómetro, o por cable: propone la graduación para que el profesional la confirme.</span></div><div class="c rv"><i>✍️</i><b>Trabaja por usted</b><span>Redacta promociones y mensajes, programa recordatorios, agenda citas y genera PDF, siempre con su confirmación.</span></div><div class="c rv"><i>🌐</i><b>Atiende su sitio web</b><span>En Óptica Plus responde a sus clientes y toma solicitudes de cita las 24 horas.</span></div></div><p>🛡️ Propia y privada: funciona dentro de Dioptrik, sin enviar sus datos a servicios externos y sin costo por pregunta. Apoya al profesional: no modifica graduaciones ni da diagnósticos. Incluida en todos los paquetes, según su nivel.</p></div></section>
+<div class="chat"><div class="yo">¿Cómo va mi negocio este mes?</div><p class="r">📈 Ventas: Q48,250, +12% frente al mes pasado</p><p class="r">✅ Margen bruto de 61%</p><p class="r">⚠️ 9 productos sin ventas en 90 días</p><p class="r">🗓️ Plan: escribir a 23 pacientes con control vencido</p><small>Ejemplo con datos ficticios</small></div>
+<div class="g"><div class="c"><i>📊</i><b>Análisis estratégico</b><span>Tendencias, proyección del mes, inventario detenido, cobros y pacientes por recuperar, con impacto estimado en quetzales.</span></div><div class="c"><i>💰</i><b>Inversión y finanzas</b><span>Equipo nuevo o sucursal: punto de equilibrio, préstamos, precios y descuentos con sus números.</span></div><div class="c"><i>👁️</i><b>Experto en óptica</b><span>Lentes, materiales, tratamientos, monturas, medidas y lentes de contacto, además de dudas del sistema.</span></div><div class="c"><i>📷</i><b>Lee los equipos</b><span>Foto del ticket del autorrefractómetro o lensómetro, o por cable: propone la graduación para que el profesional la confirme.</span></div><div class="c"><i>✍️</i><b>Trabaja por usted</b><span>Redacta promociones y mensajes, programa recordatorios, agenda citas y genera PDF, siempre con su confirmación.</span></div><div class="c"><i>🌐</i><b>Atiende su sitio web</b><span>En Óptica Plus responde a sus clientes y toma solicitudes de cita las 24 horas.</span></div></div><p>🛡️ Propia y privada: funciona dentro de Dioptrik, sin enviar sus datos a servicios externos y sin costo por pregunta. Apoya al profesional: no modifica graduaciones ni da diagnósticos. Incluida en todos los paquetes, según su nivel.</p></div></section>
 <section class="sc" id="probador"><div class="in"><h2>Pruébese los aros</h2><p>Tómese una foto de frente, con buena luz. Se analiza en su teléfono: no se guarda ni se envía.</p>
 <div id="escena"><canvas id="foto"></canvas><video id="vid" playsinline muted hidden></video><canvas id="ar"></canvas><div id="vacio">Aquí aparecerá su rostro con los aros puestos</div></div>
 <div class="ops"><label class="btn">Tomar mi foto<input id="archivo" type="file" accept="image/*" capture="user" hidden></label><label class="btn sec">Elegir de galería<input id="galeria" type="file" accept="image/*" hidden></label><button id="vivo" class="btn sec" hidden style="font-size:15px;padding:13px 24px">Cámara en vivo</button></div>
 <div id="aviso" role="status"></div>
-<p style="text-align:center;font-weight:700;margin-bottom:8px">Aros reales del catálogo</p><div class="ops" id="reales"></div><p style="text-align:center;color:var(--gr);font-size:13px;margin-bottom:8px">o pruebe una forma en 3D</p><div class="ops" id="formas"></div><div class="ops" id="colores"></div>
+<p style="text-align:center;font-weight:700;margin-bottom:8px">Aros reales del catálogo</p><div class="ops" id="reales"></div>
 <p style="text-align:center;color:var(--gr);font-size:13px">Vista ilustrativa. En el sistema, el probador con sus monturas está en los paquetes Total y Plus.</p></div></section>
-<section class="sc ancho"><div class="in"><h2>El probador completo, en su óptica</h2><p>Incluido en Óptica Total y Plus. La foto se analiza en el equipo y no se guarda.</p><div class="g"><div class="c rv"><i>🗺️</i><b>Mapa facial de 468 puntos</b><span>Usa el iris como regla para medir en milímetros el rostro y la distancia aproximada entre pupilas.</span></div><div class="c rv"><i>📐</i><b>Forma del rostro y talla</b><span>Seis formas de rostro, los estilos que le favorecen y el calibre sugerido.</span></div><div class="c rv"><i>🕶️</i><b>Monturas reales</b><span>Cientos de modelos de proveedores, con sus medidas reales.</span></div><div class="c rv"><i>📦</i><b>Su inventario</b><span>Sugiere monturas en existencia que pasan directo al punto de venta.</span></div><div class="c rv"><i>🧠</i><b>Aprende de su criterio</b><span>Cuando el óptico confirma o corrige, Diop aprende para la siguiente persona.</span></div><div class="c rv"><i>📲</i><b>Web y portal</b><span>Sus clientes se prueban monturas desde el celular y piden cita.</span></div></div></div></section>
+<section class="sc ancho"><div class="in"><h2>El probador completo, en su óptica</h2><p>Incluido en Óptica Total y Plus. La foto se analiza en el equipo y no se guarda.</p><div class="g"><div class="c"><i>🗺️</i><b>Mapa facial de 468 puntos</b><span>Usa el iris como regla para medir en milímetros el rostro y la distancia aproximada entre pupilas.</span></div><div class="c"><i>📐</i><b>Forma del rostro y talla</b><span>Seis formas de rostro, los estilos que le favorecen y el calibre sugerido.</span></div><div class="c"><i>🕶️</i><b>Monturas reales</b><span>Cientos de modelos de proveedores, con sus medidas reales.</span></div><div class="c"><i>📦</i><b>Su inventario</b><span>Sugiere monturas en existencia que pasan directo al punto de venta.</span></div><div class="c"><i>🧠</i><b>Aprende de su criterio</b><span>Cuando el óptico confirma o corrige, Diop aprende para la siguiente persona.</span></div><div class="c"><i>📲</i><b>Web y portal</b><span>Sus clientes se prueban monturas desde el celular y piden cita.</span></div></div></div></section>
 <section class="sc osc ancho" id="paquetes"><div class="in"><h2>Un precio claro, en quetzales</h2><p>Pruebe 30 días gratis con Óptica Esencial. Sin contrato. En el plan anual paga 10 meses y recibe 12.</p><div class="paq"><div class="">Óptica Esencial<b>Q199</b><small>al mes</small><ul><li>Pacientes, historia clínica y recetas</li><li>Citas y controles</li><li>Punto de venta, inventario y caja</li><li>Recibos automáticos y editables</li><li>Diop Básico: IA propia</li><li>1 sucursal · 1 usuario</li></ul><a class="btn sec" href="/app?registro">Comenzar</a></div><div class="best"><em>Más elegido</em>Óptica Clínica<b>Q299</b><small>al mes</small><ul><li>Todo lo de Esencial</li><li>Diop Clínico</li><li>Orden de laboratorio automática</li><li>Libros contables y ticket térmico</li><li>Cotizaciones, reportes y Excel</li><li>Portal del paciente</li><li>WhatsApp: manual hoy, automático muy pronto</li><li>Hasta 3 usuarios</li></ul><a class="btn" href="/app?registro">Comenzar</a></div><div class="">Óptica Total<b>Q449</b><small>al mes</small><ul><li>Todo lo de Clínica</li><li>Diop Estratégico</li><li>Mapa facial y probador virtual</li><li>Sitio web con citas y Google</li><li>2 sucursales · usuarios ilimitados</li><li>Soporte prioritario</li><li>Configuración inicial gratis</li></ul><a class="btn sec" href="/app?registro">Comenzar</a></div><div class="">Óptica Plus<b>Q649</b><small>al mes</small><ul><li>Todo lo de Total</li><li>Diop Completo: inversión y finanzas</li><li>Diop atiende su sitio web</li><li>3 sucursales</li></ul><a class="btn sec" href="/app?registro">Comenzar</a></div></div><p>¿Quiere verlo funcionando? Escríbanos a ventas@dioptrikgt.com</p></div></section>
 <section class="sc" id="preguntas"><div class="in"><h2>Preguntas frecuentes</h2><details><summary>¿Cómo funciona el probador virtual?</summary><p>Se toma una foto de frente con el permiso del cliente. Diop crea un mapa facial de 468 puntos, mide el rostro, identifica su forma y coloca sobre la foto monturas reales de los catálogos de proveedores o de su inventario, a su tamaño. La foto se analiza en el equipo y no se guarda. Está en Óptica Total y Plus, y sus clientes también lo pueden usar en su sitio web.</p></details><details><summary>¿Qué pasa si se va el internet?</summary><p>Dioptrik sigue funcionando: puede vender, atender pacientes, hacer recetas, órdenes de laboratorio y caja. Todo se guarda en el equipo y se sube solo cuando vuelve la conexión.</p></details><details><summary>¿Necesito instalar algo?</summary><p>No. Dioptrik funciona en el navegador de su computadora. Si quiere, lo instala como programa con un clic, y en Android tiene una app para trabajar desde el celular.</p></details><details><summary>¿Mis datos están seguros?</summary><p>Cada óptica tiene su propia cuenta protegida, las contraseñas se guardan cifradas y hacemos respaldos diarios. Sus datos son suyos y no los compartimos.</p></details><details><summary>¿Puedo usarlo en varias computadoras?</summary><p>Sí. Entra con su correo desde la computadora de la óptica, su laptop o su celular, y ve la misma información al instante.</p></details><details><summary>¿Cómo pago la suscripción?</summary><p>Por transferencia o depósito en quetzales. Reporta su pago desde el sistema y recibe su código de activación por correo. Sin tarjeta de crédito.</p></details><details><summary>¿Me ayudan a empezar?</summary><p>Sí. Le enseñamos a usarlo y en Óptica Total configuramos su sistema sin costo. Soporte por correo y atención personalizada por WhatsApp.</p></details></div></section>
 <section class="sc osc"><div class="in" style="text-align:center"><h2>¿Tiene óptica en Retalhuleu o en Guatemala?</h2><p>Se la mostramos funcionando con su propio logo y sus datos.</p><div class="fila" style="justify-content:center"><a class="btn" href="/app?registro">Probar 30 días gratis</a><a class="btn sec" href="https://wa.me/50242794894?text=Hola%2C%20quiero%20ver%20una%20demostraci%C3%B3n%20de%20Dioptrik%20para%20mi%20%C3%B3ptica" target="_blank" rel="noopener">Hablar por WhatsApp</a><a class="btn sec" href="/app" id="fEntrar">Entrar con mi cuenta</a></div></div></section>
@@ -119,117 +89,35 @@ footer a{margin:0 8px}
 try{if(localStorage.getItem('nf_token'))['nvEntrar','fEntrar'].forEach(i=>document.getElementById(i).textContent='Mi cuenta')}catch(e){}
 // En la vista previa, los enlaces del sistema apuntan a dioptrikgt.com
 if(/claude/.test(location.hostname))document.querySelectorAll('a[href^="/"]').forEach(a=>a.href='https://dioptrikgt.com'+a.getAttribute('href'));
-{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('ve');o.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.rv').forEach(t=>o.observe(t))}
 </script>
-<style>#reales button{background:#fff;color:#172033;border-radius:14px;padding:6px 8px;width:104px;border:3px solid transparent}#reales button[aria-pressed=true]{background:#fff;border-color:var(--ro)}#reales img{width:100%;height:34px;object-fit:contain;display:block}</style>
 <script src="/js/portal-aros.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script>
 // Interfaz que no depende del 3D
 const T=[['E',64],['F P',46],['T O Z',34],['L P E D',26],['D I O P T R I K',17]].map(([t,s])=>`<div style="font-size:${s}px">${t}</div>`).join('');
 borroso.innerHTML=nitido.innerHTML=T;
 const lente=e=>{const r=vista.getBoundingClientRect(),x=Math.max(0,Math.min(r.width,e.clientX-r.left)),y=Math.max(0,Math.min(r.height,e.clientY-r.top));nitido.style.clipPath=`circle(84px at ${x}px ${y}px)`;aro.style.left=x+'px';aro.style.top=y+'px'};
 vista.addEventListener('pointerdown',e=>{vista.setPointerCapture(e.pointerId);lente(e)});vista.addEventListener('pointermove',lente);
-const ob=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('ve',e.isIntersecting)),{threshold:.25});
-document.querySelectorAll('.tj').forEach(t=>ob.observe(t));
-document.querySelectorAll('.paq div').forEach(c=>{c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(500px) rotateY(${((e.clientX-r.left)/r.width-.5)*18}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*18}deg)`};c.onpointerleave=()=>c.style.transform=''});
 </script>
 <script type="module">
-let THREE;
-try{THREE=await import('three')}catch(e){aviso.textContent='No se pudo cargar el 3D. Revise su conexión y recargue.';throw e}
-const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const FORMAS={Cuadrado:[.82,.56,5],Redondo:[.70,.68,2],Ovalado:[.82,.52,2.3],Cateye:[.82,.52,3]};
-const COLORES={Azul:0x2b5c99,Rojo:0xd92332,Negro:0x15151a,Dorado:0xcaa45a};
-let forma='Cuadrado',color='Azul',real=0;
-const texturas=(window.AROS||[]).map(a=>new THREE.TextureLoader().load(a.src,t=>{t.colorSpace=THREE.SRGBColorSpace;setTimeout(()=>poner())}));
-if(!texturas.length)real=null;
-function contorno(f,lado){const [a,b,n]=FORMAS[f],p=[];for(let i=0;i<72;i++){const t=i/72*Math.PI*2,c=Math.cos(t),s=Math.sin(t);let x=a*Math.sign(c)*Math.abs(c)**(2/n),y=b*Math.sign(s)*Math.abs(s)**(2/n);if(f==='Cateye'&&y>0)y+=Math.max(0,c*lado)**3*.28;p.push(new THREE.Vector2(x,y))}return p}
-function lentes(){
-  const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:COLORES[color],metalness:.6,roughness:.28,emissive:COLORES[color],emissiveIntensity:.18}),
-  v=new THREE.MeshPhysicalMaterial({color:0x9fd4ff,transparent:true,opacity:.17,roughness:.05,metalness:.1,clearcoat:1,side:THREE.DoubleSide,depthWrite:false});
-  const tubo=(pts,r,cerrado)=>new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,cerrado),90,r,10,cerrado),m);
-  g.partes=[];
-  for(const l of [-1,1]){
-    const aroG=new THREE.Group(),c=contorno(forma,l);
-    aroG.add(tubo(c.map(p=>new THREE.Vector3(p.x+l,p.y,0)),.075,true));
-    const cr=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(c)),v);cr.position.x=l;aroG.add(cr);
-    const a=FORMAS[forma][0],x=l*(1+a);
-    const pata=tubo([[x,.14,0],[x+l*.14,.16,-.15],[x+l*.16,.14,-1.4],[x+l*.12,.02,-2.2],[x+l*.06,-.4,-2.6]].map(q=>new THREE.Vector3(...q)),.06,false);
-    g.add(aroG,pata);g.partes.push([aroG,l,0,0],[pata,l*1.3,.5,-.4]);
-  }
-  const d=1-FORMAS[forma][0];
-  const puente=tubo([new THREE.Vector3(-d-.02,.18,0),new THREE.Vector3(0,.34,.06),new THREE.Vector3(d+.02,.18,0)],.065,false);
-  g.add(puente);g.partes.push([puente,0,1.6,.6]);return g;
-}
-const luces=s=>{s.add(new THREE.HemisphereLight(0xffffff,0x223355,1.6));const a=new THREE.DirectionalLight(0xffffff,2.4);a.position.set(2,3,4);const b=new THREE.PointLight(0xd92332,30);b.position.set(-4,-1,2);s.add(a,b)};
-// Fondo animado
-let fondo;
-try{
-  const r=new THREE.WebGLRenderer({canvas:bg,antialias:true}),s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.1,100);
-  r.setPixelRatio(Math.min(devicePixelRatio,2));r.setClearColor(0x0a1629);luces(s);
-  let modelo=lentes();s.add(modelo);
-  const N=700,pos=new Float32Array(N*3);for(let i=0;i<N*3;i++)pos[i]=(Math.random()-.5)*(i%3===2?14:22);
-  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  const polvo=new THREE.Points(pg,new THREE.PointsMaterial({color:0x6f9bd8,size:.045,transparent:true,opacity:.7}));s.add(polvo);
-  const anillos=[0,1,2].map(i=>{const a=new THREE.Mesh(new THREE.TorusGeometry(3.2+i*.7,.008,8,160),new THREE.MeshBasicMaterial({color:i===1?0xd92332:0x3d6db0,transparent:true,opacity:.45}));a.rotation.x=1.1+i*.5;s.add(a);return a});
-  let gx=0,gy=0,vx=0,antes=null,mx=0,my=0;
-  addEventListener('pointerdown',e=>{if(!e.target.closest('a,button,label,#vista,.tj:not(.p1 .tj)'))antes=[e.clientX,e.clientY]});
-  addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(antes){vx=(e.clientX-antes[0])*.01;gy+=vx;gx+=(e.clientY-antes[1])*.004;antes=[e.clientX,e.clientY]}});
-  for(const ev of ['pointerup','pointercancel'])addEventListener(ev,()=>antes=null);
-  let ancho=0,alto=0;
-  const medir=()=>{const w=bg.clientWidth,h=bg.clientHeight;if(w!==ancho||h!==alto){ancho=w;alto=h;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}};
-  let suave=0;
-  r.setAnimationLoop(ms=>{
-    if(viaje.getBoundingClientRect().bottom<0)return;
-    medir();const t=quieto?0:ms/1000,h=innerHeight;
-    suave+=(Math.min(4,scrollY/h)-suave)*.08;
-    const k=suave,abre=Math.sin(Math.min(1,Math.max(0,(k-.5)/3))*Math.PI),estrecho=cam.aspect<1;
-    const lejos=estrecho?5.2/(2*Math.tan(.366)*cam.aspect):8.5;
-    cam.position.set(mx*1.2,-my*.8,Math.max(8,lejos)+abre*1.5);cam.lookAt(0,0,0);
-    vx*=.94;if(!antes)gy+=vx*.2;gx*=.97;
-    modelo.rotation.set(gx+Math.sin(t*.7)*.08+k*.12,gy+Math.sin(t*.5)*.35+k*Math.PI/2,0);
-    const lado=estrecho?0:(k<.5?0:Math.cos(Math.round(k)*Math.PI)*1.8);
-    modelo.position.x+=(lado-modelo.position.x)*.05;
-    modelo.position.y=(estrecho?1.0:(k<.5?.8:0))+Math.sin(t)*.08;
-    modelo.scale.setScalar(estrecho?1:1.15);
-    for(const [o,x,y,z] of modelo.partes)o.position.set(x*abre*.6,y*abre*.6,z*abre);
-    polvo.rotation.y=t*.02+k*.3;polvo.position.y=(k%1)*.3;
-    anillos.forEach((a,i)=>{a.rotation.y=t*(.12+i*.07)*(i%2?-1:1)+k;a.position.y=modelo.position.y});
-    r.render(s,cam);
-  });
-  fondo=()=>{s.remove(modelo);modelo=lentes();s.add(modelo)};
-}catch(e){bg.style.display='none'}
-// Probador
-const cf=foto.getContext('2d');let R,S,cam,puesto,cara=null,flujo=null;
-function prepararAR(){if(R)return;R=new THREE.WebGLRenderer({canvas:ar,alpha:true,antialias:true,preserveDrawingBuffer:true});S=new THREE.Scene();luces(S);cam=new THREE.OrthographicCamera(0,1,1,0,-5000,5000);cam.position.z=2000}
-function tam(w,h){prepararAR();foto.width=w;foto.height=h;R.setSize(w,h,false);cam.right=w;cam.top=h;cam.updateProjectionMatrix();escena.style.aspectRatio=w+'/'+h}
-let clave='';
+// Probador: aros reales del catálogo dibujados sobre la foto o la cámara
+const AROS=window.AROS||[];
+let real=0;
+const imgs=AROS.map(a=>{const i=new Image();i.onload=()=>poner();i.src=a.src;return i});
+const cf=foto.getContext('2d'),ca=ar.getContext('2d');
+let cara=null,flujo=null;
+function tam(w,h){foto.width=ar.width=w;foto.height=ar.height=h;escena.style.aspectRatio=w+'/'+h}
 function poner(){
-  if(!R)return;
-  const img=real!==null?texturas[real].image:null,nueva=!cara||(real!==null&&!img)?'':real!==null?'r'+real:forma+color;
-  if(nueva!==clave){
-    if(puesto){S.remove(puesto);puesto.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})}
-    puesto=null;clave=nueva;
-    if(nueva){
-      puesto=real!==null?new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:texturas[real],transparent:true,depthWrite:false,toneMapped:false})):lentes();
-      S.add(puesto);
-    }
-  }
-  if(puesto&&real!==null){
-    // ancho real del aro comparado con una distancia entre pupilas media de 63 mm
-    const a=AROS[real],w=cara.d*(2*a.a+a.p+8)/63,baja=cara.d*.05;
-    puesto.scale.set(w,w*img.height/img.width,1);
-    puesto.position.set(cara.x-Math.sin(cara.ang)*baja,foto.height-cara.y-Math.cos(cara.ang)*baja,0);
-    puesto.rotation.set(0,cara.giro*.6,-cara.ang,'ZYX');
-  }else if(puesto){puesto.scale.setScalar(cara.d/2);puesto.position.set(cara.x,foto.height-cara.y,0);puesto.rotation.set(0,cara.giro,-cara.ang,'ZYX')}
-  R.render(S,cam);
+  ca.clearRect(0,0,ar.width,ar.height);
+  const img=imgs[real];if(!cara||!img||!img.width)return;
+  // ancho real del aro comparado con una distancia entre pupilas media de 63 mm
+  const a=AROS[real],w=cara.d*(2*a.a+a.p+8)/63,h=w*img.height/img.width;
+  ca.save();ca.translate(cara.x,cara.y);ca.rotate(cara.ang);ca.drawImage(img,-w/2,cara.d*.05-h/2,w,h);ca.restore();
 }
 function ubicar(p){
   const prom=(a,b)=>{let x=0,y=0;for(let i=a;i<b;i++){x+=p[i].x;y+=p[i].y}return{x:x/(b-a),y:y/(b-a)}};
-  const i=prom(36,42),d=prom(42,48),n=p[30],dx=d.x-i.x,dy=d.y-i.y,dist=Math.hypot(dx,dy),x=(i.x+d.x)/2,y=(i.y+d.y)/2;
-  const desv=((n.x-x)*dx+(n.y-y)*dy)/(dist*dist);
-  return{x,y,d:dist,ang:Math.atan2(dy,dx),giro:Math.max(-.4,Math.min(.4,desv*1.1))};
+  const i=prom(36,42),d=prom(42,48),dx=d.x-i.x,dy=d.y-i.y,dist=Math.hypot(dx,dy),x=(i.x+d.x)/2,y=(i.y+d.y)/2;
+  return{x,y,d:dist,ang:Math.atan2(dy,dx)};
 }
 let modelos;
 function cargar(){return modelos??=(async()=>{
@@ -267,17 +155,9 @@ vivo.onclick=async()=>{
     while(flujo===mio){const det=await detectar(vid);if(flujo!==mio)break;if(det){const c=ubicar(det.landmarks.positions);if(cara)for(const k in c)c[k]=cara[k]+(c[k]-cara[k])*.6;cara=c}else cara=null;poner();await new Promise(requestAnimationFrame)}
   }catch(e){console.error(e);parar();aviso.textContent='No pude usar la cámara. Revise el permiso o tome una foto.'}
 };
-function botones(caja,obj,actual,elegir,esColor){
-  for(const n in obj){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',n===actual);b.setAttribute('aria-label',n);
-    if(esColor){b.className='col';b.style.background='#'+obj[n].toString(16).padStart(6,'0')}else b.textContent=n;
-    b.onclick=()=>{elegir(n);marcar();poner();fondo?.()};caja.append(b)}
-}
-function marcar(){
-  [...reales.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===real));
-  for(const [caja,v] of [[formas,forma],[colores,color]])[...caja.children].forEach(b=>b.setAttribute('aria-pressed',real===null&&b.getAttribute('aria-label')===v));
-}
-(window.AROS||[]).forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Aro '+a.m);b.innerHTML=`<img src="${a.src}" alt=""><small>${a.m}</small>`;b.onclick=()=>{real=i;marcar();poner()};reales.append(b)});
-botones(formas,FORMAS,forma,n=>{forma=n;real=null});botones(colores,COLORES,color,n=>{color=n;real=null},true);marcar();
+function marcar(){[...reales.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===real))}
+AROS.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Aro '+a.m);b.innerHTML=`<img src="${a.src}" alt=""><small>${a.m}</small>`;b.onclick=()=>{real=i;marcar();poner()};reales.append(b)});
+marcar();
 </script>
 </body>
 </html>
