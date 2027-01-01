@@ -46,11 +46,13 @@ nav.m{display:none;gap:18px;font-size:14px}nav.m a{text-decoration:none;color:va
 #aro{position:absolute;width:176px;height:176px;border:8px solid var(--az);border-radius:50%;transform:translate(-50%,-50%);left:50%;top:50%;pointer-events:none}
 #escena{position:relative;border-radius:20px;overflow:hidden;background:#fff;border:1px solid var(--li);aspect-ratio:3/4;max-width:460px;margin:0 auto 14px}
 #escena canvas,#escena video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#escena.espejo canvas,#escena.espejo video{transform:scaleX(-1)}
+#escena.espejo canvas#foto,#escena.espejo video{transform:scaleX(-1)}
 #vacio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--gr)}
 .ops{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
 .ops button:not(.btn){border:1px solid var(--li);background:#fff;color:var(--az);border-radius:99px;padding:8px 14px;font:600 13px inherit;font-family:inherit;cursor:pointer}
 #reales button{border-radius:14px;padding:6px 8px;width:104px;border:3px solid var(--li)}#reales button[aria-pressed=true]{border-color:var(--ro)}#reales img{width:100%;height:34px;object-fit:contain;display:block}
+.ops button[aria-pressed=true]{background:var(--az)!important;color:#fff!important}
+#reales button[aria-pressed=true]{background:#fff!important;color:var(--az)!important}
 #aviso{text-align:center;color:var(--gr);min-height:22px;font-size:14px;margin:8px 0}
 .paq{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:24px}
 .paq>div{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--li);border-radius:18px;padding:18px;background:#fff}
@@ -77,6 +79,7 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--gr);font-size:13px;b
 <div id="escena"><canvas id="foto"></canvas><video id="vid" playsinline muted hidden></video><canvas id="ar"></canvas><div id="vacio">Aquí aparecerá su rostro con los aros puestos</div></div>
 <div class="ops"><label class="btn">Tomar mi foto<input id="archivo" type="file" accept="image/*" capture="user" hidden></label><label class="btn sec">Elegir de galería<input id="galeria" type="file" accept="image/*" hidden></label><button id="vivo" class="btn sec" hidden style="font-size:15px;padding:13px 24px">Cámara en vivo</button></div>
 <div id="aviso" role="status"></div>
+<div class="ops"><button type="button" id="vmapa" aria-pressed="true">Mapa facial 468 puntos</button><button type="button" id="vmed" aria-pressed="true">Medidas</button></div>
 <p style="text-align:center;font-weight:700;margin-bottom:8px">Aros reales del catálogo</p><div class="ops" id="reales"></div>
 <p style="text-align:center;color:var(--gr);font-size:13px">Vista ilustrativa. En el sistema, el probador con sus monturas está en los paquetes Total y Plus.</p></div></section>
 <section class="sc ancho"><div class="in"><h2>El probador completo, en su óptica</h2><p>Incluido en Óptica Total y Plus. La foto se analiza en el equipo y no se guarda.</p><div class="g"><div class="c"><i>🗺️</i><b>Mapa facial de 468 puntos</b><span>Usa el iris como regla para medir en milímetros el rostro y la distancia aproximada entre pupilas.</span></div><div class="c"><i>📐</i><b>Forma del rostro y talla</b><span>Seis formas de rostro, los estilos que le favorecen y el calibre sugerido.</span></div><div class="c"><i>🕶️</i><b>Monturas reales</b><span>Cientos de modelos de proveedores, con sus medidas reales.</span></div><div class="c"><i>📦</i><b>Su inventario</b><span>Sugiere monturas en existencia que pasan directo al punto de venta.</span></div><div class="c"><i>🧠</i><b>Aprende de su criterio</b><span>Cuando el óptico confirma o corrige, Diop aprende para la siguiente persona.</span></div><div class="c"><i>📲</i><b>Web y portal</b><span>Sus clientes se prueban monturas desde el celular y piden cita.</span></div></div></div></section>
@@ -91,7 +94,7 @@ try{if(localStorage.getItem('nf_token'))['nvEntrar','fEntrar'].forEach(i=>docume
 if(/claude/.test(location.hostname))document.querySelectorAll('a[href^="/"]').forEach(a=>a.href='https://dioptrikgt.com'+a.getAttribute('href'));
 </script>
 <script src="/js/portal-aros.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+<script src="/js/portal-mapa.js"></script>
 <script>
 // Interfaz que no depende del 3D
 const T=[['E',64],['F P',46],['T O Z',34],['L P E D',26],['D I O P T R I K',17]].map(([t,s])=>`<div style="font-size:${s}px">${t}</div>`).join('');
@@ -100,46 +103,36 @@ const lente=e=>{const r=vista.getBoundingClientRect(),x=Math.max(0,Math.min(r.wi
 vista.addEventListener('pointerdown',e=>{vista.setPointerCapture(e.pointerId);lente(e)});vista.addEventListener('pointermove',lente);
 </script>
 <script type="module">
-// Probador: aros reales del catálogo dibujados sobre la foto o la cámara
+// Probador: mapa facial de 468 puntos (el mismo del sistema) y aros reales del catálogo. Todo en el teléfono.
 const AROS=window.AROS||[];
-let real=0;
+const FORMA={ovalado:'ovalado',redondo:'redondo',cuadrado:'cuadrado',corazon:'corazón',alargado:'alargado',diamante:'diamante'};
+let real=0,cara=null,flujo=null,verMapa=true,verMed=true;
 const imgs=AROS.map(a=>{const i=new Image();i.onload=()=>poner();i.src=a.src;return i});
 const cf=foto.getContext('2d'),ca=ar.getContext('2d');
-let cara=null,flujo=null;
 function tam(w,h){foto.width=ar.width=w;foto.height=ar.height=h;escena.style.aspectRatio=w+'/'+h}
 function poner(){
   ca.clearRect(0,0,ar.width,ar.height);
-  const img=imgs[real];if(!cara||!img||!img.width)return;
-  // ancho real del aro comparado con una distancia entre pupilas media de 63 mm
-  const a=AROS[real],w=cara.d*(2*a.a+a.p+8)/63,h=w*img.height/img.width;
-  ca.save();ca.translate(cara.x,cara.y);ca.rotate(cara.ang);ca.drawImage(img,-w/2,cara.d*.05-h/2,w,h);ca.restore();
+  if(!cara)return;
+  const me=fmMeasure(cara.mesh,cara.rot),A=me.A;
+  if(verMapa||verMed)fmMap(ca,cara.mesh,me,{malla:verMapa,medidas:verMed});
+  const a=AROS[real],img=imgs[real];if(!a||!img||!img.width)return;
+  const w=A.k*(2*a.a+a.p+8),h=w*img.height/img.width;
+  ca.save();ca.translate((A.eR.x+A.eL.x)/2,(A.eR.y+A.eL.y)/2);ca.rotate(A.ang);ca.drawImage(img,-w/2,A.k*3-h/2,w,h);ca.restore();
 }
-function ubicar(p){
-  const prom=(a,b)=>{let x=0,y=0;for(let i=a;i<b;i++){x+=p[i].x;y+=p[i].y}return{x:x/(b-a),y:y/(b-a)}};
-  const i=prom(36,42),d=prom(42,48),dx=d.x-i.x,dy=d.y-i.y,dist=Math.hypot(dx,dy),x=(i.x+d.x)/2,y=(i.y+d.y)/2;
-  return{x,y,d:dist,ang:Math.atan2(dy,dx)};
-}
-let modelos;
-function cargar(){return modelos??=(async()=>{
-  await new Promise((ok,no)=>{const s=document.createElement('script');s.src='/js/portal-modelos.js';s.onload=ok;s.onerror=no;document.head.append(s)});
-  await faceapi.tf.ready();
-  for(const [red,n] of [[faceapi.nets.tinyFaceDetector,'tiny_face_detector_model'],[faceapi.nets.faceLandmark68Net,'face_landmark_68_model']]){
-    const m=MODELOS[n],b=Uint8Array.from(atob(m.bin),c=>c.charCodeAt(0));
-    red.loadFromWeightMap(faceapi.tf.io.decodeWeights(b.buffer,m.manifest.flatMap(g=>g.weights)));
-  }
-})().catch(e=>{modelos=null;throw e})}
-const detectar=el=>faceapi.detectSingleFace(el,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.4})).withFaceLandmarks();
+const resumen=()=>{const me=fmMeasure(cara.mesh,cara.rot),c=fmClassify(me.f);return'Rostro '+(FORMA[c.forma]||c.forma)+' · ancho '+Math.round(me.mm.W)+' mm · calibre sugerido '+fmCal(me.mm.W)+' (aproximado)'};
 function parar(){flujo?.getTracks().forEach(t=>t.stop());flujo=null;vid.hidden=true;escena.classList.remove('espejo');vivo.textContent='Cámara en vivo'}
 async function usar(f){
-  if(!f)return;parar();aviso.textContent='Analizando su rostro…';
+  if(!f)return;parar();aviso.textContent='Creando su mapa facial… la primera vez puede tardar.';
   try{
     const u=URL.createObjectURL(f),img=new Image();img.src=u;await img.decode();URL.revokeObjectURL(u);
     const k=Math.min(1,900/Math.max(img.width,img.height));tam(Math.round(img.width*k),Math.round(img.height*k));
     cf.drawImage(img,0,0,foto.width,foto.height);vacio.hidden=true;cara=null;poner();
-    await cargar();const det=await detectar(foto);
-    if(!det){aviso.textContent='No encontré un rostro. Pruebe de frente y con más luz.';return}
-    cara=ubicar(det.landmarks.positions);poner();aviso.textContent='¡Listo! Toque el aro que quiera probarse.';
-  }catch(e){console.error(e);aviso.textContent='No pude abrir esa foto. Intente con otra.'}
+    cara=await fmDetect(foto);
+    if(!cara){aviso.textContent='No encontré un rostro. Pruebe de frente y con más luz.';return}
+    // se acerca al rostro para que el mapa se vea grande
+    const r=fmCrop(foto,cara.mesh,cara.box,900);tam(r.c.width,r.c.height);cf.drawImage(r.c,0,0);cara={mesh:r.M,rot:cara.rot};
+    poner();aviso.textContent=resumen();
+  }catch(e){console.error(e);aviso.textContent=/mapa facial/.test(e.message)?e.message:'No pude abrir esa foto. Intente con otra.'}
 }
 for(const i of [archivo,galeria])i.onchange=()=>{usar(i.files[0]);i.value=''};
 // La cámara en vivo solo existe fuera de la vista previa, que la bloquea
@@ -150,11 +143,13 @@ vivo.onclick=async()=>{
     aviso.textContent='Abriendo la cámara…';
     flujo=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});vid.srcObject=flujo;vid.hidden=false;await vid.play();
     tam(vid.videoWidth,vid.videoHeight);cf.clearRect(0,0,foto.width,foto.height);escena.classList.add('espejo');vacio.hidden=true;cara=null;poner();vivo.textContent='Apagar cámara';
-    await cargar();aviso.textContent='Mire a la cámara.';
-    const mio=flujo;
-    while(flujo===mio){const det=await detectar(vid);if(flujo!==mio)break;if(det){const c=ubicar(det.landmarks.positions);if(cara)for(const k in c)c[k]=cara[k]+(c[k]-cara[k])*.6;cara=c}else cara=null;poner();await new Promise(requestAnimationFrame)}
+    aviso.textContent='Preparando el mapa facial… la primera vez puede tardar.';
+    const mio=flujo,cuadro=document.createElement('canvas');cuadro.width=vid.videoWidth;cuadro.height=vid.videoHeight;
+    const cg=cuadro.getContext('2d');cg.translate(cuadro.width,0);cg.scale(-1,1);   // en espejo, como se ve en pantalla
+    while(flujo===mio){cg.drawImage(vid,0,0,cuadro.width,cuadro.height);const c=await fmDetect(cuadro);if(flujo!==mio)break;cara=c;poner();aviso.textContent=c?resumen():'Mire a la cámara.';await new Promise(requestAnimationFrame)}
   }catch(e){console.error(e);parar();aviso.textContent='No pude usar la cámara. Revise el permiso o tome una foto.'}
 };
+for(const [b,cambiar] of [[vmapa,()=>verMapa=!verMapa],[vmed,()=>verMed=!verMed]])b.onclick=()=>{b.setAttribute('aria-pressed',cambiar());poner()};
 function marcar(){[...reales.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===real))}
 AROS.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Aro '+a.m);b.innerHTML=`<img src="${a.src}" alt=""><small>${a.m}</small>`;b.onclick=()=>{real=i;marcar();poner()};reales.append(b)});
 marcar();

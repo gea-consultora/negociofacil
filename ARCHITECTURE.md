@@ -8,7 +8,7 @@ Documento de referencia para auditorías y mantenimiento. Describe qué hay en e
 |---|---|
 | `www/index.html` | Aplicación principal (web, PWA y base del APK). Es un solo archivo con HTML, CSS y JavaScript. |
 | `www/portal.html` | Portal del paciente y asistente Diop para visitantes. |
-| `www/web/index.html` | Landing pública de dioptrikgt.com (fondo blanco hueso fijo, sin 3D; probador de aros en 2D). Usa `www/js/portal-modelos.js` y `www/js/portal-aros.js`; face-api desde jsdelivr. |
+| `www/web/index.html` | Landing pública de dioptrikgt.com (fondo blanco hueso fijo, sin 3D). Probador: mapa facial de 468 puntos con Human (`/ocr/v9/`) y `www/js/portal-mapa.js` (copia del bloque FM de `portal.html`: actualizar ambos) + aros de `www/js/portal-aros.js`. |
 | `www/js/DiopWalkthroughManager.js` | Guías ventana por ventana con Driver.js (4 pasos por módulo). |
 | `www/js/dioptrik-ui.js` | Interfaz de la Fase 1: menú en 4 secciones, buscador Ctrl+K, botón Diop IA, botón de guía y aviso para Safari. |
 | `www/vendor/driver/` | Driver.js 1.3.1 (licencia MIT). Local, funciona sin conexión. |
